@@ -154,6 +154,32 @@ export const UseNavData = () => {
       perm: PERM.adminSearchUiComponentConfigs,
     },
     {
+      title: t('header.items.marketing.root'),
+      path: paths.marketing.root,
+      // perm: PERM.marketingSearchGiftCodeCampaigns,
+      children: [
+        {
+          items: [
+            {
+              title: t('header.items.marketing.gift-codes'),
+              path: paths.marketing.giftCodes,
+              perm: PERM.marketingSearchGiftCodeCampaigns,
+            },
+            {
+              title: t('header.items.marketing.campaigns'),
+              path: paths.marketing.campaigns,
+              perm: PERM.marketingSearchCampaigns,
+            },
+            {
+              title: t('header.items.marketing.manual-transfers'),
+              path: paths.marketing.manualTransfers,
+              perm: PERM.marketingSearchManualTransfers,
+            },
+          ],
+        },
+      ],
+    },
+    {
       title: t('header.items.content.root'),
       path: paths.content.root,
       deepMatch: true,

@@ -5,7 +5,7 @@ import { Tooltip, Typography } from '@mui/material';
 
 import { RouterLink } from '@/routes/components';
 import { paths } from '@/routes/paths';
-import { fullNameCreator } from '@/utils/format-name';
+import { fullNameCreator } from '@/utils/string';
 
 export const UsernameLink: FC<UsernameLinkProps> = ({
   id,

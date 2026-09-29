@@ -7,6 +7,7 @@ import { RHFDateRangePicker } from './rhf-date-range-picker';
 import { RHFEditor } from './rhf-editor';
 import { RHFEnumSwitch } from './rhf-enum-switch';
 import { RHFNumberInput } from './rhf-number-input';
+import { RHFPhoneUser } from './rhf-phone-user';
 import { RHFRadioGroup } from './rhf-radio-group';
 import { RHFRating } from './rhf-rating';
 import { RHFMultiSelect, RHFSelect } from './rhf-select';
@@ -39,6 +40,7 @@ export const Field = {
   MultiCheckbox: RHFMultiCheckbox,
   CardNumber: RHFCardNumber,
   ShebaNumber: RHFShebaNumber,
+  PhoneUser: RHFPhoneUser,
   // Pickers
   DatePicker: RHFDatePicker,
   DateRangePicker: RHFDateRangePicker,

@@ -8,8 +8,10 @@ import type {
   StrategyType,
   TradeSideType,
 } from '@/api/generated/api';
+import type { DateInput } from '@/utils/date';
 
-import { formatWithPrecision, normalizeAndTrimDecimal, rialToToman } from '@/utils/number';
+import { toApiDateTime } from '@/utils/date';
+import { formatAmountByCurrency, normalizeAndTrimDecimal } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 //-------------------------------------------------------------------------
@@ -26,13 +28,35 @@ export interface MappedSearchOtcTradesInput {
   id?: string | null;
   baseCurrency?: CurrencyType;
   quoteCurrency?: CurrencyType | null;
+  /**
+   * UI-side currency filters — «ارز پرداختی» / «ارز دریافتی». The API only knows
+   * base/quote, so these are resolved against `side` before being sent.
+   */
+  paidCurrency?: CurrencyType | null;
+  receivedCurrency?: CurrencyType | null;
   side?: TradeSideType | null;
   strategy?: StrategyType | null;
   status?: OTCTradeStatusType | null;
   isParent?: boolean | null;
-  from?: string | null;
-  to?: string | null;
+  /** Whatever the range picker holds — a dayjs, a Date, or nothing at all. */
+  from?: DateInput;
+  to?: DateInput;
 }
+
+/**
+ * A trade is always stored as base/quote, while the trades page filters by the
+ * side the user actually pays and receives: a BUY pays quote and receives base,
+ * a SELL is the mirror. Without a side the buy orientation is used, which is the
+ * only orientation the API can express.
+ */
+const resolveCurrencies = (input: MappedSearchOtcTradesInput) => {
+  const isSell = input.side === 'SELL';
+
+  return {
+    base_currency: input.baseCurrency ?? (isSell ? input.paidCurrency : input.receivedCurrency),
+    quote_currency: input.quoteCurrency ?? (isSell ? input.receivedCurrency : input.paidCurrency),
+  };
+};
 
 export const mapSearchOtcTradesInput = (
   input: MappedSearchOtcTradesInput
@@ -46,9 +70,11 @@ export const mapSearchOtcTradesInput = (
   strategy_type: input.strategy,
   status_type: input.status,
   is_parent: input.isParent,
-  date_from: input.from,
-  date_to: input.to,
-  base_currency: input.baseCurrency,
+  // Both ends are inclusive and the picker only offers whole days, so the range
+  // runs from midnight of the first day to the last moment of the last.
+  date_from: toApiDateTime(input.from, 'start'),
+  date_to: toApiDateTime(input.to, 'end'),
+  ...resolveCurrencies(input),
 });
 
 //-------------------------------------------------------------------------
@@ -92,7 +118,7 @@ export const mapSearchOtcTrades = (trade: OTCTradeOutputDTOV1): MappedSearchOtcT
   // ۱. تابع کمکی برای اعمال Precision روی مقادیر Quote (با هندل کردن ریال)
   // -------------------------------------------------------------------------
   const formatQuoteAmount = (value: string) =>
-    formatWithPrecision(value, isQuoteRial ? 'IRR' : trade.quote_currency_meta?.precision);
+    formatAmountByCurrency(value, trade.quote_currency, trade.quote_currency_meta);
 
   // -------------------------------------------------------------------------
   // ۲. تابع کمکی برای اعمال Precision روی مقادیر Base
@@ -159,6 +185,8 @@ export const mapSearchOtcTrades = (trade: OTCTradeOutputDTOV1): MappedSearchOtcT
     isQuoteUsdt,
     paymentCode,
     receivedCode,
-    total: rialToToman(trade.total_value),
+    // Quote-currency figure, formatted like the detail mapper's `totalValue`:
+    // toman for IRR, the quote's own precision for anything else.
+    total: formatQuoteAmount(trade.total_value),
   };
 };

@@ -19,6 +19,8 @@ export interface MappedCreateNetworkCurrencyConfigInput extends Omit<
   | 'minimum_aggregation_amount'
   | 'gas_topup_amount'
   | 'native_reserve_amount'
+  | 'hot_balance_ceiling'
+  | 'admin_approval_threshold_amount'
 > {
   gas_usage?: string;
   minimum_deposit_amount: string;
@@ -27,6 +29,8 @@ export interface MappedCreateNetworkCurrencyConfigInput extends Omit<
   minimum_aggregation_amount?: string;
   gas_topup_amount?: string;
   native_reserve_amount?: string;
+  hot_balance_ceiling?: string;
+  admin_approval_threshold_amount?: string;
 }
 
 export const mapCreateNetworkCurrencyConfigInput = ({

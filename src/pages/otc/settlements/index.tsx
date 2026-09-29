@@ -17,8 +17,8 @@ import {
   TableSkeleton,
 } from '@/components/table';
 
+import { PERM } from '@/auth/permissions.generated';
 import { useRoles } from '@/auth/context/use-roles';
-import { hasOtcRead } from '@/auth/roles';
 
 import { SettlementsControls } from './components/settlements-controls';
 import { Kpi } from './components/settlements-kpi';
@@ -31,8 +31,11 @@ import { TradeDetailsModal } from '@/pages/user/components/trades/components/mod
 
 const OtcSettlementsPage: FC = () => {
   const { t } = useTranslate('common');
-  const { roles } = useRoles();
-  const canRead = hasOtcRead(roles);
+  const { can } = useRoles();
+  // Gated on this page's own endpoint, not on holding any OTC role: the
+  // domain composite let a role that cannot call this endpoint open the page
+  // and meet a 403 from the API instead of the forbidden screen.
+  const canRead = can(PERM.otcSearchOtcTrades);
 
   const [selectedTradeUuid, setSelectedTradeUuid] = useState<string | null>(null);
 

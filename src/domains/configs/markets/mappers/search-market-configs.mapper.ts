@@ -8,7 +8,7 @@ import type {
   StrategyType,
 } from '@/api/generated/api';
 
-import { formatWithPrecision, normalizeAndTrimDecimal, percent } from '@/utils/number';
+import { formatAmountByCurrency, normalizeAndTrimDecimal, percent } from '@/utils/number';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------------- //
@@ -52,27 +52,34 @@ export const mapSearchMarketConfigsInput = (
 
 export type MappedSearchMarketConfigs = ReturnType<typeof mapSearchMarketConfigs>;
 
-export const mapSearchMarketConfigs = (config: OTCMarketConfigOutputDTOV1) => ({
-  id: config.otc_market_config_uuid,
-  baseCurrency: config.base_currency_type,
-  quoteCurrency: config.quote_currency_type,
-  strategy: config.strategy_type,
-  status: config.status_type,
-  priceTickSize: normalizeAndTrimDecimal(config.price_tick_size),
-  quoteAmountTickSize: normalizeAndTrimDecimal(config.quote_amount_tick_size),
-  baseAmountTickSize: normalizeAndTrimDecimal(config.base_amount_tick_size),
-  maxOrderAttemptCount: config.max_order_attempt_count.toString(),
-  minOrderValue: formatWithPrecision(config.min_order_value, config.quote_currency_type),
-  maxOrderValue: formatWithPrecision(config.max_order_value, config.quote_currency_type),
-  spreadRate: percent(config.spread_rate, undefined, true),
-  priceValidity: config.price_validity_seconds ? config.price_validity_seconds.toString() : '',
-  displayPosition: config.display_position ? config.display_position.toString() : '',
-  isArchived: config.is_archived,
-  originId: config.origin_uuid,
-  createdAt: config.created_at,
-  updatedAt: config.updated_at,
-  createdByAdmin: config.created_by_admin,
-  updatedByAdmin: config.updated_by_admin,
-  baseCurrencyData: config.base_currency_meta,
-  quoteCurrencyData: config.quote_currency_meta,
-});
+export const mapSearchMarketConfigs = (config: OTCMarketConfigOutputDTOV1) => {
+  // The order values are in the quote currency: IRR is converted to toman, any
+  // other quote is cut to that currency's own meta, which travels with the row.
+  const formatQuoteAmount = (value: string) =>
+    formatAmountByCurrency(value, config.quote_currency_type, config.quote_currency_meta);
+
+  return {
+    id: config.otc_market_config_uuid,
+    baseCurrency: config.base_currency_type,
+    quoteCurrency: config.quote_currency_type,
+    strategy: config.strategy_type,
+    status: config.status_type,
+    priceTickSize: normalizeAndTrimDecimal(config.price_tick_size),
+    quoteAmountTickSize: normalizeAndTrimDecimal(config.quote_amount_tick_size),
+    baseAmountTickSize: normalizeAndTrimDecimal(config.base_amount_tick_size),
+    maxOrderAttemptCount: config.max_order_attempt_count.toString(),
+    minOrderValue: formatQuoteAmount(config.min_order_value),
+    maxOrderValue: formatQuoteAmount(config.max_order_value),
+    spreadRate: percent(config.spread_rate, undefined, true),
+    priceValidity: config.price_validity_seconds ? config.price_validity_seconds.toString() : '',
+    displayPosition: config.display_position ? config.display_position.toString() : '',
+    isArchived: config.is_archived,
+    originId: config.origin_uuid,
+    createdAt: config.created_at,
+    updatedAt: config.updated_at,
+    createdByAdmin: config.created_by_admin,
+    updatedByAdmin: config.updated_by_admin,
+    baseCurrencyData: config.base_currency_meta,
+    quoteCurrencyData: config.quote_currency_meta,
+  };
+};

@@ -40,6 +40,10 @@ export const useEmailChannel = (
       message: data.message || '',
       isHtml: data.isHtml ?? true,
       status: data.status || false,
+      title: data.title || '',
+      subtitle: data.subtitle || '',
+      code: data.code || '',
+      hero_url: data.hero_url || '',
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);

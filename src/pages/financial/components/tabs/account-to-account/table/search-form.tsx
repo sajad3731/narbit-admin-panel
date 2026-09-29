@@ -13,7 +13,7 @@ import { useTranslate } from '@/locales';
 
 import { Field } from '@/components/hook-form';
 
-import { FutureActionButton } from '../../../future-action-button';
+import { FutureActionButton } from '@/components/future-action-button';
 import { defaultValues } from '../schema';
 
 // ----------------------------------------------------------------------

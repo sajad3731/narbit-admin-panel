@@ -11,7 +11,7 @@ export type ConfigValue = {
     skip: boolean;
     redirectPath: string;
   };
-  usdtPrecision: string;
+  stablecoinPrecision: string;
 };
 
 // ----------------------------------------------------------------------
@@ -25,6 +25,8 @@ export const CONFIG: ConfigValue = {
     skip: false,
     redirectPath: '',
   },
-  // TODO: need to convert the precision into a dynamic value that came from backend
-  usdtPrecision: '0.001',
+  // Last resort for the USD stablecoins only: read before the currencies config
+  // has loaded anywhere, or for a code it does not return. Every other figure is
+  // cut to the precision the backend sends — see `formatAmountByCurrency`.
+  stablecoinPrecision: '0.001',
 };

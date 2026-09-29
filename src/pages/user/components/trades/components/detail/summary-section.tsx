@@ -12,7 +12,6 @@ import { CopyableText } from '@/components/copyable-text';
 import { ShowCurrency } from '@/components/show-currency';
 import { TChip } from '@/components/translated-chip';
 
-import { fPercent } from '@/utils/format-number';
 import { marketLabel } from './detail-shared';
 import { DetailRow } from '@/components/detail-row';
 
@@ -101,8 +100,8 @@ export const SummarySection: FC<SummarySectionProps> = ({ trade, onOpenTrade }) 
           />
         }
       />
-      <DetailRow label={t('spread-rate')} value={fPercent(trade.spreadAsPercent)} />
-      <DetailRow label={t('fee-rate')} value={fPercent(trade.feeRateAsPercent)} />
+      <DetailRow label={t('spread-rate')} value={`${trade.spreadAsPercent}%`} />
+      <DetailRow label={t('fee-rate')} value={`${trade.feeRateAsPercent}%`} />
       <DetailRow
         label={t('fee')}
         value={

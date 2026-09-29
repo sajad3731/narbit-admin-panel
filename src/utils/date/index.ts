@@ -84,6 +84,33 @@ export function fToNow(input: DateInput): string {
 }
 
 // ----------------------------------------------------------------------
+// API params
+
+/**
+ * تبدیل مقدار دیت‌پیکر به رشته ISO برای پارامترهای API.
+ *
+ * The pickers do not all hand back the same thing: with `AdapterDayjs` (en) a
+ * field holds a dayjs, with `AdapterDateFnsJalali` (fa) a native Date — and a
+ * dayjs put straight into a query string serializes as an RFC‑1123 date the
+ * backend rejects. Everything goes through here instead.
+ *
+ * `bound` snaps the value to the edge of its own day. A date picker only offers
+ * day granularity and lands on midnight, so an unsnapped upper bound would drop
+ * every row recorded later on the selected day.
+ */
+export function toApiDateTime(input: DateInput, bound?: 'start' | 'end'): string | null {
+  if (!input) return null;
+
+  const date = dayjs(input);
+  if (!date.isValid()) return null;
+
+  if (bound === 'start') return date.startOf('day').toISOString();
+  if (bound === 'end') return date.endOf('day').toISOString();
+
+  return date.toISOString();
+}
+
+// ----------------------------------------------------------------------
 // Comparisons (calendar‑agnostic, always Gregorian internally)
 
 export function fIsBetween(input: DateInput, start: DateInput, end: DateInput): boolean {
@@ -159,7 +186,7 @@ export function fSub(durationProps: DurationProps): string {
 /**
  * تبدیل تاریخ به شمسی با فرمت دلخواه
  * @param input - تاریخ ورودی (ISO string, Date object, timestamp, etc.)
- * @param format - فرمت خروجی (پیش‌فرض: در صورت وجود ساعت 'HH:mm:ss - YYYY/MM/DD'، در غیر این صورت 'YYYY/MM/DD')
+ * @param format - فرمت خروجی (پیش‌فرض: در صورت وجود ساعت 'YYYY/MM/DD HH:mm'، در غیر این صورت 'YYYY/MM/DD')
  * @returns تاریخ شمسی فرمت‌شده یا null در صورت نامعتبر بودن
  */
 export const toJalali = (
@@ -174,7 +201,13 @@ export const toJalali = (
   }
 
   const hasTime = date.hour() !== 0 || date.minute() !== 0 || date.second() !== 0;
-  const template = format ?? (hasTime ? 'HH:mm:ss - YYYY/MM/DD' : 'YYYY/MM/DD');
+  const template = format ?? (hasTime ? 'HH:mm YYYY/MM/DD' : 'YYYY/MM/DD');
 
   return date.calendar('jalali').locale('fa').format(template);
+};
+
+export const toDate = (value: string | Date | null | undefined): Date | null => {
+  if (!value) return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
 };

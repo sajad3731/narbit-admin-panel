@@ -6,6 +6,7 @@ import type { DetectSearchResult, SearchConfig } from '@/utils/search';
 import { cleanEmptyParams } from '@/utils/params';
 
 import { useSearchDetector } from './use-search-detector';
+import { useResetPageOnChange } from './use-reset-page-on-change';
 import type { UseTableReturn } from '@/components/table';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -32,7 +33,11 @@ export interface UseTableSearchParamsOptions<
    */
   searchConfig?: SearchConfig<TSearchKey>;
   filterFields?: Path<TFormValues>[];
-  table: UseTableReturn;
+  /**
+   * The page's table. Omit for lists that page themselves — an infinite scroll
+   * carries its own page param — so the result holds search and filters only.
+   */
+  table?: UseTableReturn;
   debounceMs?: number;
 }
 
@@ -143,7 +148,10 @@ export function useTableSearchParams<
 
   const filterValues = useWatch({ control, name: filterFields }) as unknown[];
 
-  const { page, rowsPerPage, order, orderBy } = table;
+  // A new search or filter is a new result set, which starts from its first page.
+  useResetPageOnChange(table, [debouncedSearch, filterValues]);
+
+  const { page, rowsPerPage, order, orderBy } = table ?? ({} as Partial<UseTableReturn>);
 
   return useMemo(() => {
     const filtersObj = Object.fromEntries(filterFields.map((field, i) => [field, filterValues[i]]));

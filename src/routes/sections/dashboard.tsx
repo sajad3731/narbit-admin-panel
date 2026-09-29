@@ -6,7 +6,7 @@ import { Outlet } from 'react-router';
 
 import { DashboardLayout } from '@/layouts/dashboard';
 
-import { lazyWithRetry } from '@/utils/lazy-with-retry';
+import { lazyWithRetry } from '@/utils/ui';
 
 import { SplashScreen } from '@/components/loading-screen';
 
@@ -16,10 +16,9 @@ import { PERM } from '@/auth/permissions.generated';
 import { usePathname } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
 
-import { HomeRedirect } from './home-redirect';
-
 // ----------------------------------------------------------------------
 
+const HomePage = lazyWithRetry(() => import('@/pages/home'));
 const UsersPage = lazyWithRetry(() => import('@/pages/users'));
 const UserPage = lazyWithRetry(() => import('@/pages/user'));
 const KYCPage = lazyWithRetry(() => import('@/pages/verification/kyc'));
@@ -35,12 +34,13 @@ const CryptoDepositWithdraw = lazyWithRetry(
 const ConfigsPage = lazyWithRetry(() => import('@/pages/configs'));
 const CreateMarketPage = lazyWithRetry(() => import('@/pages/configs/markets/create'));
 const EditMarketPage = lazyWithRetry(() => import('@/pages/configs/markets/edit'));
-const InventoryDashboardPage = lazyWithRetry(() => import('@/pages/inventory'));
-const InventoryMovementsPage = lazyWithRetry(() => import('@/pages/inventory/movements'));
-const InventoryConfigsPage = lazyWithRetry(() => import('@/pages/inventory/configs'));
-const InventoryConfigEditPage = lazyWithRetry(() => import('@/pages/inventory/configs/edit'));
-const InventoryAlertsPage = lazyWithRetry(() => import('@/pages/inventory/alerts'));
-const InventoryReportsPage = lazyWithRetry(() => import('@/pages/inventory/reports'));
+const InventoryDashboardPage = lazyWithRetry(() => import('@/pages/financial/inventory'));
+const InventoryTransactionsPage = lazyWithRetry(
+  () => import('@/pages/financial/inventory/transactions')
+);
+const InventoryPnlHistoryPage = lazyWithRetry(
+  () => import('@/pages/financial/inventory/pnl-history')
+);
 const OtcSettlementsPage = lazyWithRetry(() => import('@/pages/otc/settlements'));
 
 // Content domain pages
@@ -59,6 +59,9 @@ const CreateCoinDescriptionPage = lazyWithRetry(
 const EditCoinDescriptionPage = lazyWithRetry(() => import('@/pages/content/descriptions/edit'));
 const SiteContentPage = lazyWithRetry(() => import('@/pages/content/site-content'));
 const ManualTradePage = lazyWithRetry(() => import('@/pages/financial/manual-trade'));
+const GiftCodesPage = lazyWithRetry(() => import('@/pages/marketing/gift-codes'));
+const ManualTransfersPage = lazyWithRetry(() => import('@/pages/marketing/manual-transfers'));
+const CampaignsPage = lazyWithRetry(() => import('@/pages/marketing/campaigns'));
 
 // ----------------------------------------------------------------------
 
@@ -89,8 +92,10 @@ export const dashboardRoutes: RouteObject[] = [
   {
     element: <DashboardOutlet />,
     children: [
-      // Landing — redirects to the first section the user can reach.
-      { path: paths.home, element: <HomeRedirect /> },
+      // Landing — the app search, open to every signed-in admin. Intentionally
+      // unguarded: the index it renders is already narrowed to the destinations
+      // the current roles can open.
+      { path: paths.home, element: <HomePage /> },
 
       // USER domain — users, kyc, feature flags.
       {
@@ -177,24 +182,12 @@ export const dashboardRoutes: RouteObject[] = [
         element: guard(PERM.otcGetInventoryDashboard, <InventoryDashboardPage />),
       },
       {
-        path: paths.financial.inventory.movements,
-        element: guard(PERM.otcSearchOtcProviderInventoryMovements, <InventoryMovementsPage />),
+        path: paths.financial.inventory.transactions,
+        element: guard(PERM.otcSearchOtcProviderInventoryMovements, <InventoryTransactionsPage />),
       },
       {
-        path: paths.financial.inventory.configs.root,
-        element: guard(PERM.otcSearchOtcProviderInventoryConfigs, <InventoryConfigsPage />),
-      },
-      {
-        path: paths.financial.inventory.configs.edit,
-        element: guard(PERM.otcUpdateOtcProviderInventoryConfig, <InventoryConfigEditPage />),
-      },
-      {
-        path: paths.financial.inventory.alerts,
-        element: guard(PERM.otcGetInventoryAlerts, <InventoryAlertsPage />),
-      },
-      {
-        path: paths.financial.inventory.reports,
-        element: guard(PERM.otcGetInventoryPnlReport, <InventoryReportsPage />),
+        path: paths.financial.inventory.pnlHistory,
+        element: guard(PERM.otcGetInventoryPnlTransactions, <InventoryPnlHistoryPage />),
       },
       {
         path: paths.financial.otc.settlements,
@@ -235,6 +228,23 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: paths.banners.details,
         element: guard(PERM.adminGetUiComponentConfig, <BannerPage />),
+      },
+
+      // MARKETING domain — gift-code campaigns
+      {
+        path: paths.marketing.giftCodes,
+        element: guard(PERM.marketingSearchGiftCodeCampaigns, <GiftCodesPage />),
+      },
+      {
+        // The page is nothing but the campaign list, so its read endpoint is
+        // the whole screen's permission — the create/edit/audience actions
+        // inside it carry their own `Can` guards.
+        path: paths.marketing.campaigns,
+        element: guard(PERM.marketingSearchCampaigns, <CampaignsPage />),
+      },
+      {
+        path: paths.marketing.manualTransfers,
+        element: guard(PERM.marketingSearchManualTransfers, <ManualTransfersPage />),
       },
 
       // CONTENT domain

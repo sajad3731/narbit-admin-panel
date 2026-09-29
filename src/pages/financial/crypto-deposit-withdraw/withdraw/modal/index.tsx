@@ -81,18 +81,21 @@ export const WithdrawModals: FC<WithdrawModalsProps> = ({
     onClose();
   };
 
-  const { mutateAsync: approveWithdrawal, isPending } = useApproveCryptoWithdrawal(() => {
+  // `mutate`, not an un-awaited `mutateAsync`: the axios interceptor already
+  // toasts a failure, which would otherwise also surface as an unhandled rejection.
+  const { mutate: approveWithdrawal, isPending } = useApproveCryptoWithdrawal(() => {
     closeAll();
     toast.success(m('financial-management.crypto-withdrawal.successful-approve'));
   });
 
-  const { mutateAsync: completeManually, isPending: isCompleting } =
-    useCompleteCryptoWithdrawalManually(() => {
+  const { mutate: completeManually, isPending: isCompleting } = useCompleteCryptoWithdrawalManually(
+    () => {
       closeAll();
       toast.success(m('financial-management.crypto-withdrawal.successful-manual-complete'));
-    });
+    }
+  );
 
-  const { mutateAsync: revertToPending, isPending: isReverting } =
+  const { mutate: revertToPending, isPending: isReverting } =
     useRevertCryptoWithdrawalToPendingApproval(() => {
       closeAll();
       toast.success(m('financial-management.crypto-withdrawal.successful-revert'));

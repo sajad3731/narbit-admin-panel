@@ -1,57 +1,37 @@
-import type {
-  InventoryDigestOutputDTOV1,
-  InventoryDigestRowOutputDTOV1,
-  OtcGetInventoryDigestParams,
-} from '@/api/generated/api';
+import type { CurrencyType, InventoryDigestOutputDTOV1 } from '@/api/generated/api';
+import type { AmountPrecisionMeta } from '@/utils/number';
 
-import { rialToToman } from '@/utils/number';
+import { addDecimalStrings, formatAmountByCurrency } from '@/utils/number';
 
-export interface MappedInventoryDigestInput {
-  from: string;
-  to: string;
-}
+/** The currencies config's metas by code — digest rows embed none of their own. */
+type MetaByCode = Partial<Record<string, AmountPrecisionMeta>>;
 
-export const mapInventoryDigestInput = (
-  input: MappedInventoryDigestInput
-): OtcGetInventoryDigestParams => ({
-  period_from: input.from,
-  period_to: input.to,
-});
+export type MappedInventoryDigest = ReturnType<typeof mapInventoryDigest>;
 
-export interface MappedInventoryDigestRow {
-  providerName: string;
-  currencyType: string;
-  movementCount: number;
-  netSignedAmount: string;
-  tradeFillCount: number;
-  rebalanceTopupCount: number;
-  rebalanceWithdrawalCount: number;
-  correctionCount: number;
-}
+export const mapInventoryDigest = (data: InventoryDigestOutputDTOV1, metaByCode?: MetaByCode) => {
+  // Rial → toman for IRR, the currency's precision otherwise.
+  const amount = (value: string, currency: CurrencyType) =>
+    formatAmountByCurrency(value, currency, metaByCode?.[currency]);
 
-export const mapInventoryDigestRow = (
-  row: InventoryDigestRowOutputDTOV1
-): MappedInventoryDigestRow => ({
-  providerName: row.provider_name,
-  currencyType: row.currency_type,
-  movementCount: row.movement_count,
-  // net_signed_amount is rial for IRR inventories; convert to toman at the boundary.
-  netSignedAmount:
-    row.currency_type === 'IRR' ? rialToToman(row.net_signed_amount) : row.net_signed_amount,
-  tradeFillCount: row.trade_fill_count,
-  rebalanceTopupCount: row.rebalance_topup_count,
-  rebalanceWithdrawalCount: row.rebalance_withdrawal_count,
-  correctionCount: row.correction_count,
-});
+  const currencies = [...new Set(data.rows.map((row) => row.currency_type))];
+  const rawTotal = (currency: CurrencyType) =>
+    data.rows
+      .filter((row) => row.currency_type === currency)
+      .reduce<string>(
+        (total, row) => addDecimalStrings(total, row.net_signed_amount) ?? total,
+        '0'
+      );
 
-export interface MappedInventoryDigest {
-  periodFrom: string;
-  periodTo: string;
-  rows: MappedInventoryDigestRow[];
-}
-
-export const mapInventoryDigest = (data: InventoryDigestOutputDTOV1): MappedInventoryDigest => ({
-  periodFrom: data.period_from,
-  periodTo: data.period_to,
-  rows: data.rows.map(mapInventoryDigestRow),
-});
+  return {
+    ...data,
+    rows: data.rows.map((row) => ({
+      ...row,
+      net_signed_amount: amount(row.net_signed_amount, row.currency_type),
+    })),
+    // Derived, no api counterpart: every provider's net of a currency, added up
+    // on the raw amounts and then cut to its unit.
+    totalByCurrency: Object.fromEntries(
+      currencies.map((currency) => [currency, amount(rawTotal(currency), currency)])
+    ) as Partial<Record<CurrencyType, string>>,
+  };
+};

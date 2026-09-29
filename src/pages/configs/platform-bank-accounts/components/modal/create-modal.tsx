@@ -1,24 +1,23 @@
 import type { MappedCreatePlatformBankAccountsInput } from '@/domains/configs/platform-bank-accounts/mappers/create-platform-bank-accounts.mapper';
-import type { DialogProps } from '@mui/material';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BadgeCheck, X } from 'lucide-react';
+import { BadgeCheck } from 'lucide-react';
 import { useEffect, type FC } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import {
   Alert,
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
-  IconButton,
   MenuItem,
   Stack,
   Typography,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import type {
   FiatProviderType,
@@ -141,7 +140,7 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
 
   // =============== RENDERS =============== //
   return (
-    <Dialog fullWidth maxWidth="sm" {...dialogProps}>
+    <Dialog fullWidth maxWidth="sm" {...dialogProps} onClose={closeFormHandler}>
       <DialogTitle
         sx={{
           display: 'flex',
@@ -151,9 +150,6 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
         }}
       >
         {t(id ? 'edit-bank-account' : 'new-bank-account')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ position: 'relative' }}>

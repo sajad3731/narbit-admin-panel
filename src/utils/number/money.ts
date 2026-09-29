@@ -1,10 +1,14 @@
 import type { MoneyLike } from './types';
 
-import type { CurrencyMeta, CurrencyType } from '@/api/generated/api';
+import { CurrencyType, type CurrencyMeta } from '@/api/generated/api';
 import { CONFIG } from '@/global-config';
-import type { NormalizeInput } from './format';
+import { getRememberedCurrencyPrecision } from './currency-precision';
 import { normalizeAndTrimDecimal } from './format';
 import { toTruncatedIntStringOrNull } from './raw-decimal';
+
+// The one money module for the panel: rial ⇄ toman conversion and the
+// currency-aware formatting every mapper goes through. Everything here is
+// string-based on purpose — amounts carry up to 18 decimals and `Number` drifts.
 
 // Rial <-> Toman conversion. String-based and integer-only to avoid float drift,
 // preserving the exact input type via `Preserve<T>`.
@@ -55,8 +59,9 @@ export function rialToToman<T extends MoneyLike>(value: T): Preserve<T> {
   const sign = intStr.startsWith('-') ? '-' : '';
   const abs = sign ? intStr.slice(1) : intStr;
 
-  const tomanAbs = abs.length <= 1 ? '0' : abs.slice(0, -1);
-  const tomanStr = sign + (tomanAbs.replace(/^0+(?=\d)/, '') || '0');
+  const tomanAbs = abs.length <= 1 ? '0' : abs.slice(0, -1).replace(/^0+(?=\d)/, '') || '0';
+  // Under 10 rial is zero toman, and zero carries no sign ("-0").
+  const tomanStr = tomanAbs === '0' ? '0' : sign + tomanAbs;
 
   return castIntStringToSameType(tomanStr, v as any) as Preserve<T>;
 }
@@ -81,15 +86,32 @@ export function tomanToRial<T extends MoneyLike>(value: T): Preserve<T> {
   const sign = intStr.startsWith('-') ? '-' : '';
   const abs = sign ? intStr.slice(1) : intStr;
 
-  const rialStr = sign + (abs + '0'); // ×10
+  // ×10 — zero stays "0" rather than "00".
+  const rialStr = abs === '0' ? '0' : `${sign}${abs}0`;
   return castIntStringToSameType(rialStr, v as any) as Preserve<T>;
 }
 
 /**
+ * Whether an amount is in IRR: the code itself, `ریال` for responses that label
+ * the currency in Persian, or no currency at all — IRR is the platform default,
+ * so an amount that names no currency anywhere is taken to be rial.
+ */
+export const isIrrCurrency = (currency?: string | null): boolean =>
+  !currency || currency === 'IRR' || currency === 'ریال';
+
+/**
+ * IRR amounts are converted to toman on the way in and typed as toman on the way
+ * out, so the unit rendered beside them has to read toman rather than echo the
+ * API's currency code — otherwise the figure is off by 10x as the admin reads it.
+ */
+export const isTomanDisplayCurrency = isIrrCurrency;
+
+/**
  * تومان -> ریال بر اساس نوع ارز (سمت ارسال به سرور)
- * Outgoing counterpart of `formatByCurrenciesObject`: IRR values are entered as
+ * Outgoing counterpart of `formatAmountByCurrency`: IRR values are entered as
  * toman in the UI and must be sent to the backend as rial; values in any other
- * currency are already in their own unit and pass through unchanged.
+ * currency are already in their own unit and pass through unchanged. A value
+ * with no currency is IRR (see `isIrrCurrency`).
  * Note: unit prices are always rial regardless of currency — use `tomanToRial`
  * directly for those.
  */
@@ -97,59 +119,73 @@ export function toRialByCurrency<T extends MoneyLike>(
   value: T,
   currency?: string | null
 ): Preserve<T> {
-  return currency === 'IRR' ? tomanToRial(value) : (value as unknown as Preserve<T>);
+  return isIrrCurrency(currency) ? tomanToRial(value) : (value as unknown as Preserve<T>);
 }
 
-type CurrencyMetaMap = Record<CurrencyType, { precision?: string | null }>;
+// ----------------------------------------------------------------------
 
-export const formatByCurrenciesObject = (
-  value?: string | null,
-  currency?: CurrencyType | null,
-  metaByCode?: CurrencyMetaMap
-) => {
-  if (!value) return value;
+/**
+ * The only part of a currency's meta `formatAmountByCurrency` reads. Typed
+ * structurally so the row's embedded `CurrencyMeta` and an entry of the
+ * currencies config both fit without a cast.
+ */
+export type AmountPrecisionMeta = Pick<CurrencyMeta, 'precision'>;
 
-  if (currency === 'IRR') {
-    return rialToToman(value);
-  } else if (currency === 'USDT') {
-    return normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision });
-  }
+// The USD stablecoins, which all share one precision. Listed through the generated
+// enum so a code the API renames or drops fails the build here instead of quietly
+// falling out of the set. Only read when a value arrives with no meta at all — see
+// `formatAmountByCurrency`.
+const STABLECOIN_CURRENCIES: ReadonlySet<string> = new Set<CurrencyType>([
+  CurrencyType.USDT,
+  CurrencyType.USDC,
+  CurrencyType.DAI,
+  CurrencyType.USDE,
+]);
 
-  const precision = currency ? metaByCode?.[currency]?.precision : undefined;
-
-  return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
-};
-
-export function formatByCurrenciesMeta<T extends NormalizeInput>(
-  value: T,
-  metaData?: CurrencyMeta | null
-) {
-  if (!value) return value;
-
-  if (metaData?.code === 'IRR') {
-    return rialToToman(value);
-  }
-
-  const precision = metaData?.precision ?? null;
-
+/**
+ * Make a raw backend amount display-ready: all unit/precision changes happen
+ * here, the UI only adds separators/labels.
+ *
+ * - IRR is converted rial → toman in whole units (rial and toman carry no
+ *   decimals), decided by the currency code — a missing code means IRR, the
+ *   platform default. That is a unit conversion, not a precision cut.
+ * - Every other currency keeps its decimals, cut to the precision on `meta`.
+ *   Pass the row's own embedded meta first and the currencies config as the
+ *   fallback (`row.currency_meta ?? metaByCode?.[row.currency]`) — the cut
+ *   happens on the string form, never through `Number`.
+ * - With no meta passed, the precision the currencies config returned for that
+ *   code is used instead, so a figure formatted away from its config is still cut
+ *   correctly. Before that config has loaded anywhere the USD stablecoins fall
+ *   back to `CONFIG.stablecoinPrecision`, and anything else only has its padding
+ *   zeros trimmed.
+ *
+ * Null/undefined pass through so the UI can render its empty state.
+ */
+export function formatAmountByCurrency(
+  value: string,
+  currency: string | null | undefined,
+  meta?: AmountPrecisionMeta | null
+): string;
+export function formatAmountByCurrency(
+  value: string | null,
+  currency: string | null | undefined,
+  meta?: AmountPrecisionMeta | null
+): string | null;
+export function formatAmountByCurrency(
+  value: string | null | undefined,
+  currency: string | null | undefined,
+  meta?: AmountPrecisionMeta | null
+): string | null | undefined;
+export function formatAmountByCurrency(
+  value: string | null | undefined,
+  currency: string | null | undefined,
+  meta?: AmountPrecisionMeta | null
+): string | null | undefined {
+  if (value == null) return value;
+  if (isIrrCurrency(currency)) return rialToToman(value);
+  const precision =
+    meta?.precision ??
+    getRememberedCurrencyPrecision(currency) ??
+    (STABLECOIN_CURRENCIES.has(currency ?? '') ? CONFIG.stablecoinPrecision : undefined);
   return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
 }
-
-export const formatWithPrecision = (
-  value?: string | null,
-  precision?: string | 'IRR' | 'USDT' | 'USDC'
-) => {
-  if (!value) return '0';
-
-  const precisionMapper: Record<string | 'IRR' | 'USDT' | 'USDC', any> = {
-    IRR: rialToToman(value),
-    USDT: normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision }),
-    USDC: normalizeAndTrimDecimal(value, { precision: CONFIG.usdtPrecision }),
-  };
-
-  if (precision && precisionMapper[precision]) {
-    return precisionMapper[precision];
-  }
-
-  return normalizeAndTrimDecimal(value, precision ? { precision } : undefined);
-};

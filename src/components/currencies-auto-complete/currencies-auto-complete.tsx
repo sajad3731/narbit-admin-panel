@@ -4,8 +4,8 @@ import type { CurrenciesAutoCompleteProps } from './types';
 import { useTranslate } from '@/locales';
 import { Avatar, Chip } from '@mui/material';
 
-import { Field } from '../hook-form';
 import { useCurrencies } from '@/domains/currencies/hooks/useCurrencies';
+import { Field } from '../hook-form';
 import { ShowWithLogo } from '../show-with-logo';
 
 export const CurrenciesAutoComplete: FC<CurrenciesAutoCompleteProps> = ({

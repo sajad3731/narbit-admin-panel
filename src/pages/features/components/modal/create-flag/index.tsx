@@ -2,16 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, type FC } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  MenuItem,
-  Stack,
-  type DialogProps,
-} from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, MenuItem, Stack } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 

@@ -30,11 +30,36 @@
 # =============================================================================
 
 stages:
+  - verify
   - build
   - deploy
 
 variables:
-  ARVAN_API_URL: https://example.com/caas/v2/zones/ir-thr-ba1/apis/apps/v1
+  ARVAN_API_URL: https://example.com/caas/v2/regions/ir-central1/apis/apps/v1
+
+# Type-checking runs here, NOT inside the Docker image build. `tsc` peaks at
+# ~2.4GB on this codebase, which does not fit the 2GB heap the build job runs
+# under; the bundler itself only needs ~800MB. Keeping them separate also means
+# a type error fails in 1 minute instead of after a full image build.
+typecheck:
+  stage: verify
+  image: docker.io/node:22-alpine
+  tags:
+    - buildlib
+  variables:
+    NODE_OPTIONS: --max-old-space-size=4096
+  cache:
+    key:
+      files:
+        - yarn.lock
+    paths:
+      - .yarn-cache/
+  script:
+    - yarn install --frozen-lockfile --network-timeout 600000 --cache-folder .yarn-cache
+    - yarn typecheck
+  only:
+    - /^.*-beta$/
+    - /^.*-prod$/
 
 .build_template: &build_template
   stage: build
@@ -45,7 +70,8 @@ variables:
   tags:
     - buildlib
   before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    # --password-stdin keeps the password off the command line (process list, logs).
+    - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - docker build
       --memory=3g --memory-swap=4g --cpuset-cpus=0-2
@@ -61,6 +87,8 @@ variables:
 build:beta:
   <<: *build_template
   environment: beta
+  needs:
+    - typecheck
   only:
     - /^.*-beta$/
 
@@ -73,6 +101,8 @@ build:prod:
     VITE_KEYCLOAK_REALM: narbit
     VITE_KEYCLOAK_CLIENT_ID: admin-panel
     VITE_REDIRECT_URI: https://example.com
+  needs:
+    - typecheck
   only:
     - /^.*-prod$/
 

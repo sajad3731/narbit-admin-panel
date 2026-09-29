@@ -67,11 +67,29 @@ export const getEmailFormSchema = (t: TranslateFn) =>
       status: z.boolean().default(false).optional(),
       isHtml: z.boolean().default(true),
       subject: z.string().optional(),
+      // The hero block of the email shell, under the API's own names. `subject`
+      // is the envelope subject line; `title` / `subtitle` are the heading pair
+      // rendered over the hero illustration and cannot come from the markdown
+      // body (docs/email-notification-templates.md §3.2).
+      title: z.string().optional(),
+      subtitle: z.string().optional(),
+      code: z.string().optional(),
+      hero_url: z.string().optional(),
     })
     .superRefine((values, ctx) => {
-      // The message is required only while this channel is enabled.
-      if (values.status && isEditorContentEmpty(values.message)) {
+      if (!values.status) return;
+
+      // Required only while this channel is enabled.
+      if (isEditorContentEmpty(values.message)) {
         ctx.addIssue({ code: 'custom', path: ['message'], message: t('field-required') });
+      }
+
+      // The shell renders `title` unconditionally and the spec gives it no
+      // fallback, so an empty one ships an email with a blank hero headline.
+      // `subtitle`, `code` and `hero_url` each have a documented fallback (§8a)
+      // and stay optional.
+      if (!values.title) {
+        ctx.addIssue({ code: 'custom', path: ['title'], message: t('field-required') });
       }
     });
 
@@ -83,6 +101,10 @@ export const emailDefaultValues: EmailFormValues = {
   status: false,
   isHtml: true,
   subject: '',
+  title: '',
+  subtitle: '',
+  code: '',
+  hero_url: '',
 };
 
 // -------------------- SMS -------------------- //

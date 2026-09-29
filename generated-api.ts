@@ -27,22 +27,31 @@ export type CurrencyType = typeof CurrencyType[keyof typeof CurrencyType];
 
 export const CurrencyType = {
   ADA: 'ADA',
+  AVAX: 'AVAX',
   BCH: 'BCH',
   BNB: 'BNB',
   BTC: 'BTC',
+  DAI: 'DAI',
   DOGE: 'DOGE',
   ETH: 'ETH',
   HYPE: 'HYPE',
   IRR: 'IRR',
+  LEO: 'LEO',
   LINK: 'LINK',
+  LTC: 'LTC',
+  NEAR: 'NEAR',
   PAXG: 'PAXG',
   SOL: 'SOL',
   SUI: 'SUI',
   TRX: 'TRX',
+  UNI: 'UNI',
   USDC: 'USDC',
+  USDE: 'USDE',
   USDT: 'USDT',
   XLM: 'XLM',
+  XMR: 'XMR',
   XRP: 'XRP',
+  ZEC: 'ZEC',
 } as const;
 
 /**
@@ -313,6 +322,24 @@ export interface AppPushConfigOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
+export interface UnresolvedAudienceAppendRowOutputDTOV1 {
+  row: number;
+  identifier?: string | null;
+  reason: string;
+}
+
+export interface AppendCampaignAudienceOutputDTOV1 {
+  added_count: number;
+  skipped_duplicate_count: number;
+  unresolved_rows?: UnresolvedAudienceAppendRowOutputDTOV1[];
+}
+
+export interface AppendGiftCodeCampaignAudienceOutputDTOV1 {
+  added_count: number;
+  skipped_duplicate_count: number;
+  unresolved_rows?: UnresolvedAudienceAppendRowOutputDTOV1[];
+}
+
 export interface ApproveDepositRestInputDTOV1 {
   admin_note?: string | null;
 }
@@ -541,6 +568,290 @@ export interface BodyContentUploadContentFile {
   alt_text?: string | null;
 }
 
+export interface BodyMarketingAppendCampaignAudience {
+  /** CSV with columns user_uuid and/or phone_number. */
+  audience_file: Blob;
+}
+
+export interface BodyMarketingAppendGiftCodeCampaignAudience {
+  /** CSV with columns user_uuid and/or phone_number. */
+  audience_file: Blob;
+}
+
+/**
+ * Campaign shell type (gift code vs referral).
+ */
+export type CampaignType = typeof CampaignType[keyof typeof CampaignType];
+
+
+export const CampaignType = {
+  GIFT_CODE: 'GIFT_CODE',
+  REFERRAL: 'REFERRAL',
+} as const;
+
+/**
+ * Campaign active/inactive status.
+ */
+export type CampaignStatusType = typeof CampaignStatusType[keyof typeof CampaignStatusType];
+
+
+export const CampaignStatusType = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const;
+
+/**
+ * Who is eligible to participate in a campaign.
+ */
+export type CampaignAudienceType = typeof CampaignAudienceType[keyof typeof CampaignAudienceType];
+
+
+export const CampaignAudienceType = {
+  ALL: 'ALL',
+  SPECIFIC: 'SPECIFIC',
+  UTM: 'UTM',
+  ALL_OLD: 'ALL_OLD',
+  ALL_NEW: 'ALL_NEW',
+} as const;
+
+/**
+ * Qualifying action required before reward (null on campaign = no action).
+ */
+export type CampaignActionType = typeof CampaignActionType[keyof typeof CampaignActionType];
+
+
+export const CampaignActionType = {
+  KYC_ONE_VERIFIED: 'KYC_ONE_VERIFIED',
+  FIRST_TRADE: 'FIRST_TRADE',
+} as const;
+
+/**
+ * All notification events the platform produces.
+ *
+ * Producers call ``NotificationLogic.create_notification`` with one of these
+ * values. The active ``NotificationConfig`` row for the type decides which
+ * channels actually dispatch and what text each channel sends -- both
+ * admin-controlled at runtime.
+ */
+export type NotificationType = typeof NotificationType[keyof typeof NotificationType];
+
+
+export const NotificationType = {
+  REGISTER: 'REGISTER',
+  ALREADY_REGISTERED_REDIRECT_TO_LOGIN: 'ALREADY_REGISTERED_REDIRECT_TO_LOGIN',
+  USER_NOT_REGISTERED: 'USER_NOT_REGISTERED',
+  LOGIN_SUCCESS: 'LOGIN_SUCCESS',
+  LOGIN_FROM_NEW_DEVICE: 'LOGIN_FROM_NEW_DEVICE',
+  LOGIN_2FA_REQUIRED: 'LOGIN_2FA_REQUIRED',
+  FORGET_PASSWORD: 'FORGET_PASSWORD',
+  VERIFY_FORGOT_PASSWORD: 'VERIFY_FORGOT_PASSWORD',
+  CHANGE_PASSWORD_REQUESTED: 'CHANGE_PASSWORD_REQUESTED',
+  CONFIRM_CHANGE_PASSWORD: 'CONFIRM_CHANGE_PASSWORD',
+  CURRENT_PHONE_NUMBER_VERIFY_REQUEST: 'CURRENT_PHONE_NUMBER_VERIFY_REQUEST',
+  TWO_FA_ENABLED: 'TWO_FA_ENABLED',
+  TWO_FA_DISABLED: 'TWO_FA_DISABLED',
+  SESSION_INVALIDATED: 'SESSION_INVALIDATED',
+  ANTI_FRAUD_FREEZE: 'ANTI_FRAUD_FREEZE',
+  ANTI_FRAUD_UNFREEZE: 'ANTI_FRAUD_UNFREEZE',
+  RESTRICTION_APPLIED: 'RESTRICTION_APPLIED',
+  RESTRICTION_LIFTED: 'RESTRICTION_LIFTED',
+  KYC_LEVEL1_APPROVED: 'KYC_LEVEL1_APPROVED',
+  KYC_LEVEL1_REJECTED: 'KYC_LEVEL1_REJECTED',
+  KYC_LEVEL2_APPROVED: 'KYC_LEVEL2_APPROVED',
+  KYC_LEVEL2_REJECTED: 'KYC_LEVEL2_REJECTED',
+  CHANGE_PHONE_REQUESTED: 'CHANGE_PHONE_REQUESTED',
+  CHANGE_PHONE_VERIFIED: 'CHANGE_PHONE_VERIFIED',
+  CHANGE_EMAIL_REQUESTED: 'CHANGE_EMAIL_REQUESTED',
+  CHANGE_EMAIL_VERIFIED: 'CHANGE_EMAIL_VERIFIED',
+  BANK_CARD_ADDED: 'BANK_CARD_ADDED',
+  BANK_CARD_REJECTED: 'BANK_CARD_REJECTED',
+  BANK_ACCOUNT_ADDED: 'BANK_ACCOUNT_ADDED',
+  BANK_ACCOUNT_REJECTED: 'BANK_ACCOUNT_REJECTED',
+  DEVICE_ADDED: 'DEVICE_ADDED',
+  OTC_TRADE_CREATED: 'OTC_TRADE_CREATED',
+  OTC_TRADE_COMPLETED: 'OTC_TRADE_COMPLETED',
+  OTC_TRADE_AWAITING_FULFILLMENT: 'OTC_TRADE_AWAITING_FULFILLMENT',
+  OTC_TRADE_INCOMPLETE: 'OTC_TRADE_INCOMPLETE',
+  FIAT_DEPOSIT_SUBMITTED: 'FIAT_DEPOSIT_SUBMITTED',
+  FIAT_DEPOSIT_CONFIRMED: 'FIAT_DEPOSIT_CONFIRMED',
+  FIAT_DEPOSIT_REJECTED: 'FIAT_DEPOSIT_REJECTED',
+  FIAT_DEPOSIT_FAILED: 'FIAT_DEPOSIT_FAILED',
+  FIAT_WITHDRAW_REQUESTED: 'FIAT_WITHDRAW_REQUESTED',
+  FIAT_WITHDRAW_PENDING_APPROVAL: 'FIAT_WITHDRAW_PENDING_APPROVAL',
+  FIAT_WITHDRAW_APPROVED: 'FIAT_WITHDRAW_APPROVED',
+  FIAT_WITHDRAW_SENT: 'FIAT_WITHDRAW_SENT',
+  FIAT_WITHDRAW_SUCCESSFUL: 'FIAT_WITHDRAW_SUCCESSFUL',
+  FIAT_WITHDRAW_REVERSED: 'FIAT_WITHDRAW_REVERSED',
+  FIAT_WITHDRAW_FAILED: 'FIAT_WITHDRAW_FAILED',
+  FIAT_WITHDRAW_REJECTED: 'FIAT_WITHDRAW_REJECTED',
+  FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST: 'FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST',
+  CRYPTO_WITHDRAW_VERIFY_REQUEST: 'CRYPTO_WITHDRAW_VERIFY_REQUEST',
+  CRYPTO_DEPOSIT_CONFIRMED: 'CRYPTO_DEPOSIT_CONFIRMED',
+  CRYPTO_DEPOSIT_CREDITED: 'CRYPTO_DEPOSIT_CREDITED',
+  CRYPTO_WITHDRAW_APPROVED: 'CRYPTO_WITHDRAW_APPROVED',
+  CRYPTO_WITHDRAW_REJECTED: 'CRYPTO_WITHDRAW_REJECTED',
+  CRYPTO_WITHDRAW_BROADCASTED: 'CRYPTO_WITHDRAW_BROADCASTED',
+  CRYPTO_WITHDRAW_CONFIRMED: 'CRYPTO_WITHDRAW_CONFIRMED',
+  CRYPTO_WITHDRAW_FAILED: 'CRYPTO_WITHDRAW_FAILED',
+  CRYPTO_WITHDRAW_REVERSED: 'CRYPTO_WITHDRAW_REVERSED',
+  CAMPAIGN_REWARD_RECEIVED: 'CAMPAIGN_REWARD_RECEIVED',
+  OTC_INVENTORY_WARN_THRESHOLD: 'OTC_INVENTORY_WARN_THRESHOLD',
+  OTC_INVENTORY_ALERT_THRESHOLD: 'OTC_INVENTORY_ALERT_THRESHOLD',
+  OTC_INVENTORY_NEGATIVE: 'OTC_INVENTORY_NEGATIVE',
+  OTC_TRADE_REQUIRES_FULFILLMENT: 'OTC_TRADE_REQUIRES_FULFILLMENT',
+  OTC_TRADE_AWAITING_FULFILLMENT_OPEN_EXPOSURE: 'OTC_TRADE_AWAITING_FULFILLMENT_OPEN_EXPOSURE',
+  OTC_REFUND_OPEN_PROVIDER_EXPOSURE: 'OTC_REFUND_OPEN_PROVIDER_EXPOSURE',
+  OTC_PROVIDER_BALANCE_SYNC_FAILED: 'OTC_PROVIDER_BALANCE_SYNC_FAILED',
+  OTC_PRICE_DEVIATION_EXCEEDED: 'OTC_PRICE_DEVIATION_EXCEEDED',
+  OTC_SETTLEMENT_NEGATIVE_MARGIN: 'OTC_SETTLEMENT_NEGATIVE_MARGIN',
+  OTC_MARKET_AUTO_DISABLED: 'OTC_MARKET_AUTO_DISABLED',
+  OTC_ORDER_ATTEMPTS_EXHAUSTED: 'OTC_ORDER_ATTEMPTS_EXHAUSTED',
+  OTC_ORDER_BELOW_MINIMUM: 'OTC_ORDER_BELOW_MINIMUM',
+  OTC_NO_PROVIDER_AVAILABLE: 'OTC_NO_PROVIDER_AVAILABLE',
+  OTC_TRIANGLE_LEG_ORPHANED: 'OTC_TRIANGLE_LEG_ORPHANED',
+  ORACLE_USDT_PRICE_STALE: 'ORACLE_USDT_PRICE_STALE',
+  ORACLE_MEDIAN_DIVERGENCE: 'ORACLE_MEDIAN_DIVERGENCE',
+  KUCOIN_API_UNAVAILABLE: 'KUCOIN_API_UNAVAILABLE',
+  PRICE_FEED_ALL_PROVIDERS_DOWN: 'PRICE_FEED_ALL_PROVIDERS_DOWN',
+  FIAT_WITHDRAW_AWAITING_APPROVAL: 'FIAT_WITHDRAW_AWAITING_APPROVAL',
+  FIAT_MANUAL_DEPOSIT_AWAITING_APPROVAL: 'FIAT_MANUAL_DEPOSIT_AWAITING_APPROVAL',
+  FIAT_JIBIT_TOKEN_REFRESH_FAILED: 'FIAT_JIBIT_TOKEN_REFRESH_FAILED',
+  FIAT_JIBIT_JOB_FAILED: 'FIAT_JIBIT_JOB_FAILED',
+  FIAT_PROVIDER_BALANCE_LOW: 'FIAT_PROVIDER_BALANCE_LOW',
+  FIAT_PROVIDER_UNAVAILABLE: 'FIAT_PROVIDER_UNAVAILABLE',
+  FIAT_WITHDRAW_STUCK: 'FIAT_WITHDRAW_STUCK',
+  FIAT_DEPOSIT_UNMATCHED: 'FIAT_DEPOSIT_UNMATCHED',
+  FIAT_REFUND_UNSUPPORTED: 'FIAT_REFUND_UNSUPPORTED',
+  FIAT_SETTLEMENT_MISMATCH: 'FIAT_SETTLEMENT_MISMATCH',
+  CRYPTO_WITHDRAW_SETTLEMENT_FAILED: 'CRYPTO_WITHDRAW_SETTLEMENT_FAILED',
+  CRYPTO_DEPOSIT_VERIFICATION_FAILED: 'CRYPTO_DEPOSIT_VERIFICATION_FAILED',
+  CRYPTO_DEPOSIT_REORG_DETECTED: 'CRYPTO_DEPOSIT_REORG_DETECTED',
+  CRYPTO_HOT_BALANCE_CEILING_EXCEEDED: 'CRYPTO_HOT_BALANCE_CEILING_EXCEEDED',
+  CRYPTO_HOT_BALANCE_INSUFFICIENT: 'CRYPTO_HOT_BALANCE_INSUFFICIENT',
+  CRYPTO_WITHDRAW_MANUAL_UNVERIFIED: 'CRYPTO_WITHDRAW_MANUAL_UNVERIFIED',
+  CRYPTO_WITHDRAW_AWAITING_APPROVAL: 'CRYPTO_WITHDRAW_AWAITING_APPROVAL',
+  CRYPTO_AGGREGATION_FAILED: 'CRYPTO_AGGREGATION_FAILED',
+  CRYPTO_OUTPUT_TRANSACTION_TIMEOUT: 'CRYPTO_OUTPUT_TRANSACTION_TIMEOUT',
+  CRYPTO_GAS_PRICE_CAP_EXCEEDED: 'CRYPTO_GAS_PRICE_CAP_EXCEEDED',
+  CRYPTO_TRON_RESIGN_PERFORMED: 'CRYPTO_TRON_RESIGN_PERFORMED',
+  CRYPTO_DEPOSIT_EXCEEDED_24H_KYC_CAP: 'CRYPTO_DEPOSIT_EXCEEDED_24H_KYC_CAP',
+  CRYPTO_CHAIN_RPC_UNAVAILABLE: 'CRYPTO_CHAIN_RPC_UNAVAILABLE',
+  CRYPTO_DEPOSIT_STUCK_PENDING: 'CRYPTO_DEPOSIT_STUCK_PENDING',
+  CRYPTO_RESERVES_MISMATCH: 'CRYPTO_RESERVES_MISMATCH',
+  KYC_SUBMISSION_QUEUED: 'KYC_SUBMISSION_QUEUED',
+  KYC_ASSESSMENT_RETRY_ENQUEUED: 'KYC_ASSESSMENT_RETRY_ENQUEUED',
+  KYC_PROVIDER_UNAVAILABLE: 'KYC_PROVIDER_UNAVAILABLE',
+  AUTH_BRUTE_FORCE_DETECTED: 'AUTH_BRUTE_FORCE_DETECTED',
+  USER_MASS_WITHDRAW_PATTERN: 'USER_MASS_WITHDRAW_PATTERN',
+  LEDGER_SETTLEMENT_MISMATCH: 'LEDGER_SETTLEMENT_MISMATCH',
+  LEDGER_DAILY_SNAPSHOT_FAILED: 'LEDGER_DAILY_SNAPSHOT_FAILED',
+  LEDGER_NEGATIVE_BALANCE: 'LEDGER_NEGATIVE_BALANCE',
+  LEDGER_DOUBLE_ENTRY_IMBALANCE: 'LEDGER_DOUBLE_ENTRY_IMBALANCE',
+  SCHEDULER_JOB_FAILED: 'SCHEDULER_JOB_FAILED',
+  DB_CONNECTION_POOL_EXHAUSTED: 'DB_CONNECTION_POOL_EXHAUSTED',
+  VAULT_UNREACHABLE: 'VAULT_UNREACHABLE',
+  SIGNER_UNREACHABLE: 'SIGNER_UNREACHABLE',
+  TREASURY_RECONCILIATION_DRIFT: 'TREASURY_RECONCILIATION_DRIFT',
+  TREASURY_DESK_COVERAGE_SHORTFALL: 'TREASURY_DESK_COVERAGE_SHORTFALL',
+  GIFT_CODE: 'GIFT_CODE',
+  MANUAL_TRANSFER: 'MANUAL_TRANSFER',
+} as const;
+
+export interface BodyMarketingCreateCampaign {
+  /**
+     * Campaign name.
+     * @minLength 1
+     * @maxLength 256
+     */
+  name: string;
+  /**
+     * Campaign description.
+     * @minLength 1
+     */
+  description: string;
+  /** REFERRAL or GIFT_CODE. */
+  campaign_type: CampaignType;
+  /**
+     * 0 = pay per referral, N = threshold.
+     * @minimum 0
+     */
+  target_number: number;
+  /** Campaign start datetime. */
+  started_at: string;
+  /** Campaign end datetime. */
+  ended_at: string;
+  /** Reward currency. */
+  currency_type: CurrencyType;
+  /** Per-referrer reward cap. */
+  max_reward_amount: number | string;
+  /** Campaign budget cap. */
+  usage_limit_amount: number | string;
+  /** ACTIVE or INACTIVE. */
+  status_type: CampaignStatusType;
+  /** Who gets rewards. */
+  audience_type: CampaignAudienceType;
+  /** Required for REFERRAL. */
+  referrer_reward?: number | string | null;
+  /** Required for REFERRAL. */
+  referee_reward?: number | string | null;
+  /** Required for REFERRAL: qualifying action. */
+  condition_action_type?: CampaignActionType | null;
+  notification_type?: NotificationType | null;
+  /** Required when audience_type=UTM. */
+  utm_campaign?: string | null;
+  sponsor_user_uuid?: string | null;
+  /** CSV with user_uuid and/or phone_number. Required when audience_type=SPECIFIC. */
+  audience_file?: Blob | null;
+}
+
+/**
+ * STATIC gift-code variant (null for UNIQUE).
+ */
+export type GiftCodeVariantType = typeof GiftCodeVariantType[keyof typeof GiftCodeVariantType];
+
+
+export const GiftCodeVariantType = {
+  NORMAL: 'NORMAL',
+  SOCIAL: 'SOCIAL',
+} as const;
+
+export interface BodyMarketingCreateStaticGiftCodeCampaign {
+  /**
+     * Campaign display name shown to admins.
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /** Optional free-text campaign description shown to admins. */
+  description?: string | null;
+  /** Static gift code string. */
+  code: string;
+  /** NORMAL or SOCIAL. */
+  variant_type: GiftCodeVariantType;
+  currency_type: CurrencyType;
+  reward_amount: number | string;
+  usage_limit_amount: number | string;
+  started_at: string;
+  ended_at: string;
+  status_type: CampaignStatusType;
+  audience_type: CampaignAudienceType;
+  /** Required for SOCIAL; must be omitted/null for NORMAL. */
+  equivalent_code?: string | null;
+  /** KYC_ONE_VERIFIED, or null only when variant_type=SOCIAL. */
+  condition_action_type?: CampaignActionType | null;
+  notification_type?: NotificationType | null;
+  /** Required when audience_type=UTM. */
+  utm_campaign?: string | null;
+  sponsor_user_uuid?: string | null;
+  /** CSV with columns user_uuid and/or phone_number. Required when audience_type=SPECIFIC. */
+  audience_file?: Blob | null;
+}
+
+export interface BodyMarketingPreviewManualTransferRecipients {
+  /** CSV with columns user_uuid and/or phone_number. */
+  recipients_file: Blob;
+}
+
 /**
  * Feature display state — describes how the feature is rendered to the user.
  */
@@ -590,6 +901,7 @@ export const KYCLevelType = {
   ONE: 'ONE',
   TWO: 'TWO',
   LEGAL: 'LEGAL',
+  VIP: 'VIP',
 } as const;
 
 export interface BodyUserUpdateUserKycLevel {
@@ -620,6 +932,72 @@ export interface BodyUserUploadLegalDocument {
   file: Blob;
 }
 
+export interface CampaignListItemOutputDTOV1 {
+  campaign_uuid: string;
+  name: string;
+  campaign_type: CampaignType;
+  currency_type: CurrencyType;
+  started_at: string;
+  ended_at: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  usage_limit_amount: string;
+  audience_type: CampaignAudienceType;
+  condition_action_type?: CampaignActionType | null;
+  status_type: CampaignStatusType;
+  created_at: string;
+  readonly currency_type_meta: CurrencyMeta;
+}
+
+/**
+ * Payout row status. Written COMPLETED with the ledger transfer; REVERSED for clawback.
+ */
+export type CampaignPayoutStatusType = typeof CampaignPayoutStatusType[keyof typeof CampaignPayoutStatusType];
+
+
+export const CampaignPayoutStatusType = {
+  COMPLETED: 'COMPLETED',
+  REVERSED: 'REVERSED',
+} as const;
+
+export interface CampaignPayoutOutputDTOV1 {
+  campaign_payout_uuid: string;
+  beneficiary_user_uuid: string;
+  phone_number?: string | null;
+  first_name?: string | null;
+  last_name?: string | null;
+  gift_code_uuid?: string | null;
+  gift_code?: string | null;
+  equivalent_code?: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  value_in_irr: string;
+  status_type: CampaignPayoutStatusType;
+  created_at: string;
+  readonly user_uuid: string;
+  readonly currency_type_meta: CurrencyMeta;
+}
+
+export type CampaignPayoutSortFieldType = typeof CampaignPayoutSortFieldType[keyof typeof CampaignPayoutSortFieldType];
+
+
+export const CampaignPayoutSortFieldType = {
+  created_at: 'created_at',
+  amount: 'amount',
+  value_in_irr: 'value_in_irr',
+} as const;
+
+export type CampaignSortFieldType = typeof CampaignSortFieldType[keyof typeof CampaignSortFieldType];
+
+
+export const CampaignSortFieldType = {
+  created_at: 'created_at',
+  started_at: 'started_at',
+  ended_at: 'ended_at',
+  name: 'name',
+} as const;
+
 /**
  * High-level grouping users / admins use to filter their notification feed.
  */
@@ -633,6 +1011,7 @@ export const CategoryType = {
   TRANSACTION: 'TRANSACTION',
   NEWS: 'NEWS',
   OPS: 'OPS',
+  MARKETING: 'MARKETING',
 } as const;
 
 /**
@@ -781,6 +1160,18 @@ export interface CreateBankAccountRestInputDTOV1 {
   sheba_number?: string | null;
 }
 
+export interface UnresolvedAudienceRowOutputDTOV1 {
+  row_number: number;
+  user_uuid?: string | null;
+  phone_number?: string | null;
+  reason: string;
+}
+
+export interface CreateCampaignOutputDTOV1 {
+  campaign_uuid: string;
+  unresolved_audience_rows?: UnresolvedAudienceRowOutputDTOV1[];
+}
+
 export interface CreateCoinArticleRestInputDTOV1 {
   title: string;
   body_html: string;
@@ -832,6 +1223,10 @@ export interface CreateEmailConfigRestInputDTOV1 {
   subject?: string | null;
   message: string;
   is_html?: boolean;
+  title?: string | null;
+  subtitle?: string | null;
+  code?: string | null;
+  hero_url?: string | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
@@ -923,6 +1318,7 @@ export interface CreateManualTradeRestInputDTOV1 {
   quote_currency_type: CurrencyType;
   unit_price: number | string;
   value_in_irr?: number | string | null;
+  occurred_at: string;
 }
 
 /**
@@ -988,130 +1384,17 @@ export interface CreateNetworkCurrencyConfigRestInputDTOV1 {
   withdraw_fee?: number | string;
   required_confirmations: number;
   status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  withdraw_status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  deposit_status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   aggregation_enabled?: boolean;
   minimum_aggregation_amount?: number | string;
   gas_topup_amount?: number | string;
   native_reserve_amount?: number | string;
+  hot_balance_ceiling?: number | string;
+  admin_approval_threshold_amount?: number | string;
   explorer_transaction_url_template?: string | null;
   explorer_address_url_template?: string | null;
 }
-
-/**
- * All notification events the platform produces.
- *
- * Producers call ``NotificationLogic.create_notification`` with one of these
- * values. The active ``NotificationConfig`` row for the type decides which
- * channels actually dispatch and what text each channel sends -- both
- * admin-controlled at runtime.
- */
-export type NotificationType = typeof NotificationType[keyof typeof NotificationType];
-
-
-export const NotificationType = {
-  REGISTER: 'REGISTER',
-  ALREADY_REGISTERED_REDIRECT_TO_LOGIN: 'ALREADY_REGISTERED_REDIRECT_TO_LOGIN',
-  USER_NOT_REGISTERED: 'USER_NOT_REGISTERED',
-  LOGIN_SUCCESS: 'LOGIN_SUCCESS',
-  LOGIN_FROM_NEW_DEVICE: 'LOGIN_FROM_NEW_DEVICE',
-  LOGIN_2FA_REQUIRED: 'LOGIN_2FA_REQUIRED',
-  FORGET_PASSWORD: 'FORGET_PASSWORD',
-  VERIFY_FORGOT_PASSWORD: 'VERIFY_FORGOT_PASSWORD',
-  CHANGE_PASSWORD_REQUESTED: 'CHANGE_PASSWORD_REQUESTED',
-  CONFIRM_CHANGE_PASSWORD: 'CONFIRM_CHANGE_PASSWORD',
-  CURRENT_PHONE_NUMBER_VERIFY_REQUEST: 'CURRENT_PHONE_NUMBER_VERIFY_REQUEST',
-  TWO_FA_ENABLED: 'TWO_FA_ENABLED',
-  TWO_FA_DISABLED: 'TWO_FA_DISABLED',
-  SESSION_INVALIDATED: 'SESSION_INVALIDATED',
-  ANTI_FRAUD_FREEZE: 'ANTI_FRAUD_FREEZE',
-  ANTI_FRAUD_UNFREEZE: 'ANTI_FRAUD_UNFREEZE',
-  RESTRICTION_APPLIED: 'RESTRICTION_APPLIED',
-  RESTRICTION_LIFTED: 'RESTRICTION_LIFTED',
-  KYC_LEVEL1_APPROVED: 'KYC_LEVEL1_APPROVED',
-  KYC_LEVEL1_REJECTED: 'KYC_LEVEL1_REJECTED',
-  KYC_LEVEL2_APPROVED: 'KYC_LEVEL2_APPROVED',
-  KYC_LEVEL2_REJECTED: 'KYC_LEVEL2_REJECTED',
-  CHANGE_PHONE_REQUESTED: 'CHANGE_PHONE_REQUESTED',
-  CHANGE_PHONE_VERIFIED: 'CHANGE_PHONE_VERIFIED',
-  CHANGE_EMAIL_REQUESTED: 'CHANGE_EMAIL_REQUESTED',
-  CHANGE_EMAIL_VERIFIED: 'CHANGE_EMAIL_VERIFIED',
-  BANK_CARD_ADDED: 'BANK_CARD_ADDED',
-  BANK_CARD_REJECTED: 'BANK_CARD_REJECTED',
-  BANK_ACCOUNT_ADDED: 'BANK_ACCOUNT_ADDED',
-  BANK_ACCOUNT_REJECTED: 'BANK_ACCOUNT_REJECTED',
-  DEVICE_ADDED: 'DEVICE_ADDED',
-  OTC_TRADE_CREATED: 'OTC_TRADE_CREATED',
-  OTC_TRADE_COMPLETED: 'OTC_TRADE_COMPLETED',
-  OTC_TRADE_AWAITING_FULFILLMENT: 'OTC_TRADE_AWAITING_FULFILLMENT',
-  OTC_TRADE_INCOMPLETE: 'OTC_TRADE_INCOMPLETE',
-  FIAT_DEPOSIT_SUBMITTED: 'FIAT_DEPOSIT_SUBMITTED',
-  FIAT_DEPOSIT_CONFIRMED: 'FIAT_DEPOSIT_CONFIRMED',
-  FIAT_DEPOSIT_REJECTED: 'FIAT_DEPOSIT_REJECTED',
-  FIAT_DEPOSIT_FAILED: 'FIAT_DEPOSIT_FAILED',
-  FIAT_WITHDRAW_REQUESTED: 'FIAT_WITHDRAW_REQUESTED',
-  FIAT_WITHDRAW_PENDING_APPROVAL: 'FIAT_WITHDRAW_PENDING_APPROVAL',
-  FIAT_WITHDRAW_APPROVED: 'FIAT_WITHDRAW_APPROVED',
-  FIAT_WITHDRAW_SENT: 'FIAT_WITHDRAW_SENT',
-  FIAT_WITHDRAW_SUCCESSFUL: 'FIAT_WITHDRAW_SUCCESSFUL',
-  FIAT_WITHDRAW_REVERSED: 'FIAT_WITHDRAW_REVERSED',
-  FIAT_WITHDRAW_FAILED: 'FIAT_WITHDRAW_FAILED',
-  FIAT_WITHDRAW_REJECTED: 'FIAT_WITHDRAW_REJECTED',
-  FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST: 'FIAT_INSTANT_WITHDRAW_VERIFY_REQUEST',
-  CRYPTO_WITHDRAW_VERIFY_REQUEST: 'CRYPTO_WITHDRAW_VERIFY_REQUEST',
-  OTC_INVENTORY_WARN_THRESHOLD: 'OTC_INVENTORY_WARN_THRESHOLD',
-  OTC_INVENTORY_ALERT_THRESHOLD: 'OTC_INVENTORY_ALERT_THRESHOLD',
-  OTC_INVENTORY_NEGATIVE: 'OTC_INVENTORY_NEGATIVE',
-  OTC_TRADE_REQUIRES_FULFILLMENT: 'OTC_TRADE_REQUIRES_FULFILLMENT',
-  OTC_TRADE_AWAITING_FULFILLMENT_OPEN_EXPOSURE: 'OTC_TRADE_AWAITING_FULFILLMENT_OPEN_EXPOSURE',
-  OTC_REFUND_OPEN_PROVIDER_EXPOSURE: 'OTC_REFUND_OPEN_PROVIDER_EXPOSURE',
-  OTC_PROVIDER_BALANCE_SYNC_FAILED: 'OTC_PROVIDER_BALANCE_SYNC_FAILED',
-  OTC_PRICE_DEVIATION_EXCEEDED: 'OTC_PRICE_DEVIATION_EXCEEDED',
-  OTC_SETTLEMENT_NEGATIVE_MARGIN: 'OTC_SETTLEMENT_NEGATIVE_MARGIN',
-  OTC_MARKET_AUTO_DISABLED: 'OTC_MARKET_AUTO_DISABLED',
-  OTC_ORDER_ATTEMPTS_EXHAUSTED: 'OTC_ORDER_ATTEMPTS_EXHAUSTED',
-  OTC_TRIANGLE_LEG_ORPHANED: 'OTC_TRIANGLE_LEG_ORPHANED',
-  ORACLE_USDT_PRICE_STALE: 'ORACLE_USDT_PRICE_STALE',
-  ORACLE_MEDIAN_DIVERGENCE: 'ORACLE_MEDIAN_DIVERGENCE',
-  KUCOIN_API_UNAVAILABLE: 'KUCOIN_API_UNAVAILABLE',
-  PRICE_FEED_ALL_PROVIDERS_DOWN: 'PRICE_FEED_ALL_PROVIDERS_DOWN',
-  FIAT_WITHDRAW_AWAITING_APPROVAL: 'FIAT_WITHDRAW_AWAITING_APPROVAL',
-  FIAT_MANUAL_DEPOSIT_AWAITING_APPROVAL: 'FIAT_MANUAL_DEPOSIT_AWAITING_APPROVAL',
-  FIAT_JIBIT_TOKEN_REFRESH_FAILED: 'FIAT_JIBIT_TOKEN_REFRESH_FAILED',
-  FIAT_JIBIT_JOB_FAILED: 'FIAT_JIBIT_JOB_FAILED',
-  FIAT_PROVIDER_BALANCE_LOW: 'FIAT_PROVIDER_BALANCE_LOW',
-  FIAT_PROVIDER_UNAVAILABLE: 'FIAT_PROVIDER_UNAVAILABLE',
-  FIAT_WITHDRAW_STUCK: 'FIAT_WITHDRAW_STUCK',
-  FIAT_DEPOSIT_UNMATCHED: 'FIAT_DEPOSIT_UNMATCHED',
-  FIAT_REFUND_UNSUPPORTED: 'FIAT_REFUND_UNSUPPORTED',
-  FIAT_SETTLEMENT_MISMATCH: 'FIAT_SETTLEMENT_MISMATCH',
-  CRYPTO_WITHDRAW_SETTLEMENT_FAILED: 'CRYPTO_WITHDRAW_SETTLEMENT_FAILED',
-  CRYPTO_DEPOSIT_VERIFICATION_FAILED: 'CRYPTO_DEPOSIT_VERIFICATION_FAILED',
-  CRYPTO_DEPOSIT_REORG_DETECTED: 'CRYPTO_DEPOSIT_REORG_DETECTED',
-  CRYPTO_HOT_BALANCE_CEILING_EXCEEDED: 'CRYPTO_HOT_BALANCE_CEILING_EXCEEDED',
-  CRYPTO_HOT_BALANCE_INSUFFICIENT: 'CRYPTO_HOT_BALANCE_INSUFFICIENT',
-  CRYPTO_WITHDRAW_MANUAL_UNVERIFIED: 'CRYPTO_WITHDRAW_MANUAL_UNVERIFIED',
-  CRYPTO_WITHDRAW_AWAITING_APPROVAL: 'CRYPTO_WITHDRAW_AWAITING_APPROVAL',
-  CRYPTO_AGGREGATION_FAILED: 'CRYPTO_AGGREGATION_FAILED',
-  CRYPTO_OUTPUT_TRANSACTION_TIMEOUT: 'CRYPTO_OUTPUT_TRANSACTION_TIMEOUT',
-  CRYPTO_GAS_PRICE_CAP_EXCEEDED: 'CRYPTO_GAS_PRICE_CAP_EXCEEDED',
-  CRYPTO_TRON_RESIGN_PERFORMED: 'CRYPTO_TRON_RESIGN_PERFORMED',
-  CRYPTO_DEPOSIT_EXCEEDED_24H_KYC_CAP: 'CRYPTO_DEPOSIT_EXCEEDED_24H_KYC_CAP',
-  CRYPTO_CHAIN_RPC_UNAVAILABLE: 'CRYPTO_CHAIN_RPC_UNAVAILABLE',
-  CRYPTO_DEPOSIT_STUCK_PENDING: 'CRYPTO_DEPOSIT_STUCK_PENDING',
-  CRYPTO_RESERVES_MISMATCH: 'CRYPTO_RESERVES_MISMATCH',
-  KYC_SUBMISSION_QUEUED: 'KYC_SUBMISSION_QUEUED',
-  KYC_ASSESSMENT_RETRY_ENQUEUED: 'KYC_ASSESSMENT_RETRY_ENQUEUED',
-  KYC_PROVIDER_UNAVAILABLE: 'KYC_PROVIDER_UNAVAILABLE',
-  AUTH_BRUTE_FORCE_DETECTED: 'AUTH_BRUTE_FORCE_DETECTED',
-  USER_MASS_WITHDRAW_PATTERN: 'USER_MASS_WITHDRAW_PATTERN',
-  LEDGER_SETTLEMENT_MISMATCH: 'LEDGER_SETTLEMENT_MISMATCH',
-  LEDGER_DAILY_SNAPSHOT_FAILED: 'LEDGER_DAILY_SNAPSHOT_FAILED',
-  LEDGER_NEGATIVE_BALANCE: 'LEDGER_NEGATIVE_BALANCE',
-  LEDGER_DOUBLE_ENTRY_IMBALANCE: 'LEDGER_DOUBLE_ENTRY_IMBALANCE',
-  SCHEDULER_JOB_FAILED: 'SCHEDULER_JOB_FAILED',
-  DB_CONNECTION_POOL_EXHAUSTED: 'DB_CONNECTION_POOL_EXHAUSTED',
-  VAULT_UNREACHABLE: 'VAULT_UNREACHABLE',
-  SIGNER_UNREACHABLE: 'SIGNER_UNREACHABLE',
-} as const;
 
 export interface CreateNotificationConfigRestInputDTOV1 {
   notification_type: NotificationType;
@@ -1271,6 +1554,11 @@ export interface CreateSiteContentRestInputDTOV1 {
   is_published?: boolean;
 }
 
+export interface CreateStaticGiftCodeCampaignOutputDTOV1 {
+  campaign_uuid: string;
+  unresolved_audience_rows?: UnresolvedAudienceRowOutputDTOV1[];
+}
+
 /**
  * UI component configuration kind (header, splash, etc.).
  */
@@ -1286,6 +1574,7 @@ export const UIComponentType = {
   WALLET: 'WALLET',
   BLOG: 'BLOG',
   REFERRAL: 'REFERRAL',
+  CAMPAIGN: 'CAMPAIGN',
   DEPOSIT: 'DEPOSIT',
   WITHDRAW: 'WITHDRAW',
   MARKETS: 'MARKETS',
@@ -1295,6 +1584,35 @@ export interface CreateUIComponentConfigRestInputDTOV1 {
   ui_component_type: UIComponentType;
   priority?: number;
   is_active?: boolean;
+}
+
+export interface CreateUniqueGiftCodeCampaignOutputDTOV1 {
+  campaign_uuid: string;
+  code_count: number;
+  warning?: 'CODE_COUNT_EXCEEDS_USAGE_BUDGET' | null;
+}
+
+export interface CreateUniqueGiftCodeCampaignRestInputDTOV1 {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  description?: string | null;
+  currency_type: CurrencyType;
+  reward_amount: number | string;
+  /**
+     * @minimum 1
+     * @maximum 100000
+     */
+  code_count: number;
+  usage_limit_amount: number | string;
+  started_at: string;
+  ended_at: string;
+  status_type: CampaignStatusType;
+  condition_action_type?: CampaignActionType | null;
+  notification_type?: NotificationType | null;
+  sponsor_user_uuid?: string | null;
 }
 
 export interface CreateWebPushConfigRestInputDTOV1 {
@@ -1354,6 +1672,33 @@ export const CryptoWithdrawStatusType = {
   MANUALLY_COMPLETED: 'MANUALLY_COMPLETED',
 } as const;
 
+/**
+ * Result of comparing a held balance against a target/counterpart balance.
+ */
+export type TreasuryBalanceComparisonStatusType = typeof TreasuryBalanceComparisonStatusType[keyof typeof TreasuryBalanceComparisonStatusType];
+
+
+export const TreasuryBalanceComparisonStatusType = {
+  BALANCED: 'BALANCED',
+  NEEDS_TOPUP: 'NEEDS_TOPUP',
+  NEEDS_SELL: 'NEEDS_SELL',
+} as const;
+
+/**
+ * Aggregate current vs. desired balance for one currency across every active provider holding it.
+ */
+export interface CurrencyInventoryBalanceComparisonOutputDTOV1 {
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  current_balance_total: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  desired_balance_total: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  difference: string;
+  difference_percent: string | null;
+  readonly comparison_status: TreasuryBalanceComparisonStatusType;
+}
+
 export interface DebitAccountRestInputDTOV1 {
   amount: number | string;
   description?: string | null;
@@ -1394,6 +1739,10 @@ export interface EmailConfigDTOV1 {
   subject?: string | null;
   message: string;
   is_html?: boolean;
+  title?: string | null;
+  subtitle?: string | null;
+  code?: string | null;
+  hero_url?: string | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   created_at: string;
   updated_at: string;
@@ -1406,6 +1755,10 @@ export interface EmailConfigOutputDTOV1 {
   subject?: string | null;
   message: string;
   is_html?: boolean;
+  title?: string | null;
+  subtitle?: string | null;
+  code?: string | null;
+  hero_url?: string | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   created_at: string;
   updated_at: string;
@@ -1440,18 +1793,27 @@ export const EventType = {
   INACTIVATE: 'INACTIVATE',
   KYC_LEVEL1_APPROVED: 'KYC_LEVEL1_APPROVED',
   KYC_LEVEL2_APPROVED: 'KYC_LEVEL2_APPROVED',
+  KYC_LEGAL_IDENTITY_APPROVED: 'KYC_LEGAL_IDENTITY_APPROVED',
   KYC_VIDEO_CHALLENGE_ISSUED: 'KYC_VIDEO_CHALLENGE_ISSUED',
   KYC_VIDEO_SUBMITTED: 'KYC_VIDEO_SUBMITTED',
   KYC_VIDEO_REJECTED: 'KYC_VIDEO_REJECTED',
   CHANGE_PHONE_NUMBER: 'CHANGE_PHONE_NUMBER',
   CHANGE_EMAIL_VERIFIED: 'CHANGE_EMAIL_VERIFIED',
   KYC_LEVEL_DOWNGRADED: 'KYC_LEVEL_DOWNGRADED',
+  KYC_LEVEL_UPGRADED: 'KYC_LEVEL_UPGRADED',
   ENABLE_TWO_FACTOR: 'ENABLE_TWO_FACTOR',
   DISABLE_TWO_FACTOR: 'DISABLE_TWO_FACTOR',
   INQUIRY_BANK_INFO: 'INQUIRY_BANK_INFO',
   INQUIRY_IDENTITY_INFO: 'INQUIRY_IDENTITY_INFO',
   INQUIRY_POSTAL_CODE_INFO: 'INQUIRY_POSTAL_CODE_INFO',
 } as const;
+
+export interface ExecuteManualTransferOutputDTOV1 {
+  manual_transfer_uuid: string;
+  recipient_count: number;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_amount: string;
+}
 
 export interface FeatureDTO {
   feature_uuid: string;
@@ -1625,6 +1987,30 @@ export const GenderType = {
 } as const;
 
 export interface GetBankAccountsConfigOutputDTOV1 {[key: string]: BankMeta}
+
+export interface GetCampaignDetailOutputDTOV1 {
+  campaign_uuid: string;
+  name: string;
+  description?: string | null;
+  campaign_type: CampaignType;
+  target_number?: number | null;
+  started_at: string;
+  ended_at: string;
+  currency_type: CurrencyType;
+  referrer_reward_amount?: string | null;
+  referee_reward_amount?: string | null;
+  reward_amount?: string | null;
+  max_reward_amount?: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  usage_limit_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  used_amount: string;
+  condition_action_type?: CampaignActionType | null;
+  notification_type?: NotificationType | null;
+  status_type: CampaignStatusType;
+  audience_type: CampaignAudienceType;
+  readonly currency_type_meta: CurrencyMeta;
+}
 
 export interface GetCurrenciesConfigOutputDTOV1 {[key: string]: CurrencyMeta}
 
@@ -1887,6 +2273,123 @@ export interface GetUserOutputDTOV1 {
   two_factor_status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
 }
 
+/**
+ * Gift code issuance mode.
+ */
+export type GiftCodeType = typeof GiftCodeType[keyof typeof GiftCodeType];
+
+
+export const GiftCodeType = {
+  UNIQUE: 'UNIQUE',
+  STATIC: 'STATIC',
+} as const;
+
+/**
+ * Per-code active/inactive status.
+ */
+export type GiftCodeStatusType = typeof GiftCodeStatusType[keyof typeof GiftCodeStatusType];
+
+
+export const GiftCodeStatusType = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const;
+
+export interface GiftCodeCampaignDetailOutputDTOV1 {
+  campaign_uuid: string;
+  name: string;
+  description?: string | null;
+  campaign_type: CampaignType;
+  gift_code_type: GiftCodeType;
+  variant_type?: GiftCodeVariantType | null;
+  code?: string | null;
+  equivalent_code?: string | null;
+  gift_code_uuid?: string | null;
+  gift_code_status_type: GiftCodeStatusType | null;
+  status_type: CampaignStatusType;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  reward_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  usage_limit_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  used_amount: string;
+  derived_max_redemptions: number;
+  code_count: number;
+  redeemed_code_count: number;
+  started_at: string;
+  ended_at: string;
+  condition_action_type?: CampaignActionType | null;
+  notification_type?: NotificationType | null;
+  audience_type: CampaignAudienceType;
+  utm_campaign?: string | null;
+  audience_count: number;
+  sponsor_user_uuid: string;
+  created_at: string;
+  updated_at: string;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
+  readonly currency_type_meta: CurrencyMeta;
+}
+
+export interface GiftCodeCampaignListItemOutputDTOV1 {
+  campaign_uuid: string;
+  name: string;
+  description?: string | null;
+  gift_code_type: GiftCodeType;
+  variant_type?: GiftCodeVariantType | null;
+  code?: string | null;
+  equivalent_code?: string | null;
+  status_type: CampaignStatusType;
+  audience_type: CampaignAudienceType;
+  condition_action_type?: CampaignActionType | null;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  reward_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  usage_limit_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  used_amount: string;
+  code_count: number;
+  started_at: string;
+  ended_at: string;
+  created_at: string;
+  created_by_admin?: string | null;
+  sponsor_user_uuid: string;
+  readonly currency_type_meta: CurrencyMeta;
+}
+
+export type GiftCodeCampaignSortFieldType = typeof GiftCodeCampaignSortFieldType[keyof typeof GiftCodeCampaignSortFieldType];
+
+
+export const GiftCodeCampaignSortFieldType = {
+  created_at: 'created_at',
+  started_at: 'started_at',
+  ended_at: 'ended_at',
+  name: 'name',
+  used_amount: 'used_amount',
+} as const;
+
+export interface GiftCodeOutputDTOV1 {
+  gift_code_uuid: string;
+  code: string;
+  equivalent_code?: string | null;
+  gift_code_type: GiftCodeType;
+  variant_type?: GiftCodeVariantType | null;
+  status_type: GiftCodeStatusType;
+  is_redeemed: boolean;
+  created_at: string;
+}
+
+export type GiftCodePayoutSortFieldType = typeof GiftCodePayoutSortFieldType[keyof typeof GiftCodePayoutSortFieldType];
+
+
+export const GiftCodePayoutSortFieldType = {
+  created_at: 'created_at',
+  amount: 'amount',
+  value_in_irr: 'value_in_irr',
+} as const;
+
 export type IdentifiedDepositOutputDTOV1RawPayload = { [key: string]: unknown } | null;
 
 /**
@@ -2008,12 +2511,28 @@ export interface InventoryDashboardRowOutputDTOV1 {
   otc_provider_inventory_config_uuid: string;
   provider_name: string;
   currency_type: CurrencyType;
+  initial_balance: string | null;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   desired_balance: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   current_balance: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   delta: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  bought_from_user_volume: string;
+  bought_from_user_avg_price: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  sold_to_user_volume: string;
+  sold_to_user_avg_price: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  settlement_remainder: string;
+  settlement_remainder_avg_price: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  settlement_delta: string;
+  topup_reference_price: string | null;
+  withdrawal_reference_price: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  settlement_remainder_today: string;
   deviation_percent: string | null;
   enforcement_mode: OTCProviderInventoryEnforcementMode;
   track_movements: boolean;
@@ -2021,6 +2540,8 @@ export interface InventoryDashboardRowOutputDTOV1 {
   alert_deviation_percent: string | null;
   state: string;
   readonly currency_meta: CurrencyMeta | null;
+  /** Direction of the desired-vs-current gap (distinct from `state`, which encodes severity). */
+  readonly comparison_status: TreasuryBalanceComparisonStatusType;
 }
 
 export interface InventoryDashboardOutputDTOV1 {
@@ -2078,6 +2599,27 @@ export interface InventoryPnlReportOutputDTOV1 {
   period_from: string;
   period_to: string;
   rows: InventoryPnlRowOutputDTOV1[];
+}
+
+/**
+ * One row: a single topup/withdrawal settlement vs. the average price of the user flow it
+ * settles -- the window before it, plus any leftover carried in at its own price (قیمت تسویه vs. حد ضرر).
+ *
+ * SELL (withdrawal): loss limit = average price bought FROM users; profit when settlement_price is above it.
+ * BUY (topup):       loss limit = average price sold TO users; profit when settlement_price is below it.
+ * loss_limit_price / profit_or_loss_amount are None when that side has no user flow to average against.
+ */
+export interface InventoryPnlTransactionOutputDTOV1 {
+  otc_provider_inventory_movement_uuid: string;
+  provider_name: string;
+  currency_type: CurrencyType;
+  side_type: TradeSideType;
+  occurred_at: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  settlement_amount: string;
+  settlement_price: string | null;
+  loss_limit_price: string | null;
+  profit_or_loss_amount: string | null;
 }
 
 /**
@@ -2298,11 +2840,14 @@ export interface ManualTradeOutputDTOV1 {
   unit_price: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   base_amount: string;
-  base_currency_meta: CurrencyMeta;
+  base_currency_type: CurrencyType;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   quote_amount: string;
-  quote_currency_meta: CurrencyMeta;
+  quote_currency_type: CurrencyType;
   value_in_irr: string | null;
+  occurred_at: string;
+  readonly base_currency_meta: CurrencyMeta;
+  readonly quote_currency_meta: CurrencyMeta;
 }
 
 export type ManualTradeSortFieldType = typeof ManualTradeSortFieldType[keyof typeof ManualTradeSortFieldType];
@@ -2311,6 +2856,160 @@ export type ManualTradeSortFieldType = typeof ManualTradeSortFieldType[keyof typ
 export const ManualTradeSortFieldType = {
   created_at: 'created_at',
   status_type: 'status_type',
+} as const;
+
+/**
+ * Whether a manual transfer targets one user or a group.
+ *
+ * INDIVIDUAL is not a separate shape — it is a transfer with recipient_count = 1.
+ */
+export type ManualTransferAudienceType = typeof ManualTransferAudienceType[keyof typeof ManualTransferAudienceType];
+
+
+export const ManualTransferAudienceType = {
+  INDIVIDUAL: 'INDIVIDUAL',
+  GROUP: 'GROUP',
+} as const;
+
+/**
+ * Whether a manual transfer is sent as a reward.
+ *
+ * An enum, not a bool, so a third settlement kind (refund, compensation, ...)
+ * is an added value rather than a schema change plus a data migration.
+ */
+export type ManualTransferType = typeof ManualTransferType[keyof typeof ManualTransferType];
+
+
+export const ManualTransferType = {
+  NORMAL: 'NORMAL',
+  REWARD: 'REWARD',
+} as const;
+
+/**
+ * Minimal user projection, same shape the ledger internal-transfer detail uses.
+ */
+export interface ManualTransferUserSummaryOutputDTOV1 {
+  user_uuid: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  phone_number?: string | null;
+}
+
+/**
+ * The confirmation screen. Writes nothing; `warning` is advisory UI only.
+ */
+export interface ManualTransferConfirmationOutputDTOV1 {
+  title: string;
+  description: string | null;
+  recipient_count: number;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount_per_recipient: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_amount: string;
+  max_total_amount: string | null;
+  manual_transfer_type: ManualTransferType;
+  currency_type: CurrencyType;
+  notification_type: NotificationType | null;
+  sender: ManualTransferUserSummaryOutputDTOV1;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  sender_available_balance: string;
+  recipients: ManualTransferUserSummaryOutputDTOV1[];
+  warning?: 'MAX_TOTAL_AMOUNT_EXCEEDED' | null;
+  readonly is_reward: boolean;
+  readonly is_notification_enabled: boolean;
+  readonly currency_type_meta: CurrencyMeta;
+}
+
+/**
+ * Transfer detail. Recipients are NOT inlined — one transfer can hold thousands.
+ */
+export interface ManualTransferDetailOutputDTOV1 {
+  manual_transfer_uuid: string;
+  title: string;
+  description: string | null;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount_per_recipient: string;
+  recipient_count: number;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_amount: string;
+  max_total_amount: string | null;
+  manual_transfer_type: ManualTransferType;
+  audience_type: ManualTransferAudienceType;
+  notification_type: NotificationType | null;
+  sender: ManualTransferUserSummaryOutputDTOV1;
+  sender_account_uuid: string;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+  readonly currency_type_meta: CurrencyMeta;
+  readonly is_notification_enabled: boolean;
+}
+
+export interface ManualTransferListItemOutputDTOV1 {
+  manual_transfer_uuid: string;
+  title: string;
+  description?: string | null;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount_per_recipient: string;
+  recipient_count: number;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_amount: string;
+  max_total_amount?: string | null;
+  manual_transfer_type: ManualTransferType;
+  audience_type: ManualTransferAudienceType;
+  notification_type?: NotificationType | null;
+  sender_user_uuid: string;
+  created_at: string;
+  created_by_admin?: string | null;
+  readonly currency_type_meta: CurrencyMeta;
+}
+
+export interface ManualTransferRecipientOutputDTOV1 {
+  manual_transfer_recipient_uuid: string;
+  user_uuid: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  phone_number?: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  internal_transfer_uuid: string;
+  created_at: string;
+}
+
+/**
+ * Request body for both the confirmation summary and the execution.
+ * total_amount is never accepted from the client — it is always recomputed as
+ * recipient_count x amount_per_recipient.
+ */
+export interface ManualTransferRestInputDTOV1 {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  title: string;
+  description?: string | null;
+  sender_user_uuid: string;
+  currency_type: CurrencyType;
+  amount_per_recipient: number | string;
+  manual_transfer_type: ManualTransferType;
+  notification_type?: NotificationType | null;
+  audience_type: ManualTransferAudienceType;
+  max_total_amount?: number | string | null;
+  recipient_user_uuids: string[];
+}
+
+export type ManualTransferSortFieldType = typeof ManualTransferSortFieldType[keyof typeof ManualTransferSortFieldType];
+
+
+export const ManualTransferSortFieldType = {
+  created_at: 'created_at',
+  title: 'title',
+  total_amount: 'total_amount',
+  recipient_count: 'recipient_count',
+  amount_per_recipient: 'amount_per_recipient',
 } as const;
 
 export interface MarkDuplicateRestInputDTOV1 {
@@ -2429,6 +3128,8 @@ export interface NetworkCurrencyConfigOutputDTOV1 {
   withdraw_fee: string;
   required_confirmations: number;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  withdraw_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  deposit_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   aggregation_enabled?: boolean;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_aggregation_amount?: string;
@@ -2436,6 +3137,10 @@ export interface NetworkCurrencyConfigOutputDTOV1 {
   gas_topup_amount?: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   native_reserve_amount?: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  hot_balance_ceiling?: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  admin_approval_threshold_amount?: string;
   explorer_transaction_url_template?: string | null;
   explorer_address_url_template?: string | null;
   is_archived: boolean;
@@ -2706,6 +3411,10 @@ export interface OTCProviderInventoryMovementOutputDTOV1 {
   created_by_admin: string | null;
   notes: string | null;
   created_at: string;
+  occurred_at: string;
+  side_type?: TradeSideType | null;
+  value_in_irr?: string | null;
+  value_in_usdt?: string | null;
   readonly currency_meta: CurrencyMeta | null;
 }
 
@@ -2783,6 +3492,18 @@ export interface OTCTradeOutputDTOV1 {
 }
 
 /**
+ * Reward/payout leg relative to the campaign event.
+ */
+export type ParticipatorType = typeof ParticipatorType[keyof typeof ParticipatorType];
+
+
+export const ParticipatorType = {
+  SELF: 'SELF',
+  REFERRER: 'REFERRER',
+  REFEREE: 'REFEREE',
+} as const;
+
+/**
  * CRITICAL: api_key and secret_key are NEVER included in any output DTO.
  */
 export interface PaymentServiceConfigOutputDTOV1 {
@@ -2796,6 +3517,51 @@ export interface PaymentServiceConfigOutputDTOV1 {
   updated_at: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
+}
+
+export interface PayoutLimitConfigOutputDTOV1 {
+  marketing_payout_limit_config_uuid: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  per_user_social_cap_irr: string;
+  created_at: string;
+  updated_at: string;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
+}
+
+/**
+ * One row of the platform-accounts balance total -- reads the shared cache only,
+ * never calls the provider live (see ``refresh_platform_bank_account_balance`` for
+ * the live-fetch action this total is built from).
+ */
+export interface PlatformAccountBalanceRowOutputDTOV1 {
+  platform_bank_account_config_uuid: string;
+  account_name: string;
+  sheba_number: string;
+  provider_type: FiatProviderType;
+  balance: string | null;
+  is_stale: boolean;
+}
+
+export interface PlatformAccountsTotalBalanceOutputDTOV1 {
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_balance: string;
+  rows: PlatformAccountBalanceRowOutputDTOV1[];
+  generated_at: string;
+}
+
+/**
+ * Result of a live (not cached) balance fetch -- also written to the shared Redis
+ * cache (``fiat:provider:{provider_type}:{iban}:balance``) so narbit-backend-serve's
+ * withdraw-account routing benefits from the freshness too.
+ */
+export interface PlatformBankAccountBalanceOutputDTOV1 {
+  platform_bank_account_config_uuid: string;
+  provider_type: FiatProviderType;
+  sheba_number: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  balance: string;
+  fetched_at: string;
 }
 
 export interface PlatformBankAccountConfigOutputDTOV1 {
@@ -2817,6 +3583,64 @@ export interface PlatformBankAccountConfigOutputDTOV1 {
   created_by_admin: string | null;
   updated_by_admin: string | null;
   readonly bank_type_meta: BankMeta;
+}
+
+/**
+ * Platform bank total (what we hold) vs. total user wallet balance (what we owe), for one currency.
+ */
+export interface PlatformBankVsWalletBalanceComparisonOutputDTOV1 {
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  bank_balance_total: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  wallet_balance_total: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  difference: string;
+  difference_percent: string | null;
+  generated_at: string;
+  readonly comparison_status: TreasuryBalanceComparisonStatusType;
+}
+
+/**
+ * Live preview of what a topup/withdrawal would do -- nothing is recorded.
+ *
+ * ``reference_avg_price`` is the volume-weighted average TRADE_FILL price on the
+ * opposite flow direction (see ``InventoryPnlRowOutputDTOV1``'s booked-vs-realized
+ * variance, applied here prospectively to a single not-yet-recorded amount instead
+ * of retrospectively over historical REBALANCE rows). ``None`` when that side has no
+ * TRADE_FILL history yet -- there is nothing to compare the entered price against.
+ */
+export interface PreviewInventoryRebalanceOutputDTOV1 {
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  current_balance: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  balance_after: string;
+  reference_avg_price: string | null;
+  projected_pnl: string | null;
+}
+
+export type UnresolvedRecipientRowOutputDTOV1Reason = typeof UnresolvedRecipientRowOutputDTOV1Reason[keyof typeof UnresolvedRecipientRowOutputDTOV1Reason];
+
+
+export const UnresolvedRecipientRowOutputDTOV1Reason = {
+  USER_NOT_FOUND: 'USER_NOT_FOUND',
+  INVALID_UUID: 'INVALID_UUID',
+  EMPTY_IDENTIFIER: 'EMPTY_IDENTIFIER',
+} as const;
+
+/**
+ * A CSV row that resolved to no user — returned, never silently dropped.
+ */
+export interface UnresolvedRecipientRowOutputDTOV1 {
+  row_number: number;
+  identifier?: string | null;
+  reason: UnresolvedRecipientRowOutputDTOV1Reason;
+}
+
+export interface PreviewManualTransferRecipientsOutputDTOV1 {
+  recipient_count: number;
+  recipients: ManualTransferUserSummaryOutputDTOV1[];
+  unresolved_rows: UnresolvedRecipientRowOutputDTOV1[];
 }
 
 export interface PriceProviderOutputDTOV1 {
@@ -2841,6 +3665,31 @@ export interface RecordInventoryMovementRestInputDTOV1 {
   currency_type: CurrencyType;
   amount: number | string;
   unit_price?: number | string | null;
+  notes?: string | null;
+  occurred_at?: string | null;
+}
+
+export interface RecordManualTradeFillOutputDTOV1 {
+  base_movement: OTCProviderInventoryMovementOutputDTOV1;
+  quote_movement: OTCProviderInventoryMovementOutputDTOV1;
+}
+
+/**
+ * Body for an admin-typed trade fill (§ ثبت خرید یا فروش on the currency card).
+ *
+ * Writes a TRADE_FILL movement pair (base + quote leg, same provider) -- the same
+ * shape `_record_movements_on_manual_completion` writes for a real settled trade --
+ * so it feeds settlement_remainder / bought_from_user / sold_to_user exactly like an
+ * automatic fill would. `side_type` is from the platform's own book: BUY means the
+ * platform acquired the base currency, SELL means it disposed of it.
+ */
+export interface RecordManualTradeFillRestInputDTOV1 {
+  base_currency_type: CurrencyType;
+  quote_currency_type: CurrencyType;
+  side_type: TradeSideType;
+  amount: number | string;
+  unit_price: number | string;
+  provider_name?: string;
   notes?: string | null;
 }
 
@@ -2972,6 +3821,16 @@ export interface SearchBankAccountsOutputDTOV1 {
   total: number;
 }
 
+export interface SearchCampaignPayoutsOutputDTOV1 {
+  items: CampaignPayoutOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchCampaignsOutputDTOV1 {
+  items: CampaignListItemOutputDTOV1[];
+  total_count: number;
+}
+
 export interface SearchCoinArticlesOutputDTOV1 {
   items: CoinArticleOutputDTOV1[];
   total: number;
@@ -3078,6 +3937,16 @@ export const SearchFiatWithdrawalsSortColumnsType = {
   amount: 'amount',
 } as const;
 
+export interface SearchGiftCodeCampaignsOutputDTOV1 {
+  items: GiftCodeCampaignListItemOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchGiftCodesOutputDTOV1 {
+  items: GiftCodeOutputDTOV1[];
+  total_count: number;
+}
+
 export interface SearchIdentifiedDepositsOutputDTOV1 {
   items: IdentifiedDepositOutputDTOV1[];
   total: number;
@@ -3097,6 +3966,15 @@ export const SearchInternalTransfersSortColumnsType = {
   created_at: 'created_at',
   updated_at: 'updated_at',
 } as const;
+
+export interface SearchInventoryPnlTransactionsOutputDTOV1 {
+  period_from: string | null;
+  period_to: string | null;
+  items: InventoryPnlTransactionOutputDTOV1[];
+  total_count: number;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_profit_or_loss: string;
+}
 
 export interface SearchJournalEntriesOutputDTOV1 {
   items: JournalEntryOutputDTOV1[];
@@ -3154,6 +4032,16 @@ export const SearchLegalIdentityRequestsSortColumnsType = {
 
 export interface SearchManualTradesOutputDTOV1 {
   items: ManualTradeOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchManualTransferRecipientsOutputDTOV1 {
+  items: ManualTransferRecipientOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchManualTransfersOutputDTOV1 {
+  items: ManualTransferListItemOutputDTOV1[];
   total_count: number;
 }
 
@@ -3235,6 +4123,7 @@ export type SearchOTCProviderInventoryMovementsSortColumnsType = typeof SearchOT
 export const SearchOTCProviderInventoryMovementsSortColumnsType = {
   created_at: 'created_at',
   updated_at: 'updated_at',
+  occurred_at: 'occurred_at',
 } as const;
 
 export interface SearchOTCTradesOutputDTOV1 {
@@ -3273,6 +4162,19 @@ export const SearchPlatformAccountsSortColumnsType = {
 export interface SearchPlatformBankAccountConfigsOutputDTOV1 {
   items: PlatformBankAccountConfigOutputDTOV1[];
   total: number;
+}
+
+export interface SearchReferralCampaignPayoutsItemOutputDTO {
+  user_uuid: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  phone_number?: string | null;
+  created_at: string;
+}
+
+export interface SearchReferralCampaignPayoutsOutputDTOV1 {
+  items: SearchReferralCampaignPayoutsItemOutputDTO[];
+  total_count: number;
 }
 
 export interface SiteContentOutputDTOV1 {
@@ -3343,6 +4245,33 @@ export interface SearchUserAccountsOutputDTOV1 {
   readonly usdt_currency_meta: CurrencyMeta | null;
 }
 
+export interface SearchUserCampaignPayoutsCampaignReportOutputDTO {
+  name: string;
+}
+
+export interface SearchUserCampaignPayoutsUserReportOutputDTO {
+  user_uuid: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  phone_number?: string | null;
+}
+
+export interface SearchUserCampaignPayoutsItemReportOutputDTO {
+  campaign_payout_uuid: string;
+  user: SearchUserCampaignPayoutsUserReportOutputDTO;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  created_at: string;
+  campaign: SearchUserCampaignPayoutsCampaignReportOutputDTO;
+  readonly currency_meta: CurrencyMeta | null;
+}
+
+export interface SearchUserCampaignPayoutsReportOutputDTOV1 {
+  items: SearchUserCampaignPayoutsItemReportOutputDTO[];
+  total_count: number;
+}
+
 export interface UserEventOutputDTOV1 {
   event_uuid: string;
   event_type: EventType;
@@ -3357,6 +4286,29 @@ export interface UserEventOutputDTOV1 {
 export interface SearchUserEventsOutputDTOV1 {
   items: UserEventOutputDTOV1[];
   total: number;
+}
+
+export interface UserGiftCodePayoutOutputDTOV1 {
+  campaign_payout_uuid: string;
+  campaign_uuid: string;
+  gift_code_uuid?: string | null;
+  gift_code?: string | null;
+  equivalent_code?: string | null;
+  gift_code_type?: GiftCodeType | null;
+  variant_type?: GiftCodeVariantType | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  amount: string;
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  value_in_irr: string;
+  status_type: CampaignPayoutStatusType;
+  created_at: string;
+  readonly currency_type_meta: CurrencyMeta;
+}
+
+export interface SearchUserGiftCodePayoutsOutputDTOV1 {
+  items: UserGiftCodePayoutOutputDTOV1[];
+  total_count: number;
 }
 
 export interface UserSummaryOutputDTOV1 {
@@ -3479,6 +4431,54 @@ export interface ToggleUIComponentConfigRestInputDTOV1 {
 }
 
 /**
+ * Sum of every real user's TRADE + SAVING balance for one currency.
+ *
+ * Excludes the SYSTEM user's own accounts (LIABILITY entirely, and any TRADE/SAVING
+ * the platform itself holds, e.g. fee collection) -- this is what the platform owes
+ * its users, not the platform's own position.
+ */
+export interface TotalUserWalletBalanceOutputDTOV1 {
+  currency_type: CurrencyType;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_balance: string;
+  generated_at: string;
+}
+
+/**
+ * Where a tracked balance physically/logically sits.
+ */
+export type TreasuryLocationType = typeof TreasuryLocationType[keyof typeof TreasuryLocationType];
+
+
+export const TreasuryLocationType = {
+  EXCHANGE: 'EXCHANGE',
+  DESK: 'DESK',
+  HOT_WALLET: 'HOT_WALLET',
+  COLD_WALLET: 'COLD_WALLET',
+  BANK: 'BANK',
+} as const;
+
+/**
+ * One row of the treasury positions view: observed vs. derived balance for (location, currency).
+ *
+ * ``derived_balance``/``drift``/``drift_pct``/``is_within_tolerance`` are ``None``
+ * until the reconciliation job has run at least once for this pair.
+ */
+export interface TreasuryPositionOutputDTOV1 {
+  location_name: string;
+  location_type: TreasuryLocationType;
+  currency_type: string;
+  observed_balance: string | null;
+  observed_available: string | null;
+  observed_at: string | null;
+  is_stale: boolean;
+  derived_balance: string | null;
+  drift: string | null;
+  drift_pct: string | null;
+  is_within_tolerance: boolean | null;
+}
+
+/**
  * Returned by the manual sync trigger. In the current backoffice build this surface
  * raises NotImplemented and never produces a real payload — kept for forward-compat.
  */
@@ -3499,6 +4499,16 @@ export interface UpdateAppPushConfigRestInputDTOV1 {
   sound?: string | null;
   priority?: string;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+}
+
+/**
+ * Partial update payload for referral campaigns (§RC-4).
+ */
+export interface UpdateCampaignRestInputDTOV1 {
+  ended_at?: string | null;
+  usage_limit_amount?: number | string | null;
+  notification_type?: NotificationType | null;
+  status_type?: CampaignStatusType | null;
 }
 
 export interface UpdateCoinArticleRestInputDTOV1 {
@@ -3554,6 +4564,10 @@ export interface UpdateEmailConfigRestInputDTOV1 {
   subject?: string | null;
   message: string;
   is_html?: boolean;
+  title?: string | null;
+  subtitle?: string | null;
+  code?: string | null;
+  hero_url?: string | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
@@ -3653,10 +4667,14 @@ export interface UpdateNetworkCurrencyConfigRestInputDTOV1 {
   withdraw_fee?: number | string;
   required_confirmations: number;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  withdraw_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  deposit_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   aggregation_enabled?: boolean;
   minimum_aggregation_amount?: number | string;
   gas_topup_amount?: number | string;
   native_reserve_amount?: number | string;
+  hot_balance_ceiling?: number | string;
+  admin_approval_threshold_amount?: number | string;
   explorer_transaction_url_template?: string | null;
   explorer_address_url_template?: string | null;
 }
@@ -3741,9 +4759,26 @@ export interface UpdateSiteContentRestInputDTOV1 {
   is_published?: boolean | null;
 }
 
+export interface UpdateStaticGiftCodeCampaignRestInputDTOV1 {
+  started_at?: string | null;
+  ended_at?: string | null;
+  usage_limit_amount?: number | string | null;
+  status_type?: CampaignStatusType | null;
+  notification_type?: NotificationType | null;
+  gift_code_status_type?: GiftCodeStatusType | null;
+}
+
 export interface UpdateUIComponentConfigRestInputDTOV1 {
   priority: number;
   is_active: boolean;
+}
+
+/**
+ * Unique gift-code campaigns are only editable on their window end and status.
+ */
+export interface UpdateUniqueGiftCodeCampaignRestInputDTOV1 {
+  ended_at?: string | null;
+  status_type?: CampaignStatusType | null;
 }
 
 export interface UpdateWebPushConfigRestInputDTOV1 {
@@ -3761,6 +4796,10 @@ export interface UpdateWebPushConfigRestInputDTOV1 {
  */
 export interface UploadLegalDocumentOutputDTOV1 {
   file_uuid: string;
+}
+
+export interface UpsertPayoutLimitConfigRestInputDTOV1 {
+  per_user_social_cap_irr: number | string;
 }
 
 export interface UserFeatureFlagOutputDTOV1 {
@@ -5893,6 +6932,296 @@ export type FiatCreatePlatformBankAccountConfig503 = {
 /**
  * Detailed error information
  */
+export type FiatGetPlatformAccountsTotalBalance400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type FiatGetPlatformAccountsTotalBalance400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformAccountsTotalBalance400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformAccountsTotalBalance401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformAccountsTotalBalance401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformAccountsTotalBalance401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformAccountsTotalBalance404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type FiatGetPlatformAccountsTotalBalance404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformAccountsTotalBalance404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformAccountsTotalBalance409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformAccountsTotalBalance409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformAccountsTotalBalance409Detail;
+};
+
+export type FiatGetPlatformAccountsTotalBalance422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type FiatGetPlatformAccountsTotalBalance422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: FiatGetPlatformAccountsTotalBalance422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformAccountsTotalBalance500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformAccountsTotalBalance500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformAccountsTotalBalance500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformAccountsTotalBalance503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformAccountsTotalBalance503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformAccountsTotalBalance503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformBankVsWalletBalanceComparison400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformBankVsWalletBalanceComparison400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformBankVsWalletBalanceComparison401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformBankVsWalletBalanceComparison401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformBankVsWalletBalanceComparison404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformBankVsWalletBalanceComparison404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformBankVsWalletBalanceComparison409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformBankVsWalletBalanceComparison409Detail;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: FiatGetPlatformBankVsWalletBalanceComparison422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformBankVsWalletBalanceComparison500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformBankVsWalletBalanceComparison500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatGetPlatformBankVsWalletBalanceComparison503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatGetPlatformBankVsWalletBalanceComparison503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatGetPlatformBankVsWalletBalanceComparison503Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type FiatGetPlatformBankAccountConfig400Detail = {
   /** Error code identifier */
   code: string;
@@ -6178,6 +7507,151 @@ export type FiatUpdatePlatformBankAccountConfig503 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatUpdatePlatformBankAccountConfig503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRefreshPlatformBankAccountBalance400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type FiatRefreshPlatformBankAccountBalance400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRefreshPlatformBankAccountBalance400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRefreshPlatformBankAccountBalance401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatRefreshPlatformBankAccountBalance401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRefreshPlatformBankAccountBalance401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRefreshPlatformBankAccountBalance404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type FiatRefreshPlatformBankAccountBalance404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRefreshPlatformBankAccountBalance404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRefreshPlatformBankAccountBalance409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatRefreshPlatformBankAccountBalance409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRefreshPlatformBankAccountBalance409Detail;
+};
+
+export type FiatRefreshPlatformBankAccountBalance422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type FiatRefreshPlatformBankAccountBalance422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: FiatRefreshPlatformBankAccountBalance422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRefreshPlatformBankAccountBalance500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatRefreshPlatformBankAccountBalance500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRefreshPlatformBankAccountBalance500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatRefreshPlatformBankAccountBalance503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatRefreshPlatformBankAccountBalance503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatRefreshPlatformBankAccountBalance503Detail;
 };
 
 /**
@@ -18396,6 +19870,10 @@ movement_type?: OTCProviderInventoryMovementType | null;
 reference_uuid?: string | null;
 date_from?: string | null;
 date_to?: string | null;
+/**
+ * Filter by خرید/فروش; omit for both.
+ */
+side_type?: TradeSideType | null;
 };
 
 /**
@@ -18557,6 +20035,200 @@ export type OtcGetOtcProviderInventoryBalance503 = {
   error?: string;
   /** Detailed error information */
   detail?: OtcGetOtcProviderInventoryBalance503Detail;
+};
+
+export type OtcPreviewTopupParams = {
+/**
+ * Provider to preview a topup for, e.g. NARBIT_PRICE.
+ */
+provider_name: string;
+/**
+ * Currency being sourced.
+ */
+currency_type: CurrencyType;
+/**
+ * Amount to source (always positive).
+ */
+volume: number | string;
+/**
+ * Price per unit this would be sourced at.
+ */
+unit_price: number | string;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcPreviewTopup401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcPreviewTopup401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcPreviewTopup401Detail;
+};
+
+export type OtcPreviewTopup422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type OtcPreviewTopup422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: OtcPreviewTopup422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcPreviewTopup500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcPreviewTopup500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcPreviewTopup500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcPreviewTopup503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcPreviewTopup503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcPreviewTopup503Detail;
+};
+
+export type OtcPreviewWithdrawalParams = {
+/**
+ * Provider to preview a withdrawal for, e.g. NARBIT_PRICE.
+ */
+provider_name: string;
+/**
+ * Currency being offloaded.
+ */
+currency_type: CurrencyType;
+/**
+ * Amount to withdraw (always positive).
+ */
+volume: number | string;
+/**
+ * Price per unit this would be sold at.
+ */
+unit_price: number | string;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcPreviewWithdrawal401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcPreviewWithdrawal401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcPreviewWithdrawal401Detail;
+};
+
+export type OtcPreviewWithdrawal422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type OtcPreviewWithdrawal422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: OtcPreviewWithdrawal422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcPreviewWithdrawal500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcPreviewWithdrawal500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcPreviewWithdrawal500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcPreviewWithdrawal503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcPreviewWithdrawal503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcPreviewWithdrawal503Detail;
 };
 
 /**
@@ -18874,6 +20546,116 @@ export type OtcRecordInitialSeed503 = {
 /**
  * Detailed error information
  */
+export type OtcRecordManualTradeFill401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcRecordManualTradeFill401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcRecordManualTradeFill401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcRecordManualTradeFill404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcRecordManualTradeFill404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcRecordManualTradeFill404Detail;
+};
+
+export type OtcRecordManualTradeFill422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type OtcRecordManualTradeFill422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: OtcRecordManualTradeFill422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcRecordManualTradeFill500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcRecordManualTradeFill500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcRecordManualTradeFill500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcRecordManualTradeFill503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcRecordManualTradeFill503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcRecordManualTradeFill503Detail;
+};
+
+export type OtcGetInventoryDashboardParams = {
+/**
+ * Restrict the user-flow figures (bought/sold volumes, prices, settlement remainder) to movements at or after this time.
+ */
+date_from?: string | null;
+/**
+ * Restrict the user-flow figures to movements at or before this time.
+ */
+date_to?: string | null;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcGetInventoryDashboard401Detail = {
   /** Error code identifier */
   code: string;
@@ -18947,6 +20729,91 @@ export type OtcGetInventoryDashboard503 = {
   error?: string;
   /** Detailed error information */
   detail?: OtcGetInventoryDashboard503Detail;
+};
+
+export type OtcGetCurrencyInventoryBalanceComparisonParams = {
+/**
+ * Currency to aggregate current vs. desired balance for.
+ */
+currency_type: CurrencyType;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetCurrencyInventoryBalanceComparison401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetCurrencyInventoryBalanceComparison401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetCurrencyInventoryBalanceComparison401Detail;
+};
+
+export type OtcGetCurrencyInventoryBalanceComparison422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type OtcGetCurrencyInventoryBalanceComparison422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: OtcGetCurrencyInventoryBalanceComparison422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetCurrencyInventoryBalanceComparison500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetCurrencyInventoryBalanceComparison500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetCurrencyInventoryBalanceComparison500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetCurrencyInventoryBalanceComparison503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetCurrencyInventoryBalanceComparison503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetCurrencyInventoryBalanceComparison503Detail;
 };
 
 export type OtcGetInventoryAlertsParams = {
@@ -19213,12 +21080,203 @@ export type OtcGetInventoryPnlReport503 = {
   detail?: OtcGetInventoryPnlReport503Detail;
 };
 
+export type OtcGetInventoryPnlTransactionsParams = {
+/**
+ * UTC start (inclusive). Omit together with period_to for all-time.
+ */
+period_from?: string | null;
+/**
+ * UTC end (exclusive). Omit together with period_from for all-time.
+ */
+period_to?: string | null;
+/**
+ * Filter by provider; omit for all.
+ */
+provider_name?: string | null;
+/**
+ * Filter by currency; omit for all.
+ */
+currency_type?: CurrencyType | null;
+/**
+ * Filter by خرید/فروش; omit for both.
+ */
+side_types?: TradeSideType[] | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetInventoryPnlTransactions401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetInventoryPnlTransactions401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetInventoryPnlTransactions401Detail;
+};
+
+export type OtcGetInventoryPnlTransactions422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type OtcGetInventoryPnlTransactions422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: OtcGetInventoryPnlTransactions422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetInventoryPnlTransactions500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetInventoryPnlTransactions500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetInventoryPnlTransactions500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetInventoryPnlTransactions503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetInventoryPnlTransactions503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetInventoryPnlTransactions503Detail;
+};
+
+export type OtcExportInventoryPnlTransactionsCsvParams = {
+period_from?: string | null;
+period_to?: string | null;
+provider_name?: string | null;
+currency_type?: CurrencyType | null;
+side_types?: TradeSideType[] | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcExportInventoryPnlTransactionsCsv401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcExportInventoryPnlTransactionsCsv401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcExportInventoryPnlTransactionsCsv401Detail;
+};
+
+export type OtcExportInventoryPnlTransactionsCsv422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type OtcExportInventoryPnlTransactionsCsv422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: OtcExportInventoryPnlTransactionsCsv422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcExportInventoryPnlTransactionsCsv500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcExportInventoryPnlTransactionsCsv500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcExportInventoryPnlTransactionsCsv500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcExportInventoryPnlTransactionsCsv503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcExportInventoryPnlTransactionsCsv503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcExportInventoryPnlTransactionsCsv503Detail;
+};
+
 export type OtcExportInventoryMovementsCsvParams = {
 provider_name?: string | null;
 currency_type?: string | null;
 movement_type?: string | null;
 date_from?: string | null;
 date_to?: string | null;
+/**
+ * Filter by خرید/فروش; omit for both.
+ */
+side_type?: TradeSideType | null;
 };
 
 /**
@@ -19390,6 +21448,91 @@ export type LedgerSearchPlatformAccounts503 = {
   error?: string;
   /** Detailed error information */
   detail?: LedgerSearchPlatformAccounts503Detail;
+};
+
+export type LedgerGetTotalUserWalletBalanceParams = {
+/**
+ * Currency to total real users' TRADE+SAVING balances for.
+ */
+currency_type: CurrencyType;
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerGetTotalUserWalletBalance401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerGetTotalUserWalletBalance401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerGetTotalUserWalletBalance401Detail;
+};
+
+export type LedgerGetTotalUserWalletBalance422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type LedgerGetTotalUserWalletBalance422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: LedgerGetTotalUserWalletBalance422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerGetTotalUserWalletBalance500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerGetTotalUserWalletBalance500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerGetTotalUserWalletBalance500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type LedgerGetTotalUserWalletBalance503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type LedgerGetTotalUserWalletBalance503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerGetTotalUserWalletBalance503Detail;
 };
 
 /**
@@ -28351,6 +30494,118 @@ export type ReportUpdateManualTrade503 = {
   detail?: ReportUpdateManualTrade503Detail;
 };
 
+export type ReportSearchUserPayoutsParams = {
+/**
+ * Filter by participator type (REFERRER, REFEREE); omit for all.
+ */
+participator_types?: ParticipatorType[] | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * Column to sort by.
+ */
+sort_field?: CampaignPayoutSortFieldType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportSearchUserPayouts401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportSearchUserPayouts401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportSearchUserPayouts401Detail;
+};
+
+export type ReportSearchUserPayouts422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ReportSearchUserPayouts422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ReportSearchUserPayouts422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportSearchUserPayouts500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportSearchUserPayouts500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportSearchUserPayouts500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ReportSearchUserPayouts503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ReportSearchUserPayouts503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportSearchUserPayouts503Detail;
+};
+
 export type WalletSearchAddressesParams = {
 /**
  * @minimum 1
@@ -30462,6 +32717,2971 @@ export type CryptoRetryAggregation503 = {
   detail?: CryptoRetryAggregation503Detail;
 };
 
+export type MarketingSearchCampaignsParams = {
+/**
+ * ILIKE on campaign name.
+ */
+name?: string | null;
+/**
+ * Filter by campaign type (REFERRAL, GIFT_CODE); omit for all.
+ */
+campaign_types?: CampaignType[] | null;
+/**
+ * Filter by campaign status (ACTIVE, INACTIVE); omit for all.
+ */
+status_types?: CampaignStatusType[] | null;
+/**
+ * Filter by audience type; omit for all.
+ */
+audience_types?: CampaignAudienceType[] | null;
+/**
+ * Lower bound (inclusive) of the started-at range.
+ */
+started_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the started-at range.
+ */
+started_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the ended-at range.
+ */
+ended_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the ended-at range.
+ */
+ended_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: CampaignSortFieldType;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchCampaigns401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchCampaigns401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaigns401Detail;
+};
+
+export type MarketingSearchCampaigns422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchCampaigns422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchCampaigns422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchCampaigns500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchCampaigns500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaigns500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchCampaigns503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchCampaigns503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaigns503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateCampaign400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateCampaign400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateCampaign400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateCampaign409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateCampaign409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateCampaign409Detail;
+};
+
+export type MarketingCreateCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingCreateCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingCreateCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetCampaign404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetCampaign404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetCampaign404Detail;
+};
+
+export type MarketingGetCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingGetCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingGetCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateCampaign404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateCampaign404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateCampaign404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateCampaign409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateCampaign409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateCampaign409Detail;
+};
+
+export type MarketingUpdateCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingUpdateCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingUpdateCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendCampaignAudience401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendCampaignAudience401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendCampaignAudience401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendCampaignAudience404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendCampaignAudience404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendCampaignAudience404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendCampaignAudience409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendCampaignAudience409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendCampaignAudience409Detail;
+};
+
+export type MarketingAppendCampaignAudience422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingAppendCampaignAudience422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingAppendCampaignAudience422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendCampaignAudience500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendCampaignAudience500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendCampaignAudience500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendCampaignAudience503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendCampaignAudience503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendCampaignAudience503Detail;
+};
+
+export type MarketingSearchGiftCodeCampaignsParams = {
+/**
+ * ILIKE on campaign name/description, gift code, or equivalent_code.
+ */
+search?: string | null;
+/**
+ * Filter by gift-code type (UNIQUE, STATIC); omit for all.
+ */
+gift_code_types?: GiftCodeType[] | null;
+/**
+ * Filter by gift-code variant (NORMAL, SOCIAL); omit for all.
+ */
+variant_types?: GiftCodeVariantType[] | null;
+/**
+ * Filter by campaign status (ACTIVE, INACTIVE); omit for all.
+ */
+status_types?: CampaignStatusType[] | null;
+/**
+ * Filter by audience type; omit for all.
+ */
+audience_types?: CampaignAudienceType[] | null;
+/**
+ * Filter by condition action type; omit for all.
+ */
+condition_action_types?: CampaignActionType[] | null;
+/**
+ * True = has action condition; False = no action condition.
+ */
+has_condition?: boolean | null;
+/**
+ * Lower bound (inclusive) of the started-at range.
+ */
+started_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the started-at range.
+ */
+started_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the ended-at range.
+ */
+ended_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the ended-at range.
+ */
+ended_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Filter by creating admin identifier.
+ */
+created_by_admin?: string | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: GiftCodeCampaignSortFieldType;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchGiftCodeCampaigns401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchGiftCodeCampaigns401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodeCampaigns401Detail;
+};
+
+export type MarketingSearchGiftCodeCampaigns422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchGiftCodeCampaigns422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchGiftCodeCampaigns422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchGiftCodeCampaigns500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchGiftCodeCampaigns500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodeCampaigns500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchGiftCodeCampaigns503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchGiftCodeCampaigns503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodeCampaigns503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetGiftCodeCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetGiftCodeCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetGiftCodeCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetGiftCodeCampaign404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetGiftCodeCampaign404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetGiftCodeCampaign404Detail;
+};
+
+export type MarketingGetGiftCodeCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingGetGiftCodeCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingGetGiftCodeCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetGiftCodeCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetGiftCodeCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetGiftCodeCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetGiftCodeCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetGiftCodeCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetGiftCodeCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExportGiftCodeCampaignCodes401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExportGiftCodeCampaignCodes401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExportGiftCodeCampaignCodes401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExportGiftCodeCampaignCodes404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExportGiftCodeCampaignCodes404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExportGiftCodeCampaignCodes404Detail;
+};
+
+export type MarketingExportGiftCodeCampaignCodes422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingExportGiftCodeCampaignCodes422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingExportGiftCodeCampaignCodes422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExportGiftCodeCampaignCodes500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExportGiftCodeCampaignCodes500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExportGiftCodeCampaignCodes500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExportGiftCodeCampaignCodes503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExportGiftCodeCampaignCodes503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExportGiftCodeCampaignCodes503Detail;
+};
+
+export type MarketingSearchGiftCodesParams = {
+/**
+ * ILIKE on gift code.
+ */
+search?: string | null;
+/**
+ * Filter by gift code status (ACTIVE, INACTIVE); omit for all.
+ */
+status_types?: GiftCodeStatusType[] | null;
+/**
+ * True = redeemed; False = not redeemed; omit for all.
+ */
+is_redeemed?: boolean | null;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchGiftCodes401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchGiftCodes401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodes401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchGiftCodes404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchGiftCodes404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodes404Detail;
+};
+
+export type MarketingSearchGiftCodes422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchGiftCodes422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchGiftCodes422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchGiftCodes500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchGiftCodes500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodes500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchGiftCodes503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchGiftCodes503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodes503Detail;
+};
+
+export type MarketingSearchCampaignPayoutsParams = {
+/**
+ * ILIKE on beneficiary first_name or last_name.
+ */
+search?: string | null;
+/**
+ * ILIKE on beneficiary phone number.
+ */
+phone_number?: string | null;
+/**
+ * Filter by payout status; omit for all.
+ */
+status_types?: CampaignPayoutStatusType[] | null;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchCampaignPayouts401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchCampaignPayouts401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaignPayouts401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchCampaignPayouts404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchCampaignPayouts404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaignPayouts404Detail;
+};
+
+export type MarketingSearchCampaignPayouts422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchCampaignPayouts422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchCampaignPayouts422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchCampaignPayouts500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchCampaignPayouts500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaignPayouts500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchCampaignPayouts503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchCampaignPayouts503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaignPayouts503Detail;
+};
+
+export type MarketingSearchUserGiftCodePayoutsParams = {
+/**
+ * Filter by payout status; omit for all.
+ */
+status_types?: CampaignPayoutStatusType[] | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: GiftCodePayoutSortFieldType;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchUserGiftCodePayouts401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchUserGiftCodePayouts401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchUserGiftCodePayouts401Detail;
+};
+
+export type MarketingSearchUserGiftCodePayouts422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchUserGiftCodePayouts422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchUserGiftCodePayouts422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchUserGiftCodePayouts500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchUserGiftCodePayouts500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchUserGiftCodePayouts500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchUserGiftCodePayouts503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchUserGiftCodePayouts503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchUserGiftCodePayouts503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendGiftCodeCampaignAudience401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendGiftCodeCampaignAudience401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendGiftCodeCampaignAudience404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendGiftCodeCampaignAudience404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendGiftCodeCampaignAudience409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendGiftCodeCampaignAudience409Detail;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingAppendGiftCodeCampaignAudience422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendGiftCodeCampaignAudience500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendGiftCodeCampaignAudience500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendGiftCodeCampaignAudience503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendGiftCodeCampaignAudience503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateUniqueGiftCodeCampaign400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateUniqueGiftCodeCampaign400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateUniqueGiftCodeCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateUniqueGiftCodeCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateUniqueGiftCodeCampaign404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateUniqueGiftCodeCampaign404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateUniqueGiftCodeCampaign409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateUniqueGiftCodeCampaign409Detail;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingUpdateUniqueGiftCodeCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateUniqueGiftCodeCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateUniqueGiftCodeCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateUniqueGiftCodeCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateUniqueGiftCodeCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateUniqueGiftCodeCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign409Detail;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingUpdateStaticGiftCodeCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateStaticGiftCodeCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpdateStaticGiftCodeCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateStaticGiftCodeCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateUniqueGiftCodeCampaign400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateUniqueGiftCodeCampaign400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateUniqueGiftCodeCampaign400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateUniqueGiftCodeCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateUniqueGiftCodeCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateUniqueGiftCodeCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateUniqueGiftCodeCampaign409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateUniqueGiftCodeCampaign409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateUniqueGiftCodeCampaign409Detail;
+};
+
+export type MarketingCreateUniqueGiftCodeCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingCreateUniqueGiftCodeCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingCreateUniqueGiftCodeCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateUniqueGiftCodeCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateUniqueGiftCodeCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateUniqueGiftCodeCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateUniqueGiftCodeCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateUniqueGiftCodeCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateUniqueGiftCodeCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateStaticGiftCodeCampaign400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateStaticGiftCodeCampaign400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateStaticGiftCodeCampaign400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateStaticGiftCodeCampaign401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateStaticGiftCodeCampaign401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateStaticGiftCodeCampaign401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateStaticGiftCodeCampaign409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateStaticGiftCodeCampaign409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateStaticGiftCodeCampaign409Detail;
+};
+
+export type MarketingCreateStaticGiftCodeCampaign422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingCreateStaticGiftCodeCampaign422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingCreateStaticGiftCodeCampaign422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateStaticGiftCodeCampaign500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateStaticGiftCodeCampaign500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateStaticGiftCodeCampaign500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingCreateStaticGiftCodeCampaign503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingCreateStaticGiftCodeCampaign503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingCreateStaticGiftCodeCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetPayoutLimitConfig401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetPayoutLimitConfig401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetPayoutLimitConfig401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetPayoutLimitConfig404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetPayoutLimitConfig404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetPayoutLimitConfig404Detail;
+};
+
+export type MarketingGetPayoutLimitConfig422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingGetPayoutLimitConfig422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingGetPayoutLimitConfig422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetPayoutLimitConfig500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetPayoutLimitConfig500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetPayoutLimitConfig500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetPayoutLimitConfig503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetPayoutLimitConfig503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetPayoutLimitConfig503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpsertPayoutLimitConfig401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpsertPayoutLimitConfig401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpsertPayoutLimitConfig401Detail;
+};
+
+export type MarketingUpsertPayoutLimitConfig422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingUpsertPayoutLimitConfig422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingUpsertPayoutLimitConfig422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpsertPayoutLimitConfig500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpsertPayoutLimitConfig500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpsertPayoutLimitConfig500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpsertPayoutLimitConfig503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingUpsertPayoutLimitConfig503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpsertPayoutLimitConfig503Detail;
+};
+
+export type MarketingSearchManualTransfersParams = {
+/**
+ * ILIKE on transfer title/description.
+ */
+search?: string | null;
+/**
+ * Filter by currency; omit for all.
+ */
+currency_types?: CurrencyType[] | null;
+/**
+ * Filter by transfer type (NORMAL, REWARD); omit for all.
+ */
+manual_transfer_types?: ManualTransferType[] | null;
+/**
+ * Filter by audience type (INDIVIDUAL, GROUP); omit for all.
+ */
+audience_types?: ManualTransferAudienceType[] | null;
+/**
+ * True = a notification type is set; False = notification disabled.
+ */
+notification_enabled?: boolean | null;
+/**
+ * Filter by source account owner.
+ */
+sender_user_uuid?: string | null;
+/**
+ * Which transfers reached this user.
+ */
+recipient_user_uuid?: string | null;
+/**
+ * Same as recipient_user_uuid, resolved from a partial phone number.
+ */
+recipient_phone_number?: string | null;
+/**
+ * Filter by creating admin identifier.
+ */
+created_by_admin?: string | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: ManualTransferSortFieldType;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchManualTransfers401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchManualTransfers401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransfers401Detail;
+};
+
+export type MarketingSearchManualTransfers422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchManualTransfers422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchManualTransfers422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchManualTransfers500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchManualTransfers500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransfers500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchManualTransfers503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchManualTransfers503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransfers503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExecuteManualTransfer401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExecuteManualTransfer401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExecuteManualTransfer401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExecuteManualTransfer409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExecuteManualTransfer409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExecuteManualTransfer409Detail;
+};
+
+export type MarketingExecuteManualTransfer422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingExecuteManualTransfer422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingExecuteManualTransfer422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExecuteManualTransfer500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExecuteManualTransfer500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExecuteManualTransfer500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingExecuteManualTransfer503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingExecuteManualTransfer503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExecuteManualTransfer503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetManualTransfer401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetManualTransfer401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetManualTransfer401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetManualTransfer404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetManualTransfer404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetManualTransfer404Detail;
+};
+
+export type MarketingGetManualTransfer422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingGetManualTransfer422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingGetManualTransfer422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetManualTransfer500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetManualTransfer500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetManualTransfer500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingGetManualTransfer503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingGetManualTransfer503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetManualTransfer503Detail;
+};
+
+export type MarketingSearchManualTransferRecipientsParams = {
+/**
+ * Matches part of a recipient's first name, last name or phone number.
+ */
+search?: string | null;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchManualTransferRecipients401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchManualTransferRecipients401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransferRecipients401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchManualTransferRecipients404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchManualTransferRecipients404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransferRecipients404Detail;
+};
+
+export type MarketingSearchManualTransferRecipients422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchManualTransferRecipients422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchManualTransferRecipients422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchManualTransferRecipients500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchManualTransferRecipients500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransferRecipients500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchManualTransferRecipients503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchManualTransferRecipients503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransferRecipients503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingPreviewManualTransferRecipients401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingPreviewManualTransferRecipients401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingPreviewManualTransferRecipients401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingPreviewManualTransferRecipients409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingPreviewManualTransferRecipients409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingPreviewManualTransferRecipients409Detail;
+};
+
+export type MarketingPreviewManualTransferRecipients422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingPreviewManualTransferRecipients422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingPreviewManualTransferRecipients422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingPreviewManualTransferRecipients500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingPreviewManualTransferRecipients500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingPreviewManualTransferRecipients500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingPreviewManualTransferRecipients503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingPreviewManualTransferRecipients503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingPreviewManualTransferRecipients503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingConfirmManualTransfer401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingConfirmManualTransfer401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingConfirmManualTransfer401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingConfirmManualTransfer409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingConfirmManualTransfer409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingConfirmManualTransfer409Detail;
+};
+
+export type MarketingConfirmManualTransfer422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingConfirmManualTransfer422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingConfirmManualTransfer422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingConfirmManualTransfer500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingConfirmManualTransfer500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingConfirmManualTransfer500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingConfirmManualTransfer503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingConfirmManualTransfer503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingConfirmManualTransfer503Detail;
+};
+
+export type MarketingSearchReferralCampaignPayoutsParams = {
+/**
+ * Filter by payout status; omit for all.
+ */
+participator_types?: ParticipatorType[] | null;
+/**
+ * Filter by user phone number or full name
+ */
+search?: string | null;
+created_at_from?: string | null;
+created_at_to?: string | null;
+sort_order?: SortOrderType;
+sort_filed?: CampaignPayoutSortFieldType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchReferralCampaignPayouts401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchReferralCampaignPayouts401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchReferralCampaignPayouts401Detail;
+};
+
+export type MarketingSearchReferralCampaignPayouts422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type MarketingSearchReferralCampaignPayouts422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: MarketingSearchReferralCampaignPayouts422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchReferralCampaignPayouts500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchReferralCampaignPayouts500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchReferralCampaignPayouts500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingSearchReferralCampaignPayouts503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type MarketingSearchReferralCampaignPayouts503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchReferralCampaignPayouts503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type TreasuryListTreasuryPositions401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type TreasuryListTreasuryPositions401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TreasuryListTreasuryPositions401Detail;
+};
+
+export type TreasuryListTreasuryPositions422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type TreasuryListTreasuryPositions422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: TreasuryListTreasuryPositions422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type TreasuryListTreasuryPositions500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type TreasuryListTreasuryPositions500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TreasuryListTreasuryPositions500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type TreasuryListTreasuryPositions503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type TreasuryListTreasuryPositions503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TreasuryListTreasuryPositions503Detail;
+};
+
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
   const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
@@ -30964,11 +36184,13 @@ export const fiatApproveFiatDeposit = (
 
 
 
-export const getFiatApproveFiatDepositMutationOptions = <TError = FiatApproveFiatDeposit400 | FiatApproveFiatDeposit401 | FiatApproveFiatDeposit404 | FiatApproveFiatDeposit409 | FiatApproveFiatDeposit422 | FiatApproveFiatDeposit500 | FiatApproveFiatDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,{fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,{fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}, TContext> => {
+export const getFiatApproveFiatDepositMutationKey = () => ['fiatApproveFiatDeposit'] as const;
 
-const mutationKey = ['fiatApproveFiatDeposit'];
+export const getFiatApproveFiatDepositMutationOptions = <TError = FiatApproveFiatDeposit400 | FiatApproveFiatDeposit401 | FiatApproveFiatDeposit404 | FiatApproveFiatDeposit409 | FiatApproveFiatDeposit422 | FiatApproveFiatDeposit500 | FiatApproveFiatDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,FiatApproveFiatDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,FiatApproveFiatDepositMutationVariables, TContext> => {
+
+const mutationKey = getFiatApproveFiatDepositMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -30978,7 +36200,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, {fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, FiatApproveFiatDepositMutationVariables> = (props) => {
           const {fiatDepositUuid,data} = props ?? {};
 
           return  fiatApproveFiatDeposit(fiatDepositUuid,data,)
@@ -30994,16 +36216,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatApproveFiatDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>>
     export type FiatApproveFiatDepositMutationBody = ApproveFiatDepositRestInputDTOV1
     export type FiatApproveFiatDepositMutationError = FiatApproveFiatDeposit400 | FiatApproveFiatDeposit401 | FiatApproveFiatDeposit404 | FiatApproveFiatDeposit409 | FiatApproveFiatDeposit422 | FiatApproveFiatDeposit500 | FiatApproveFiatDeposit503
+    export type FiatApproveFiatDepositMutationVariables = {fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}
 
     /**
  * @summary Approve Fiat Deposit
  */
 export const useFiatApproveFiatDeposit = <TError = FiatApproveFiatDeposit400 | FiatApproveFiatDeposit401 | FiatApproveFiatDeposit404 | FiatApproveFiatDeposit409 | FiatApproveFiatDeposit422 | FiatApproveFiatDeposit500 | FiatApproveFiatDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,{fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatDeposit>>, TError,FiatApproveFiatDepositMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatApproveFiatDeposit>>,
         TError,
-        {fiatDepositUuid: string;data: ApproveFiatDepositRestInputDTOV1},
+        FiatApproveFiatDepositMutationVariables,
         TContext
       > => {
       return useMutation(getFiatApproveFiatDepositMutationOptions(options), queryClient);
@@ -31030,11 +36253,13 @@ export const fiatRejectFiatDeposit = (
 
 
 
-export const getFiatRejectFiatDepositMutationOptions = <TError = FiatRejectFiatDeposit400 | FiatRejectFiatDeposit401 | FiatRejectFiatDeposit404 | FiatRejectFiatDeposit409 | FiatRejectFiatDeposit422 | FiatRejectFiatDeposit500 | FiatRejectFiatDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,{fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,{fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}, TContext> => {
+export const getFiatRejectFiatDepositMutationKey = () => ['fiatRejectFiatDeposit'] as const;
 
-const mutationKey = ['fiatRejectFiatDeposit'];
+export const getFiatRejectFiatDepositMutationOptions = <TError = FiatRejectFiatDeposit400 | FiatRejectFiatDeposit401 | FiatRejectFiatDeposit404 | FiatRejectFiatDeposit409 | FiatRejectFiatDeposit422 | FiatRejectFiatDeposit500 | FiatRejectFiatDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,FiatRejectFiatDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,FiatRejectFiatDepositMutationVariables, TContext> => {
+
+const mutationKey = getFiatRejectFiatDepositMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -31044,7 +36269,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, {fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, FiatRejectFiatDepositMutationVariables> = (props) => {
           const {fiatDepositUuid,data} = props ?? {};
 
           return  fiatRejectFiatDeposit(fiatDepositUuid,data,)
@@ -31060,16 +36285,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatRejectFiatDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>>
     export type FiatRejectFiatDepositMutationBody = RejectFiatDepositRestInputDTOV1
     export type FiatRejectFiatDepositMutationError = FiatRejectFiatDeposit400 | FiatRejectFiatDeposit401 | FiatRejectFiatDeposit404 | FiatRejectFiatDeposit409 | FiatRejectFiatDeposit422 | FiatRejectFiatDeposit500 | FiatRejectFiatDeposit503
+    export type FiatRejectFiatDepositMutationVariables = {fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}
 
     /**
  * @summary Reject Fiat Deposit
  */
 export const useFiatRejectFiatDeposit = <TError = FiatRejectFiatDeposit400 | FiatRejectFiatDeposit401 | FiatRejectFiatDeposit404 | FiatRejectFiatDeposit409 | FiatRejectFiatDeposit422 | FiatRejectFiatDeposit500 | FiatRejectFiatDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,{fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatDeposit>>, TError,FiatRejectFiatDepositMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatRejectFiatDeposit>>,
         TError,
-        {fiatDepositUuid: string;data: RejectFiatDepositRestInputDTOV1},
+        FiatRejectFiatDepositMutationVariables,
         TContext
       > => {
       return useMutation(getFiatRejectFiatDepositMutationOptions(options), queryClient);
@@ -31283,11 +36509,13 @@ export const fiatApproveFiatWithdraw = (
 
 
 
-export const getFiatApproveFiatWithdrawMutationOptions = <TError = FiatApproveFiatWithdraw400 | FiatApproveFiatWithdraw401 | FiatApproveFiatWithdraw404 | FiatApproveFiatWithdraw409 | FiatApproveFiatWithdraw422 | FiatApproveFiatWithdraw500 | FiatApproveFiatWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}, TContext> => {
+export const getFiatApproveFiatWithdrawMutationKey = () => ['fiatApproveFiatWithdraw'] as const;
 
-const mutationKey = ['fiatApproveFiatWithdraw'];
+export const getFiatApproveFiatWithdrawMutationOptions = <TError = FiatApproveFiatWithdraw400 | FiatApproveFiatWithdraw401 | FiatApproveFiatWithdraw404 | FiatApproveFiatWithdraw409 | FiatApproveFiatWithdraw422 | FiatApproveFiatWithdraw500 | FiatApproveFiatWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,FiatApproveFiatWithdrawMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,FiatApproveFiatWithdrawMutationVariables, TContext> => {
+
+const mutationKey = getFiatApproveFiatWithdrawMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -31297,7 +36525,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, {fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, FiatApproveFiatWithdrawMutationVariables> = (props) => {
           const {fiatWithdrawUuid,data} = props ?? {};
 
           return  fiatApproveFiatWithdraw(fiatWithdrawUuid,data,)
@@ -31313,16 +36541,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatApproveFiatWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>>
     export type FiatApproveFiatWithdrawMutationBody = ApproveFiatWithdrawRestInputDTOV1
     export type FiatApproveFiatWithdrawMutationError = FiatApproveFiatWithdraw400 | FiatApproveFiatWithdraw401 | FiatApproveFiatWithdraw404 | FiatApproveFiatWithdraw409 | FiatApproveFiatWithdraw422 | FiatApproveFiatWithdraw500 | FiatApproveFiatWithdraw503
+    export type FiatApproveFiatWithdrawMutationVariables = {fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}
 
     /**
  * @summary Approve Fiat Withdraw
  */
 export const useFiatApproveFiatWithdraw = <TError = FiatApproveFiatWithdraw400 | FiatApproveFiatWithdraw401 | FiatApproveFiatWithdraw404 | FiatApproveFiatWithdraw409 | FiatApproveFiatWithdraw422 | FiatApproveFiatWithdraw500 | FiatApproveFiatWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>, TError,FiatApproveFiatWithdrawMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatApproveFiatWithdraw>>,
         TError,
-        {fiatWithdrawUuid: string;data: ApproveFiatWithdrawRestInputDTOV1},
+        FiatApproveFiatWithdrawMutationVariables,
         TContext
       > => {
       return useMutation(getFiatApproveFiatWithdrawMutationOptions(options), queryClient);
@@ -31349,11 +36578,13 @@ export const fiatRejectFiatWithdraw = (
 
 
 
-export const getFiatRejectFiatWithdrawMutationOptions = <TError = FiatRejectFiatWithdraw400 | FiatRejectFiatWithdraw401 | FiatRejectFiatWithdraw404 | FiatRejectFiatWithdraw409 | FiatRejectFiatWithdraw422 | FiatRejectFiatWithdraw500 | FiatRejectFiatWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}, TContext> => {
+export const getFiatRejectFiatWithdrawMutationKey = () => ['fiatRejectFiatWithdraw'] as const;
 
-const mutationKey = ['fiatRejectFiatWithdraw'];
+export const getFiatRejectFiatWithdrawMutationOptions = <TError = FiatRejectFiatWithdraw400 | FiatRejectFiatWithdraw401 | FiatRejectFiatWithdraw404 | FiatRejectFiatWithdraw409 | FiatRejectFiatWithdraw422 | FiatRejectFiatWithdraw500 | FiatRejectFiatWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,FiatRejectFiatWithdrawMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,FiatRejectFiatWithdrawMutationVariables, TContext> => {
+
+const mutationKey = getFiatRejectFiatWithdrawMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -31363,7 +36594,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, {fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, FiatRejectFiatWithdrawMutationVariables> = (props) => {
           const {fiatWithdrawUuid,data} = props ?? {};
 
           return  fiatRejectFiatWithdraw(fiatWithdrawUuid,data,)
@@ -31379,16 +36610,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatRejectFiatWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>>
     export type FiatRejectFiatWithdrawMutationBody = RejectFiatWithdrawRestInputDTOV1
     export type FiatRejectFiatWithdrawMutationError = FiatRejectFiatWithdraw400 | FiatRejectFiatWithdraw401 | FiatRejectFiatWithdraw404 | FiatRejectFiatWithdraw409 | FiatRejectFiatWithdraw422 | FiatRejectFiatWithdraw500 | FiatRejectFiatWithdraw503
+    export type FiatRejectFiatWithdrawMutationVariables = {fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}
 
     /**
  * @summary Reject Fiat Withdraw
  */
 export const useFiatRejectFiatWithdraw = <TError = FiatRejectFiatWithdraw400 | FiatRejectFiatWithdraw401 | FiatRejectFiatWithdraw404 | FiatRejectFiatWithdraw409 | FiatRejectFiatWithdraw422 | FiatRejectFiatWithdraw500 | FiatRejectFiatWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,{fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>, TError,FiatRejectFiatWithdrawMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatRejectFiatWithdraw>>,
         TError,
-        {fiatWithdrawUuid: string;data: RejectFiatWithdrawRestInputDTOV1},
+        FiatRejectFiatWithdrawMutationVariables,
         TContext
       > => {
       return useMutation(getFiatRejectFiatWithdrawMutationOptions(options), queryClient);
@@ -31508,11 +36740,13 @@ export const fiatCreateFiatConfig = (
 
 
 
-export const getFiatCreateFiatConfigMutationOptions = <TError = FiatCreateFiatConfig400 | FiatCreateFiatConfig401 | FiatCreateFiatConfig404 | FiatCreateFiatConfig409 | FiatCreateFiatConfig422 | FiatCreateFiatConfig500 | FiatCreateFiatConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, TError,{data: CreateFiatConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, TError,{data: CreateFiatConfigRestInputDTOV1}, TContext> => {
+export const getFiatCreateFiatConfigMutationKey = () => ['fiatCreateFiatConfig'] as const;
 
-const mutationKey = ['fiatCreateFiatConfig'];
+export const getFiatCreateFiatConfigMutationOptions = <TError = FiatCreateFiatConfig400 | FiatCreateFiatConfig401 | FiatCreateFiatConfig404 | FiatCreateFiatConfig409 | FiatCreateFiatConfig422 | FiatCreateFiatConfig500 | FiatCreateFiatConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, TError,FiatCreateFiatConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, TError,FiatCreateFiatConfigMutationVariables, TContext> => {
+
+const mutationKey = getFiatCreateFiatConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -31522,7 +36756,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, {data: CreateFiatConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, FiatCreateFiatConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  fiatCreateFiatConfig(data,)
@@ -31538,16 +36772,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatCreateFiatConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatCreateFiatConfig>>>
     export type FiatCreateFiatConfigMutationBody = CreateFiatConfigRestInputDTOV1
     export type FiatCreateFiatConfigMutationError = FiatCreateFiatConfig400 | FiatCreateFiatConfig401 | FiatCreateFiatConfig404 | FiatCreateFiatConfig409 | FiatCreateFiatConfig422 | FiatCreateFiatConfig500 | FiatCreateFiatConfig503
+    export type FiatCreateFiatConfigMutationVariables = {data: CreateFiatConfigRestInputDTOV1}
 
     /**
  * @summary Create Fiat Config
  */
 export const useFiatCreateFiatConfig = <TError = FiatCreateFiatConfig400 | FiatCreateFiatConfig401 | FiatCreateFiatConfig404 | FiatCreateFiatConfig409 | FiatCreateFiatConfig422 | FiatCreateFiatConfig500 | FiatCreateFiatConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, TError,{data: CreateFiatConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreateFiatConfig>>, TError,FiatCreateFiatConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatCreateFiatConfig>>,
         TError,
-        {data: CreateFiatConfigRestInputDTOV1},
+        FiatCreateFiatConfigMutationVariables,
         TContext
       > => {
       return useMutation(getFiatCreateFiatConfigMutationOptions(options), queryClient);
@@ -31667,11 +36902,13 @@ export const fiatUpdateFiatConfig = (
 
 
 
-export const getFiatUpdateFiatConfigMutationOptions = <TError = FiatUpdateFiatConfig400 | FiatUpdateFiatConfig401 | FiatUpdateFiatConfig404 | FiatUpdateFiatConfig409 | FiatUpdateFiatConfig422 | FiatUpdateFiatConfig500 | FiatUpdateFiatConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, TError,{fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, TError,{fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}, TContext> => {
+export const getFiatUpdateFiatConfigMutationKey = () => ['fiatUpdateFiatConfig'] as const;
 
-const mutationKey = ['fiatUpdateFiatConfig'];
+export const getFiatUpdateFiatConfigMutationOptions = <TError = FiatUpdateFiatConfig400 | FiatUpdateFiatConfig401 | FiatUpdateFiatConfig404 | FiatUpdateFiatConfig409 | FiatUpdateFiatConfig422 | FiatUpdateFiatConfig500 | FiatUpdateFiatConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, TError,FiatUpdateFiatConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, TError,FiatUpdateFiatConfigMutationVariables, TContext> => {
+
+const mutationKey = getFiatUpdateFiatConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -31681,7 +36918,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, {fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, FiatUpdateFiatConfigMutationVariables> = (props) => {
           const {fiatConfigUuid,data} = props ?? {};
 
           return  fiatUpdateFiatConfig(fiatConfigUuid,data,)
@@ -31697,16 +36934,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatUpdateFiatConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>>
     export type FiatUpdateFiatConfigMutationBody = UpdateFiatConfigRestInputDTOV1
     export type FiatUpdateFiatConfigMutationError = FiatUpdateFiatConfig400 | FiatUpdateFiatConfig401 | FiatUpdateFiatConfig404 | FiatUpdateFiatConfig409 | FiatUpdateFiatConfig422 | FiatUpdateFiatConfig500 | FiatUpdateFiatConfig503
+    export type FiatUpdateFiatConfigMutationVariables = {fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}
 
     /**
  * @summary Update Fiat Config
  */
 export const useFiatUpdateFiatConfig = <TError = FiatUpdateFiatConfig400 | FiatUpdateFiatConfig401 | FiatUpdateFiatConfig404 | FiatUpdateFiatConfig409 | FiatUpdateFiatConfig422 | FiatUpdateFiatConfig500 | FiatUpdateFiatConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, TError,{fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateFiatConfig>>, TError,FiatUpdateFiatConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatUpdateFiatConfig>>,
         TError,
-        {fiatConfigUuid: string;data: UpdateFiatConfigRestInputDTOV1},
+        FiatUpdateFiatConfigMutationVariables,
         TContext
       > => {
       return useMutation(getFiatUpdateFiatConfigMutationOptions(options), queryClient);
@@ -31826,11 +37064,13 @@ export const fiatCreatePlatformBankAccountConfig = (
 
 
 
-export const getFiatCreatePlatformBankAccountConfigMutationOptions = <TError = FiatCreatePlatformBankAccountConfig400 | FiatCreatePlatformBankAccountConfig401 | FiatCreatePlatformBankAccountConfig404 | FiatCreatePlatformBankAccountConfig409 | FiatCreatePlatformBankAccountConfig422 | FiatCreatePlatformBankAccountConfig500 | FiatCreatePlatformBankAccountConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,{data: CreatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,{data: CreatePlatformBankAccountConfigRestInputDTOV1}, TContext> => {
+export const getFiatCreatePlatformBankAccountConfigMutationKey = () => ['fiatCreatePlatformBankAccountConfig'] as const;
 
-const mutationKey = ['fiatCreatePlatformBankAccountConfig'];
+export const getFiatCreatePlatformBankAccountConfigMutationOptions = <TError = FiatCreatePlatformBankAccountConfig400 | FiatCreatePlatformBankAccountConfig401 | FiatCreatePlatformBankAccountConfig404 | FiatCreatePlatformBankAccountConfig409 | FiatCreatePlatformBankAccountConfig422 | FiatCreatePlatformBankAccountConfig500 | FiatCreatePlatformBankAccountConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,FiatCreatePlatformBankAccountConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,FiatCreatePlatformBankAccountConfigMutationVariables, TContext> => {
+
+const mutationKey = getFiatCreatePlatformBankAccountConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -31840,7 +37080,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, {data: CreatePlatformBankAccountConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, FiatCreatePlatformBankAccountConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  fiatCreatePlatformBankAccountConfig(data,)
@@ -31856,20 +37096,215 @@ const {mutation: mutationOptions} = options ?
     export type FiatCreatePlatformBankAccountConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>>
     export type FiatCreatePlatformBankAccountConfigMutationBody = CreatePlatformBankAccountConfigRestInputDTOV1
     export type FiatCreatePlatformBankAccountConfigMutationError = FiatCreatePlatformBankAccountConfig400 | FiatCreatePlatformBankAccountConfig401 | FiatCreatePlatformBankAccountConfig404 | FiatCreatePlatformBankAccountConfig409 | FiatCreatePlatformBankAccountConfig422 | FiatCreatePlatformBankAccountConfig500 | FiatCreatePlatformBankAccountConfig503
+    export type FiatCreatePlatformBankAccountConfigMutationVariables = {data: CreatePlatformBankAccountConfigRestInputDTOV1}
 
     /**
  * @summary Create Platform Bank Account Config
  */
 export const useFiatCreatePlatformBankAccountConfig = <TError = FiatCreatePlatformBankAccountConfig400 | FiatCreatePlatformBankAccountConfig401 | FiatCreatePlatformBankAccountConfig404 | FiatCreatePlatformBankAccountConfig409 | FiatCreatePlatformBankAccountConfig422 | FiatCreatePlatformBankAccountConfig500 | FiatCreatePlatformBankAccountConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,{data: CreatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>, TError,FiatCreatePlatformBankAccountConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatCreatePlatformBankAccountConfig>>,
         TError,
-        {data: CreatePlatformBankAccountConfigRestInputDTOV1},
+        FiatCreatePlatformBankAccountConfigMutationVariables,
         TContext
       > => {
       return useMutation(getFiatCreatePlatformBankAccountConfigMutationOptions(options), queryClient);
     }
+
+/**
+ * Sum of the shared Redis-cached balances across active platform bank accounts.
+ *
+ * Read-only -- never calls Jibit/Paystar live. Use the per-account /balance/refresh
+ * endpoint first if a row's balance looks stale. Registered before the {uuid} route
+ * below so "balance-total" isn't swallowed as a path parameter.
+ * @summary Get Platform Accounts Total Balance
+ */
+export const fiatGetPlatformAccountsTotalBalance = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PlatformAccountsTotalBalanceOutputDTOV1>(
+      {url: `/api/v1/admin/fiat/platform-bank-account-configs/balance-total`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getFiatGetPlatformAccountsTotalBalanceQueryKey = () => {
+    return [
+    `/api/v1/admin/fiat/platform-bank-account-configs/balance-total`
+    ] as const;
+    }
+
+
+export const getFiatGetPlatformAccountsTotalBalanceQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError = FiatGetPlatformAccountsTotalBalance400 | FiatGetPlatformAccountsTotalBalance401 | FiatGetPlatformAccountsTotalBalance404 | FiatGetPlatformAccountsTotalBalance409 | FiatGetPlatformAccountsTotalBalance422 | FiatGetPlatformAccountsTotalBalance500 | FiatGetPlatformAccountsTotalBalance503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFiatGetPlatformAccountsTotalBalanceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>> = ({ signal }) => fiatGetPlatformAccountsTotalBalance(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FiatGetPlatformAccountsTotalBalanceQueryResult = NonNullable<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>>
+export type FiatGetPlatformAccountsTotalBalanceQueryError = FiatGetPlatformAccountsTotalBalance400 | FiatGetPlatformAccountsTotalBalance401 | FiatGetPlatformAccountsTotalBalance404 | FiatGetPlatformAccountsTotalBalance409 | FiatGetPlatformAccountsTotalBalance422 | FiatGetPlatformAccountsTotalBalance500 | FiatGetPlatformAccountsTotalBalance503
+
+
+export function useFiatGetPlatformAccountsTotalBalance<TData = Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError = FiatGetPlatformAccountsTotalBalance400 | FiatGetPlatformAccountsTotalBalance401 | FiatGetPlatformAccountsTotalBalance404 | FiatGetPlatformAccountsTotalBalance409 | FiatGetPlatformAccountsTotalBalance422 | FiatGetPlatformAccountsTotalBalance500 | FiatGetPlatformAccountsTotalBalance503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>,
+          TError,
+          Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFiatGetPlatformAccountsTotalBalance<TData = Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError = FiatGetPlatformAccountsTotalBalance400 | FiatGetPlatformAccountsTotalBalance401 | FiatGetPlatformAccountsTotalBalance404 | FiatGetPlatformAccountsTotalBalance409 | FiatGetPlatformAccountsTotalBalance422 | FiatGetPlatformAccountsTotalBalance500 | FiatGetPlatformAccountsTotalBalance503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>,
+          TError,
+          Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFiatGetPlatformAccountsTotalBalance<TData = Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError = FiatGetPlatformAccountsTotalBalance400 | FiatGetPlatformAccountsTotalBalance401 | FiatGetPlatformAccountsTotalBalance404 | FiatGetPlatformAccountsTotalBalance409 | FiatGetPlatformAccountsTotalBalance422 | FiatGetPlatformAccountsTotalBalance500 | FiatGetPlatformAccountsTotalBalance503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Platform Accounts Total Balance
+ */
+
+export function useFiatGetPlatformAccountsTotalBalance<TData = Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError = FiatGetPlatformAccountsTotalBalance400 | FiatGetPlatformAccountsTotalBalance401 | FiatGetPlatformAccountsTotalBalance404 | FiatGetPlatformAccountsTotalBalance409 | FiatGetPlatformAccountsTotalBalance422 | FiatGetPlatformAccountsTotalBalance500 | FiatGetPlatformAccountsTotalBalance503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformAccountsTotalBalance>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFiatGetPlatformAccountsTotalBalanceQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Platform bank total vs. total user wallet balance (IRR) -- what we hold vs. what we owe.
+ *
+ * Registered before the {uuid} route below so "balance-comparison" isn't swallowed as a path parameter.
+ * @summary Get Platform Bank Vs Wallet Balance Comparison
+ */
+export const fiatGetPlatformBankVsWalletBalanceComparison = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PlatformBankVsWalletBalanceComparisonOutputDTOV1>(
+      {url: `/api/v1/admin/fiat/platform-bank-account-configs/balance-comparison`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getFiatGetPlatformBankVsWalletBalanceComparisonQueryKey = () => {
+    return [
+    `/api/v1/admin/fiat/platform-bank-account-configs/balance-comparison`
+    ] as const;
+    }
+
+
+export const getFiatGetPlatformBankVsWalletBalanceComparisonQueryOptions = <TData = Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError = FiatGetPlatformBankVsWalletBalanceComparison400 | FiatGetPlatformBankVsWalletBalanceComparison401 | FiatGetPlatformBankVsWalletBalanceComparison404 | FiatGetPlatformBankVsWalletBalanceComparison409 | FiatGetPlatformBankVsWalletBalanceComparison422 | FiatGetPlatformBankVsWalletBalanceComparison500 | FiatGetPlatformBankVsWalletBalanceComparison503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFiatGetPlatformBankVsWalletBalanceComparisonQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>> = ({ signal }) => fiatGetPlatformBankVsWalletBalanceComparison(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FiatGetPlatformBankVsWalletBalanceComparisonQueryResult = NonNullable<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>>
+export type FiatGetPlatformBankVsWalletBalanceComparisonQueryError = FiatGetPlatformBankVsWalletBalanceComparison400 | FiatGetPlatformBankVsWalletBalanceComparison401 | FiatGetPlatformBankVsWalletBalanceComparison404 | FiatGetPlatformBankVsWalletBalanceComparison409 | FiatGetPlatformBankVsWalletBalanceComparison422 | FiatGetPlatformBankVsWalletBalanceComparison500 | FiatGetPlatformBankVsWalletBalanceComparison503
+
+
+export function useFiatGetPlatformBankVsWalletBalanceComparison<TData = Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError = FiatGetPlatformBankVsWalletBalanceComparison400 | FiatGetPlatformBankVsWalletBalanceComparison401 | FiatGetPlatformBankVsWalletBalanceComparison404 | FiatGetPlatformBankVsWalletBalanceComparison409 | FiatGetPlatformBankVsWalletBalanceComparison422 | FiatGetPlatformBankVsWalletBalanceComparison500 | FiatGetPlatformBankVsWalletBalanceComparison503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>,
+          TError,
+          Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFiatGetPlatformBankVsWalletBalanceComparison<TData = Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError = FiatGetPlatformBankVsWalletBalanceComparison400 | FiatGetPlatformBankVsWalletBalanceComparison401 | FiatGetPlatformBankVsWalletBalanceComparison404 | FiatGetPlatformBankVsWalletBalanceComparison409 | FiatGetPlatformBankVsWalletBalanceComparison422 | FiatGetPlatformBankVsWalletBalanceComparison500 | FiatGetPlatformBankVsWalletBalanceComparison503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>,
+          TError,
+          Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFiatGetPlatformBankVsWalletBalanceComparison<TData = Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError = FiatGetPlatformBankVsWalletBalanceComparison400 | FiatGetPlatformBankVsWalletBalanceComparison401 | FiatGetPlatformBankVsWalletBalanceComparison404 | FiatGetPlatformBankVsWalletBalanceComparison409 | FiatGetPlatformBankVsWalletBalanceComparison422 | FiatGetPlatformBankVsWalletBalanceComparison500 | FiatGetPlatformBankVsWalletBalanceComparison503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Platform Bank Vs Wallet Balance Comparison
+ */
+
+export function useFiatGetPlatformBankVsWalletBalanceComparison<TData = Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError = FiatGetPlatformBankVsWalletBalanceComparison400 | FiatGetPlatformBankVsWalletBalanceComparison401 | FiatGetPlatformBankVsWalletBalanceComparison404 | FiatGetPlatformBankVsWalletBalanceComparison409 | FiatGetPlatformBankVsWalletBalanceComparison422 | FiatGetPlatformBankVsWalletBalanceComparison500 | FiatGetPlatformBankVsWalletBalanceComparison503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof fiatGetPlatformBankVsWalletBalanceComparison>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFiatGetPlatformBankVsWalletBalanceComparisonQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 /**
  * @summary Get Platform Bank Account Config
@@ -31985,11 +37420,13 @@ export const fiatUpdatePlatformBankAccountConfig = (
 
 
 
-export const getFiatUpdatePlatformBankAccountConfigMutationOptions = <TError = FiatUpdatePlatformBankAccountConfig400 | FiatUpdatePlatformBankAccountConfig401 | FiatUpdatePlatformBankAccountConfig404 | FiatUpdatePlatformBankAccountConfig409 | FiatUpdatePlatformBankAccountConfig422 | FiatUpdatePlatformBankAccountConfig500 | FiatUpdatePlatformBankAccountConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,{platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,{platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}, TContext> => {
+export const getFiatUpdatePlatformBankAccountConfigMutationKey = () => ['fiatUpdatePlatformBankAccountConfig'] as const;
 
-const mutationKey = ['fiatUpdatePlatformBankAccountConfig'];
+export const getFiatUpdatePlatformBankAccountConfigMutationOptions = <TError = FiatUpdatePlatformBankAccountConfig400 | FiatUpdatePlatformBankAccountConfig401 | FiatUpdatePlatformBankAccountConfig404 | FiatUpdatePlatformBankAccountConfig409 | FiatUpdatePlatformBankAccountConfig422 | FiatUpdatePlatformBankAccountConfig500 | FiatUpdatePlatformBankAccountConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,FiatUpdatePlatformBankAccountConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,FiatUpdatePlatformBankAccountConfigMutationVariables, TContext> => {
+
+const mutationKey = getFiatUpdatePlatformBankAccountConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -31999,7 +37436,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, {platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, FiatUpdatePlatformBankAccountConfigMutationVariables> = (props) => {
           const {platformBankAccountConfigUuid,data} = props ?? {};
 
           return  fiatUpdatePlatformBankAccountConfig(platformBankAccountConfigUuid,data,)
@@ -32015,19 +37452,90 @@ const {mutation: mutationOptions} = options ?
     export type FiatUpdatePlatformBankAccountConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>>
     export type FiatUpdatePlatformBankAccountConfigMutationBody = UpdatePlatformBankAccountConfigRestInputDTOV1
     export type FiatUpdatePlatformBankAccountConfigMutationError = FiatUpdatePlatformBankAccountConfig400 | FiatUpdatePlatformBankAccountConfig401 | FiatUpdatePlatformBankAccountConfig404 | FiatUpdatePlatformBankAccountConfig409 | FiatUpdatePlatformBankAccountConfig422 | FiatUpdatePlatformBankAccountConfig500 | FiatUpdatePlatformBankAccountConfig503
+    export type FiatUpdatePlatformBankAccountConfigMutationVariables = {platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}
 
     /**
  * @summary Update Platform Bank Account Config
  */
 export const useFiatUpdatePlatformBankAccountConfig = <TError = FiatUpdatePlatformBankAccountConfig400 | FiatUpdatePlatformBankAccountConfig401 | FiatUpdatePlatformBankAccountConfig404 | FiatUpdatePlatformBankAccountConfig409 | FiatUpdatePlatformBankAccountConfig422 | FiatUpdatePlatformBankAccountConfig500 | FiatUpdatePlatformBankAccountConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,{platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>, TError,FiatUpdatePlatformBankAccountConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatUpdatePlatformBankAccountConfig>>,
         TError,
-        {platformBankAccountConfigUuid: string;data: UpdatePlatformBankAccountConfigRestInputDTOV1},
+        FiatUpdatePlatformBankAccountConfigMutationVariables,
         TContext
       > => {
       return useMutation(getFiatUpdatePlatformBankAccountConfigMutationOptions(options), queryClient);
+    }
+
+/**
+ * Live balance fetch for one platform bank account, via the Jibit/Paystar gateway.
+ *
+ * Also refreshes the shared Redis cache narbit-backend-serve's withdraw-account
+ * routing reads, so this doubles as an on-demand freshen for that path too.
+ * @summary Refresh Platform Bank Account Balance
+ */
+export const fiatRefreshPlatformBankAccountBalance = (
+    platformBankAccountConfigUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PlatformBankAccountBalanceOutputDTOV1>(
+      {url: `/api/v1/admin/fiat/platform-bank-account-configs/${platformBankAccountConfigUuid}/balance/refresh`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getFiatRefreshPlatformBankAccountBalanceMutationKey = () => ['fiatRefreshPlatformBankAccountBalance'] as const;
+
+export const getFiatRefreshPlatformBankAccountBalanceMutationOptions = <TError = FiatRefreshPlatformBankAccountBalance400 | FiatRefreshPlatformBankAccountBalance401 | FiatRefreshPlatformBankAccountBalance404 | FiatRefreshPlatformBankAccountBalance409 | FiatRefreshPlatformBankAccountBalance422 | FiatRefreshPlatformBankAccountBalance500 | FiatRefreshPlatformBankAccountBalance503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRefreshPlatformBankAccountBalance>>, TError,FiatRefreshPlatformBankAccountBalanceMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatRefreshPlatformBankAccountBalance>>, TError,FiatRefreshPlatformBankAccountBalanceMutationVariables, TContext> => {
+
+const mutationKey = getFiatRefreshPlatformBankAccountBalanceMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatRefreshPlatformBankAccountBalance>>, FiatRefreshPlatformBankAccountBalanceMutationVariables> = (props) => {
+          const {platformBankAccountConfigUuid} = props ?? {};
+
+          return  fiatRefreshPlatformBankAccountBalance(platformBankAccountConfigUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FiatRefreshPlatformBankAccountBalanceMutationResult = NonNullable<Awaited<ReturnType<typeof fiatRefreshPlatformBankAccountBalance>>>
+
+    export type FiatRefreshPlatformBankAccountBalanceMutationError = FiatRefreshPlatformBankAccountBalance400 | FiatRefreshPlatformBankAccountBalance401 | FiatRefreshPlatformBankAccountBalance404 | FiatRefreshPlatformBankAccountBalance409 | FiatRefreshPlatformBankAccountBalance422 | FiatRefreshPlatformBankAccountBalance500 | FiatRefreshPlatformBankAccountBalance503
+    export type FiatRefreshPlatformBankAccountBalanceMutationVariables = {platformBankAccountConfigUuid: string}
+
+    /**
+ * @summary Refresh Platform Bank Account Balance
+ */
+export const useFiatRefreshPlatformBankAccountBalance = <TError = FiatRefreshPlatformBankAccountBalance400 | FiatRefreshPlatformBankAccountBalance401 | FiatRefreshPlatformBankAccountBalance404 | FiatRefreshPlatformBankAccountBalance409 | FiatRefreshPlatformBankAccountBalance422 | FiatRefreshPlatformBankAccountBalance500 | FiatRefreshPlatformBankAccountBalance503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRefreshPlatformBankAccountBalance>>, TError,FiatRefreshPlatformBankAccountBalanceMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof fiatRefreshPlatformBankAccountBalance>>,
+        TError,
+        FiatRefreshPlatformBankAccountBalanceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFiatRefreshPlatformBankAccountBalanceMutationOptions(options), queryClient);
     }
 
 /**
@@ -32051,11 +37559,13 @@ export const fiatTogglePlatformBankAccountConfigStatus = (
 
 
 
-export const getFiatTogglePlatformBankAccountConfigStatusMutationOptions = <TError = FiatTogglePlatformBankAccountConfigStatus400 | FiatTogglePlatformBankAccountConfigStatus401 | FiatTogglePlatformBankAccountConfigStatus404 | FiatTogglePlatformBankAccountConfigStatus409 | FiatTogglePlatformBankAccountConfigStatus422 | FiatTogglePlatformBankAccountConfigStatus500 | FiatTogglePlatformBankAccountConfigStatus503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,{platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,{platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}, TContext> => {
+export const getFiatTogglePlatformBankAccountConfigStatusMutationKey = () => ['fiatTogglePlatformBankAccountConfigStatus'] as const;
 
-const mutationKey = ['fiatTogglePlatformBankAccountConfigStatus'];
+export const getFiatTogglePlatformBankAccountConfigStatusMutationOptions = <TError = FiatTogglePlatformBankAccountConfigStatus400 | FiatTogglePlatformBankAccountConfigStatus401 | FiatTogglePlatformBankAccountConfigStatus404 | FiatTogglePlatformBankAccountConfigStatus409 | FiatTogglePlatformBankAccountConfigStatus422 | FiatTogglePlatformBankAccountConfigStatus500 | FiatTogglePlatformBankAccountConfigStatus503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,FiatTogglePlatformBankAccountConfigStatusMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,FiatTogglePlatformBankAccountConfigStatusMutationVariables, TContext> => {
+
+const mutationKey = getFiatTogglePlatformBankAccountConfigStatusMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -32065,7 +37575,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, {platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, FiatTogglePlatformBankAccountConfigStatusMutationVariables> = (props) => {
           const {platformBankAccountConfigUuid,data} = props ?? {};
 
           return  fiatTogglePlatformBankAccountConfigStatus(platformBankAccountConfigUuid,data,)
@@ -32081,16 +37591,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatTogglePlatformBankAccountConfigStatusMutationResult = NonNullable<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>>
     export type FiatTogglePlatformBankAccountConfigStatusMutationBody = TogglePlatformBankAccountConfigStatusRestInputDTOV1
     export type FiatTogglePlatformBankAccountConfigStatusMutationError = FiatTogglePlatformBankAccountConfigStatus400 | FiatTogglePlatformBankAccountConfigStatus401 | FiatTogglePlatformBankAccountConfigStatus404 | FiatTogglePlatformBankAccountConfigStatus409 | FiatTogglePlatformBankAccountConfigStatus422 | FiatTogglePlatformBankAccountConfigStatus500 | FiatTogglePlatformBankAccountConfigStatus503
+    export type FiatTogglePlatformBankAccountConfigStatusMutationVariables = {platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}
 
     /**
  * @summary Toggle Platform Bank Account Config Status
  */
 export const useFiatTogglePlatformBankAccountConfigStatus = <TError = FiatTogglePlatformBankAccountConfigStatus400 | FiatTogglePlatformBankAccountConfigStatus401 | FiatTogglePlatformBankAccountConfigStatus404 | FiatTogglePlatformBankAccountConfigStatus409 | FiatTogglePlatformBankAccountConfigStatus422 | FiatTogglePlatformBankAccountConfigStatus500 | FiatTogglePlatformBankAccountConfigStatus503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,{platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>, TError,FiatTogglePlatformBankAccountConfigStatusMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatTogglePlatformBankAccountConfigStatus>>,
         TError,
-        {platformBankAccountConfigUuid: string;data: TogglePlatformBankAccountConfigStatusRestInputDTOV1},
+        FiatTogglePlatformBankAccountConfigStatusMutationVariables,
         TContext
       > => {
       return useMutation(getFiatTogglePlatformBankAccountConfigStatusMutationOptions(options), queryClient);
@@ -32210,11 +37721,13 @@ export const fiatCreatePaymentServiceConfig = (
 
 
 
-export const getFiatCreatePaymentServiceConfigMutationOptions = <TError = FiatCreatePaymentServiceConfig400 | FiatCreatePaymentServiceConfig401 | FiatCreatePaymentServiceConfig404 | FiatCreatePaymentServiceConfig409 | FiatCreatePaymentServiceConfig422 | FiatCreatePaymentServiceConfig500 | FiatCreatePaymentServiceConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,{data: CreatePaymentServiceConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,{data: CreatePaymentServiceConfigRestInputDTOV1}, TContext> => {
+export const getFiatCreatePaymentServiceConfigMutationKey = () => ['fiatCreatePaymentServiceConfig'] as const;
 
-const mutationKey = ['fiatCreatePaymentServiceConfig'];
+export const getFiatCreatePaymentServiceConfigMutationOptions = <TError = FiatCreatePaymentServiceConfig400 | FiatCreatePaymentServiceConfig401 | FiatCreatePaymentServiceConfig404 | FiatCreatePaymentServiceConfig409 | FiatCreatePaymentServiceConfig422 | FiatCreatePaymentServiceConfig500 | FiatCreatePaymentServiceConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,FiatCreatePaymentServiceConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,FiatCreatePaymentServiceConfigMutationVariables, TContext> => {
+
+const mutationKey = getFiatCreatePaymentServiceConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -32224,7 +37737,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, {data: CreatePaymentServiceConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, FiatCreatePaymentServiceConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  fiatCreatePaymentServiceConfig(data,)
@@ -32240,16 +37753,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatCreatePaymentServiceConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>>
     export type FiatCreatePaymentServiceConfigMutationBody = CreatePaymentServiceConfigRestInputDTOV1
     export type FiatCreatePaymentServiceConfigMutationError = FiatCreatePaymentServiceConfig400 | FiatCreatePaymentServiceConfig401 | FiatCreatePaymentServiceConfig404 | FiatCreatePaymentServiceConfig409 | FiatCreatePaymentServiceConfig422 | FiatCreatePaymentServiceConfig500 | FiatCreatePaymentServiceConfig503
+    export type FiatCreatePaymentServiceConfigMutationVariables = {data: CreatePaymentServiceConfigRestInputDTOV1}
 
     /**
  * @summary Create Payment Service Config
  */
 export const useFiatCreatePaymentServiceConfig = <TError = FiatCreatePaymentServiceConfig400 | FiatCreatePaymentServiceConfig401 | FiatCreatePaymentServiceConfig404 | FiatCreatePaymentServiceConfig409 | FiatCreatePaymentServiceConfig422 | FiatCreatePaymentServiceConfig500 | FiatCreatePaymentServiceConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,{data: CreatePaymentServiceConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>, TError,FiatCreatePaymentServiceConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatCreatePaymentServiceConfig>>,
         TError,
-        {data: CreatePaymentServiceConfigRestInputDTOV1},
+        FiatCreatePaymentServiceConfigMutationVariables,
         TContext
       > => {
       return useMutation(getFiatCreatePaymentServiceConfigMutationOptions(options), queryClient);
@@ -32369,11 +37883,13 @@ export const fiatUpdatePaymentServiceConfig = (
 
 
 
-export const getFiatUpdatePaymentServiceConfigMutationOptions = <TError = FiatUpdatePaymentServiceConfig400 | FiatUpdatePaymentServiceConfig401 | FiatUpdatePaymentServiceConfig404 | FiatUpdatePaymentServiceConfig409 | FiatUpdatePaymentServiceConfig422 | FiatUpdatePaymentServiceConfig500 | FiatUpdatePaymentServiceConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,{paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,{paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}, TContext> => {
+export const getFiatUpdatePaymentServiceConfigMutationKey = () => ['fiatUpdatePaymentServiceConfig'] as const;
 
-const mutationKey = ['fiatUpdatePaymentServiceConfig'];
+export const getFiatUpdatePaymentServiceConfigMutationOptions = <TError = FiatUpdatePaymentServiceConfig400 | FiatUpdatePaymentServiceConfig401 | FiatUpdatePaymentServiceConfig404 | FiatUpdatePaymentServiceConfig409 | FiatUpdatePaymentServiceConfig422 | FiatUpdatePaymentServiceConfig500 | FiatUpdatePaymentServiceConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,FiatUpdatePaymentServiceConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,FiatUpdatePaymentServiceConfigMutationVariables, TContext> => {
+
+const mutationKey = getFiatUpdatePaymentServiceConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -32383,7 +37899,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, {paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, FiatUpdatePaymentServiceConfigMutationVariables> = (props) => {
           const {paymentServiceConfigUuid,data} = props ?? {};
 
           return  fiatUpdatePaymentServiceConfig(paymentServiceConfigUuid,data,)
@@ -32399,16 +37915,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatUpdatePaymentServiceConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>>
     export type FiatUpdatePaymentServiceConfigMutationBody = UpdatePaymentServiceConfigRestInputDTOV1
     export type FiatUpdatePaymentServiceConfigMutationError = FiatUpdatePaymentServiceConfig400 | FiatUpdatePaymentServiceConfig401 | FiatUpdatePaymentServiceConfig404 | FiatUpdatePaymentServiceConfig409 | FiatUpdatePaymentServiceConfig422 | FiatUpdatePaymentServiceConfig500 | FiatUpdatePaymentServiceConfig503
+    export type FiatUpdatePaymentServiceConfigMutationVariables = {paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}
 
     /**
  * @summary Update Payment Service Config
  */
 export const useFiatUpdatePaymentServiceConfig = <TError = FiatUpdatePaymentServiceConfig400 | FiatUpdatePaymentServiceConfig401 | FiatUpdatePaymentServiceConfig404 | FiatUpdatePaymentServiceConfig409 | FiatUpdatePaymentServiceConfig422 | FiatUpdatePaymentServiceConfig500 | FiatUpdatePaymentServiceConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,{paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>, TError,FiatUpdatePaymentServiceConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatUpdatePaymentServiceConfig>>,
         TError,
-        {paymentServiceConfigUuid: string;data: UpdatePaymentServiceConfigRestInputDTOV1},
+        FiatUpdatePaymentServiceConfigMutationVariables,
         TContext
       > => {
       return useMutation(getFiatUpdatePaymentServiceConfigMutationOptions(options), queryClient);
@@ -32432,11 +37949,13 @@ export const fiatVerifyBankAccount = (
 
 
 
-export const getFiatVerifyBankAccountMutationOptions = <TError = FiatVerifyBankAccount400 | FiatVerifyBankAccount401 | FiatVerifyBankAccount404 | FiatVerifyBankAccount409 | FiatVerifyBankAccount422 | FiatVerifyBankAccount500 | FiatVerifyBankAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,{bankAccountUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,{bankAccountUuid: string}, TContext> => {
+export const getFiatVerifyBankAccountMutationKey = () => ['fiatVerifyBankAccount'] as const;
 
-const mutationKey = ['fiatVerifyBankAccount'];
+export const getFiatVerifyBankAccountMutationOptions = <TError = FiatVerifyBankAccount400 | FiatVerifyBankAccount401 | FiatVerifyBankAccount404 | FiatVerifyBankAccount409 | FiatVerifyBankAccount422 | FiatVerifyBankAccount500 | FiatVerifyBankAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,FiatVerifyBankAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,FiatVerifyBankAccountMutationVariables, TContext> => {
+
+const mutationKey = getFiatVerifyBankAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -32446,7 +37965,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, {bankAccountUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, FiatVerifyBankAccountMutationVariables> = (props) => {
           const {bankAccountUuid} = props ?? {};
 
           return  fiatVerifyBankAccount(bankAccountUuid,)
@@ -32462,16 +37981,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatVerifyBankAccountMutationResult = NonNullable<Awaited<ReturnType<typeof fiatVerifyBankAccount>>>
 
     export type FiatVerifyBankAccountMutationError = FiatVerifyBankAccount400 | FiatVerifyBankAccount401 | FiatVerifyBankAccount404 | FiatVerifyBankAccount409 | FiatVerifyBankAccount422 | FiatVerifyBankAccount500 | FiatVerifyBankAccount503
+    export type FiatVerifyBankAccountMutationVariables = {bankAccountUuid: string}
 
     /**
  * @summary Verify Bank Account
  */
 export const useFiatVerifyBankAccount = <TError = FiatVerifyBankAccount400 | FiatVerifyBankAccount401 | FiatVerifyBankAccount404 | FiatVerifyBankAccount409 | FiatVerifyBankAccount422 | FiatVerifyBankAccount500 | FiatVerifyBankAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,{bankAccountUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatVerifyBankAccount>>, TError,FiatVerifyBankAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatVerifyBankAccount>>,
         TError,
-        {bankAccountUuid: string},
+        FiatVerifyBankAccountMutationVariables,
         TContext
       > => {
       return useMutation(getFiatVerifyBankAccountMutationOptions(options), queryClient);
@@ -32495,11 +38015,13 @@ export const fiatDeactivateBankAccount = (
 
 
 
-export const getFiatDeactivateBankAccountMutationOptions = <TError = FiatDeactivateBankAccount400 | FiatDeactivateBankAccount401 | FiatDeactivateBankAccount404 | FiatDeactivateBankAccount409 | FiatDeactivateBankAccount422 | FiatDeactivateBankAccount500 | FiatDeactivateBankAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,{bankAccountUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,{bankAccountUuid: string}, TContext> => {
+export const getFiatDeactivateBankAccountMutationKey = () => ['fiatDeactivateBankAccount'] as const;
 
-const mutationKey = ['fiatDeactivateBankAccount'];
+export const getFiatDeactivateBankAccountMutationOptions = <TError = FiatDeactivateBankAccount400 | FiatDeactivateBankAccount401 | FiatDeactivateBankAccount404 | FiatDeactivateBankAccount409 | FiatDeactivateBankAccount422 | FiatDeactivateBankAccount500 | FiatDeactivateBankAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,FiatDeactivateBankAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,FiatDeactivateBankAccountMutationVariables, TContext> => {
+
+const mutationKey = getFiatDeactivateBankAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -32509,7 +38031,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, {bankAccountUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, FiatDeactivateBankAccountMutationVariables> = (props) => {
           const {bankAccountUuid} = props ?? {};
 
           return  fiatDeactivateBankAccount(bankAccountUuid,)
@@ -32525,16 +38047,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatDeactivateBankAccountMutationResult = NonNullable<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>>
 
     export type FiatDeactivateBankAccountMutationError = FiatDeactivateBankAccount400 | FiatDeactivateBankAccount401 | FiatDeactivateBankAccount404 | FiatDeactivateBankAccount409 | FiatDeactivateBankAccount422 | FiatDeactivateBankAccount500 | FiatDeactivateBankAccount503
+    export type FiatDeactivateBankAccountMutationVariables = {bankAccountUuid: string}
 
     /**
  * @summary Deactivate Bank Account
  */
 export const useFiatDeactivateBankAccount = <TError = FiatDeactivateBankAccount400 | FiatDeactivateBankAccount401 | FiatDeactivateBankAccount404 | FiatDeactivateBankAccount409 | FiatDeactivateBankAccount422 | FiatDeactivateBankAccount500 | FiatDeactivateBankAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,{bankAccountUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatDeactivateBankAccount>>, TError,FiatDeactivateBankAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatDeactivateBankAccount>>,
         TError,
-        {bankAccountUuid: string},
+        FiatDeactivateBankAccountMutationVariables,
         TContext
       > => {
       return useMutation(getFiatDeactivateBankAccountMutationOptions(options), queryClient);
@@ -32655,11 +38178,13 @@ export const fiatUpdateKycLimitationConfig = (
 
 
 
-export const getFiatUpdateKycLimitationConfigMutationOptions = <TError = FiatUpdateKycLimitationConfig400 | FiatUpdateKycLimitationConfig401 | FiatUpdateKycLimitationConfig404 | FiatUpdateKycLimitationConfig409 | FiatUpdateKycLimitationConfig422 | FiatUpdateKycLimitationConfig500 | FiatUpdateKycLimitationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,{kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,{kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1}, TContext> => {
+export const getFiatUpdateKycLimitationConfigMutationKey = () => ['fiatUpdateKycLimitationConfig'] as const;
 
-const mutationKey = ['fiatUpdateKycLimitationConfig'];
+export const getFiatUpdateKycLimitationConfigMutationOptions = <TError = FiatUpdateKycLimitationConfig400 | FiatUpdateKycLimitationConfig401 | FiatUpdateKycLimitationConfig404 | FiatUpdateKycLimitationConfig409 | FiatUpdateKycLimitationConfig422 | FiatUpdateKycLimitationConfig500 | FiatUpdateKycLimitationConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,FiatUpdateKycLimitationConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,FiatUpdateKycLimitationConfigMutationVariables, TContext> => {
+
+const mutationKey = getFiatUpdateKycLimitationConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -32669,7 +38194,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, {kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, FiatUpdateKycLimitationConfigMutationVariables> = (props) => {
           const {kycLimitationConfigUuid,data} = props ?? {};
 
           return  fiatUpdateKycLimitationConfig(kycLimitationConfigUuid,data,)
@@ -32685,16 +38210,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatUpdateKycLimitationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>>
     export type FiatUpdateKycLimitationConfigMutationBody = UpdateKYCLimitationConfigRestInputDTOV1
     export type FiatUpdateKycLimitationConfigMutationError = FiatUpdateKycLimitationConfig400 | FiatUpdateKycLimitationConfig401 | FiatUpdateKycLimitationConfig404 | FiatUpdateKycLimitationConfig409 | FiatUpdateKycLimitationConfig422 | FiatUpdateKycLimitationConfig500 | FiatUpdateKycLimitationConfig503
+    export type FiatUpdateKycLimitationConfigMutationVariables = {kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1}
 
     /**
  * @summary Update Kyc Limitation Config
  */
 export const useFiatUpdateKycLimitationConfig = <TError = FiatUpdateKycLimitationConfig400 | FiatUpdateKycLimitationConfig401 | FiatUpdateKycLimitationConfig404 | FiatUpdateKycLimitationConfig409 | FiatUpdateKycLimitationConfig422 | FiatUpdateKycLimitationConfig500 | FiatUpdateKycLimitationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,{kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>, TError,FiatUpdateKycLimitationConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatUpdateKycLimitationConfig>>,
         TError,
-        {kycLimitationConfigUuid: string;data: UpdateKYCLimitationConfigRestInputDTOV1},
+        FiatUpdateKycLimitationConfigMutationVariables,
         TContext
       > => {
       return useMutation(getFiatUpdateKycLimitationConfigMutationOptions(options), queryClient);
@@ -32905,11 +38431,13 @@ export const fiatTriggerIdentifiedDepositSync = (
 
 
 
+export const getFiatTriggerIdentifiedDepositSyncMutationKey = () => ['fiatTriggerIdentifiedDepositSync'] as const;
+
 export const getFiatTriggerIdentifiedDepositSyncMutationOptions = <TError = FiatTriggerIdentifiedDepositSync400 | FiatTriggerIdentifiedDepositSync401 | FiatTriggerIdentifiedDepositSync404 | FiatTriggerIdentifiedDepositSync409 | FiatTriggerIdentifiedDepositSync422 | FiatTriggerIdentifiedDepositSync500 | FiatTriggerIdentifiedDepositSync503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, TError,void, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, TError,void, TContext> => {
 
-const mutationKey = ['fiatTriggerIdentifiedDepositSync'];
+const mutationKey = getFiatTriggerIdentifiedDepositSyncMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -32935,6 +38463,7 @@ const {mutation: mutationOptions} = options ?
     export type FiatTriggerIdentifiedDepositSyncMutationResult = NonNullable<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>>
 
     export type FiatTriggerIdentifiedDepositSyncMutationError = FiatTriggerIdentifiedDepositSync400 | FiatTriggerIdentifiedDepositSync401 | FiatTriggerIdentifiedDepositSync404 | FiatTriggerIdentifiedDepositSync409 | FiatTriggerIdentifiedDepositSync422 | FiatTriggerIdentifiedDepositSync500 | FiatTriggerIdentifiedDepositSync503
+
 
     /**
  * @summary Trigger Identified Deposit Sync
@@ -32971,11 +38500,13 @@ export const fiatAssignIdentifiedDeposit = (
 
 
 
-export const getFiatAssignIdentifiedDepositMutationOptions = <TError = FiatAssignIdentifiedDeposit400 | FiatAssignIdentifiedDeposit401 | FiatAssignIdentifiedDeposit404 | FiatAssignIdentifiedDeposit409 | FiatAssignIdentifiedDeposit422 | FiatAssignIdentifiedDeposit500 | FiatAssignIdentifiedDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}, TContext> => {
+export const getFiatAssignIdentifiedDepositMutationKey = () => ['fiatAssignIdentifiedDeposit'] as const;
 
-const mutationKey = ['fiatAssignIdentifiedDeposit'];
+export const getFiatAssignIdentifiedDepositMutationOptions = <TError = FiatAssignIdentifiedDeposit400 | FiatAssignIdentifiedDeposit401 | FiatAssignIdentifiedDeposit404 | FiatAssignIdentifiedDeposit409 | FiatAssignIdentifiedDeposit422 | FiatAssignIdentifiedDeposit500 | FiatAssignIdentifiedDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,FiatAssignIdentifiedDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,FiatAssignIdentifiedDepositMutationVariables, TContext> => {
+
+const mutationKey = getFiatAssignIdentifiedDepositMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -32985,7 +38516,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, {identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, FiatAssignIdentifiedDepositMutationVariables> = (props) => {
           const {identifiedDepositUuid,data} = props ?? {};
 
           return  fiatAssignIdentifiedDeposit(identifiedDepositUuid,data,)
@@ -33001,16 +38532,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatAssignIdentifiedDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>>
     export type FiatAssignIdentifiedDepositMutationBody = AssignIdentifiedDepositRestInputDTOV1
     export type FiatAssignIdentifiedDepositMutationError = FiatAssignIdentifiedDeposit400 | FiatAssignIdentifiedDeposit401 | FiatAssignIdentifiedDeposit404 | FiatAssignIdentifiedDeposit409 | FiatAssignIdentifiedDeposit422 | FiatAssignIdentifiedDeposit500 | FiatAssignIdentifiedDeposit503
+    export type FiatAssignIdentifiedDepositMutationVariables = {identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}
 
     /**
  * @summary Assign Identified Deposit
  */
 export const useFiatAssignIdentifiedDeposit = <TError = FiatAssignIdentifiedDeposit400 | FiatAssignIdentifiedDeposit401 | FiatAssignIdentifiedDeposit404 | FiatAssignIdentifiedDeposit409 | FiatAssignIdentifiedDeposit422 | FiatAssignIdentifiedDeposit500 | FiatAssignIdentifiedDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>, TError,FiatAssignIdentifiedDepositMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatAssignIdentifiedDeposit>>,
         TError,
-        {identifiedDepositUuid: string;data: AssignIdentifiedDepositRestInputDTOV1},
+        FiatAssignIdentifiedDepositMutationVariables,
         TContext
       > => {
       return useMutation(getFiatAssignIdentifiedDepositMutationOptions(options), queryClient);
@@ -33037,11 +38569,13 @@ export const fiatIgnoreIdentifiedDeposit = (
 
 
 
-export const getFiatIgnoreIdentifiedDepositMutationOptions = <TError = FiatIgnoreIdentifiedDeposit400 | FiatIgnoreIdentifiedDeposit401 | FiatIgnoreIdentifiedDeposit404 | FiatIgnoreIdentifiedDeposit409 | FiatIgnoreIdentifiedDeposit422 | FiatIgnoreIdentifiedDeposit500 | FiatIgnoreIdentifiedDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}, TContext> => {
+export const getFiatIgnoreIdentifiedDepositMutationKey = () => ['fiatIgnoreIdentifiedDeposit'] as const;
 
-const mutationKey = ['fiatIgnoreIdentifiedDeposit'];
+export const getFiatIgnoreIdentifiedDepositMutationOptions = <TError = FiatIgnoreIdentifiedDeposit400 | FiatIgnoreIdentifiedDeposit401 | FiatIgnoreIdentifiedDeposit404 | FiatIgnoreIdentifiedDeposit409 | FiatIgnoreIdentifiedDeposit422 | FiatIgnoreIdentifiedDeposit500 | FiatIgnoreIdentifiedDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,FiatIgnoreIdentifiedDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,FiatIgnoreIdentifiedDepositMutationVariables, TContext> => {
+
+const mutationKey = getFiatIgnoreIdentifiedDepositMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -33051,7 +38585,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, {identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, FiatIgnoreIdentifiedDepositMutationVariables> = (props) => {
           const {identifiedDepositUuid,data} = props ?? {};
 
           return  fiatIgnoreIdentifiedDeposit(identifiedDepositUuid,data,)
@@ -33067,16 +38601,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatIgnoreIdentifiedDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>>
     export type FiatIgnoreIdentifiedDepositMutationBody = IgnoreIdentifiedDepositRestInputDTOV1
     export type FiatIgnoreIdentifiedDepositMutationError = FiatIgnoreIdentifiedDeposit400 | FiatIgnoreIdentifiedDeposit401 | FiatIgnoreIdentifiedDeposit404 | FiatIgnoreIdentifiedDeposit409 | FiatIgnoreIdentifiedDeposit422 | FiatIgnoreIdentifiedDeposit500 | FiatIgnoreIdentifiedDeposit503
+    export type FiatIgnoreIdentifiedDepositMutationVariables = {identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}
 
     /**
  * @summary Ignore Identified Deposit
  */
 export const useFiatIgnoreIdentifiedDeposit = <TError = FiatIgnoreIdentifiedDeposit400 | FiatIgnoreIdentifiedDeposit401 | FiatIgnoreIdentifiedDeposit404 | FiatIgnoreIdentifiedDeposit409 | FiatIgnoreIdentifiedDeposit422 | FiatIgnoreIdentifiedDeposit500 | FiatIgnoreIdentifiedDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>, TError,FiatIgnoreIdentifiedDepositMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatIgnoreIdentifiedDeposit>>,
         TError,
-        {identifiedDepositUuid: string;data: IgnoreIdentifiedDepositRestInputDTOV1},
+        FiatIgnoreIdentifiedDepositMutationVariables,
         TContext
       > => {
       return useMutation(getFiatIgnoreIdentifiedDepositMutationOptions(options), queryClient);
@@ -33103,11 +38638,13 @@ export const fiatMarkIdentifiedDepositDuplicate = (
 
 
 
-export const getFiatMarkIdentifiedDepositDuplicateMutationOptions = <TError = FiatMarkIdentifiedDepositDuplicate400 | FiatMarkIdentifiedDepositDuplicate401 | FiatMarkIdentifiedDepositDuplicate404 | FiatMarkIdentifiedDepositDuplicate409 | FiatMarkIdentifiedDepositDuplicate422 | FiatMarkIdentifiedDepositDuplicate500 | FiatMarkIdentifiedDepositDuplicate503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,{identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,{identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}, TContext> => {
+export const getFiatMarkIdentifiedDepositDuplicateMutationKey = () => ['fiatMarkIdentifiedDepositDuplicate'] as const;
 
-const mutationKey = ['fiatMarkIdentifiedDepositDuplicate'];
+export const getFiatMarkIdentifiedDepositDuplicateMutationOptions = <TError = FiatMarkIdentifiedDepositDuplicate400 | FiatMarkIdentifiedDepositDuplicate401 | FiatMarkIdentifiedDepositDuplicate404 | FiatMarkIdentifiedDepositDuplicate409 | FiatMarkIdentifiedDepositDuplicate422 | FiatMarkIdentifiedDepositDuplicate500 | FiatMarkIdentifiedDepositDuplicate503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,FiatMarkIdentifiedDepositDuplicateMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,FiatMarkIdentifiedDepositDuplicateMutationVariables, TContext> => {
+
+const mutationKey = getFiatMarkIdentifiedDepositDuplicateMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -33117,7 +38654,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, {identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, FiatMarkIdentifiedDepositDuplicateMutationVariables> = (props) => {
           const {identifiedDepositUuid,data} = props ?? {};
 
           return  fiatMarkIdentifiedDepositDuplicate(identifiedDepositUuid,data,)
@@ -33133,16 +38670,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatMarkIdentifiedDepositDuplicateMutationResult = NonNullable<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>>
     export type FiatMarkIdentifiedDepositDuplicateMutationBody = MarkDuplicateRestInputDTOV1
     export type FiatMarkIdentifiedDepositDuplicateMutationError = FiatMarkIdentifiedDepositDuplicate400 | FiatMarkIdentifiedDepositDuplicate401 | FiatMarkIdentifiedDepositDuplicate404 | FiatMarkIdentifiedDepositDuplicate409 | FiatMarkIdentifiedDepositDuplicate422 | FiatMarkIdentifiedDepositDuplicate500 | FiatMarkIdentifiedDepositDuplicate503
+    export type FiatMarkIdentifiedDepositDuplicateMutationVariables = {identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}
 
     /**
  * @summary Mark Identified Deposit Duplicate
  */
 export const useFiatMarkIdentifiedDepositDuplicate = <TError = FiatMarkIdentifiedDepositDuplicate400 | FiatMarkIdentifiedDepositDuplicate401 | FiatMarkIdentifiedDepositDuplicate404 | FiatMarkIdentifiedDepositDuplicate409 | FiatMarkIdentifiedDepositDuplicate422 | FiatMarkIdentifiedDepositDuplicate500 | FiatMarkIdentifiedDepositDuplicate503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,{identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>, TError,FiatMarkIdentifiedDepositDuplicateMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatMarkIdentifiedDepositDuplicate>>,
         TError,
-        {identifiedDepositUuid: string;data: MarkDuplicateRestInputDTOV1},
+        FiatMarkIdentifiedDepositDuplicateMutationVariables,
         TContext
       > => {
       return useMutation(getFiatMarkIdentifiedDepositDuplicateMutationOptions(options), queryClient);
@@ -33169,11 +38707,13 @@ export const fiatRefundIdentifiedDeposit = (
 
 
 
-export const getFiatRefundIdentifiedDepositMutationOptions = <TError = FiatRefundIdentifiedDeposit400 | FiatRefundIdentifiedDeposit401 | FiatRefundIdentifiedDeposit404 | FiatRefundIdentifiedDeposit409 | FiatRefundIdentifiedDeposit422 | FiatRefundIdentifiedDeposit500 | FiatRefundIdentifiedDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}, TContext> => {
+export const getFiatRefundIdentifiedDepositMutationKey = () => ['fiatRefundIdentifiedDeposit'] as const;
 
-const mutationKey = ['fiatRefundIdentifiedDeposit'];
+export const getFiatRefundIdentifiedDepositMutationOptions = <TError = FiatRefundIdentifiedDeposit400 | FiatRefundIdentifiedDeposit401 | FiatRefundIdentifiedDeposit404 | FiatRefundIdentifiedDeposit409 | FiatRefundIdentifiedDeposit422 | FiatRefundIdentifiedDeposit500 | FiatRefundIdentifiedDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,FiatRefundIdentifiedDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,FiatRefundIdentifiedDepositMutationVariables, TContext> => {
+
+const mutationKey = getFiatRefundIdentifiedDepositMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -33183,7 +38723,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, {identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, FiatRefundIdentifiedDepositMutationVariables> = (props) => {
           const {identifiedDepositUuid,data} = props ?? {};
 
           return  fiatRefundIdentifiedDeposit(identifiedDepositUuid,data,)
@@ -33199,16 +38739,17 @@ const {mutation: mutationOptions} = options ?
     export type FiatRefundIdentifiedDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>>
     export type FiatRefundIdentifiedDepositMutationBody = RefundIdentifiedDepositRestInputDTOV1
     export type FiatRefundIdentifiedDepositMutationError = FiatRefundIdentifiedDeposit400 | FiatRefundIdentifiedDeposit401 | FiatRefundIdentifiedDeposit404 | FiatRefundIdentifiedDeposit409 | FiatRefundIdentifiedDeposit422 | FiatRefundIdentifiedDeposit500 | FiatRefundIdentifiedDeposit503
+    export type FiatRefundIdentifiedDepositMutationVariables = {identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}
 
     /**
  * @summary Refund Identified Deposit
  */
 export const useFiatRefundIdentifiedDeposit = <TError = FiatRefundIdentifiedDeposit400 | FiatRefundIdentifiedDeposit401 | FiatRefundIdentifiedDeposit404 | FiatRefundIdentifiedDeposit409 | FiatRefundIdentifiedDeposit422 | FiatRefundIdentifiedDeposit500 | FiatRefundIdentifiedDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,{identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>, TError,FiatRefundIdentifiedDepositMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatRefundIdentifiedDeposit>>,
         TError,
-        {identifiedDepositUuid: string;data: RefundIdentifiedDepositRestInputDTOV1},
+        FiatRefundIdentifiedDepositMutationVariables,
         TContext
       > => {
       return useMutation(getFiatRefundIdentifiedDepositMutationOptions(options), queryClient);
@@ -33345,11 +38886,13 @@ if(bodyAdminCreateAppConfig.file !== undefined && bodyAdminCreateAppConfig.file 
 
 
 
-export const getAdminCreateAppConfigMutationOptions = <TError = AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,{data: BodyAdminCreateAppConfig}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,{data: BodyAdminCreateAppConfig}, TContext> => {
+export const getAdminCreateAppConfigMutationKey = () => ['adminCreateAppConfig'] as const;
 
-const mutationKey = ['adminCreateAppConfig'];
+export const getAdminCreateAppConfigMutationOptions = <TError = AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,AdminCreateAppConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,AdminCreateAppConfigMutationVariables, TContext> => {
+
+const mutationKey = getAdminCreateAppConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -33359,7 +38902,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateAppConfig>>, {data: BodyAdminCreateAppConfig}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateAppConfig>>, AdminCreateAppConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  adminCreateAppConfig(data,)
@@ -33375,16 +38918,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminCreateAppConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreateAppConfig>>>
     export type AdminCreateAppConfigMutationBody = BodyAdminCreateAppConfig
     export type AdminCreateAppConfigMutationError = AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503
+    export type AdminCreateAppConfigMutationVariables = {data: BodyAdminCreateAppConfig}
 
     /**
  * @summary Create App Config
  */
 export const useAdminCreateAppConfig = <TError = AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,{data: BodyAdminCreateAppConfig}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,AdminCreateAppConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminCreateAppConfig>>,
         TError,
-        {data: BodyAdminCreateAppConfig},
+        AdminCreateAppConfigMutationVariables,
         TContext
       > => {
       return useMutation(getAdminCreateAppConfigMutationOptions(options), queryClient);
@@ -33521,11 +39065,13 @@ if(bodyAdminUpdateAppConfig.file !== undefined && bodyAdminUpdateAppConfig.file 
 
 
 
-export const getAdminUpdateAppConfigMutationOptions = <TError = AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,{appConfigUuid: string;data: BodyAdminUpdateAppConfig}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,{appConfigUuid: string;data: BodyAdminUpdateAppConfig}, TContext> => {
+export const getAdminUpdateAppConfigMutationKey = () => ['adminUpdateAppConfig'] as const;
 
-const mutationKey = ['adminUpdateAppConfig'];
+export const getAdminUpdateAppConfigMutationOptions = <TError = AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,AdminUpdateAppConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,AdminUpdateAppConfigMutationVariables, TContext> => {
+
+const mutationKey = getAdminUpdateAppConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -33535,7 +39081,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateAppConfig>>, {appConfigUuid: string;data: BodyAdminUpdateAppConfig}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateAppConfig>>, AdminUpdateAppConfigMutationVariables> = (props) => {
           const {appConfigUuid,data} = props ?? {};
 
           return  adminUpdateAppConfig(appConfigUuid,data,)
@@ -33551,16 +39097,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminUpdateAppConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateAppConfig>>>
     export type AdminUpdateAppConfigMutationBody = BodyAdminUpdateAppConfig
     export type AdminUpdateAppConfigMutationError = AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503
+    export type AdminUpdateAppConfigMutationVariables = {appConfigUuid: string;data: BodyAdminUpdateAppConfig}
 
     /**
  * @summary Update App Config
  */
 export const useAdminUpdateAppConfig = <TError = AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,{appConfigUuid: string;data: BodyAdminUpdateAppConfig}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,AdminUpdateAppConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminUpdateAppConfig>>,
         TError,
-        {appConfigUuid: string;data: BodyAdminUpdateAppConfig},
+        AdminUpdateAppConfigMutationVariables,
         TContext
       > => {
       return useMutation(getAdminUpdateAppConfigMutationOptions(options), queryClient);
@@ -33680,11 +39227,13 @@ export const adminCreateUiComponentConfig = (
 
 
 
-export const getAdminCreateUiComponentConfigMutationOptions = <TError = AdminCreateUiComponentConfig401 | AdminCreateUiComponentConfig422 | AdminCreateUiComponentConfig500 | AdminCreateUiComponentConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,{data: CreateUIComponentConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,{data: CreateUIComponentConfigRestInputDTOV1}, TContext> => {
+export const getAdminCreateUiComponentConfigMutationKey = () => ['adminCreateUiComponentConfig'] as const;
 
-const mutationKey = ['adminCreateUiComponentConfig'];
+export const getAdminCreateUiComponentConfigMutationOptions = <TError = AdminCreateUiComponentConfig401 | AdminCreateUiComponentConfig422 | AdminCreateUiComponentConfig500 | AdminCreateUiComponentConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,AdminCreateUiComponentConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,AdminCreateUiComponentConfigMutationVariables, TContext> => {
+
+const mutationKey = getAdminCreateUiComponentConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -33694,7 +39243,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, {data: CreateUIComponentConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, AdminCreateUiComponentConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  adminCreateUiComponentConfig(data,)
@@ -33710,16 +39259,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminCreateUiComponentConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>>
     export type AdminCreateUiComponentConfigMutationBody = CreateUIComponentConfigRestInputDTOV1
     export type AdminCreateUiComponentConfigMutationError = AdminCreateUiComponentConfig401 | AdminCreateUiComponentConfig422 | AdminCreateUiComponentConfig500 | AdminCreateUiComponentConfig503
+    export type AdminCreateUiComponentConfigMutationVariables = {data: CreateUIComponentConfigRestInputDTOV1}
 
     /**
  * @summary Create Ui Component Config
  */
 export const useAdminCreateUiComponentConfig = <TError = AdminCreateUiComponentConfig401 | AdminCreateUiComponentConfig422 | AdminCreateUiComponentConfig500 | AdminCreateUiComponentConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,{data: CreateUIComponentConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,AdminCreateUiComponentConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminCreateUiComponentConfig>>,
         TError,
-        {data: CreateUIComponentConfigRestInputDTOV1},
+        AdminCreateUiComponentConfigMutationVariables,
         TContext
       > => {
       return useMutation(getAdminCreateUiComponentConfigMutationOptions(options), queryClient);
@@ -33839,11 +39389,13 @@ export const adminUpdateUiComponentConfig = (
 
 
 
-export const getAdminUpdateUiComponentConfigMutationOptions = <TError = AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,{uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,{uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}, TContext> => {
+export const getAdminUpdateUiComponentConfigMutationKey = () => ['adminUpdateUiComponentConfig'] as const;
 
-const mutationKey = ['adminUpdateUiComponentConfig'];
+export const getAdminUpdateUiComponentConfigMutationOptions = <TError = AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,AdminUpdateUiComponentConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,AdminUpdateUiComponentConfigMutationVariables, TContext> => {
+
+const mutationKey = getAdminUpdateUiComponentConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -33853,7 +39405,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, {uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, AdminUpdateUiComponentConfigMutationVariables> = (props) => {
           const {uiComponentConfigUuid,data} = props ?? {};
 
           return  adminUpdateUiComponentConfig(uiComponentConfigUuid,data,)
@@ -33869,16 +39421,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminUpdateUiComponentConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>>
     export type AdminUpdateUiComponentConfigMutationBody = UpdateUIComponentConfigRestInputDTOV1
     export type AdminUpdateUiComponentConfigMutationError = AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503
+    export type AdminUpdateUiComponentConfigMutationVariables = {uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}
 
     /**
  * @summary Update Ui Component Config
  */
 export const useAdminUpdateUiComponentConfig = <TError = AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,{uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,AdminUpdateUiComponentConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>,
         TError,
-        {uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1},
+        AdminUpdateUiComponentConfigMutationVariables,
         TContext
       > => {
       return useMutation(getAdminUpdateUiComponentConfigMutationOptions(options), queryClient);
@@ -33905,11 +39458,13 @@ export const adminToggleUiComponentConfig = (
 
 
 
-export const getAdminToggleUiComponentConfigMutationOptions = <TError = AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,{uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,{uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}, TContext> => {
+export const getAdminToggleUiComponentConfigMutationKey = () => ['adminToggleUiComponentConfig'] as const;
 
-const mutationKey = ['adminToggleUiComponentConfig'];
+export const getAdminToggleUiComponentConfigMutationOptions = <TError = AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,AdminToggleUiComponentConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,AdminToggleUiComponentConfigMutationVariables, TContext> => {
+
+const mutationKey = getAdminToggleUiComponentConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -33919,7 +39474,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, {uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, AdminToggleUiComponentConfigMutationVariables> = (props) => {
           const {uiComponentConfigUuid,data} = props ?? {};
 
           return  adminToggleUiComponentConfig(uiComponentConfigUuid,data,)
@@ -33935,16 +39490,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminToggleUiComponentConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>>
     export type AdminToggleUiComponentConfigMutationBody = ToggleUIComponentConfigRestInputDTOV1
     export type AdminToggleUiComponentConfigMutationError = AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503
+    export type AdminToggleUiComponentConfigMutationVariables = {uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}
 
     /**
  * @summary Toggle Ui Component Config
  */
 export const useAdminToggleUiComponentConfig = <TError = AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,{uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,AdminToggleUiComponentConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminToggleUiComponentConfig>>,
         TError,
-        {uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1},
+        AdminToggleUiComponentConfigMutationVariables,
         TContext
       > => {
       return useMutation(getAdminToggleUiComponentConfigMutationOptions(options), queryClient);
@@ -34091,11 +39647,13 @@ if(bodyAdminCreateUiElement.is_active !== undefined) {
 
 
 
-export const getAdminCreateUiElementMutationOptions = <TError = AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,{uiComponentConfigUuid: string;data: BodyAdminCreateUiElement}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,{uiComponentConfigUuid: string;data: BodyAdminCreateUiElement}, TContext> => {
+export const getAdminCreateUiElementMutationKey = () => ['adminCreateUiElement'] as const;
 
-const mutationKey = ['adminCreateUiElement'];
+export const getAdminCreateUiElementMutationOptions = <TError = AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,AdminCreateUiElementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,AdminCreateUiElementMutationVariables, TContext> => {
+
+const mutationKey = getAdminCreateUiElementMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -34105,7 +39663,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateUiElement>>, {uiComponentConfigUuid: string;data: BodyAdminCreateUiElement}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminCreateUiElement>>, AdminCreateUiElementMutationVariables> = (props) => {
           const {uiComponentConfigUuid,data} = props ?? {};
 
           return  adminCreateUiElement(uiComponentConfigUuid,data,)
@@ -34121,16 +39679,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminCreateUiElementMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreateUiElement>>>
     export type AdminCreateUiElementMutationBody = BodyAdminCreateUiElement
     export type AdminCreateUiElementMutationError = AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503
+    export type AdminCreateUiElementMutationVariables = {uiComponentConfigUuid: string;data: BodyAdminCreateUiElement}
 
     /**
  * @summary Create Ui Element
  */
 export const useAdminCreateUiElement = <TError = AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,{uiComponentConfigUuid: string;data: BodyAdminCreateUiElement}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,AdminCreateUiElementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminCreateUiElement>>,
         TError,
-        {uiComponentConfigUuid: string;data: BodyAdminCreateUiElement},
+        AdminCreateUiElementMutationVariables,
         TContext
       > => {
       return useMutation(getAdminCreateUiElementMutationOptions(options), queryClient);
@@ -34182,11 +39741,13 @@ if(bodyAdminUpdateUiElement?.file !== undefined && bodyAdminUpdateUiElement.file
 
 
 
-export const getAdminUpdateUiElementMutationOptions = <TError = AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,{uiElementUuid: string;data?: BodyAdminUpdateUiElement}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,{uiElementUuid: string;data?: BodyAdminUpdateUiElement}, TContext> => {
+export const getAdminUpdateUiElementMutationKey = () => ['adminUpdateUiElement'] as const;
 
-const mutationKey = ['adminUpdateUiElement'];
+export const getAdminUpdateUiElementMutationOptions = <TError = AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,AdminUpdateUiElementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,AdminUpdateUiElementMutationVariables, TContext> => {
+
+const mutationKey = getAdminUpdateUiElementMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -34196,7 +39757,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateUiElement>>, {uiElementUuid: string;data?: BodyAdminUpdateUiElement}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminUpdateUiElement>>, AdminUpdateUiElementMutationVariables> = (props) => {
           const {uiElementUuid,data} = props ?? {};
 
           return  adminUpdateUiElement(uiElementUuid,data,)
@@ -34212,16 +39773,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminUpdateUiElementMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateUiElement>>>
     export type AdminUpdateUiElementMutationBody = BodyAdminUpdateUiElement | undefined
     export type AdminUpdateUiElementMutationError = AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503
+    export type AdminUpdateUiElementMutationVariables = {uiElementUuid: string;data?: BodyAdminUpdateUiElement}
 
     /**
  * @summary Update Ui Element
  */
 export const useAdminUpdateUiElement = <TError = AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,{uiElementUuid: string;data?: BodyAdminUpdateUiElement}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,AdminUpdateUiElementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminUpdateUiElement>>,
         TError,
-        {uiElementUuid: string;data?: BodyAdminUpdateUiElement},
+        AdminUpdateUiElementMutationVariables,
         TContext
       > => {
       return useMutation(getAdminUpdateUiElementMutationOptions(options), queryClient);
@@ -34245,11 +39807,13 @@ export const adminDeleteUiElement = (
 
 
 
-export const getAdminDeleteUiElementMutationOptions = <TError = AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,{uiElementUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,{uiElementUuid: string}, TContext> => {
+export const getAdminDeleteUiElementMutationKey = () => ['adminDeleteUiElement'] as const;
 
-const mutationKey = ['adminDeleteUiElement'];
+export const getAdminDeleteUiElementMutationOptions = <TError = AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,AdminDeleteUiElementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,AdminDeleteUiElementMutationVariables, TContext> => {
+
+const mutationKey = getAdminDeleteUiElementMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -34259,7 +39823,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminDeleteUiElement>>, {uiElementUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminDeleteUiElement>>, AdminDeleteUiElementMutationVariables> = (props) => {
           const {uiElementUuid} = props ?? {};
 
           return  adminDeleteUiElement(uiElementUuid,)
@@ -34275,16 +39839,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminDeleteUiElementMutationResult = NonNullable<Awaited<ReturnType<typeof adminDeleteUiElement>>>
 
     export type AdminDeleteUiElementMutationError = AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503
+    export type AdminDeleteUiElementMutationVariables = {uiElementUuid: string}
 
     /**
  * @summary Delete Ui Element
  */
 export const useAdminDeleteUiElement = <TError = AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,{uiElementUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,AdminDeleteUiElementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminDeleteUiElement>>,
         TError,
-        {uiElementUuid: string},
+        AdminDeleteUiElementMutationVariables,
         TContext
       > => {
       return useMutation(getAdminDeleteUiElementMutationOptions(options), queryClient);
@@ -34504,11 +40069,13 @@ if(bodyUserUpdateUserStatus.file !== undefined && bodyUserUpdateUserStatus.file 
 
 
 
-export const getUserUpdateUserStatusMutationOptions = <TError = UserUpdateUserStatus401 | UserUpdateUserStatus404 | UserUpdateUserStatus422 | UserUpdateUserStatus500 | UserUpdateUserStatus503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,{userUuid: string;data: BodyUserUpdateUserStatus}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,{userUuid: string;data: BodyUserUpdateUserStatus}, TContext> => {
+export const getUserUpdateUserStatusMutationKey = () => ['userUpdateUserStatus'] as const;
 
-const mutationKey = ['userUpdateUserStatus'];
+export const getUserUpdateUserStatusMutationOptions = <TError = UserUpdateUserStatus401 | UserUpdateUserStatus404 | UserUpdateUserStatus422 | UserUpdateUserStatus500 | UserUpdateUserStatus503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,UserUpdateUserStatusMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,UserUpdateUserStatusMutationVariables, TContext> => {
+
+const mutationKey = getUserUpdateUserStatusMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -34518,7 +40085,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateUserStatus>>, {userUuid: string;data: BodyUserUpdateUserStatus}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateUserStatus>>, UserUpdateUserStatusMutationVariables> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  userUpdateUserStatus(userUuid,data,)
@@ -34534,16 +40101,17 @@ const {mutation: mutationOptions} = options ?
     export type UserUpdateUserStatusMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateUserStatus>>>
     export type UserUpdateUserStatusMutationBody = BodyUserUpdateUserStatus
     export type UserUpdateUserStatusMutationError = UserUpdateUserStatus401 | UserUpdateUserStatus404 | UserUpdateUserStatus422 | UserUpdateUserStatus500 | UserUpdateUserStatus503
+    export type UserUpdateUserStatusMutationVariables = {userUuid: string;data: BodyUserUpdateUserStatus}
 
     /**
  * @summary Update User Status
  */
 export const useUserUpdateUserStatus = <TError = UserUpdateUserStatus401 | UserUpdateUserStatus404 | UserUpdateUserStatus422 | UserUpdateUserStatus500 | UserUpdateUserStatus503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,{userUuid: string;data: BodyUserUpdateUserStatus}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,UserUpdateUserStatusMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateUserStatus>>,
         TError,
-        {userUuid: string;data: BodyUserUpdateUserStatus},
+        UserUpdateUserStatusMutationVariables,
         TContext
       > => {
       return useMutation(getUserUpdateUserStatusMutationOptions(options), queryClient);
@@ -34576,11 +40144,13 @@ if(bodyUserUpdateUserKycLevel.file !== undefined && bodyUserUpdateUserKycLevel.f
 
 
 
-export const getUserUpdateUserKycLevelMutationOptions = <TError = UserUpdateUserKycLevel400 | UserUpdateUserKycLevel401 | UserUpdateUserKycLevel404 | UserUpdateUserKycLevel422 | UserUpdateUserKycLevel500 | UserUpdateUserKycLevel503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, TError,{userUuid: string;data: BodyUserUpdateUserKycLevel}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, TError,{userUuid: string;data: BodyUserUpdateUserKycLevel}, TContext> => {
+export const getUserUpdateUserKycLevelMutationKey = () => ['userUpdateUserKycLevel'] as const;
 
-const mutationKey = ['userUpdateUserKycLevel'];
+export const getUserUpdateUserKycLevelMutationOptions = <TError = UserUpdateUserKycLevel400 | UserUpdateUserKycLevel401 | UserUpdateUserKycLevel404 | UserUpdateUserKycLevel422 | UserUpdateUserKycLevel500 | UserUpdateUserKycLevel503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, TError,UserUpdateUserKycLevelMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, TError,UserUpdateUserKycLevelMutationVariables, TContext> => {
+
+const mutationKey = getUserUpdateUserKycLevelMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -34590,7 +40160,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, {userUuid: string;data: BodyUserUpdateUserKycLevel}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, UserUpdateUserKycLevelMutationVariables> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  userUpdateUserKycLevel(userUuid,data,)
@@ -34606,16 +40176,17 @@ const {mutation: mutationOptions} = options ?
     export type UserUpdateUserKycLevelMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateUserKycLevel>>>
     export type UserUpdateUserKycLevelMutationBody = BodyUserUpdateUserKycLevel
     export type UserUpdateUserKycLevelMutationError = UserUpdateUserKycLevel400 | UserUpdateUserKycLevel401 | UserUpdateUserKycLevel404 | UserUpdateUserKycLevel422 | UserUpdateUserKycLevel500 | UserUpdateUserKycLevel503
+    export type UserUpdateUserKycLevelMutationVariables = {userUuid: string;data: BodyUserUpdateUserKycLevel}
 
     /**
  * @summary Update User Kyc Level
  */
 export const useUserUpdateUserKycLevel = <TError = UserUpdateUserKycLevel400 | UserUpdateUserKycLevel401 | UserUpdateUserKycLevel404 | UserUpdateUserKycLevel422 | UserUpdateUserKycLevel500 | UserUpdateUserKycLevel503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, TError,{userUuid: string;data: BodyUserUpdateUserKycLevel}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserKycLevel>>, TError,UserUpdateUserKycLevelMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateUserKycLevel>>,
         TError,
-        {userUuid: string;data: BodyUserUpdateUserKycLevel},
+        UserUpdateUserKycLevelMutationVariables,
         TContext
       > => {
       return useMutation(getUserUpdateUserKycLevelMutationOptions(options), queryClient);
@@ -34647,11 +40218,13 @@ if(bodyUserDisableTwoFactor.file !== undefined && bodyUserDisableTwoFactor.file 
 
 
 
-export const getUserDisableTwoFactorMutationOptions = <TError = UserDisableTwoFactor401 | UserDisableTwoFactor404 | UserDisableTwoFactor422 | UserDisableTwoFactor500 | UserDisableTwoFactor503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,{userUuid: string;data: BodyUserDisableTwoFactor}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,{userUuid: string;data: BodyUserDisableTwoFactor}, TContext> => {
+export const getUserDisableTwoFactorMutationKey = () => ['userDisableTwoFactor'] as const;
 
-const mutationKey = ['userDisableTwoFactor'];
+export const getUserDisableTwoFactorMutationOptions = <TError = UserDisableTwoFactor401 | UserDisableTwoFactor404 | UserDisableTwoFactor422 | UserDisableTwoFactor500 | UserDisableTwoFactor503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,UserDisableTwoFactorMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,UserDisableTwoFactorMutationVariables, TContext> => {
+
+const mutationKey = getUserDisableTwoFactorMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -34661,7 +40234,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userDisableTwoFactor>>, {userUuid: string;data: BodyUserDisableTwoFactor}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userDisableTwoFactor>>, UserDisableTwoFactorMutationVariables> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  userDisableTwoFactor(userUuid,data,)
@@ -34677,16 +40250,17 @@ const {mutation: mutationOptions} = options ?
     export type UserDisableTwoFactorMutationResult = NonNullable<Awaited<ReturnType<typeof userDisableTwoFactor>>>
     export type UserDisableTwoFactorMutationBody = BodyUserDisableTwoFactor
     export type UserDisableTwoFactorMutationError = UserDisableTwoFactor401 | UserDisableTwoFactor404 | UserDisableTwoFactor422 | UserDisableTwoFactor500 | UserDisableTwoFactor503
+    export type UserDisableTwoFactorMutationVariables = {userUuid: string;data: BodyUserDisableTwoFactor}
 
     /**
  * @summary Disable Two Factor
  */
 export const useUserDisableTwoFactor = <TError = UserDisableTwoFactor401 | UserDisableTwoFactor404 | UserDisableTwoFactor422 | UserDisableTwoFactor500 | UserDisableTwoFactor503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,{userUuid: string;data: BodyUserDisableTwoFactor}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,UserDisableTwoFactorMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userDisableTwoFactor>>,
         TError,
-        {userUuid: string;data: BodyUserDisableTwoFactor},
+        UserDisableTwoFactorMutationVariables,
         TContext
       > => {
       return useMutation(getUserDisableTwoFactorMutationOptions(options), queryClient);
@@ -34993,11 +40567,13 @@ export const userAssessNationalCard = (
 
 
 
-export const getUserAssessNationalCardMutationOptions = <TError = UserAssessNationalCard400 | UserAssessNationalCard401 | UserAssessNationalCard404 | UserAssessNationalCard422 | UserAssessNationalCard500 | UserAssessNationalCard503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessNationalCard>>, TError,{userUuid: string;data: AssessNationalCardRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userAssessNationalCard>>, TError,{userUuid: string;data: AssessNationalCardRestInputDTOV1}, TContext> => {
+export const getUserAssessNationalCardMutationKey = () => ['userAssessNationalCard'] as const;
 
-const mutationKey = ['userAssessNationalCard'];
+export const getUserAssessNationalCardMutationOptions = <TError = UserAssessNationalCard400 | UserAssessNationalCard401 | UserAssessNationalCard404 | UserAssessNationalCard422 | UserAssessNationalCard500 | UserAssessNationalCard503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessNationalCard>>, TError,UserAssessNationalCardMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userAssessNationalCard>>, TError,UserAssessNationalCardMutationVariables, TContext> => {
+
+const mutationKey = getUserAssessNationalCardMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35007,7 +40583,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userAssessNationalCard>>, {userUuid: string;data: AssessNationalCardRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userAssessNationalCard>>, UserAssessNationalCardMutationVariables> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  userAssessNationalCard(userUuid,data,)
@@ -35023,16 +40599,17 @@ const {mutation: mutationOptions} = options ?
     export type UserAssessNationalCardMutationResult = NonNullable<Awaited<ReturnType<typeof userAssessNationalCard>>>
     export type UserAssessNationalCardMutationBody = AssessNationalCardRestInputDTOV1
     export type UserAssessNationalCardMutationError = UserAssessNationalCard400 | UserAssessNationalCard401 | UserAssessNationalCard404 | UserAssessNationalCard422 | UserAssessNationalCard500 | UserAssessNationalCard503
+    export type UserAssessNationalCardMutationVariables = {userUuid: string;data: AssessNationalCardRestInputDTOV1}
 
     /**
  * @summary Assess National Card
  */
 export const useUserAssessNationalCard = <TError = UserAssessNationalCard400 | UserAssessNationalCard401 | UserAssessNationalCard404 | UserAssessNationalCard422 | UserAssessNationalCard500 | UserAssessNationalCard503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessNationalCard>>, TError,{userUuid: string;data: AssessNationalCardRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessNationalCard>>, TError,UserAssessNationalCardMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userAssessNationalCard>>,
         TError,
-        {userUuid: string;data: AssessNationalCardRestInputDTOV1},
+        UserAssessNationalCardMutationVariables,
         TContext
       > => {
       return useMutation(getUserAssessNationalCardMutationOptions(options), queryClient);
@@ -35059,11 +40636,13 @@ export const userAssessConsentDocument = (
 
 
 
-export const getUserAssessConsentDocumentMutationOptions = <TError = UserAssessConsentDocument400 | UserAssessConsentDocument401 | UserAssessConsentDocument404 | UserAssessConsentDocument422 | UserAssessConsentDocument500 | UserAssessConsentDocument503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessConsentDocument>>, TError,{userUuid: string;data: AssessConsentDocumentRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userAssessConsentDocument>>, TError,{userUuid: string;data: AssessConsentDocumentRestInputDTOV1}, TContext> => {
+export const getUserAssessConsentDocumentMutationKey = () => ['userAssessConsentDocument'] as const;
 
-const mutationKey = ['userAssessConsentDocument'];
+export const getUserAssessConsentDocumentMutationOptions = <TError = UserAssessConsentDocument400 | UserAssessConsentDocument401 | UserAssessConsentDocument404 | UserAssessConsentDocument422 | UserAssessConsentDocument500 | UserAssessConsentDocument503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessConsentDocument>>, TError,UserAssessConsentDocumentMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userAssessConsentDocument>>, TError,UserAssessConsentDocumentMutationVariables, TContext> => {
+
+const mutationKey = getUserAssessConsentDocumentMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35073,7 +40652,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userAssessConsentDocument>>, {userUuid: string;data: AssessConsentDocumentRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userAssessConsentDocument>>, UserAssessConsentDocumentMutationVariables> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  userAssessConsentDocument(userUuid,data,)
@@ -35089,16 +40668,17 @@ const {mutation: mutationOptions} = options ?
     export type UserAssessConsentDocumentMutationResult = NonNullable<Awaited<ReturnType<typeof userAssessConsentDocument>>>
     export type UserAssessConsentDocumentMutationBody = AssessConsentDocumentRestInputDTOV1
     export type UserAssessConsentDocumentMutationError = UserAssessConsentDocument400 | UserAssessConsentDocument401 | UserAssessConsentDocument404 | UserAssessConsentDocument422 | UserAssessConsentDocument500 | UserAssessConsentDocument503
+    export type UserAssessConsentDocumentMutationVariables = {userUuid: string;data: AssessConsentDocumentRestInputDTOV1}
 
     /**
  * @summary Assess Consent Document
  */
 export const useUserAssessConsentDocument = <TError = UserAssessConsentDocument400 | UserAssessConsentDocument401 | UserAssessConsentDocument404 | UserAssessConsentDocument422 | UserAssessConsentDocument500 | UserAssessConsentDocument503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessConsentDocument>>, TError,{userUuid: string;data: AssessConsentDocumentRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssessConsentDocument>>, TError,UserAssessConsentDocumentMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userAssessConsentDocument>>,
         TError,
-        {userUuid: string;data: AssessConsentDocumentRestInputDTOV1},
+        UserAssessConsentDocumentMutationVariables,
         TContext
       > => {
       return useMutation(getUserAssessConsentDocumentMutationOptions(options), queryClient);
@@ -35215,11 +40795,13 @@ export const userDeactivateRestriction = (
 
 
 
-export const getUserDeactivateRestrictionMutationOptions = <TError = UserDeactivateRestriction401 | UserDeactivateRestriction404 | UserDeactivateRestriction422 | UserDeactivateRestriction500 | UserDeactivateRestriction503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,{restrictionUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,{restrictionUuid: string}, TContext> => {
+export const getUserDeactivateRestrictionMutationKey = () => ['userDeactivateRestriction'] as const;
 
-const mutationKey = ['userDeactivateRestriction'];
+export const getUserDeactivateRestrictionMutationOptions = <TError = UserDeactivateRestriction401 | UserDeactivateRestriction404 | UserDeactivateRestriction422 | UserDeactivateRestriction500 | UserDeactivateRestriction503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,UserDeactivateRestrictionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,UserDeactivateRestrictionMutationVariables, TContext> => {
+
+const mutationKey = getUserDeactivateRestrictionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35229,7 +40811,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userDeactivateRestriction>>, {restrictionUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userDeactivateRestriction>>, UserDeactivateRestrictionMutationVariables> = (props) => {
           const {restrictionUuid} = props ?? {};
 
           return  userDeactivateRestriction(restrictionUuid,)
@@ -35245,16 +40827,17 @@ const {mutation: mutationOptions} = options ?
     export type UserDeactivateRestrictionMutationResult = NonNullable<Awaited<ReturnType<typeof userDeactivateRestriction>>>
 
     export type UserDeactivateRestrictionMutationError = UserDeactivateRestriction401 | UserDeactivateRestriction404 | UserDeactivateRestriction422 | UserDeactivateRestriction500 | UserDeactivateRestriction503
+    export type UserDeactivateRestrictionMutationVariables = {restrictionUuid: string}
 
     /**
  * @summary Deactivate Restriction
  */
 export const useUserDeactivateRestriction = <TError = UserDeactivateRestriction401 | UserDeactivateRestriction404 | UserDeactivateRestriction422 | UserDeactivateRestriction500 | UserDeactivateRestriction503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,{restrictionUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,UserDeactivateRestrictionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userDeactivateRestriction>>,
         TError,
-        {restrictionUuid: string},
+        UserDeactivateRestrictionMutationVariables,
         TContext
       > => {
       return useMutation(getUserDeactivateRestrictionMutationOptions(options), queryClient);
@@ -35374,11 +40957,13 @@ export const userCreateFeature = (
 
 
 
-export const getUserCreateFeatureMutationOptions = <TError = UserCreateFeature401 | UserCreateFeature404 | UserCreateFeature409 | UserCreateFeature422 | UserCreateFeature500 | UserCreateFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,{data: CreateFeatureRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,{data: CreateFeatureRestInputDTOV1}, TContext> => {
+export const getUserCreateFeatureMutationKey = () => ['userCreateFeature'] as const;
 
-const mutationKey = ['userCreateFeature'];
+export const getUserCreateFeatureMutationOptions = <TError = UserCreateFeature401 | UserCreateFeature404 | UserCreateFeature409 | UserCreateFeature422 | UserCreateFeature500 | UserCreateFeature503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,UserCreateFeatureMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,UserCreateFeatureMutationVariables, TContext> => {
+
+const mutationKey = getUserCreateFeatureMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35388,7 +40973,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userCreateFeature>>, {data: CreateFeatureRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userCreateFeature>>, UserCreateFeatureMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  userCreateFeature(data,)
@@ -35404,16 +40989,17 @@ const {mutation: mutationOptions} = options ?
     export type UserCreateFeatureMutationResult = NonNullable<Awaited<ReturnType<typeof userCreateFeature>>>
     export type UserCreateFeatureMutationBody = CreateFeatureRestInputDTOV1
     export type UserCreateFeatureMutationError = UserCreateFeature401 | UserCreateFeature404 | UserCreateFeature409 | UserCreateFeature422 | UserCreateFeature500 | UserCreateFeature503
+    export type UserCreateFeatureMutationVariables = {data: CreateFeatureRestInputDTOV1}
 
     /**
  * @summary Create Feature
  */
 export const useUserCreateFeature = <TError = UserCreateFeature401 | UserCreateFeature404 | UserCreateFeature409 | UserCreateFeature422 | UserCreateFeature500 | UserCreateFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,{data: CreateFeatureRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,UserCreateFeatureMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userCreateFeature>>,
         TError,
-        {data: CreateFeatureRestInputDTOV1},
+        UserCreateFeatureMutationVariables,
         TContext
       > => {
       return useMutation(getUserCreateFeatureMutationOptions(options), queryClient);
@@ -35533,11 +41119,13 @@ export const userUpdateFeature = (
 
 
 
-export const getUserUpdateFeatureMutationOptions = <TError = UserUpdateFeature400 | UserUpdateFeature401 | UserUpdateFeature404 | UserUpdateFeature409 | UserUpdateFeature422 | UserUpdateFeature500 | UserUpdateFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateFeature>>, TError,{featureUuid: string;data: UpdateFeatureRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userUpdateFeature>>, TError,{featureUuid: string;data: UpdateFeatureRestInputDTOV1}, TContext> => {
+export const getUserUpdateFeatureMutationKey = () => ['userUpdateFeature'] as const;
 
-const mutationKey = ['userUpdateFeature'];
+export const getUserUpdateFeatureMutationOptions = <TError = UserUpdateFeature400 | UserUpdateFeature401 | UserUpdateFeature404 | UserUpdateFeature409 | UserUpdateFeature422 | UserUpdateFeature500 | UserUpdateFeature503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateFeature>>, TError,UserUpdateFeatureMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUpdateFeature>>, TError,UserUpdateFeatureMutationVariables, TContext> => {
+
+const mutationKey = getUserUpdateFeatureMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35547,7 +41135,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateFeature>>, {featureUuid: string;data: UpdateFeatureRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateFeature>>, UserUpdateFeatureMutationVariables> = (props) => {
           const {featureUuid,data} = props ?? {};
 
           return  userUpdateFeature(featureUuid,data,)
@@ -35563,16 +41151,17 @@ const {mutation: mutationOptions} = options ?
     export type UserUpdateFeatureMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateFeature>>>
     export type UserUpdateFeatureMutationBody = UpdateFeatureRestInputDTOV1
     export type UserUpdateFeatureMutationError = UserUpdateFeature400 | UserUpdateFeature401 | UserUpdateFeature404 | UserUpdateFeature409 | UserUpdateFeature422 | UserUpdateFeature500 | UserUpdateFeature503
+    export type UserUpdateFeatureMutationVariables = {featureUuid: string;data: UpdateFeatureRestInputDTOV1}
 
     /**
  * @summary Update Feature
  */
 export const useUserUpdateFeature = <TError = UserUpdateFeature400 | UserUpdateFeature401 | UserUpdateFeature404 | UserUpdateFeature409 | UserUpdateFeature422 | UserUpdateFeature500 | UserUpdateFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateFeature>>, TError,{featureUuid: string;data: UpdateFeatureRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateFeature>>, TError,UserUpdateFeatureMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateFeature>>,
         TError,
-        {featureUuid: string;data: UpdateFeatureRestInputDTOV1},
+        UserUpdateFeatureMutationVariables,
         TContext
       > => {
       return useMutation(getUserUpdateFeatureMutationOptions(options), queryClient);
@@ -35596,11 +41185,13 @@ export const userDeleteFeature = (
 
 
 
-export const getUserDeleteFeatureMutationOptions = <TError = UserDeleteFeature401 | UserDeleteFeature404 | UserDeleteFeature422 | UserDeleteFeature500 | UserDeleteFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,{featureUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,{featureUuid: string}, TContext> => {
+export const getUserDeleteFeatureMutationKey = () => ['userDeleteFeature'] as const;
 
-const mutationKey = ['userDeleteFeature'];
+export const getUserDeleteFeatureMutationOptions = <TError = UserDeleteFeature401 | UserDeleteFeature404 | UserDeleteFeature422 | UserDeleteFeature500 | UserDeleteFeature503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,UserDeleteFeatureMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,UserDeleteFeatureMutationVariables, TContext> => {
+
+const mutationKey = getUserDeleteFeatureMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35610,7 +41201,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userDeleteFeature>>, {featureUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userDeleteFeature>>, UserDeleteFeatureMutationVariables> = (props) => {
           const {featureUuid} = props ?? {};
 
           return  userDeleteFeature(featureUuid,)
@@ -35626,16 +41217,17 @@ const {mutation: mutationOptions} = options ?
     export type UserDeleteFeatureMutationResult = NonNullable<Awaited<ReturnType<typeof userDeleteFeature>>>
 
     export type UserDeleteFeatureMutationError = UserDeleteFeature401 | UserDeleteFeature404 | UserDeleteFeature422 | UserDeleteFeature500 | UserDeleteFeature503
+    export type UserDeleteFeatureMutationVariables = {featureUuid: string}
 
     /**
  * @summary Delete Feature
  */
 export const useUserDeleteFeature = <TError = UserDeleteFeature401 | UserDeleteFeature404 | UserDeleteFeature422 | UserDeleteFeature500 | UserDeleteFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,{featureUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,UserDeleteFeatureMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userDeleteFeature>>,
         TError,
-        {featureUuid: string},
+        UserDeleteFeatureMutationVariables,
         TContext
       > => {
       return useMutation(getUserDeleteFeatureMutationOptions(options), queryClient);
@@ -35766,11 +41358,13 @@ formData.append(`file`, bodyUserAssignFeatureFlag.file);
 
 
 
-export const getUserAssignFeatureFlagMutationOptions = <TError = UserAssignFeatureFlag400 | UserAssignFeatureFlag401 | UserAssignFeatureFlag404 | UserAssignFeatureFlag422 | UserAssignFeatureFlag500 | UserAssignFeatureFlag503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssignFeatureFlag>>, TError,{featureUuid: string;data: BodyUserAssignFeatureFlag}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userAssignFeatureFlag>>, TError,{featureUuid: string;data: BodyUserAssignFeatureFlag}, TContext> => {
+export const getUserAssignFeatureFlagMutationKey = () => ['userAssignFeatureFlag'] as const;
 
-const mutationKey = ['userAssignFeatureFlag'];
+export const getUserAssignFeatureFlagMutationOptions = <TError = UserAssignFeatureFlag400 | UserAssignFeatureFlag401 | UserAssignFeatureFlag404 | UserAssignFeatureFlag422 | UserAssignFeatureFlag500 | UserAssignFeatureFlag503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssignFeatureFlag>>, TError,UserAssignFeatureFlagMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userAssignFeatureFlag>>, TError,UserAssignFeatureFlagMutationVariables, TContext> => {
+
+const mutationKey = getUserAssignFeatureFlagMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35780,7 +41374,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userAssignFeatureFlag>>, {featureUuid: string;data: BodyUserAssignFeatureFlag}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userAssignFeatureFlag>>, UserAssignFeatureFlagMutationVariables> = (props) => {
           const {featureUuid,data} = props ?? {};
 
           return  userAssignFeatureFlag(featureUuid,data,)
@@ -35796,16 +41390,17 @@ const {mutation: mutationOptions} = options ?
     export type UserAssignFeatureFlagMutationResult = NonNullable<Awaited<ReturnType<typeof userAssignFeatureFlag>>>
     export type UserAssignFeatureFlagMutationBody = BodyUserAssignFeatureFlag
     export type UserAssignFeatureFlagMutationError = UserAssignFeatureFlag400 | UserAssignFeatureFlag401 | UserAssignFeatureFlag404 | UserAssignFeatureFlag422 | UserAssignFeatureFlag500 | UserAssignFeatureFlag503
+    export type UserAssignFeatureFlagMutationVariables = {featureUuid: string;data: BodyUserAssignFeatureFlag}
 
     /**
  * @summary Assign Feature Flag
  */
 export const useUserAssignFeatureFlag = <TError = UserAssignFeatureFlag400 | UserAssignFeatureFlag401 | UserAssignFeatureFlag404 | UserAssignFeatureFlag422 | UserAssignFeatureFlag500 | UserAssignFeatureFlag503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssignFeatureFlag>>, TError,{featureUuid: string;data: BodyUserAssignFeatureFlag}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userAssignFeatureFlag>>, TError,UserAssignFeatureFlagMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userAssignFeatureFlag>>,
         TError,
-        {featureUuid: string;data: BodyUserAssignFeatureFlag},
+        UserAssignFeatureFlagMutationVariables,
         TContext
       > => {
       return useMutation(getUserAssignFeatureFlagMutationOptions(options), queryClient);
@@ -35829,11 +41424,13 @@ export const userRemoveAllFeatureFlagsForFeature = (
 
 
 
-export const getUserRemoveAllFeatureFlagsForFeatureMutationOptions = <TError = UserRemoveAllFeatureFlagsForFeature401 | UserRemoveAllFeatureFlagsForFeature404 | UserRemoveAllFeatureFlagsForFeature422 | UserRemoveAllFeatureFlagsForFeature500 | UserRemoveAllFeatureFlagsForFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,{featureUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,{featureUuid: string}, TContext> => {
+export const getUserRemoveAllFeatureFlagsForFeatureMutationKey = () => ['userRemoveAllFeatureFlagsForFeature'] as const;
 
-const mutationKey = ['userRemoveAllFeatureFlagsForFeature'];
+export const getUserRemoveAllFeatureFlagsForFeatureMutationOptions = <TError = UserRemoveAllFeatureFlagsForFeature401 | UserRemoveAllFeatureFlagsForFeature404 | UserRemoveAllFeatureFlagsForFeature422 | UserRemoveAllFeatureFlagsForFeature500 | UserRemoveAllFeatureFlagsForFeature503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,UserRemoveAllFeatureFlagsForFeatureMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,UserRemoveAllFeatureFlagsForFeatureMutationVariables, TContext> => {
+
+const mutationKey = getUserRemoveAllFeatureFlagsForFeatureMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35843,7 +41440,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, {featureUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, UserRemoveAllFeatureFlagsForFeatureMutationVariables> = (props) => {
           const {featureUuid} = props ?? {};
 
           return  userRemoveAllFeatureFlagsForFeature(featureUuid,)
@@ -35859,16 +41456,17 @@ const {mutation: mutationOptions} = options ?
     export type UserRemoveAllFeatureFlagsForFeatureMutationResult = NonNullable<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>>
 
     export type UserRemoveAllFeatureFlagsForFeatureMutationError = UserRemoveAllFeatureFlagsForFeature401 | UserRemoveAllFeatureFlagsForFeature404 | UserRemoveAllFeatureFlagsForFeature422 | UserRemoveAllFeatureFlagsForFeature500 | UserRemoveAllFeatureFlagsForFeature503
+    export type UserRemoveAllFeatureFlagsForFeatureMutationVariables = {featureUuid: string}
 
     /**
  * @summary Remove All Feature Flags For Feature
  */
 export const useUserRemoveAllFeatureFlagsForFeature = <TError = UserRemoveAllFeatureFlagsForFeature401 | UserRemoveAllFeatureFlagsForFeature404 | UserRemoveAllFeatureFlagsForFeature422 | UserRemoveAllFeatureFlagsForFeature500 | UserRemoveAllFeatureFlagsForFeature503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,{featureUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,UserRemoveAllFeatureFlagsForFeatureMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>,
         TError,
-        {featureUuid: string},
+        UserRemoveAllFeatureFlagsForFeatureMutationVariables,
         TContext
       > => {
       return useMutation(getUserRemoveAllFeatureFlagsForFeatureMutationOptions(options), queryClient);
@@ -35985,11 +41583,13 @@ export const userRemoveFeatureFlag = (
 
 
 
-export const getUserRemoveFeatureFlagMutationOptions = <TError = UserRemoveFeatureFlag401 | UserRemoveFeatureFlag422 | UserRemoveFeatureFlag500 | UserRemoveFeatureFlag503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,{userFeatureFlagUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,{userFeatureFlagUuid: string}, TContext> => {
+export const getUserRemoveFeatureFlagMutationKey = () => ['userRemoveFeatureFlag'] as const;
 
-const mutationKey = ['userRemoveFeatureFlag'];
+export const getUserRemoveFeatureFlagMutationOptions = <TError = UserRemoveFeatureFlag401 | UserRemoveFeatureFlag422 | UserRemoveFeatureFlag500 | UserRemoveFeatureFlag503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,UserRemoveFeatureFlagMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,UserRemoveFeatureFlagMutationVariables, TContext> => {
+
+const mutationKey = getUserRemoveFeatureFlagMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -35999,7 +41599,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, {userFeatureFlagUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, UserRemoveFeatureFlagMutationVariables> = (props) => {
           const {userFeatureFlagUuid} = props ?? {};
 
           return  userRemoveFeatureFlag(userFeatureFlagUuid,)
@@ -36015,16 +41615,17 @@ const {mutation: mutationOptions} = options ?
     export type UserRemoveFeatureFlagMutationResult = NonNullable<Awaited<ReturnType<typeof userRemoveFeatureFlag>>>
 
     export type UserRemoveFeatureFlagMutationError = UserRemoveFeatureFlag401 | UserRemoveFeatureFlag422 | UserRemoveFeatureFlag500 | UserRemoveFeatureFlag503
+    export type UserRemoveFeatureFlagMutationVariables = {userFeatureFlagUuid: string}
 
     /**
  * @summary Remove Feature Flag
  */
 export const useUserRemoveFeatureFlag = <TError = UserRemoveFeatureFlag401 | UserRemoveFeatureFlag422 | UserRemoveFeatureFlag500 | UserRemoveFeatureFlag503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,{userFeatureFlagUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,UserRemoveFeatureFlagMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userRemoveFeatureFlag>>,
         TError,
-        {userFeatureFlagUuid: string},
+        UserRemoveFeatureFlagMutationVariables,
         TContext
       > => {
       return useMutation(getUserRemoveFeatureFlagMutationOptions(options), queryClient);
@@ -36346,11 +41947,13 @@ export const userCreateBankAccount = (
 
 
 
-export const getUserCreateBankAccountMutationOptions = <TError = UserCreateBankAccount401 | UserCreateBankAccount422 | UserCreateBankAccount500 | UserCreateBankAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,{data: CreateBankAccountRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,{data: CreateBankAccountRestInputDTOV1}, TContext> => {
+export const getUserCreateBankAccountMutationKey = () => ['userCreateBankAccount'] as const;
 
-const mutationKey = ['userCreateBankAccount'];
+export const getUserCreateBankAccountMutationOptions = <TError = UserCreateBankAccount401 | UserCreateBankAccount422 | UserCreateBankAccount500 | UserCreateBankAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,UserCreateBankAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,UserCreateBankAccountMutationVariables, TContext> => {
+
+const mutationKey = getUserCreateBankAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -36360,7 +41963,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userCreateBankAccount>>, {data: CreateBankAccountRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userCreateBankAccount>>, UserCreateBankAccountMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  userCreateBankAccount(data,)
@@ -36376,16 +41979,17 @@ const {mutation: mutationOptions} = options ?
     export type UserCreateBankAccountMutationResult = NonNullable<Awaited<ReturnType<typeof userCreateBankAccount>>>
     export type UserCreateBankAccountMutationBody = CreateBankAccountRestInputDTOV1
     export type UserCreateBankAccountMutationError = UserCreateBankAccount401 | UserCreateBankAccount422 | UserCreateBankAccount500 | UserCreateBankAccount503
+    export type UserCreateBankAccountMutationVariables = {data: CreateBankAccountRestInputDTOV1}
 
     /**
  * @summary Create Bank Account
  */
 export const useUserCreateBankAccount = <TError = UserCreateBankAccount401 | UserCreateBankAccount422 | UserCreateBankAccount500 | UserCreateBankAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,{data: CreateBankAccountRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,UserCreateBankAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userCreateBankAccount>>,
         TError,
-        {data: CreateBankAccountRestInputDTOV1},
+        UserCreateBankAccountMutationVariables,
         TContext
       > => {
       return useMutation(getUserCreateBankAccountMutationOptions(options), queryClient);
@@ -36704,11 +42308,13 @@ export const userUpdateLegalIdentityRegistry = (
 
 
 
-export const getUserUpdateLegalIdentityRegistryMutationOptions = <TError = UserUpdateLegalIdentityRegistry401 | UserUpdateLegalIdentityRegistry404 | UserUpdateLegalIdentityRegistry422 | UserUpdateLegalIdentityRegistry500 | UserUpdateLegalIdentityRegistry503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,{legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,{legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}, TContext> => {
+export const getUserUpdateLegalIdentityRegistryMutationKey = () => ['userUpdateLegalIdentityRegistry'] as const;
 
-const mutationKey = ['userUpdateLegalIdentityRegistry'];
+export const getUserUpdateLegalIdentityRegistryMutationOptions = <TError = UserUpdateLegalIdentityRegistry401 | UserUpdateLegalIdentityRegistry404 | UserUpdateLegalIdentityRegistry422 | UserUpdateLegalIdentityRegistry500 | UserUpdateLegalIdentityRegistry503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,UserUpdateLegalIdentityRegistryMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,UserUpdateLegalIdentityRegistryMutationVariables, TContext> => {
+
+const mutationKey = getUserUpdateLegalIdentityRegistryMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -36718,7 +42324,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, {legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, UserUpdateLegalIdentityRegistryMutationVariables> = (props) => {
           const {legalIdentityUuid,data} = props ?? {};
 
           return  userUpdateLegalIdentityRegistry(legalIdentityUuid,data,)
@@ -36734,16 +42340,17 @@ const {mutation: mutationOptions} = options ?
     export type UserUpdateLegalIdentityRegistryMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>>
     export type UserUpdateLegalIdentityRegistryMutationBody = UpdateLegalIdentityRegistryRestInputDTOV1
     export type UserUpdateLegalIdentityRegistryMutationError = UserUpdateLegalIdentityRegistry401 | UserUpdateLegalIdentityRegistry404 | UserUpdateLegalIdentityRegistry422 | UserUpdateLegalIdentityRegistry500 | UserUpdateLegalIdentityRegistry503
+    export type UserUpdateLegalIdentityRegistryMutationVariables = {legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}
 
     /**
  * @summary Update Legal Identity Registry
  */
 export const useUserUpdateLegalIdentityRegistry = <TError = UserUpdateLegalIdentityRegistry401 | UserUpdateLegalIdentityRegistry404 | UserUpdateLegalIdentityRegistry422 | UserUpdateLegalIdentityRegistry500 | UserUpdateLegalIdentityRegistry503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,{legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,UserUpdateLegalIdentityRegistryMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>,
         TError,
-        {legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1},
+        UserUpdateLegalIdentityRegistryMutationVariables,
         TContext
       > => {
       return useMutation(getUserUpdateLegalIdentityRegistryMutationOptions(options), queryClient);
@@ -36871,11 +42478,13 @@ formData.append(`file`, bodyUserUploadLegalDocument.file);
 
 
 
-export const getUserUploadLegalDocumentMutationOptions = <TError = UserUploadLegalDocument401 | UserUploadLegalDocument404 | UserUploadLegalDocument422 | UserUploadLegalDocument500 | UserUploadLegalDocument503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,{legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUserUploadLegalDocument}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,{legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUserUploadLegalDocument}, TContext> => {
+export const getUserUploadLegalDocumentMutationKey = () => ['userUploadLegalDocument'] as const;
 
-const mutationKey = ['userUploadLegalDocument'];
+export const getUserUploadLegalDocumentMutationOptions = <TError = UserUploadLegalDocument401 | UserUploadLegalDocument404 | UserUploadLegalDocument422 | UserUploadLegalDocument500 | UserUploadLegalDocument503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,UserUploadLegalDocumentMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,UserUploadLegalDocumentMutationVariables, TContext> => {
+
+const mutationKey = getUserUploadLegalDocumentMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -36885,7 +42494,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUploadLegalDocument>>, {legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUserUploadLegalDocument}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUploadLegalDocument>>, UserUploadLegalDocumentMutationVariables> = (props) => {
           const {legalIdentityUuid,documentType,data} = props ?? {};
 
           return  userUploadLegalDocument(legalIdentityUuid,documentType,data,)
@@ -36901,16 +42510,17 @@ const {mutation: mutationOptions} = options ?
     export type UserUploadLegalDocumentMutationResult = NonNullable<Awaited<ReturnType<typeof userUploadLegalDocument>>>
     export type UserUploadLegalDocumentMutationBody = BodyUserUploadLegalDocument
     export type UserUploadLegalDocumentMutationError = UserUploadLegalDocument401 | UserUploadLegalDocument404 | UserUploadLegalDocument422 | UserUploadLegalDocument500 | UserUploadLegalDocument503
+    export type UserUploadLegalDocumentMutationVariables = {legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUserUploadLegalDocument}
 
     /**
  * @summary Upload Legal Document
  */
 export const useUserUploadLegalDocument = <TError = UserUploadLegalDocument401 | UserUploadLegalDocument404 | UserUploadLegalDocument422 | UserUploadLegalDocument500 | UserUploadLegalDocument503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,{legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUserUploadLegalDocument}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,UserUploadLegalDocumentMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUploadLegalDocument>>,
         TError,
-        {legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUserUploadLegalDocument},
+        UserUploadLegalDocumentMutationVariables,
         TContext
       > => {
       return useMutation(getUserUploadLegalDocumentMutationOptions(options), queryClient);
@@ -36937,11 +42547,13 @@ export const userCheckLegalIdentityPhone = (
 
 
 
-export const getUserCheckLegalIdentityPhoneMutationOptions = <TError = UserCheckLegalIdentityPhone401 | UserCheckLegalIdentityPhone409 | UserCheckLegalIdentityPhone422 | UserCheckLegalIdentityPhone500 | UserCheckLegalIdentityPhone503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,{legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,{legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}, TContext> => {
+export const getUserCheckLegalIdentityPhoneMutationKey = () => ['userCheckLegalIdentityPhone'] as const;
 
-const mutationKey = ['userCheckLegalIdentityPhone'];
+export const getUserCheckLegalIdentityPhoneMutationOptions = <TError = UserCheckLegalIdentityPhone401 | UserCheckLegalIdentityPhone409 | UserCheckLegalIdentityPhone422 | UserCheckLegalIdentityPhone500 | UserCheckLegalIdentityPhone503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,UserCheckLegalIdentityPhoneMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,UserCheckLegalIdentityPhoneMutationVariables, TContext> => {
+
+const mutationKey = getUserCheckLegalIdentityPhoneMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -36951,7 +42563,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, {legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, UserCheckLegalIdentityPhoneMutationVariables> = (props) => {
           const {legalIdentityUuid,data} = props ?? {};
 
           return  userCheckLegalIdentityPhone(legalIdentityUuid,data,)
@@ -36967,16 +42579,17 @@ const {mutation: mutationOptions} = options ?
     export type UserCheckLegalIdentityPhoneMutationResult = NonNullable<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>>
     export type UserCheckLegalIdentityPhoneMutationBody = CheckPhoneRestInputDTOV1
     export type UserCheckLegalIdentityPhoneMutationError = UserCheckLegalIdentityPhone401 | UserCheckLegalIdentityPhone409 | UserCheckLegalIdentityPhone422 | UserCheckLegalIdentityPhone500 | UserCheckLegalIdentityPhone503
+    export type UserCheckLegalIdentityPhoneMutationVariables = {legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}
 
     /**
  * @summary Check Legal Identity Phone
  */
 export const useUserCheckLegalIdentityPhone = <TError = UserCheckLegalIdentityPhone401 | UserCheckLegalIdentityPhone409 | UserCheckLegalIdentityPhone422 | UserCheckLegalIdentityPhone500 | UserCheckLegalIdentityPhone503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,{legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,UserCheckLegalIdentityPhoneMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>,
         TError,
-        {legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1},
+        UserCheckLegalIdentityPhoneMutationVariables,
         TContext
       > => {
       return useMutation(getUserCheckLegalIdentityPhoneMutationOptions(options), queryClient);
@@ -37003,11 +42616,13 @@ export const userNationalIdLookup = (
 
 
 
-export const getUserNationalIdLookupMutationOptions = <TError = UserNationalIdLookup401 | UserNationalIdLookup404 | UserNationalIdLookup422 | UserNationalIdLookup500 | UserNationalIdLookup503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,{legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,{legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}, TContext> => {
+export const getUserNationalIdLookupMutationKey = () => ['userNationalIdLookup'] as const;
 
-const mutationKey = ['userNationalIdLookup'];
+export const getUserNationalIdLookupMutationOptions = <TError = UserNationalIdLookup401 | UserNationalIdLookup404 | UserNationalIdLookup422 | UserNationalIdLookup500 | UserNationalIdLookup503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,UserNationalIdLookupMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,UserNationalIdLookupMutationVariables, TContext> => {
+
+const mutationKey = getUserNationalIdLookupMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37017,7 +42632,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userNationalIdLookup>>, {legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userNationalIdLookup>>, UserNationalIdLookupMutationVariables> = (props) => {
           const {legalIdentityUuid,data} = props ?? {};
 
           return  userNationalIdLookup(legalIdentityUuid,data,)
@@ -37033,16 +42648,17 @@ const {mutation: mutationOptions} = options ?
     export type UserNationalIdLookupMutationResult = NonNullable<Awaited<ReturnType<typeof userNationalIdLookup>>>
     export type UserNationalIdLookupMutationBody = NationalIdLookupRestInputDTOV1
     export type UserNationalIdLookupMutationError = UserNationalIdLookup401 | UserNationalIdLookup404 | UserNationalIdLookup422 | UserNationalIdLookup500 | UserNationalIdLookup503
+    export type UserNationalIdLookupMutationVariables = {legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}
 
     /**
  * @summary National Id Lookup
  */
 export const useUserNationalIdLookup = <TError = UserNationalIdLookup401 | UserNationalIdLookup404 | UserNationalIdLookup422 | UserNationalIdLookup500 | UserNationalIdLookup503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,{legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,UserNationalIdLookupMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userNationalIdLookup>>,
         TError,
-        {legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1},
+        UserNationalIdLookupMutationVariables,
         TContext
       > => {
       return useMutation(getUserNationalIdLookupMutationOptions(options), queryClient);
@@ -37069,11 +42685,13 @@ export const userUpdateLegalIdentityStatusToProofUploadRequired = (
 
 
 
-export const getUserUpdateLegalIdentityStatusToProofUploadRequiredMutationOptions = <TError = UserUpdateLegalIdentityStatusToProofUploadRequired401 | UserUpdateLegalIdentityStatusToProofUploadRequired404 | UserUpdateLegalIdentityStatusToProofUploadRequired422 | UserUpdateLegalIdentityStatusToProofUploadRequired500 | UserUpdateLegalIdentityStatusToProofUploadRequired503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,{legalIdentityUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,{legalIdentityUuid: string}, TContext> => {
+export const getUserUpdateLegalIdentityStatusToProofUploadRequiredMutationKey = () => ['userUpdateLegalIdentityStatusToProofUploadRequired'] as const;
 
-const mutationKey = ['userUpdateLegalIdentityStatusToProofUploadRequired'];
+export const getUserUpdateLegalIdentityStatusToProofUploadRequiredMutationOptions = <TError = UserUpdateLegalIdentityStatusToProofUploadRequired401 | UserUpdateLegalIdentityStatusToProofUploadRequired404 | UserUpdateLegalIdentityStatusToProofUploadRequired422 | UserUpdateLegalIdentityStatusToProofUploadRequired500 | UserUpdateLegalIdentityStatusToProofUploadRequired503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables, TContext> => {
+
+const mutationKey = getUserUpdateLegalIdentityStatusToProofUploadRequiredMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37083,7 +42701,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, {legalIdentityUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables> = (props) => {
           const {legalIdentityUuid} = props ?? {};
 
           return  userUpdateLegalIdentityStatusToProofUploadRequired(legalIdentityUuid,)
@@ -37099,16 +42717,17 @@ const {mutation: mutationOptions} = options ?
     export type UserUpdateLegalIdentityStatusToProofUploadRequiredMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>>
 
     export type UserUpdateLegalIdentityStatusToProofUploadRequiredMutationError = UserUpdateLegalIdentityStatusToProofUploadRequired401 | UserUpdateLegalIdentityStatusToProofUploadRequired404 | UserUpdateLegalIdentityStatusToProofUploadRequired422 | UserUpdateLegalIdentityStatusToProofUploadRequired500 | UserUpdateLegalIdentityStatusToProofUploadRequired503
+    export type UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables = {legalIdentityUuid: string}
 
     /**
  * @summary Update Legal Identity Status To Proof Upload Required
  */
 export const useUserUpdateLegalIdentityStatusToProofUploadRequired = <TError = UserUpdateLegalIdentityStatusToProofUploadRequired401 | UserUpdateLegalIdentityStatusToProofUploadRequired404 | UserUpdateLegalIdentityStatusToProofUploadRequired422 | UserUpdateLegalIdentityStatusToProofUploadRequired500 | UserUpdateLegalIdentityStatusToProofUploadRequired503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,{legalIdentityUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>,
         TError,
-        {legalIdentityUuid: string},
+        UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables,
         TContext
       > => {
       return useMutation(getUserUpdateLegalIdentityStatusToProofUploadRequiredMutationOptions(options), queryClient);
@@ -37132,11 +42751,13 @@ export const userUpdateLegalIdentityStatusToUnderReview = (
 
 
 
-export const getUserUpdateLegalIdentityStatusToUnderReviewMutationOptions = <TError = UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,{legalIdentityUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,{legalIdentityUuid: string}, TContext> => {
+export const getUserUpdateLegalIdentityStatusToUnderReviewMutationKey = () => ['userUpdateLegalIdentityStatusToUnderReview'] as const;
 
-const mutationKey = ['userUpdateLegalIdentityStatusToUnderReview'];
+export const getUserUpdateLegalIdentityStatusToUnderReviewMutationOptions = <TError = UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,UserUpdateLegalIdentityStatusToUnderReviewMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,UserUpdateLegalIdentityStatusToUnderReviewMutationVariables, TContext> => {
+
+const mutationKey = getUserUpdateLegalIdentityStatusToUnderReviewMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37146,7 +42767,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, {legalIdentityUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, UserUpdateLegalIdentityStatusToUnderReviewMutationVariables> = (props) => {
           const {legalIdentityUuid} = props ?? {};
 
           return  userUpdateLegalIdentityStatusToUnderReview(legalIdentityUuid,)
@@ -37162,16 +42783,17 @@ const {mutation: mutationOptions} = options ?
     export type UserUpdateLegalIdentityStatusToUnderReviewMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>>
 
     export type UserUpdateLegalIdentityStatusToUnderReviewMutationError = UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503
+    export type UserUpdateLegalIdentityStatusToUnderReviewMutationVariables = {legalIdentityUuid: string}
 
     /**
  * @summary Update Legal Identity Status To Under Review
  */
 export const useUserUpdateLegalIdentityStatusToUnderReview = <TError = UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,{legalIdentityUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,UserUpdateLegalIdentityStatusToUnderReviewMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>,
         TError,
-        {legalIdentityUuid: string},
+        UserUpdateLegalIdentityStatusToUnderReviewMutationVariables,
         TContext
       > => {
       return useMutation(getUserUpdateLegalIdentityStatusToUnderReviewMutationOptions(options), queryClient);
@@ -37201,11 +42823,13 @@ export const userRejectLegalIdentity = (
 
 
 
-export const getUserRejectLegalIdentityMutationOptions = <TError = UserRejectLegalIdentity401 | UserRejectLegalIdentity404 | UserRejectLegalIdentity422 | UserRejectLegalIdentity500 | UserRejectLegalIdentity503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,{legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,{legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}, TContext> => {
+export const getUserRejectLegalIdentityMutationKey = () => ['userRejectLegalIdentity'] as const;
 
-const mutationKey = ['userRejectLegalIdentity'];
+export const getUserRejectLegalIdentityMutationOptions = <TError = UserRejectLegalIdentity401 | UserRejectLegalIdentity404 | UserRejectLegalIdentity422 | UserRejectLegalIdentity500 | UserRejectLegalIdentity503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,UserRejectLegalIdentityMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,UserRejectLegalIdentityMutationVariables, TContext> => {
+
+const mutationKey = getUserRejectLegalIdentityMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37215,7 +42839,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userRejectLegalIdentity>>, {legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userRejectLegalIdentity>>, UserRejectLegalIdentityMutationVariables> = (props) => {
           const {legalIdentityUuid,data} = props ?? {};
 
           return  userRejectLegalIdentity(legalIdentityUuid,data,)
@@ -37231,16 +42855,17 @@ const {mutation: mutationOptions} = options ?
     export type UserRejectLegalIdentityMutationResult = NonNullable<Awaited<ReturnType<typeof userRejectLegalIdentity>>>
     export type UserRejectLegalIdentityMutationBody = RejectLegalIdentityRestInputDTOV1
     export type UserRejectLegalIdentityMutationError = UserRejectLegalIdentity401 | UserRejectLegalIdentity404 | UserRejectLegalIdentity422 | UserRejectLegalIdentity500 | UserRejectLegalIdentity503
+    export type UserRejectLegalIdentityMutationVariables = {legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}
 
     /**
  * @summary Reject Legal Identity
  */
 export const useUserRejectLegalIdentity = <TError = UserRejectLegalIdentity401 | UserRejectLegalIdentity404 | UserRejectLegalIdentity422 | UserRejectLegalIdentity500 | UserRejectLegalIdentity503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,{legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,UserRejectLegalIdentityMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userRejectLegalIdentity>>,
         TError,
-        {legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1},
+        UserRejectLegalIdentityMutationVariables,
         TContext
       > => {
       return useMutation(getUserRejectLegalIdentityMutationOptions(options), queryClient);
@@ -37271,11 +42896,13 @@ export const userActivateLegalIdentity = (
 
 
 
-export const getUserActivateLegalIdentityMutationOptions = <TError = UserActivateLegalIdentity401 | UserActivateLegalIdentity404 | UserActivateLegalIdentity409 | UserActivateLegalIdentity422 | UserActivateLegalIdentity500 | UserActivateLegalIdentity503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,{legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,{legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}, TContext> => {
+export const getUserActivateLegalIdentityMutationKey = () => ['userActivateLegalIdentity'] as const;
 
-const mutationKey = ['userActivateLegalIdentity'];
+export const getUserActivateLegalIdentityMutationOptions = <TError = UserActivateLegalIdentity401 | UserActivateLegalIdentity404 | UserActivateLegalIdentity409 | UserActivateLegalIdentity422 | UserActivateLegalIdentity500 | UserActivateLegalIdentity503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,UserActivateLegalIdentityMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,UserActivateLegalIdentityMutationVariables, TContext> => {
+
+const mutationKey = getUserActivateLegalIdentityMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37285,7 +42912,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userActivateLegalIdentity>>, {legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof userActivateLegalIdentity>>, UserActivateLegalIdentityMutationVariables> = (props) => {
           const {legalIdentityUuid,data} = props ?? {};
 
           return  userActivateLegalIdentity(legalIdentityUuid,data,)
@@ -37301,16 +42928,17 @@ const {mutation: mutationOptions} = options ?
     export type UserActivateLegalIdentityMutationResult = NonNullable<Awaited<ReturnType<typeof userActivateLegalIdentity>>>
     export type UserActivateLegalIdentityMutationBody = ActivateLegalIdentityRestInputDTOV1
     export type UserActivateLegalIdentityMutationError = UserActivateLegalIdentity401 | UserActivateLegalIdentity404 | UserActivateLegalIdentity409 | UserActivateLegalIdentity422 | UserActivateLegalIdentity500 | UserActivateLegalIdentity503
+    export type UserActivateLegalIdentityMutationVariables = {legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}
 
     /**
  * @summary Activate Legal Identity
  */
 export const useUserActivateLegalIdentity = <TError = UserActivateLegalIdentity401 | UserActivateLegalIdentity404 | UserActivateLegalIdentity409 | UserActivateLegalIdentity422 | UserActivateLegalIdentity500 | UserActivateLegalIdentity503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,{legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,UserActivateLegalIdentityMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userActivateLegalIdentity>>,
         TError,
-        {legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1},
+        UserActivateLegalIdentityMutationVariables,
         TContext
       > => {
       return useMutation(getUserActivateLegalIdentityMutationOptions(options), queryClient);
@@ -37524,11 +43152,13 @@ export const notificationCreateNotificationConfig = (
 
 
 
-export const getNotificationCreateNotificationConfigMutationOptions = <TError = NotificationCreateNotificationConfig401 | NotificationCreateNotificationConfig404 | NotificationCreateNotificationConfig409 | NotificationCreateNotificationConfig422 | NotificationCreateNotificationConfig500 | NotificationCreateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,{data: CreateNotificationConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,{data: CreateNotificationConfigRestInputDTOV1}, TContext> => {
+export const getNotificationCreateNotificationConfigMutationKey = () => ['notificationCreateNotificationConfig'] as const;
 
-const mutationKey = ['notificationCreateNotificationConfig'];
+export const getNotificationCreateNotificationConfigMutationOptions = <TError = NotificationCreateNotificationConfig401 | NotificationCreateNotificationConfig404 | NotificationCreateNotificationConfig409 | NotificationCreateNotificationConfig422 | NotificationCreateNotificationConfig500 | NotificationCreateNotificationConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,NotificationCreateNotificationConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,NotificationCreateNotificationConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationCreateNotificationConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37538,7 +43168,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, {data: CreateNotificationConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, NotificationCreateNotificationConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  notificationCreateNotificationConfig(data,)
@@ -37554,16 +43184,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationCreateNotificationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>>
     export type NotificationCreateNotificationConfigMutationBody = CreateNotificationConfigRestInputDTOV1
     export type NotificationCreateNotificationConfigMutationError = NotificationCreateNotificationConfig401 | NotificationCreateNotificationConfig404 | NotificationCreateNotificationConfig409 | NotificationCreateNotificationConfig422 | NotificationCreateNotificationConfig500 | NotificationCreateNotificationConfig503
+    export type NotificationCreateNotificationConfigMutationVariables = {data: CreateNotificationConfigRestInputDTOV1}
 
     /**
  * @summary Create Notification Config
  */
 export const useNotificationCreateNotificationConfig = <TError = NotificationCreateNotificationConfig401 | NotificationCreateNotificationConfig404 | NotificationCreateNotificationConfig409 | NotificationCreateNotificationConfig422 | NotificationCreateNotificationConfig500 | NotificationCreateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,{data: CreateNotificationConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,NotificationCreateNotificationConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateNotificationConfig>>,
         TError,
-        {data: CreateNotificationConfigRestInputDTOV1},
+        NotificationCreateNotificationConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationCreateNotificationConfigMutationOptions(options), queryClient);
@@ -37683,11 +43314,13 @@ export const notificationUpdateSmsConfig = (
 
 
 
-export const getNotificationUpdateSmsConfigMutationOptions = <TError = NotificationUpdateSmsConfig401 | NotificationUpdateSmsConfig404 | NotificationUpdateSmsConfig422 | NotificationUpdateSmsConfig500 | NotificationUpdateSmsConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,{smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,{smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1}, TContext> => {
+export const getNotificationUpdateSmsConfigMutationKey = () => ['notificationUpdateSmsConfig'] as const;
 
-const mutationKey = ['notificationUpdateSmsConfig'];
+export const getNotificationUpdateSmsConfigMutationOptions = <TError = NotificationUpdateSmsConfig401 | NotificationUpdateSmsConfig404 | NotificationUpdateSmsConfig422 | NotificationUpdateSmsConfig500 | NotificationUpdateSmsConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,NotificationUpdateSmsConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,NotificationUpdateSmsConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationUpdateSmsConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37697,7 +43330,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, {smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, NotificationUpdateSmsConfigMutationVariables> = (props) => {
           const {smsConfigUuid,data} = props ?? {};
 
           return  notificationUpdateSmsConfig(smsConfigUuid,data,)
@@ -37713,16 +43346,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationUpdateSmsConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>>
     export type NotificationUpdateSmsConfigMutationBody = UpdateSMSConfigRestInputDTOV1
     export type NotificationUpdateSmsConfigMutationError = NotificationUpdateSmsConfig401 | NotificationUpdateSmsConfig404 | NotificationUpdateSmsConfig422 | NotificationUpdateSmsConfig500 | NotificationUpdateSmsConfig503
+    export type NotificationUpdateSmsConfigMutationVariables = {smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1}
 
     /**
  * @summary Update Sms Config
  */
 export const useNotificationUpdateSmsConfig = <TError = NotificationUpdateSmsConfig401 | NotificationUpdateSmsConfig404 | NotificationUpdateSmsConfig422 | NotificationUpdateSmsConfig500 | NotificationUpdateSmsConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,{smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,NotificationUpdateSmsConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateSmsConfig>>,
         TError,
-        {smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1},
+        NotificationUpdateSmsConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationUpdateSmsConfigMutationOptions(options), queryClient);
@@ -37748,11 +43382,13 @@ export const notificationCreateSmsConfig = (
 
 
 
-export const getNotificationCreateSmsConfigMutationOptions = <TError = NotificationCreateSmsConfig401 | NotificationCreateSmsConfig422 | NotificationCreateSmsConfig500 | NotificationCreateSmsConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,{data: CreateSMSConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,{data: CreateSMSConfigRestInputDTOV1}, TContext> => {
+export const getNotificationCreateSmsConfigMutationKey = () => ['notificationCreateSmsConfig'] as const;
 
-const mutationKey = ['notificationCreateSmsConfig'];
+export const getNotificationCreateSmsConfigMutationOptions = <TError = NotificationCreateSmsConfig401 | NotificationCreateSmsConfig422 | NotificationCreateSmsConfig500 | NotificationCreateSmsConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,NotificationCreateSmsConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,NotificationCreateSmsConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationCreateSmsConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37762,7 +43398,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, {data: CreateSMSConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, NotificationCreateSmsConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  notificationCreateSmsConfig(data,)
@@ -37778,16 +43414,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationCreateSmsConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateSmsConfig>>>
     export type NotificationCreateSmsConfigMutationBody = CreateSMSConfigRestInputDTOV1
     export type NotificationCreateSmsConfigMutationError = NotificationCreateSmsConfig401 | NotificationCreateSmsConfig422 | NotificationCreateSmsConfig500 | NotificationCreateSmsConfig503
+    export type NotificationCreateSmsConfigMutationVariables = {data: CreateSMSConfigRestInputDTOV1}
 
     /**
  * @summary Create Sms Config
  */
 export const useNotificationCreateSmsConfig = <TError = NotificationCreateSmsConfig401 | NotificationCreateSmsConfig422 | NotificationCreateSmsConfig500 | NotificationCreateSmsConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,{data: CreateSMSConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,NotificationCreateSmsConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateSmsConfig>>,
         TError,
-        {data: CreateSMSConfigRestInputDTOV1},
+        NotificationCreateSmsConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationCreateSmsConfigMutationOptions(options), queryClient);
@@ -37907,11 +43544,13 @@ export const notificationUpdateEmailConfig = (
 
 
 
-export const getNotificationUpdateEmailConfigMutationOptions = <TError = NotificationUpdateEmailConfig401 | NotificationUpdateEmailConfig404 | NotificationUpdateEmailConfig422 | NotificationUpdateEmailConfig500 | NotificationUpdateEmailConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,{emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,{emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1}, TContext> => {
+export const getNotificationUpdateEmailConfigMutationKey = () => ['notificationUpdateEmailConfig'] as const;
 
-const mutationKey = ['notificationUpdateEmailConfig'];
+export const getNotificationUpdateEmailConfigMutationOptions = <TError = NotificationUpdateEmailConfig401 | NotificationUpdateEmailConfig404 | NotificationUpdateEmailConfig422 | NotificationUpdateEmailConfig500 | NotificationUpdateEmailConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,NotificationUpdateEmailConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,NotificationUpdateEmailConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationUpdateEmailConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37921,7 +43560,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, {emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, NotificationUpdateEmailConfigMutationVariables> = (props) => {
           const {emailConfigUuid,data} = props ?? {};
 
           return  notificationUpdateEmailConfig(emailConfigUuid,data,)
@@ -37937,16 +43576,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationUpdateEmailConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>>
     export type NotificationUpdateEmailConfigMutationBody = UpdateEmailConfigRestInputDTOV1
     export type NotificationUpdateEmailConfigMutationError = NotificationUpdateEmailConfig401 | NotificationUpdateEmailConfig404 | NotificationUpdateEmailConfig422 | NotificationUpdateEmailConfig500 | NotificationUpdateEmailConfig503
+    export type NotificationUpdateEmailConfigMutationVariables = {emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1}
 
     /**
  * @summary Update Email Config
  */
 export const useNotificationUpdateEmailConfig = <TError = NotificationUpdateEmailConfig401 | NotificationUpdateEmailConfig404 | NotificationUpdateEmailConfig422 | NotificationUpdateEmailConfig500 | NotificationUpdateEmailConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,{emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,NotificationUpdateEmailConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateEmailConfig>>,
         TError,
-        {emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1},
+        NotificationUpdateEmailConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationUpdateEmailConfigMutationOptions(options), queryClient);
@@ -37972,11 +43612,13 @@ export const notificationCreateEmailConfig = (
 
 
 
-export const getNotificationCreateEmailConfigMutationOptions = <TError = NotificationCreateEmailConfig401 | NotificationCreateEmailConfig422 | NotificationCreateEmailConfig500 | NotificationCreateEmailConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,{data: CreateEmailConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,{data: CreateEmailConfigRestInputDTOV1}, TContext> => {
+export const getNotificationCreateEmailConfigMutationKey = () => ['notificationCreateEmailConfig'] as const;
 
-const mutationKey = ['notificationCreateEmailConfig'];
+export const getNotificationCreateEmailConfigMutationOptions = <TError = NotificationCreateEmailConfig401 | NotificationCreateEmailConfig422 | NotificationCreateEmailConfig500 | NotificationCreateEmailConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,NotificationCreateEmailConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,NotificationCreateEmailConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationCreateEmailConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -37986,7 +43628,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, {data: CreateEmailConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, NotificationCreateEmailConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  notificationCreateEmailConfig(data,)
@@ -38002,16 +43644,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationCreateEmailConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateEmailConfig>>>
     export type NotificationCreateEmailConfigMutationBody = CreateEmailConfigRestInputDTOV1
     export type NotificationCreateEmailConfigMutationError = NotificationCreateEmailConfig401 | NotificationCreateEmailConfig422 | NotificationCreateEmailConfig500 | NotificationCreateEmailConfig503
+    export type NotificationCreateEmailConfigMutationVariables = {data: CreateEmailConfigRestInputDTOV1}
 
     /**
  * @summary Create Email Config
  */
 export const useNotificationCreateEmailConfig = <TError = NotificationCreateEmailConfig401 | NotificationCreateEmailConfig422 | NotificationCreateEmailConfig500 | NotificationCreateEmailConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,{data: CreateEmailConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,NotificationCreateEmailConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateEmailConfig>>,
         TError,
-        {data: CreateEmailConfigRestInputDTOV1},
+        NotificationCreateEmailConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationCreateEmailConfigMutationOptions(options), queryClient);
@@ -38131,11 +43774,13 @@ export const notificationUpdateWebPushConfig = (
 
 
 
-export const getNotificationUpdateWebPushConfigMutationOptions = <TError = NotificationUpdateWebPushConfig401 | NotificationUpdateWebPushConfig404 | NotificationUpdateWebPushConfig422 | NotificationUpdateWebPushConfig500 | NotificationUpdateWebPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,{webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,{webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1}, TContext> => {
+export const getNotificationUpdateWebPushConfigMutationKey = () => ['notificationUpdateWebPushConfig'] as const;
 
-const mutationKey = ['notificationUpdateWebPushConfig'];
+export const getNotificationUpdateWebPushConfigMutationOptions = <TError = NotificationUpdateWebPushConfig401 | NotificationUpdateWebPushConfig404 | NotificationUpdateWebPushConfig422 | NotificationUpdateWebPushConfig500 | NotificationUpdateWebPushConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,NotificationUpdateWebPushConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,NotificationUpdateWebPushConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationUpdateWebPushConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38145,7 +43790,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, {webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, NotificationUpdateWebPushConfigMutationVariables> = (props) => {
           const {webPushConfigUuid,data} = props ?? {};
 
           return  notificationUpdateWebPushConfig(webPushConfigUuid,data,)
@@ -38161,16 +43806,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationUpdateWebPushConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>>
     export type NotificationUpdateWebPushConfigMutationBody = UpdateWebPushConfigRestInputDTOV1
     export type NotificationUpdateWebPushConfigMutationError = NotificationUpdateWebPushConfig401 | NotificationUpdateWebPushConfig404 | NotificationUpdateWebPushConfig422 | NotificationUpdateWebPushConfig500 | NotificationUpdateWebPushConfig503
+    export type NotificationUpdateWebPushConfigMutationVariables = {webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1}
 
     /**
  * @summary Update Web Push Config
  */
 export const useNotificationUpdateWebPushConfig = <TError = NotificationUpdateWebPushConfig401 | NotificationUpdateWebPushConfig404 | NotificationUpdateWebPushConfig422 | NotificationUpdateWebPushConfig500 | NotificationUpdateWebPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,{webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,NotificationUpdateWebPushConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>,
         TError,
-        {webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1},
+        NotificationUpdateWebPushConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationUpdateWebPushConfigMutationOptions(options), queryClient);
@@ -38196,11 +43842,13 @@ export const notificationCreateWebPushConfig = (
 
 
 
-export const getNotificationCreateWebPushConfigMutationOptions = <TError = NotificationCreateWebPushConfig401 | NotificationCreateWebPushConfig422 | NotificationCreateWebPushConfig500 | NotificationCreateWebPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,{data: CreateWebPushConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,{data: CreateWebPushConfigRestInputDTOV1}, TContext> => {
+export const getNotificationCreateWebPushConfigMutationKey = () => ['notificationCreateWebPushConfig'] as const;
 
-const mutationKey = ['notificationCreateWebPushConfig'];
+export const getNotificationCreateWebPushConfigMutationOptions = <TError = NotificationCreateWebPushConfig401 | NotificationCreateWebPushConfig422 | NotificationCreateWebPushConfig500 | NotificationCreateWebPushConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,NotificationCreateWebPushConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,NotificationCreateWebPushConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationCreateWebPushConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38210,7 +43858,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, {data: CreateWebPushConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, NotificationCreateWebPushConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  notificationCreateWebPushConfig(data,)
@@ -38226,16 +43874,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationCreateWebPushConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>>
     export type NotificationCreateWebPushConfigMutationBody = CreateWebPushConfigRestInputDTOV1
     export type NotificationCreateWebPushConfigMutationError = NotificationCreateWebPushConfig401 | NotificationCreateWebPushConfig422 | NotificationCreateWebPushConfig500 | NotificationCreateWebPushConfig503
+    export type NotificationCreateWebPushConfigMutationVariables = {data: CreateWebPushConfigRestInputDTOV1}
 
     /**
  * @summary Create Web Push Config
  */
 export const useNotificationCreateWebPushConfig = <TError = NotificationCreateWebPushConfig401 | NotificationCreateWebPushConfig422 | NotificationCreateWebPushConfig500 | NotificationCreateWebPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,{data: CreateWebPushConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,NotificationCreateWebPushConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateWebPushConfig>>,
         TError,
-        {data: CreateWebPushConfigRestInputDTOV1},
+        NotificationCreateWebPushConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationCreateWebPushConfigMutationOptions(options), queryClient);
@@ -38355,11 +44004,13 @@ export const notificationUpdateAppPushConfig = (
 
 
 
-export const getNotificationUpdateAppPushConfigMutationOptions = <TError = NotificationUpdateAppPushConfig401 | NotificationUpdateAppPushConfig404 | NotificationUpdateAppPushConfig422 | NotificationUpdateAppPushConfig500 | NotificationUpdateAppPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,{appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,{appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1}, TContext> => {
+export const getNotificationUpdateAppPushConfigMutationKey = () => ['notificationUpdateAppPushConfig'] as const;
 
-const mutationKey = ['notificationUpdateAppPushConfig'];
+export const getNotificationUpdateAppPushConfigMutationOptions = <TError = NotificationUpdateAppPushConfig401 | NotificationUpdateAppPushConfig404 | NotificationUpdateAppPushConfig422 | NotificationUpdateAppPushConfig500 | NotificationUpdateAppPushConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,NotificationUpdateAppPushConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,NotificationUpdateAppPushConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationUpdateAppPushConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38369,7 +44020,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, {appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, NotificationUpdateAppPushConfigMutationVariables> = (props) => {
           const {appPushConfigUuid,data} = props ?? {};
 
           return  notificationUpdateAppPushConfig(appPushConfigUuid,data,)
@@ -38385,16 +44036,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationUpdateAppPushConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>>
     export type NotificationUpdateAppPushConfigMutationBody = UpdateAppPushConfigRestInputDTOV1
     export type NotificationUpdateAppPushConfigMutationError = NotificationUpdateAppPushConfig401 | NotificationUpdateAppPushConfig404 | NotificationUpdateAppPushConfig422 | NotificationUpdateAppPushConfig500 | NotificationUpdateAppPushConfig503
+    export type NotificationUpdateAppPushConfigMutationVariables = {appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1}
 
     /**
  * @summary Update App Push Config
  */
 export const useNotificationUpdateAppPushConfig = <TError = NotificationUpdateAppPushConfig401 | NotificationUpdateAppPushConfig404 | NotificationUpdateAppPushConfig422 | NotificationUpdateAppPushConfig500 | NotificationUpdateAppPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,{appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,NotificationUpdateAppPushConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>,
         TError,
-        {appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1},
+        NotificationUpdateAppPushConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationUpdateAppPushConfigMutationOptions(options), queryClient);
@@ -38420,11 +44072,13 @@ export const notificationCreateAppPushConfig = (
 
 
 
-export const getNotificationCreateAppPushConfigMutationOptions = <TError = NotificationCreateAppPushConfig401 | NotificationCreateAppPushConfig422 | NotificationCreateAppPushConfig500 | NotificationCreateAppPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,{data: CreateAppPushConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,{data: CreateAppPushConfigRestInputDTOV1}, TContext> => {
+export const getNotificationCreateAppPushConfigMutationKey = () => ['notificationCreateAppPushConfig'] as const;
 
-const mutationKey = ['notificationCreateAppPushConfig'];
+export const getNotificationCreateAppPushConfigMutationOptions = <TError = NotificationCreateAppPushConfig401 | NotificationCreateAppPushConfig422 | NotificationCreateAppPushConfig500 | NotificationCreateAppPushConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,NotificationCreateAppPushConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,NotificationCreateAppPushConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationCreateAppPushConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38434,7 +44088,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, {data: CreateAppPushConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, NotificationCreateAppPushConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  notificationCreateAppPushConfig(data,)
@@ -38450,16 +44104,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationCreateAppPushConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>>
     export type NotificationCreateAppPushConfigMutationBody = CreateAppPushConfigRestInputDTOV1
     export type NotificationCreateAppPushConfigMutationError = NotificationCreateAppPushConfig401 | NotificationCreateAppPushConfig422 | NotificationCreateAppPushConfig500 | NotificationCreateAppPushConfig503
+    export type NotificationCreateAppPushConfigMutationVariables = {data: CreateAppPushConfigRestInputDTOV1}
 
     /**
  * @summary Create App Push Config
  */
 export const useNotificationCreateAppPushConfig = <TError = NotificationCreateAppPushConfig401 | NotificationCreateAppPushConfig422 | NotificationCreateAppPushConfig500 | NotificationCreateAppPushConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,{data: CreateAppPushConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,NotificationCreateAppPushConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateAppPushConfig>>,
         TError,
-        {data: CreateAppPushConfigRestInputDTOV1},
+        NotificationCreateAppPushConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationCreateAppPushConfigMutationOptions(options), queryClient);
@@ -38579,11 +44234,13 @@ export const notificationUpdateMattermostConfig = (
 
 
 
-export const getNotificationUpdateMattermostConfigMutationOptions = <TError = NotificationUpdateMattermostConfig401 | NotificationUpdateMattermostConfig404 | NotificationUpdateMattermostConfig422 | NotificationUpdateMattermostConfig500 | NotificationUpdateMattermostConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,{mattermostConfigUuid: string;data: UpdateMattermostConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,{mattermostConfigUuid: string;data: UpdateMattermostConfigRestInputDTOV1}, TContext> => {
+export const getNotificationUpdateMattermostConfigMutationKey = () => ['notificationUpdateMattermostConfig'] as const;
 
-const mutationKey = ['notificationUpdateMattermostConfig'];
+export const getNotificationUpdateMattermostConfigMutationOptions = <TError = NotificationUpdateMattermostConfig401 | NotificationUpdateMattermostConfig404 | NotificationUpdateMattermostConfig422 | NotificationUpdateMattermostConfig500 | NotificationUpdateMattermostConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,NotificationUpdateMattermostConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,NotificationUpdateMattermostConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationUpdateMattermostConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38593,7 +44250,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, {mattermostConfigUuid: string;data: UpdateMattermostConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, NotificationUpdateMattermostConfigMutationVariables> = (props) => {
           const {mattermostConfigUuid,data} = props ?? {};
 
           return  notificationUpdateMattermostConfig(mattermostConfigUuid,data,)
@@ -38609,16 +44266,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationUpdateMattermostConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>>
     export type NotificationUpdateMattermostConfigMutationBody = UpdateMattermostConfigRestInputDTOV1
     export type NotificationUpdateMattermostConfigMutationError = NotificationUpdateMattermostConfig401 | NotificationUpdateMattermostConfig404 | NotificationUpdateMattermostConfig422 | NotificationUpdateMattermostConfig500 | NotificationUpdateMattermostConfig503
+    export type NotificationUpdateMattermostConfigMutationVariables = {mattermostConfigUuid: string;data: UpdateMattermostConfigRestInputDTOV1}
 
     /**
  * @summary Update Mattermost Config
  */
 export const useNotificationUpdateMattermostConfig = <TError = NotificationUpdateMattermostConfig401 | NotificationUpdateMattermostConfig404 | NotificationUpdateMattermostConfig422 | NotificationUpdateMattermostConfig500 | NotificationUpdateMattermostConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,{mattermostConfigUuid: string;data: UpdateMattermostConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,NotificationUpdateMattermostConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>,
         TError,
-        {mattermostConfigUuid: string;data: UpdateMattermostConfigRestInputDTOV1},
+        NotificationUpdateMattermostConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationUpdateMattermostConfigMutationOptions(options), queryClient);
@@ -38642,11 +44300,13 @@ export const notificationDeleteMattermostConfig = (
 
 
 
-export const getNotificationDeleteMattermostConfigMutationOptions = <TError = NotificationDeleteMattermostConfig401 | NotificationDeleteMattermostConfig404 | NotificationDeleteMattermostConfig422 | NotificationDeleteMattermostConfig500 | NotificationDeleteMattermostConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,{mattermostConfigUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,{mattermostConfigUuid: string}, TContext> => {
+export const getNotificationDeleteMattermostConfigMutationKey = () => ['notificationDeleteMattermostConfig'] as const;
 
-const mutationKey = ['notificationDeleteMattermostConfig'];
+export const getNotificationDeleteMattermostConfigMutationOptions = <TError = NotificationDeleteMattermostConfig401 | NotificationDeleteMattermostConfig404 | NotificationDeleteMattermostConfig422 | NotificationDeleteMattermostConfig500 | NotificationDeleteMattermostConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,NotificationDeleteMattermostConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,NotificationDeleteMattermostConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationDeleteMattermostConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38656,7 +44316,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, {mattermostConfigUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, NotificationDeleteMattermostConfigMutationVariables> = (props) => {
           const {mattermostConfigUuid} = props ?? {};
 
           return  notificationDeleteMattermostConfig(mattermostConfigUuid,)
@@ -38672,16 +44332,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationDeleteMattermostConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>>
 
     export type NotificationDeleteMattermostConfigMutationError = NotificationDeleteMattermostConfig401 | NotificationDeleteMattermostConfig404 | NotificationDeleteMattermostConfig422 | NotificationDeleteMattermostConfig500 | NotificationDeleteMattermostConfig503
+    export type NotificationDeleteMattermostConfigMutationVariables = {mattermostConfigUuid: string}
 
     /**
  * @summary Delete Mattermost Config
  */
 export const useNotificationDeleteMattermostConfig = <TError = NotificationDeleteMattermostConfig401 | NotificationDeleteMattermostConfig404 | NotificationDeleteMattermostConfig422 | NotificationDeleteMattermostConfig500 | NotificationDeleteMattermostConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,{mattermostConfigUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,NotificationDeleteMattermostConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>,
         TError,
-        {mattermostConfigUuid: string},
+        NotificationDeleteMattermostConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationDeleteMattermostConfigMutationOptions(options), queryClient);
@@ -38707,11 +44368,13 @@ export const notificationCreateMattermostConfig = (
 
 
 
-export const getNotificationCreateMattermostConfigMutationOptions = <TError = NotificationCreateMattermostConfig401 | NotificationCreateMattermostConfig422 | NotificationCreateMattermostConfig500 | NotificationCreateMattermostConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,{data: CreateMattermostConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,{data: CreateMattermostConfigRestInputDTOV1}, TContext> => {
+export const getNotificationCreateMattermostConfigMutationKey = () => ['notificationCreateMattermostConfig'] as const;
 
-const mutationKey = ['notificationCreateMattermostConfig'];
+export const getNotificationCreateMattermostConfigMutationOptions = <TError = NotificationCreateMattermostConfig401 | NotificationCreateMattermostConfig422 | NotificationCreateMattermostConfig500 | NotificationCreateMattermostConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,NotificationCreateMattermostConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,NotificationCreateMattermostConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationCreateMattermostConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38721,7 +44384,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, {data: CreateMattermostConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, NotificationCreateMattermostConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  notificationCreateMattermostConfig(data,)
@@ -38737,16 +44400,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationCreateMattermostConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>>
     export type NotificationCreateMattermostConfigMutationBody = CreateMattermostConfigRestInputDTOV1
     export type NotificationCreateMattermostConfigMutationError = NotificationCreateMattermostConfig401 | NotificationCreateMattermostConfig422 | NotificationCreateMattermostConfig500 | NotificationCreateMattermostConfig503
+    export type NotificationCreateMattermostConfigMutationVariables = {data: CreateMattermostConfigRestInputDTOV1}
 
     /**
  * @summary Create Mattermost Config
  */
 export const useNotificationCreateMattermostConfig = <TError = NotificationCreateMattermostConfig401 | NotificationCreateMattermostConfig422 | NotificationCreateMattermostConfig500 | NotificationCreateMattermostConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,{data: CreateMattermostConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,NotificationCreateMattermostConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateMattermostConfig>>,
         TError,
-        {data: CreateMattermostConfigRestInputDTOV1},
+        NotificationCreateMattermostConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationCreateMattermostConfigMutationOptions(options), queryClient);
@@ -38770,11 +44434,13 @@ export const notificationSendMattermostConfigTest = (
 
 
 
-export const getNotificationSendMattermostConfigTestMutationOptions = <TError = NotificationSendMattermostConfigTest400 | NotificationSendMattermostConfigTest401 | NotificationSendMattermostConfigTest404 | NotificationSendMattermostConfigTest422 | NotificationSendMattermostConfigTest500 | NotificationSendMattermostConfigTest503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, TError,{mattermostConfigUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, TError,{mattermostConfigUuid: string}, TContext> => {
+export const getNotificationSendMattermostConfigTestMutationKey = () => ['notificationSendMattermostConfigTest'] as const;
 
-const mutationKey = ['notificationSendMattermostConfigTest'];
+export const getNotificationSendMattermostConfigTestMutationOptions = <TError = NotificationSendMattermostConfigTest400 | NotificationSendMattermostConfigTest401 | NotificationSendMattermostConfigTest404 | NotificationSendMattermostConfigTest422 | NotificationSendMattermostConfigTest500 | NotificationSendMattermostConfigTest503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, TError,NotificationSendMattermostConfigTestMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, TError,NotificationSendMattermostConfigTestMutationVariables, TContext> => {
+
+const mutationKey = getNotificationSendMattermostConfigTestMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38784,7 +44450,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, {mattermostConfigUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, NotificationSendMattermostConfigTestMutationVariables> = (props) => {
           const {mattermostConfigUuid} = props ?? {};
 
           return  notificationSendMattermostConfigTest(mattermostConfigUuid,)
@@ -38800,16 +44466,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationSendMattermostConfigTestMutationResult = NonNullable<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>>
 
     export type NotificationSendMattermostConfigTestMutationError = NotificationSendMattermostConfigTest400 | NotificationSendMattermostConfigTest401 | NotificationSendMattermostConfigTest404 | NotificationSendMattermostConfigTest422 | NotificationSendMattermostConfigTest500 | NotificationSendMattermostConfigTest503
+    export type NotificationSendMattermostConfigTestMutationVariables = {mattermostConfigUuid: string}
 
     /**
  * @summary Send Mattermost Config Test
  */
 export const useNotificationSendMattermostConfigTest = <TError = NotificationSendMattermostConfigTest400 | NotificationSendMattermostConfigTest401 | NotificationSendMattermostConfigTest404 | NotificationSendMattermostConfigTest422 | NotificationSendMattermostConfigTest500 | NotificationSendMattermostConfigTest503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, TError,{mattermostConfigUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>, TError,NotificationSendMattermostConfigTestMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationSendMattermostConfigTest>>,
         TError,
-        {mattermostConfigUuid: string},
+        NotificationSendMattermostConfigTestMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationSendMattermostConfigTestMutationOptions(options), queryClient);
@@ -38929,11 +44596,13 @@ export const notificationUpdateNotificationConfig = (
 
 
 
-export const getNotificationUpdateNotificationConfigMutationOptions = <TError = NotificationUpdateNotificationConfig401 | NotificationUpdateNotificationConfig404 | NotificationUpdateNotificationConfig422 | NotificationUpdateNotificationConfig500 | NotificationUpdateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,{notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,{notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1}, TContext> => {
+export const getNotificationUpdateNotificationConfigMutationKey = () => ['notificationUpdateNotificationConfig'] as const;
 
-const mutationKey = ['notificationUpdateNotificationConfig'];
+export const getNotificationUpdateNotificationConfigMutationOptions = <TError = NotificationUpdateNotificationConfig401 | NotificationUpdateNotificationConfig404 | NotificationUpdateNotificationConfig422 | NotificationUpdateNotificationConfig500 | NotificationUpdateNotificationConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,NotificationUpdateNotificationConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,NotificationUpdateNotificationConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationUpdateNotificationConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -38943,7 +44612,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, {notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, NotificationUpdateNotificationConfigMutationVariables> = (props) => {
           const {notificationConfigUuid,data} = props ?? {};
 
           return  notificationUpdateNotificationConfig(notificationConfigUuid,data,)
@@ -38959,16 +44628,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationUpdateNotificationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>>
     export type NotificationUpdateNotificationConfigMutationBody = UpdateNotificationConfigRestInputDTOV1
     export type NotificationUpdateNotificationConfigMutationError = NotificationUpdateNotificationConfig401 | NotificationUpdateNotificationConfig404 | NotificationUpdateNotificationConfig422 | NotificationUpdateNotificationConfig500 | NotificationUpdateNotificationConfig503
+    export type NotificationUpdateNotificationConfigMutationVariables = {notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1}
 
     /**
  * @summary Update Notification Config
  */
 export const useNotificationUpdateNotificationConfig = <TError = NotificationUpdateNotificationConfig401 | NotificationUpdateNotificationConfig404 | NotificationUpdateNotificationConfig422 | NotificationUpdateNotificationConfig500 | NotificationUpdateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,{notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,NotificationUpdateNotificationConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>,
         TError,
-        {notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1},
+        NotificationUpdateNotificationConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationUpdateNotificationConfigMutationOptions(options), queryClient);
@@ -38992,11 +44662,13 @@ export const notificationActivateNotificationConfig = (
 
 
 
-export const getNotificationActivateNotificationConfigMutationOptions = <TError = NotificationActivateNotificationConfig401 | NotificationActivateNotificationConfig404 | NotificationActivateNotificationConfig422 | NotificationActivateNotificationConfig500 | NotificationActivateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,{notificationConfigUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,{notificationConfigUuid: string}, TContext> => {
+export const getNotificationActivateNotificationConfigMutationKey = () => ['notificationActivateNotificationConfig'] as const;
 
-const mutationKey = ['notificationActivateNotificationConfig'];
+export const getNotificationActivateNotificationConfigMutationOptions = <TError = NotificationActivateNotificationConfig401 | NotificationActivateNotificationConfig404 | NotificationActivateNotificationConfig422 | NotificationActivateNotificationConfig500 | NotificationActivateNotificationConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,NotificationActivateNotificationConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,NotificationActivateNotificationConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationActivateNotificationConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -39006,7 +44678,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, {notificationConfigUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, NotificationActivateNotificationConfigMutationVariables> = (props) => {
           const {notificationConfigUuid} = props ?? {};
 
           return  notificationActivateNotificationConfig(notificationConfigUuid,)
@@ -39022,16 +44694,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationActivateNotificationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>>
 
     export type NotificationActivateNotificationConfigMutationError = NotificationActivateNotificationConfig401 | NotificationActivateNotificationConfig404 | NotificationActivateNotificationConfig422 | NotificationActivateNotificationConfig500 | NotificationActivateNotificationConfig503
+    export type NotificationActivateNotificationConfigMutationVariables = {notificationConfigUuid: string}
 
     /**
  * @summary Activate Notification Config
  */
 export const useNotificationActivateNotificationConfig = <TError = NotificationActivateNotificationConfig401 | NotificationActivateNotificationConfig404 | NotificationActivateNotificationConfig422 | NotificationActivateNotificationConfig500 | NotificationActivateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,{notificationConfigUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,NotificationActivateNotificationConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationActivateNotificationConfig>>,
         TError,
-        {notificationConfigUuid: string},
+        NotificationActivateNotificationConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationActivateNotificationConfigMutationOptions(options), queryClient);
@@ -39055,11 +44728,13 @@ export const notificationDeactivateNotificationConfig = (
 
 
 
-export const getNotificationDeactivateNotificationConfigMutationOptions = <TError = NotificationDeactivateNotificationConfig401 | NotificationDeactivateNotificationConfig404 | NotificationDeactivateNotificationConfig422 | NotificationDeactivateNotificationConfig500 | NotificationDeactivateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,{notificationConfigUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,{notificationConfigUuid: string}, TContext> => {
+export const getNotificationDeactivateNotificationConfigMutationKey = () => ['notificationDeactivateNotificationConfig'] as const;
 
-const mutationKey = ['notificationDeactivateNotificationConfig'];
+export const getNotificationDeactivateNotificationConfigMutationOptions = <TError = NotificationDeactivateNotificationConfig401 | NotificationDeactivateNotificationConfig404 | NotificationDeactivateNotificationConfig422 | NotificationDeactivateNotificationConfig500 | NotificationDeactivateNotificationConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,NotificationDeactivateNotificationConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,NotificationDeactivateNotificationConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationDeactivateNotificationConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -39069,7 +44744,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, {notificationConfigUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, NotificationDeactivateNotificationConfigMutationVariables> = (props) => {
           const {notificationConfigUuid} = props ?? {};
 
           return  notificationDeactivateNotificationConfig(notificationConfigUuid,)
@@ -39085,16 +44760,17 @@ const {mutation: mutationOptions} = options ?
     export type NotificationDeactivateNotificationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>>
 
     export type NotificationDeactivateNotificationConfigMutationError = NotificationDeactivateNotificationConfig401 | NotificationDeactivateNotificationConfig404 | NotificationDeactivateNotificationConfig422 | NotificationDeactivateNotificationConfig500 | NotificationDeactivateNotificationConfig503
+    export type NotificationDeactivateNotificationConfigMutationVariables = {notificationConfigUuid: string}
 
     /**
  * @summary Deactivate Notification Config
  */
 export const useNotificationDeactivateNotificationConfig = <TError = NotificationDeactivateNotificationConfig401 | NotificationDeactivateNotificationConfig404 | NotificationDeactivateNotificationConfig422 | NotificationDeactivateNotificationConfig500 | NotificationDeactivateNotificationConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,{notificationConfigUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,NotificationDeactivateNotificationConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>,
         TError,
-        {notificationConfigUuid: string},
+        NotificationDeactivateNotificationConfigMutationVariables,
         TContext
       > => {
       return useMutation(getNotificationDeactivateNotificationConfigMutationOptions(options), queryClient);
@@ -39213,11 +44889,13 @@ export const priceCreatePriceProvider = (
 
 
 
-export const getPriceCreatePriceProviderMutationOptions = <TError = PriceCreatePriceProvider401 | PriceCreatePriceProvider409 | PriceCreatePriceProvider422 | PriceCreatePriceProvider500 | PriceCreatePriceProvider503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,{data: CreatePriceProviderRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,{data: CreatePriceProviderRestInputDTOV1}, TContext> => {
+export const getPriceCreatePriceProviderMutationKey = () => ['priceCreatePriceProvider'] as const;
 
-const mutationKey = ['priceCreatePriceProvider'];
+export const getPriceCreatePriceProviderMutationOptions = <TError = PriceCreatePriceProvider401 | PriceCreatePriceProvider409 | PriceCreatePriceProvider422 | PriceCreatePriceProvider500 | PriceCreatePriceProvider503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,PriceCreatePriceProviderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,PriceCreatePriceProviderMutationVariables, TContext> => {
+
+const mutationKey = getPriceCreatePriceProviderMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -39227,7 +44905,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceCreatePriceProvider>>, {data: CreatePriceProviderRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceCreatePriceProvider>>, PriceCreatePriceProviderMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  priceCreatePriceProvider(data,)
@@ -39243,16 +44921,17 @@ const {mutation: mutationOptions} = options ?
     export type PriceCreatePriceProviderMutationResult = NonNullable<Awaited<ReturnType<typeof priceCreatePriceProvider>>>
     export type PriceCreatePriceProviderMutationBody = CreatePriceProviderRestInputDTOV1
     export type PriceCreatePriceProviderMutationError = PriceCreatePriceProvider401 | PriceCreatePriceProvider409 | PriceCreatePriceProvider422 | PriceCreatePriceProvider500 | PriceCreatePriceProvider503
+    export type PriceCreatePriceProviderMutationVariables = {data: CreatePriceProviderRestInputDTOV1}
 
     /**
  * @summary Create Price Provider
  */
 export const usePriceCreatePriceProvider = <TError = PriceCreatePriceProvider401 | PriceCreatePriceProvider409 | PriceCreatePriceProvider422 | PriceCreatePriceProvider500 | PriceCreatePriceProvider503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,{data: CreatePriceProviderRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,PriceCreatePriceProviderMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof priceCreatePriceProvider>>,
         TError,
-        {data: CreatePriceProviderRestInputDTOV1},
+        PriceCreatePriceProviderMutationVariables,
         TContext
       > => {
       return useMutation(getPriceCreatePriceProviderMutationOptions(options), queryClient);
@@ -39372,11 +45051,13 @@ export const priceUpdatePriceProvider = (
 
 
 
-export const getPriceUpdatePriceProviderMutationOptions = <TError = PriceUpdatePriceProvider401 | PriceUpdatePriceProvider404 | PriceUpdatePriceProvider409 | PriceUpdatePriceProvider422 | PriceUpdatePriceProvider500 | PriceUpdatePriceProvider503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,{priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,{priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1}, TContext> => {
+export const getPriceUpdatePriceProviderMutationKey = () => ['priceUpdatePriceProvider'] as const;
 
-const mutationKey = ['priceUpdatePriceProvider'];
+export const getPriceUpdatePriceProviderMutationOptions = <TError = PriceUpdatePriceProvider401 | PriceUpdatePriceProvider404 | PriceUpdatePriceProvider409 | PriceUpdatePriceProvider422 | PriceUpdatePriceProvider500 | PriceUpdatePriceProvider503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,PriceUpdatePriceProviderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,PriceUpdatePriceProviderMutationVariables, TContext> => {
+
+const mutationKey = getPriceUpdatePriceProviderMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -39386,7 +45067,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, {priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, PriceUpdatePriceProviderMutationVariables> = (props) => {
           const {priceProviderUuid,data} = props ?? {};
 
           return  priceUpdatePriceProvider(priceProviderUuid,data,)
@@ -39402,16 +45083,17 @@ const {mutation: mutationOptions} = options ?
     export type PriceUpdatePriceProviderMutationResult = NonNullable<Awaited<ReturnType<typeof priceUpdatePriceProvider>>>
     export type PriceUpdatePriceProviderMutationBody = UpdatePriceProviderRestInputDTOV1
     export type PriceUpdatePriceProviderMutationError = PriceUpdatePriceProvider401 | PriceUpdatePriceProvider404 | PriceUpdatePriceProvider409 | PriceUpdatePriceProvider422 | PriceUpdatePriceProvider500 | PriceUpdatePriceProvider503
+    export type PriceUpdatePriceProviderMutationVariables = {priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1}
 
     /**
  * @summary Update Price Provider
  */
 export const usePriceUpdatePriceProvider = <TError = PriceUpdatePriceProvider401 | PriceUpdatePriceProvider404 | PriceUpdatePriceProvider409 | PriceUpdatePriceProvider422 | PriceUpdatePriceProvider500 | PriceUpdatePriceProvider503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,{priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,PriceUpdatePriceProviderMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof priceUpdatePriceProvider>>,
         TError,
-        {priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1},
+        PriceUpdatePriceProviderMutationVariables,
         TContext
       > => {
       return useMutation(getPriceUpdatePriceProviderMutationOptions(options), queryClient);
@@ -39435,11 +45117,13 @@ export const priceDeletePriceProvider = (
 
 
 
-export const getPriceDeletePriceProviderMutationOptions = <TError = PriceDeletePriceProvider400 | PriceDeletePriceProvider401 | PriceDeletePriceProvider404 | PriceDeletePriceProvider422 | PriceDeletePriceProvider500 | PriceDeletePriceProvider503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceDeletePriceProvider>>, TError,{priceProviderUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof priceDeletePriceProvider>>, TError,{priceProviderUuid: string}, TContext> => {
+export const getPriceDeletePriceProviderMutationKey = () => ['priceDeletePriceProvider'] as const;
 
-const mutationKey = ['priceDeletePriceProvider'];
+export const getPriceDeletePriceProviderMutationOptions = <TError = PriceDeletePriceProvider400 | PriceDeletePriceProvider401 | PriceDeletePriceProvider404 | PriceDeletePriceProvider422 | PriceDeletePriceProvider500 | PriceDeletePriceProvider503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceDeletePriceProvider>>, TError,PriceDeletePriceProviderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof priceDeletePriceProvider>>, TError,PriceDeletePriceProviderMutationVariables, TContext> => {
+
+const mutationKey = getPriceDeletePriceProviderMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -39449,7 +45133,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceDeletePriceProvider>>, {priceProviderUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceDeletePriceProvider>>, PriceDeletePriceProviderMutationVariables> = (props) => {
           const {priceProviderUuid} = props ?? {};
 
           return  priceDeletePriceProvider(priceProviderUuid,)
@@ -39465,16 +45149,17 @@ const {mutation: mutationOptions} = options ?
     export type PriceDeletePriceProviderMutationResult = NonNullable<Awaited<ReturnType<typeof priceDeletePriceProvider>>>
 
     export type PriceDeletePriceProviderMutationError = PriceDeletePriceProvider400 | PriceDeletePriceProvider401 | PriceDeletePriceProvider404 | PriceDeletePriceProvider422 | PriceDeletePriceProvider500 | PriceDeletePriceProvider503
+    export type PriceDeletePriceProviderMutationVariables = {priceProviderUuid: string}
 
     /**
  * @summary Delete Price Provider
  */
 export const usePriceDeletePriceProvider = <TError = PriceDeletePriceProvider400 | PriceDeletePriceProvider401 | PriceDeletePriceProvider404 | PriceDeletePriceProvider422 | PriceDeletePriceProvider500 | PriceDeletePriceProvider503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceDeletePriceProvider>>, TError,{priceProviderUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceDeletePriceProvider>>, TError,PriceDeletePriceProviderMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof priceDeletePriceProvider>>,
         TError,
-        {priceProviderUuid: string},
+        PriceDeletePriceProviderMutationVariables,
         TContext
       > => {
       return useMutation(getPriceDeletePriceProviderMutationOptions(options), queryClient);
@@ -39594,11 +45279,13 @@ export const priceCreateMarketProvision = (
 
 
 
-export const getPriceCreateMarketProvisionMutationOptions = <TError = PriceCreateMarketProvision401 | PriceCreateMarketProvision404 | PriceCreateMarketProvision409 | PriceCreateMarketProvision422 | PriceCreateMarketProvision500 | PriceCreateMarketProvision503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,{data: CreateMarketProvisionRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,{data: CreateMarketProvisionRestInputDTOV1}, TContext> => {
+export const getPriceCreateMarketProvisionMutationKey = () => ['priceCreateMarketProvision'] as const;
 
-const mutationKey = ['priceCreateMarketProvision'];
+export const getPriceCreateMarketProvisionMutationOptions = <TError = PriceCreateMarketProvision401 | PriceCreateMarketProvision404 | PriceCreateMarketProvision409 | PriceCreateMarketProvision422 | PriceCreateMarketProvision500 | PriceCreateMarketProvision503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,PriceCreateMarketProvisionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,PriceCreateMarketProvisionMutationVariables, TContext> => {
+
+const mutationKey = getPriceCreateMarketProvisionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -39608,7 +45295,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceCreateMarketProvision>>, {data: CreateMarketProvisionRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceCreateMarketProvision>>, PriceCreateMarketProvisionMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  priceCreateMarketProvision(data,)
@@ -39624,16 +45311,17 @@ const {mutation: mutationOptions} = options ?
     export type PriceCreateMarketProvisionMutationResult = NonNullable<Awaited<ReturnType<typeof priceCreateMarketProvision>>>
     export type PriceCreateMarketProvisionMutationBody = CreateMarketProvisionRestInputDTOV1
     export type PriceCreateMarketProvisionMutationError = PriceCreateMarketProvision401 | PriceCreateMarketProvision404 | PriceCreateMarketProvision409 | PriceCreateMarketProvision422 | PriceCreateMarketProvision500 | PriceCreateMarketProvision503
+    export type PriceCreateMarketProvisionMutationVariables = {data: CreateMarketProvisionRestInputDTOV1}
 
     /**
  * @summary Create Market Provision
  */
 export const usePriceCreateMarketProvision = <TError = PriceCreateMarketProvision401 | PriceCreateMarketProvision404 | PriceCreateMarketProvision409 | PriceCreateMarketProvision422 | PriceCreateMarketProvision500 | PriceCreateMarketProvision503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,{data: CreateMarketProvisionRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,PriceCreateMarketProvisionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof priceCreateMarketProvision>>,
         TError,
-        {data: CreateMarketProvisionRestInputDTOV1},
+        PriceCreateMarketProvisionMutationVariables,
         TContext
       > => {
       return useMutation(getPriceCreateMarketProvisionMutationOptions(options), queryClient);
@@ -39753,11 +45441,13 @@ export const priceUpdateMarketProvision = (
 
 
 
-export const getPriceUpdateMarketProvisionMutationOptions = <TError = PriceUpdateMarketProvision400 | PriceUpdateMarketProvision401 | PriceUpdateMarketProvision404 | PriceUpdateMarketProvision409 | PriceUpdateMarketProvision422 | PriceUpdateMarketProvision500 | PriceUpdateMarketProvision503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, TError,{marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, TError,{marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1}, TContext> => {
+export const getPriceUpdateMarketProvisionMutationKey = () => ['priceUpdateMarketProvision'] as const;
 
-const mutationKey = ['priceUpdateMarketProvision'];
+export const getPriceUpdateMarketProvisionMutationOptions = <TError = PriceUpdateMarketProvision400 | PriceUpdateMarketProvision401 | PriceUpdateMarketProvision404 | PriceUpdateMarketProvision409 | PriceUpdateMarketProvision422 | PriceUpdateMarketProvision500 | PriceUpdateMarketProvision503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, TError,PriceUpdateMarketProvisionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, TError,PriceUpdateMarketProvisionMutationVariables, TContext> => {
+
+const mutationKey = getPriceUpdateMarketProvisionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -39767,7 +45457,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, {marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, PriceUpdateMarketProvisionMutationVariables> = (props) => {
           const {marketProvisionUuid,data} = props ?? {};
 
           return  priceUpdateMarketProvision(marketProvisionUuid,data,)
@@ -39783,16 +45473,17 @@ const {mutation: mutationOptions} = options ?
     export type PriceUpdateMarketProvisionMutationResult = NonNullable<Awaited<ReturnType<typeof priceUpdateMarketProvision>>>
     export type PriceUpdateMarketProvisionMutationBody = UpdateMarketProvisionRestInputDTOV1
     export type PriceUpdateMarketProvisionMutationError = PriceUpdateMarketProvision400 | PriceUpdateMarketProvision401 | PriceUpdateMarketProvision404 | PriceUpdateMarketProvision409 | PriceUpdateMarketProvision422 | PriceUpdateMarketProvision500 | PriceUpdateMarketProvision503
+    export type PriceUpdateMarketProvisionMutationVariables = {marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1}
 
     /**
  * @summary Update Market Provision
  */
 export const usePriceUpdateMarketProvision = <TError = PriceUpdateMarketProvision400 | PriceUpdateMarketProvision401 | PriceUpdateMarketProvision404 | PriceUpdateMarketProvision409 | PriceUpdateMarketProvision422 | PriceUpdateMarketProvision500 | PriceUpdateMarketProvision503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, TError,{marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdateMarketProvision>>, TError,PriceUpdateMarketProvisionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof priceUpdateMarketProvision>>,
         TError,
-        {marketProvisionUuid: string;data: UpdateMarketProvisionRestInputDTOV1},
+        PriceUpdateMarketProvisionMutationVariables,
         TContext
       > => {
       return useMutation(getPriceUpdateMarketProvisionMutationOptions(options), queryClient);
@@ -39912,11 +45603,13 @@ export const otcCreateOtcMarketConfig = (
 
 
 
-export const getOtcCreateOtcMarketConfigMutationOptions = <TError = OtcCreateOtcMarketConfig400 | OtcCreateOtcMarketConfig401 | OtcCreateOtcMarketConfig409 | OtcCreateOtcMarketConfig422 | OtcCreateOtcMarketConfig500 | OtcCreateOtcMarketConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, TError,{data: CreateOTCMarketConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, TError,{data: CreateOTCMarketConfigRestInputDTOV1}, TContext> => {
+export const getOtcCreateOtcMarketConfigMutationKey = () => ['otcCreateOtcMarketConfig'] as const;
 
-const mutationKey = ['otcCreateOtcMarketConfig'];
+export const getOtcCreateOtcMarketConfigMutationOptions = <TError = OtcCreateOtcMarketConfig400 | OtcCreateOtcMarketConfig401 | OtcCreateOtcMarketConfig409 | OtcCreateOtcMarketConfig422 | OtcCreateOtcMarketConfig500 | OtcCreateOtcMarketConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, TError,OtcCreateOtcMarketConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, TError,OtcCreateOtcMarketConfigMutationVariables, TContext> => {
+
+const mutationKey = getOtcCreateOtcMarketConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -39926,7 +45619,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, {data: CreateOTCMarketConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, OtcCreateOtcMarketConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  otcCreateOtcMarketConfig(data,)
@@ -39942,16 +45635,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcCreateOtcMarketConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>>
     export type OtcCreateOtcMarketConfigMutationBody = CreateOTCMarketConfigRestInputDTOV1
     export type OtcCreateOtcMarketConfigMutationError = OtcCreateOtcMarketConfig400 | OtcCreateOtcMarketConfig401 | OtcCreateOtcMarketConfig409 | OtcCreateOtcMarketConfig422 | OtcCreateOtcMarketConfig500 | OtcCreateOtcMarketConfig503
+    export type OtcCreateOtcMarketConfigMutationVariables = {data: CreateOTCMarketConfigRestInputDTOV1}
 
     /**
  * @summary Create Otc Market Config
  */
 export const useOtcCreateOtcMarketConfig = <TError = OtcCreateOtcMarketConfig400 | OtcCreateOtcMarketConfig401 | OtcCreateOtcMarketConfig409 | OtcCreateOtcMarketConfig422 | OtcCreateOtcMarketConfig500 | OtcCreateOtcMarketConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, TError,{data: CreateOTCMarketConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>, TError,OtcCreateOtcMarketConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcCreateOtcMarketConfig>>,
         TError,
-        {data: CreateOTCMarketConfigRestInputDTOV1},
+        OtcCreateOtcMarketConfigMutationVariables,
         TContext
       > => {
       return useMutation(getOtcCreateOtcMarketConfigMutationOptions(options), queryClient);
@@ -40071,11 +45765,13 @@ export const otcUpdateOtcMarketConfig = (
 
 
 
-export const getOtcUpdateOtcMarketConfigMutationOptions = <TError = OtcUpdateOtcMarketConfig400 | OtcUpdateOtcMarketConfig401 | OtcUpdateOtcMarketConfig404 | OtcUpdateOtcMarketConfig422 | OtcUpdateOtcMarketConfig500 | OtcUpdateOtcMarketConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, TError,{otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, TError,{otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1}, TContext> => {
+export const getOtcUpdateOtcMarketConfigMutationKey = () => ['otcUpdateOtcMarketConfig'] as const;
 
-const mutationKey = ['otcUpdateOtcMarketConfig'];
+export const getOtcUpdateOtcMarketConfigMutationOptions = <TError = OtcUpdateOtcMarketConfig400 | OtcUpdateOtcMarketConfig401 | OtcUpdateOtcMarketConfig404 | OtcUpdateOtcMarketConfig422 | OtcUpdateOtcMarketConfig500 | OtcUpdateOtcMarketConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, TError,OtcUpdateOtcMarketConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, TError,OtcUpdateOtcMarketConfigMutationVariables, TContext> => {
+
+const mutationKey = getOtcUpdateOtcMarketConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40085,7 +45781,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, {otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, OtcUpdateOtcMarketConfigMutationVariables> = (props) => {
           const {otcMarketConfigUuid,data} = props ?? {};
 
           return  otcUpdateOtcMarketConfig(otcMarketConfigUuid,data,)
@@ -40101,16 +45797,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcUpdateOtcMarketConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>>
     export type OtcUpdateOtcMarketConfigMutationBody = UpdateOTCMarketConfigRestInputDTOV1
     export type OtcUpdateOtcMarketConfigMutationError = OtcUpdateOtcMarketConfig400 | OtcUpdateOtcMarketConfig401 | OtcUpdateOtcMarketConfig404 | OtcUpdateOtcMarketConfig422 | OtcUpdateOtcMarketConfig500 | OtcUpdateOtcMarketConfig503
+    export type OtcUpdateOtcMarketConfigMutationVariables = {otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1}
 
     /**
  * @summary Update Otc Market Config
  */
 export const useOtcUpdateOtcMarketConfig = <TError = OtcUpdateOtcMarketConfig400 | OtcUpdateOtcMarketConfig401 | OtcUpdateOtcMarketConfig404 | OtcUpdateOtcMarketConfig422 | OtcUpdateOtcMarketConfig500 | OtcUpdateOtcMarketConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, TError,{otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>, TError,OtcUpdateOtcMarketConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcUpdateOtcMarketConfig>>,
         TError,
-        {otcMarketConfigUuid: string;data: UpdateOTCMarketConfigRestInputDTOV1},
+        OtcUpdateOtcMarketConfigMutationVariables,
         TContext
       > => {
       return useMutation(getOtcUpdateOtcMarketConfigMutationOptions(options), queryClient);
@@ -40230,11 +45927,13 @@ export const otcCreateOtcFeeConfig = (
 
 
 
-export const getOtcCreateOtcFeeConfigMutationOptions = <TError = OtcCreateOtcFeeConfig401 | OtcCreateOtcFeeConfig409 | OtcCreateOtcFeeConfig422 | OtcCreateOtcFeeConfig500 | OtcCreateOtcFeeConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,{data: CreateOTCFeeConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,{data: CreateOTCFeeConfigRestInputDTOV1}, TContext> => {
+export const getOtcCreateOtcFeeConfigMutationKey = () => ['otcCreateOtcFeeConfig'] as const;
 
-const mutationKey = ['otcCreateOtcFeeConfig'];
+export const getOtcCreateOtcFeeConfigMutationOptions = <TError = OtcCreateOtcFeeConfig401 | OtcCreateOtcFeeConfig409 | OtcCreateOtcFeeConfig422 | OtcCreateOtcFeeConfig500 | OtcCreateOtcFeeConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,OtcCreateOtcFeeConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,OtcCreateOtcFeeConfigMutationVariables, TContext> => {
+
+const mutationKey = getOtcCreateOtcFeeConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40244,7 +45943,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, {data: CreateOTCFeeConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, OtcCreateOtcFeeConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  otcCreateOtcFeeConfig(data,)
@@ -40260,16 +45959,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcCreateOtcFeeConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>>
     export type OtcCreateOtcFeeConfigMutationBody = CreateOTCFeeConfigRestInputDTOV1
     export type OtcCreateOtcFeeConfigMutationError = OtcCreateOtcFeeConfig401 | OtcCreateOtcFeeConfig409 | OtcCreateOtcFeeConfig422 | OtcCreateOtcFeeConfig500 | OtcCreateOtcFeeConfig503
+    export type OtcCreateOtcFeeConfigMutationVariables = {data: CreateOTCFeeConfigRestInputDTOV1}
 
     /**
  * @summary Create Otc Fee Config
  */
 export const useOtcCreateOtcFeeConfig = <TError = OtcCreateOtcFeeConfig401 | OtcCreateOtcFeeConfig409 | OtcCreateOtcFeeConfig422 | OtcCreateOtcFeeConfig500 | OtcCreateOtcFeeConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,{data: CreateOTCFeeConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,OtcCreateOtcFeeConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>,
         TError,
-        {data: CreateOTCFeeConfigRestInputDTOV1},
+        OtcCreateOtcFeeConfigMutationVariables,
         TContext
       > => {
       return useMutation(getOtcCreateOtcFeeConfigMutationOptions(options), queryClient);
@@ -40389,11 +46089,13 @@ export const otcUpdateOtcFeeConfig = (
 
 
 
-export const getOtcUpdateOtcFeeConfigMutationOptions = <TError = OtcUpdateOtcFeeConfig401 | OtcUpdateOtcFeeConfig404 | OtcUpdateOtcFeeConfig422 | OtcUpdateOtcFeeConfig500 | OtcUpdateOtcFeeConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,{otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,{otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1}, TContext> => {
+export const getOtcUpdateOtcFeeConfigMutationKey = () => ['otcUpdateOtcFeeConfig'] as const;
 
-const mutationKey = ['otcUpdateOtcFeeConfig'];
+export const getOtcUpdateOtcFeeConfigMutationOptions = <TError = OtcUpdateOtcFeeConfig401 | OtcUpdateOtcFeeConfig404 | OtcUpdateOtcFeeConfig422 | OtcUpdateOtcFeeConfig500 | OtcUpdateOtcFeeConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,OtcUpdateOtcFeeConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,OtcUpdateOtcFeeConfigMutationVariables, TContext> => {
+
+const mutationKey = getOtcUpdateOtcFeeConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40403,7 +46105,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, {otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, OtcUpdateOtcFeeConfigMutationVariables> = (props) => {
           const {otcFeeConfigUuid,data} = props ?? {};
 
           return  otcUpdateOtcFeeConfig(otcFeeConfigUuid,data,)
@@ -40419,16 +46121,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcUpdateOtcFeeConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>>
     export type OtcUpdateOtcFeeConfigMutationBody = UpdateOTCFeeConfigRestInputDTOV1
     export type OtcUpdateOtcFeeConfigMutationError = OtcUpdateOtcFeeConfig401 | OtcUpdateOtcFeeConfig404 | OtcUpdateOtcFeeConfig422 | OtcUpdateOtcFeeConfig500 | OtcUpdateOtcFeeConfig503
+    export type OtcUpdateOtcFeeConfigMutationVariables = {otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1}
 
     /**
  * @summary Update Otc Fee Config
  */
 export const useOtcUpdateOtcFeeConfig = <TError = OtcUpdateOtcFeeConfig401 | OtcUpdateOtcFeeConfig404 | OtcUpdateOtcFeeConfig422 | OtcUpdateOtcFeeConfig500 | OtcUpdateOtcFeeConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,{otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,OtcUpdateOtcFeeConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>,
         TError,
-        {otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1},
+        OtcUpdateOtcFeeConfigMutationVariables,
         TContext
       > => {
       return useMutation(getOtcUpdateOtcFeeConfigMutationOptions(options), queryClient);
@@ -40642,11 +46345,13 @@ export const otcCompleteOtcTrade = (
 
 
 
-export const getOtcCompleteOtcTradeMutationOptions = <TError = OtcCompleteOtcTrade400 | OtcCompleteOtcTrade401 | OtcCompleteOtcTrade404 | OtcCompleteOtcTrade409 | OtcCompleteOtcTrade422 | OtcCompleteOtcTrade500 | OtcCompleteOtcTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, TError,{otcTradeUuid: string;data: ManualCompleteTradeRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, TError,{otcTradeUuid: string;data: ManualCompleteTradeRestInputDTOV1}, TContext> => {
+export const getOtcCompleteOtcTradeMutationKey = () => ['otcCompleteOtcTrade'] as const;
 
-const mutationKey = ['otcCompleteOtcTrade'];
+export const getOtcCompleteOtcTradeMutationOptions = <TError = OtcCompleteOtcTrade400 | OtcCompleteOtcTrade401 | OtcCompleteOtcTrade404 | OtcCompleteOtcTrade409 | OtcCompleteOtcTrade422 | OtcCompleteOtcTrade500 | OtcCompleteOtcTrade503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, TError,OtcCompleteOtcTradeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, TError,OtcCompleteOtcTradeMutationVariables, TContext> => {
+
+const mutationKey = getOtcCompleteOtcTradeMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40656,7 +46361,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, {otcTradeUuid: string;data: ManualCompleteTradeRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, OtcCompleteOtcTradeMutationVariables> = (props) => {
           const {otcTradeUuid,data} = props ?? {};
 
           return  otcCompleteOtcTrade(otcTradeUuid,data,)
@@ -40672,16 +46377,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcCompleteOtcTradeMutationResult = NonNullable<Awaited<ReturnType<typeof otcCompleteOtcTrade>>>
     export type OtcCompleteOtcTradeMutationBody = ManualCompleteTradeRestInputDTOV1
     export type OtcCompleteOtcTradeMutationError = OtcCompleteOtcTrade400 | OtcCompleteOtcTrade401 | OtcCompleteOtcTrade404 | OtcCompleteOtcTrade409 | OtcCompleteOtcTrade422 | OtcCompleteOtcTrade500 | OtcCompleteOtcTrade503
+    export type OtcCompleteOtcTradeMutationVariables = {otcTradeUuid: string;data: ManualCompleteTradeRestInputDTOV1}
 
     /**
  * @summary Complete Otc Trade
  */
 export const useOtcCompleteOtcTrade = <TError = OtcCompleteOtcTrade400 | OtcCompleteOtcTrade401 | OtcCompleteOtcTrade404 | OtcCompleteOtcTrade409 | OtcCompleteOtcTrade422 | OtcCompleteOtcTrade500 | OtcCompleteOtcTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, TError,{otcTradeUuid: string;data: ManualCompleteTradeRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCompleteOtcTrade>>, TError,OtcCompleteOtcTradeMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcCompleteOtcTrade>>,
         TError,
-        {otcTradeUuid: string;data: ManualCompleteTradeRestInputDTOV1},
+        OtcCompleteOtcTradeMutationVariables,
         TContext
       > => {
       return useMutation(getOtcCompleteOtcTradeMutationOptions(options), queryClient);
@@ -40705,11 +46411,13 @@ export const otcIncompleteOtcTrade = (
 
 
 
-export const getOtcIncompleteOtcTradeMutationOptions = <TError = OtcIncompleteOtcTrade400 | OtcIncompleteOtcTrade401 | OtcIncompleteOtcTrade404 | OtcIncompleteOtcTrade409 | OtcIncompleteOtcTrade422 | OtcIncompleteOtcTrade500 | OtcIncompleteOtcTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, TError,{otcTradeUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, TError,{otcTradeUuid: string}, TContext> => {
+export const getOtcIncompleteOtcTradeMutationKey = () => ['otcIncompleteOtcTrade'] as const;
 
-const mutationKey = ['otcIncompleteOtcTrade'];
+export const getOtcIncompleteOtcTradeMutationOptions = <TError = OtcIncompleteOtcTrade400 | OtcIncompleteOtcTrade401 | OtcIncompleteOtcTrade404 | OtcIncompleteOtcTrade409 | OtcIncompleteOtcTrade422 | OtcIncompleteOtcTrade500 | OtcIncompleteOtcTrade503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, TError,OtcIncompleteOtcTradeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, TError,OtcIncompleteOtcTradeMutationVariables, TContext> => {
+
+const mutationKey = getOtcIncompleteOtcTradeMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40719,7 +46427,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, {otcTradeUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, OtcIncompleteOtcTradeMutationVariables> = (props) => {
           const {otcTradeUuid} = props ?? {};
 
           return  otcIncompleteOtcTrade(otcTradeUuid,)
@@ -40735,16 +46443,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcIncompleteOtcTradeMutationResult = NonNullable<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>>
 
     export type OtcIncompleteOtcTradeMutationError = OtcIncompleteOtcTrade400 | OtcIncompleteOtcTrade401 | OtcIncompleteOtcTrade404 | OtcIncompleteOtcTrade409 | OtcIncompleteOtcTrade422 | OtcIncompleteOtcTrade500 | OtcIncompleteOtcTrade503
+    export type OtcIncompleteOtcTradeMutationVariables = {otcTradeUuid: string}
 
     /**
  * @summary Incomplete Otc Trade
  */
 export const useOtcIncompleteOtcTrade = <TError = OtcIncompleteOtcTrade400 | OtcIncompleteOtcTrade401 | OtcIncompleteOtcTrade404 | OtcIncompleteOtcTrade409 | OtcIncompleteOtcTrade422 | OtcIncompleteOtcTrade500 | OtcIncompleteOtcTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, TError,{otcTradeUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcIncompleteOtcTrade>>, TError,OtcIncompleteOtcTradeMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcIncompleteOtcTrade>>,
         TError,
-        {otcTradeUuid: string},
+        OtcIncompleteOtcTradeMutationVariables,
         TContext
       > => {
       return useMutation(getOtcIncompleteOtcTradeMutationOptions(options), queryClient);
@@ -40864,11 +46573,13 @@ export const otcCreateOtcProviderInventoryConfig = (
 
 
 
-export const getOtcCreateOtcProviderInventoryConfigMutationOptions = <TError = OtcCreateOtcProviderInventoryConfig401 | OtcCreateOtcProviderInventoryConfig422 | OtcCreateOtcProviderInventoryConfig500 | OtcCreateOtcProviderInventoryConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,{data: CreateOTCProviderInventoryConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,{data: CreateOTCProviderInventoryConfigRestInputDTOV1}, TContext> => {
+export const getOtcCreateOtcProviderInventoryConfigMutationKey = () => ['otcCreateOtcProviderInventoryConfig'] as const;
 
-const mutationKey = ['otcCreateOtcProviderInventoryConfig'];
+export const getOtcCreateOtcProviderInventoryConfigMutationOptions = <TError = OtcCreateOtcProviderInventoryConfig401 | OtcCreateOtcProviderInventoryConfig422 | OtcCreateOtcProviderInventoryConfig500 | OtcCreateOtcProviderInventoryConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,OtcCreateOtcProviderInventoryConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,OtcCreateOtcProviderInventoryConfigMutationVariables, TContext> => {
+
+const mutationKey = getOtcCreateOtcProviderInventoryConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40878,7 +46589,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, {data: CreateOTCProviderInventoryConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, OtcCreateOtcProviderInventoryConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  otcCreateOtcProviderInventoryConfig(data,)
@@ -40894,16 +46605,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcCreateOtcProviderInventoryConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>>
     export type OtcCreateOtcProviderInventoryConfigMutationBody = CreateOTCProviderInventoryConfigRestInputDTOV1
     export type OtcCreateOtcProviderInventoryConfigMutationError = OtcCreateOtcProviderInventoryConfig401 | OtcCreateOtcProviderInventoryConfig422 | OtcCreateOtcProviderInventoryConfig500 | OtcCreateOtcProviderInventoryConfig503
+    export type OtcCreateOtcProviderInventoryConfigMutationVariables = {data: CreateOTCProviderInventoryConfigRestInputDTOV1}
 
     /**
  * @summary Create Otc Provider Inventory Config
  */
 export const useOtcCreateOtcProviderInventoryConfig = <TError = OtcCreateOtcProviderInventoryConfig401 | OtcCreateOtcProviderInventoryConfig422 | OtcCreateOtcProviderInventoryConfig500 | OtcCreateOtcProviderInventoryConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,{data: CreateOTCProviderInventoryConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,OtcCreateOtcProviderInventoryConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>,
         TError,
-        {data: CreateOTCProviderInventoryConfigRestInputDTOV1},
+        OtcCreateOtcProviderInventoryConfigMutationVariables,
         TContext
       > => {
       return useMutation(getOtcCreateOtcProviderInventoryConfigMutationOptions(options), queryClient);
@@ -40930,11 +46642,13 @@ export const otcUpdateOtcProviderInventoryConfig = (
 
 
 
-export const getOtcUpdateOtcProviderInventoryConfigMutationOptions = <TError = OtcUpdateOtcProviderInventoryConfig401 | OtcUpdateOtcProviderInventoryConfig404 | OtcUpdateOtcProviderInventoryConfig422 | OtcUpdateOtcProviderInventoryConfig500 | OtcUpdateOtcProviderInventoryConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,{otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,{otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1}, TContext> => {
+export const getOtcUpdateOtcProviderInventoryConfigMutationKey = () => ['otcUpdateOtcProviderInventoryConfig'] as const;
 
-const mutationKey = ['otcUpdateOtcProviderInventoryConfig'];
+export const getOtcUpdateOtcProviderInventoryConfigMutationOptions = <TError = OtcUpdateOtcProviderInventoryConfig401 | OtcUpdateOtcProviderInventoryConfig404 | OtcUpdateOtcProviderInventoryConfig422 | OtcUpdateOtcProviderInventoryConfig500 | OtcUpdateOtcProviderInventoryConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,OtcUpdateOtcProviderInventoryConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,OtcUpdateOtcProviderInventoryConfigMutationVariables, TContext> => {
+
+const mutationKey = getOtcUpdateOtcProviderInventoryConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -40944,7 +46658,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, {otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, OtcUpdateOtcProviderInventoryConfigMutationVariables> = (props) => {
           const {otcProviderInventoryConfigUuid,data} = props ?? {};
 
           return  otcUpdateOtcProviderInventoryConfig(otcProviderInventoryConfigUuid,data,)
@@ -40960,16 +46674,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcUpdateOtcProviderInventoryConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>>
     export type OtcUpdateOtcProviderInventoryConfigMutationBody = UpdateOTCProviderInventoryConfigRestInputDTOV1
     export type OtcUpdateOtcProviderInventoryConfigMutationError = OtcUpdateOtcProviderInventoryConfig401 | OtcUpdateOtcProviderInventoryConfig404 | OtcUpdateOtcProviderInventoryConfig422 | OtcUpdateOtcProviderInventoryConfig500 | OtcUpdateOtcProviderInventoryConfig503
+    export type OtcUpdateOtcProviderInventoryConfigMutationVariables = {otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1}
 
     /**
  * @summary Update Otc Provider Inventory Config
  */
 export const useOtcUpdateOtcProviderInventoryConfig = <TError = OtcUpdateOtcProviderInventoryConfig401 | OtcUpdateOtcProviderInventoryConfig404 | OtcUpdateOtcProviderInventoryConfig422 | OtcUpdateOtcProviderInventoryConfig500 | OtcUpdateOtcProviderInventoryConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,{otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,OtcUpdateOtcProviderInventoryConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>,
         TError,
-        {otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1},
+        OtcUpdateOtcProviderInventoryConfigMutationVariables,
         TContext
       > => {
       return useMutation(getOtcUpdateOtcProviderInventoryConfigMutationOptions(options), queryClient);
@@ -41164,6 +46879,194 @@ export function useOtcGetOtcProviderInventoryBalance<TData = Awaited<ReturnType<
 
 
 /**
+ * @summary Preview Topup
+ */
+export const otcPreviewTopup = (
+    params: OtcPreviewTopupParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PreviewInventoryRebalanceOutputDTOV1>(
+      {url: `/api/v1/admin/otc/provider-inventory-movements/topup/preview`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getOtcPreviewTopupQueryKey = (params?: OtcPreviewTopupParams,) => {
+    return [
+    `/api/v1/admin/otc/provider-inventory-movements/topup/preview`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getOtcPreviewTopupQueryOptions = <TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(params: OtcPreviewTopupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOtcPreviewTopupQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcPreviewTopup>>> = ({ signal }) => otcPreviewTopup(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OtcPreviewTopupQueryResult = NonNullable<Awaited<ReturnType<typeof otcPreviewTopup>>>
+export type OtcPreviewTopupQueryError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503
+
+
+export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
+ params: OtcPreviewTopupParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcPreviewTopup>>,
+          TError,
+          Awaited<ReturnType<typeof otcPreviewTopup>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
+ params: OtcPreviewTopupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcPreviewTopup>>,
+          TError,
+          Awaited<ReturnType<typeof otcPreviewTopup>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
+ params: OtcPreviewTopupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Preview Topup
+ */
+
+export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
+ params: OtcPreviewTopupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOtcPreviewTopupQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Preview Withdrawal
+ */
+export const otcPreviewWithdrawal = (
+    params: OtcPreviewWithdrawalParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PreviewInventoryRebalanceOutputDTOV1>(
+      {url: `/api/v1/admin/otc/provider-inventory-movements/withdrawal/preview`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getOtcPreviewWithdrawalQueryKey = (params?: OtcPreviewWithdrawalParams,) => {
+    return [
+    `/api/v1/admin/otc/provider-inventory-movements/withdrawal/preview`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getOtcPreviewWithdrawalQueryOptions = <TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(params: OtcPreviewWithdrawalParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOtcPreviewWithdrawalQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcPreviewWithdrawal>>> = ({ signal }) => otcPreviewWithdrawal(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OtcPreviewWithdrawalQueryResult = NonNullable<Awaited<ReturnType<typeof otcPreviewWithdrawal>>>
+export type OtcPreviewWithdrawalQueryError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503
+
+
+export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
+ params: OtcPreviewWithdrawalParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcPreviewWithdrawal>>,
+          TError,
+          Awaited<ReturnType<typeof otcPreviewWithdrawal>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
+ params: OtcPreviewWithdrawalParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcPreviewWithdrawal>>,
+          TError,
+          Awaited<ReturnType<typeof otcPreviewWithdrawal>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
+ params: OtcPreviewWithdrawalParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Preview Withdrawal
+ */
+
+export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
+ params: OtcPreviewWithdrawalParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOtcPreviewWithdrawalQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
  * @summary Record Topup
  */
 export const otcRecordTopup = (
@@ -41183,11 +47086,13 @@ export const otcRecordTopup = (
 
 
 
-export const getOtcRecordTopupMutationOptions = <TError = OtcRecordTopup401 | OtcRecordTopup422 | OtcRecordTopup500 | OtcRecordTopup503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext> => {
+export const getOtcRecordTopupMutationKey = () => ['otcRecordTopup'] as const;
 
-const mutationKey = ['otcRecordTopup'];
+export const getOtcRecordTopupMutationOptions = <TError = OtcRecordTopup401 | OtcRecordTopup422 | OtcRecordTopup500 | OtcRecordTopup503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,OtcRecordTopupMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,OtcRecordTopupMutationVariables, TContext> => {
+
+const mutationKey = getOtcRecordTopupMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -41197,7 +47102,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordTopup>>, {data: RecordInventoryMovementRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordTopup>>, OtcRecordTopupMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  otcRecordTopup(data,)
@@ -41213,16 +47118,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcRecordTopupMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordTopup>>>
     export type OtcRecordTopupMutationBody = RecordInventoryMovementRestInputDTOV1
     export type OtcRecordTopupMutationError = OtcRecordTopup401 | OtcRecordTopup422 | OtcRecordTopup500 | OtcRecordTopup503
+    export type OtcRecordTopupMutationVariables = {data: RecordInventoryMovementRestInputDTOV1}
 
     /**
  * @summary Record Topup
  */
 export const useOtcRecordTopup = <TError = OtcRecordTopup401 | OtcRecordTopup422 | OtcRecordTopup500 | OtcRecordTopup503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,OtcRecordTopupMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcRecordTopup>>,
         TError,
-        {data: RecordInventoryMovementRestInputDTOV1},
+        OtcRecordTopupMutationVariables,
         TContext
       > => {
       return useMutation(getOtcRecordTopupMutationOptions(options), queryClient);
@@ -41248,11 +47154,13 @@ export const otcRecordWithdrawal = (
 
 
 
-export const getOtcRecordWithdrawalMutationOptions = <TError = OtcRecordWithdrawal401 | OtcRecordWithdrawal422 | OtcRecordWithdrawal500 | OtcRecordWithdrawal503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext> => {
+export const getOtcRecordWithdrawalMutationKey = () => ['otcRecordWithdrawal'] as const;
 
-const mutationKey = ['otcRecordWithdrawal'];
+export const getOtcRecordWithdrawalMutationOptions = <TError = OtcRecordWithdrawal401 | OtcRecordWithdrawal422 | OtcRecordWithdrawal500 | OtcRecordWithdrawal503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,OtcRecordWithdrawalMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,OtcRecordWithdrawalMutationVariables, TContext> => {
+
+const mutationKey = getOtcRecordWithdrawalMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -41262,7 +47170,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordWithdrawal>>, {data: RecordInventoryMovementRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordWithdrawal>>, OtcRecordWithdrawalMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  otcRecordWithdrawal(data,)
@@ -41278,16 +47186,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcRecordWithdrawalMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordWithdrawal>>>
     export type OtcRecordWithdrawalMutationBody = RecordInventoryMovementRestInputDTOV1
     export type OtcRecordWithdrawalMutationError = OtcRecordWithdrawal401 | OtcRecordWithdrawal422 | OtcRecordWithdrawal500 | OtcRecordWithdrawal503
+    export type OtcRecordWithdrawalMutationVariables = {data: RecordInventoryMovementRestInputDTOV1}
 
     /**
  * @summary Record Withdrawal
  */
 export const useOtcRecordWithdrawal = <TError = OtcRecordWithdrawal401 | OtcRecordWithdrawal422 | OtcRecordWithdrawal500 | OtcRecordWithdrawal503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,OtcRecordWithdrawalMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcRecordWithdrawal>>,
         TError,
-        {data: RecordInventoryMovementRestInputDTOV1},
+        OtcRecordWithdrawalMutationVariables,
         TContext
       > => {
       return useMutation(getOtcRecordWithdrawalMutationOptions(options), queryClient);
@@ -41313,11 +47222,13 @@ export const otcRecordCorrection = (
 
 
 
-export const getOtcRecordCorrectionMutationOptions = <TError = OtcRecordCorrection401 | OtcRecordCorrection422 | OtcRecordCorrection500 | OtcRecordCorrection503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext> => {
+export const getOtcRecordCorrectionMutationKey = () => ['otcRecordCorrection'] as const;
 
-const mutationKey = ['otcRecordCorrection'];
+export const getOtcRecordCorrectionMutationOptions = <TError = OtcRecordCorrection401 | OtcRecordCorrection422 | OtcRecordCorrection500 | OtcRecordCorrection503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,OtcRecordCorrectionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,OtcRecordCorrectionMutationVariables, TContext> => {
+
+const mutationKey = getOtcRecordCorrectionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -41327,7 +47238,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordCorrection>>, {data: RecordInventoryMovementRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordCorrection>>, OtcRecordCorrectionMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  otcRecordCorrection(data,)
@@ -41343,16 +47254,17 @@ const {mutation: mutationOptions} = options ?
     export type OtcRecordCorrectionMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordCorrection>>>
     export type OtcRecordCorrectionMutationBody = RecordInventoryMovementRestInputDTOV1
     export type OtcRecordCorrectionMutationError = OtcRecordCorrection401 | OtcRecordCorrection422 | OtcRecordCorrection500 | OtcRecordCorrection503
+    export type OtcRecordCorrectionMutationVariables = {data: RecordInventoryMovementRestInputDTOV1}
 
     /**
  * @summary Record Correction
  */
 export const useOtcRecordCorrection = <TError = OtcRecordCorrection401 | OtcRecordCorrection422 | OtcRecordCorrection500 | OtcRecordCorrection503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,OtcRecordCorrectionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcRecordCorrection>>,
         TError,
-        {data: RecordInventoryMovementRestInputDTOV1},
+        OtcRecordCorrectionMutationVariables,
         TContext
       > => {
       return useMutation(getOtcRecordCorrectionMutationOptions(options), queryClient);
@@ -41378,11 +47290,13 @@ export const otcRecordInitialSeed = (
 
 
 
-export const getOtcRecordInitialSeedMutationOptions = <TError = OtcRecordInitialSeed401 | OtcRecordInitialSeed422 | OtcRecordInitialSeed500 | OtcRecordInitialSeed503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext> => {
+export const getOtcRecordInitialSeedMutationKey = () => ['otcRecordInitialSeed'] as const;
 
-const mutationKey = ['otcRecordInitialSeed'];
+export const getOtcRecordInitialSeedMutationOptions = <TError = OtcRecordInitialSeed401 | OtcRecordInitialSeed422 | OtcRecordInitialSeed500 | OtcRecordInitialSeed503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,OtcRecordInitialSeedMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,OtcRecordInitialSeedMutationVariables, TContext> => {
+
+const mutationKey = getOtcRecordInitialSeedMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -41392,7 +47306,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordInitialSeed>>, {data: RecordInventoryMovementRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordInitialSeed>>, OtcRecordInitialSeedMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  otcRecordInitialSeed(data,)
@@ -41408,32 +47322,39 @@ const {mutation: mutationOptions} = options ?
     export type OtcRecordInitialSeedMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordInitialSeed>>>
     export type OtcRecordInitialSeedMutationBody = RecordInventoryMovementRestInputDTOV1
     export type OtcRecordInitialSeedMutationError = OtcRecordInitialSeed401 | OtcRecordInitialSeed422 | OtcRecordInitialSeed500 | OtcRecordInitialSeed503
+    export type OtcRecordInitialSeedMutationVariables = {data: RecordInventoryMovementRestInputDTOV1}
 
     /**
  * @summary Record Initial Seed
  */
 export const useOtcRecordInitialSeed = <TError = OtcRecordInitialSeed401 | OtcRecordInitialSeed422 | OtcRecordInitialSeed500 | OtcRecordInitialSeed503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,{data: RecordInventoryMovementRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,OtcRecordInitialSeedMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcRecordInitialSeed>>,
         TError,
-        {data: RecordInventoryMovementRestInputDTOV1},
+        OtcRecordInitialSeedMutationVariables,
         TContext
       > => {
       return useMutation(getOtcRecordInitialSeedMutationOptions(options), queryClient);
     }
 
 /**
- * @summary Get Inventory Dashboard
+ * Admin-typed خرید/فروش entry (ثبت خرید یا فروش on the currency card).
+ *
+ * Writes a TRADE_FILL movement pair (base + quote leg), not a topup/withdrawal --
+ * it must feed settlement_remainder and bought/sold-from-user like a real fill.
+ * @summary Record Manual Trade Fill
  */
-export const otcGetInventoryDashboard = (
-
+export const otcRecordManualTradeFill = (
+    recordManualTradeFillRestInputDTOV1: RecordManualTradeFillRestInputDTOV1,
  signal?: AbortSignal
 ) => {
 
 
-      return axiosInstance<InventoryDashboardOutputDTOV1>(
-      {url: `/api/v1/admin/otc/inventory-dashboard`, method: 'GET', signal
+      return axiosInstance<RecordManualTradeFillOutputDTOV1>(
+      {url: `/api/v1/admin/otc/provider-inventory-movements/manual-trade-fill`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: recordManualTradeFillRestInputDTOV1, signal
     },
       );
     }
@@ -41441,23 +47362,90 @@ export const otcGetInventoryDashboard = (
 
 
 
-export const getOtcGetInventoryDashboardQueryKey = () => {
+export const getOtcRecordManualTradeFillMutationKey = () => ['otcRecordManualTradeFill'] as const;
+
+export const getOtcRecordManualTradeFillMutationOptions = <TError = OtcRecordManualTradeFill401 | OtcRecordManualTradeFill404 | OtcRecordManualTradeFill422 | OtcRecordManualTradeFill500 | OtcRecordManualTradeFill503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordManualTradeFill>>, TError,OtcRecordManualTradeFillMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcRecordManualTradeFill>>, TError,OtcRecordManualTradeFillMutationVariables, TContext> => {
+
+const mutationKey = getOtcRecordManualTradeFillMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcRecordManualTradeFill>>, OtcRecordManualTradeFillMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  otcRecordManualTradeFill(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OtcRecordManualTradeFillMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordManualTradeFill>>>
+    export type OtcRecordManualTradeFillMutationBody = RecordManualTradeFillRestInputDTOV1
+    export type OtcRecordManualTradeFillMutationError = OtcRecordManualTradeFill401 | OtcRecordManualTradeFill404 | OtcRecordManualTradeFill422 | OtcRecordManualTradeFill500 | OtcRecordManualTradeFill503
+    export type OtcRecordManualTradeFillMutationVariables = {data: RecordManualTradeFillRestInputDTOV1}
+
+    /**
+ * @summary Record Manual Trade Fill
+ */
+export const useOtcRecordManualTradeFill = <TError = OtcRecordManualTradeFill401 | OtcRecordManualTradeFill404 | OtcRecordManualTradeFill422 | OtcRecordManualTradeFill500 | OtcRecordManualTradeFill503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordManualTradeFill>>, TError,OtcRecordManualTradeFillMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof otcRecordManualTradeFill>>,
+        TError,
+        OtcRecordManualTradeFillMutationVariables,
+        TContext
+      > => {
+      return useMutation(getOtcRecordManualTradeFillMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Inventory Dashboard
+ */
+export const otcGetInventoryDashboard = (
+    params?: OtcGetInventoryDashboardParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<InventoryDashboardOutputDTOV1>(
+      {url: `/api/v1/admin/otc/inventory-dashboard`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getOtcGetInventoryDashboardQueryKey = (params?: OtcGetInventoryDashboardParams,) => {
     return [
-    `/api/v1/admin/otc/inventory-dashboard`
+    `/api/v1/admin/otc/inventory-dashboard`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getOtcGetInventoryDashboardQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
+export const getOtcGetInventoryDashboardQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(params?: OtcGetInventoryDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getOtcGetInventoryDashboardQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getOtcGetInventoryDashboardQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcGetInventoryDashboard>>> = ({ signal }) => otcGetInventoryDashboard(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcGetInventoryDashboard>>> = ({ signal }) => otcGetInventoryDashboard(params, signal);
 
 
 
@@ -41471,7 +47459,7 @@ export type OtcGetInventoryDashboardQueryError = OtcGetInventoryDashboard401 | O
 
 
 export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>> & Pick<
+ params: undefined |  OtcGetInventoryDashboardParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetInventoryDashboard>>,
           TError,
@@ -41481,7 +47469,7 @@ export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof ot
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>> & Pick<
+ params?: OtcGetInventoryDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetInventoryDashboard>>,
           TError,
@@ -41491,7 +47479,7 @@ export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof ot
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
+ params?: OtcGetInventoryDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
@@ -41499,11 +47487,105 @@ export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof ot
  */
 
 export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
+ params?: OtcGetInventoryDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getOtcGetInventoryDashboardQueryOptions(options)
+  const queryOptions = getOtcGetInventoryDashboardQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Currency Inventory Balance Comparison
+ */
+export const otcGetCurrencyInventoryBalanceComparison = (
+    params: OtcGetCurrencyInventoryBalanceComparisonParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<CurrencyInventoryBalanceComparisonOutputDTOV1>(
+      {url: `/api/v1/admin/otc/inventory-balance-comparison`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getOtcGetCurrencyInventoryBalanceComparisonQueryKey = (params?: OtcGetCurrencyInventoryBalanceComparisonParams,) => {
+    return [
+    `/api/v1/admin/otc/inventory-balance-comparison`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getOtcGetCurrencyInventoryBalanceComparisonQueryOptions = <TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(params: OtcGetCurrencyInventoryBalanceComparisonParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOtcGetCurrencyInventoryBalanceComparisonQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>> = ({ signal }) => otcGetCurrencyInventoryBalanceComparison(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OtcGetCurrencyInventoryBalanceComparisonQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>>
+export type OtcGetCurrencyInventoryBalanceComparisonQueryError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503
+
+
+export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
+ params: OtcGetCurrencyInventoryBalanceComparisonParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>,
+          TError,
+          Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
+ params: OtcGetCurrencyInventoryBalanceComparisonParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>,
+          TError,
+          Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
+ params: OtcGetCurrencyInventoryBalanceComparisonParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Currency Inventory Balance Comparison
+ */
+
+export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
+ params: OtcGetCurrencyInventoryBalanceComparisonParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOtcGetCurrencyInventoryBalanceComparisonQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -41799,7 +47881,199 @@ export function useOtcGetInventoryPnlReport<TData = Awaited<ReturnType<typeof ot
 
 
 /**
- * CSV export of movements matching the filters (un-paginated up to 100k rows).
+ * Itemized سود و زیان table: one row per REBALANCE_TOPUP/WITHDRAWAL movement vs.
+ *
+ * the volume-weighted average price of same-side movements in the same window.
+ * @summary Get Inventory Pnl Transactions
+ */
+export const otcGetInventoryPnlTransactions = (
+    params?: OtcGetInventoryPnlTransactionsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchInventoryPnlTransactionsOutputDTOV1>(
+      {url: `/api/v1/admin/otc/inventory-pnl-transactions`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getOtcGetInventoryPnlTransactionsQueryKey = (params?: OtcGetInventoryPnlTransactionsParams,) => {
+    return [
+    `/api/v1/admin/otc/inventory-pnl-transactions`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getOtcGetInventoryPnlTransactionsQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(params?: OtcGetInventoryPnlTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOtcGetInventoryPnlTransactionsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>> = ({ signal }) => otcGetInventoryPnlTransactions(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OtcGetInventoryPnlTransactionsQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>>
+export type OtcGetInventoryPnlTransactionsQueryError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503
+
+
+export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
+ params: undefined |  OtcGetInventoryPnlTransactionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>,
+          TError,
+          Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
+ params?: OtcGetInventoryPnlTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>,
+          TError,
+          Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
+ params?: OtcGetInventoryPnlTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Inventory Pnl Transactions
+ */
+
+export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
+ params?: OtcGetInventoryPnlTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOtcGetInventoryPnlTransactionsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * CSV export of the itemized سود و زیان table matching the filters.
+ * @summary Export Inventory Pnl Transactions Csv
+ */
+export const otcExportInventoryPnlTransactionsCsv = (
+    params?: OtcExportInventoryPnlTransactionsCsvParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<unknown>(
+      {url: `/api/v1/admin/otc/inventory-pnl-transactions.csv`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getOtcExportInventoryPnlTransactionsCsvQueryKey = (params?: OtcExportInventoryPnlTransactionsCsvParams,) => {
+    return [
+    `/api/v1/admin/otc/inventory-pnl-transactions.csv`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getOtcExportInventoryPnlTransactionsCsvQueryOptions = <TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(params?: OtcExportInventoryPnlTransactionsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOtcExportInventoryPnlTransactionsCsvQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>> = ({ signal }) => otcExportInventoryPnlTransactionsCsv(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OtcExportInventoryPnlTransactionsCsvQueryResult = NonNullable<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>>
+export type OtcExportInventoryPnlTransactionsCsvQueryError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503
+
+
+export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
+ params: undefined |  OtcExportInventoryPnlTransactionsCsvParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>,
+          TError,
+          Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
+ params?: OtcExportInventoryPnlTransactionsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>,
+          TError,
+          Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
+ params?: OtcExportInventoryPnlTransactionsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Export Inventory Pnl Transactions Csv
+ */
+
+export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
+ params?: OtcExportInventoryPnlTransactionsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOtcExportInventoryPnlTransactionsCsvQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * CSV export of movements matching the filters (un-paginated up to 10k rows).
  * @summary Export Inventory Movements Csv
  */
 export const otcExportInventoryMovementsCsv = (
@@ -41988,6 +48262,103 @@ export function useLedgerSearchPlatformAccounts<TData = Awaited<ReturnType<typeo
 
 
 /**
+ * What the platform owes its users in this currency -- excludes the SYSTEM user's
+ * own accounts. Pairs with GET /fiat/platform-bank-account-configs/balance-total for
+ * the real-bank-holdings-vs-user-liability comparison.
+ * @summary Get Total User Wallet Balance
+ */
+export const ledgerGetTotalUserWalletBalance = (
+    params: LedgerGetTotalUserWalletBalanceParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<TotalUserWalletBalanceOutputDTOV1>(
+      {url: `/api/v1/admin/ledger/user-wallets/total-balance`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getLedgerGetTotalUserWalletBalanceQueryKey = (params?: LedgerGetTotalUserWalletBalanceParams,) => {
+    return [
+    `/api/v1/admin/ledger/user-wallets/total-balance`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getLedgerGetTotalUserWalletBalanceQueryOptions = <TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(params: LedgerGetTotalUserWalletBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getLedgerGetTotalUserWalletBalanceQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>> = ({ signal }) => ledgerGetTotalUserWalletBalance(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type LedgerGetTotalUserWalletBalanceQueryResult = NonNullable<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>>
+export type LedgerGetTotalUserWalletBalanceQueryError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503
+
+
+export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
+ params: LedgerGetTotalUserWalletBalanceParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>,
+          TError,
+          Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
+ params: LedgerGetTotalUserWalletBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>,
+          TError,
+          Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
+ params: LedgerGetTotalUserWalletBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Total User Wallet Balance
+ */
+
+export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
+ params: LedgerGetTotalUserWalletBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getLedgerGetTotalUserWalletBalanceQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
  * @summary Get Account
  */
 export const ledgerGetAccount = (
@@ -42101,11 +48472,13 @@ export const ledgerCreditPlatformAccount = (
 
 
 
-export const getLedgerCreditPlatformAccountMutationOptions = <TError = LedgerCreditPlatformAccount400 | LedgerCreditPlatformAccount401 | LedgerCreditPlatformAccount404 | LedgerCreditPlatformAccount422 | LedgerCreditPlatformAccount500 | LedgerCreditPlatformAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, TError,{accountUuid: string;data: CreditAccountRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, TError,{accountUuid: string;data: CreditAccountRestInputDTOV1}, TContext> => {
+export const getLedgerCreditPlatformAccountMutationKey = () => ['ledgerCreditPlatformAccount'] as const;
 
-const mutationKey = ['ledgerCreditPlatformAccount'];
+export const getLedgerCreditPlatformAccountMutationOptions = <TError = LedgerCreditPlatformAccount400 | LedgerCreditPlatformAccount401 | LedgerCreditPlatformAccount404 | LedgerCreditPlatformAccount422 | LedgerCreditPlatformAccount500 | LedgerCreditPlatformAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, TError,LedgerCreditPlatformAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, TError,LedgerCreditPlatformAccountMutationVariables, TContext> => {
+
+const mutationKey = getLedgerCreditPlatformAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42115,7 +48488,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, {accountUuid: string;data: CreditAccountRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, LedgerCreditPlatformAccountMutationVariables> = (props) => {
           const {accountUuid,data} = props ?? {};
 
           return  ledgerCreditPlatformAccount(accountUuid,data,)
@@ -42131,16 +48504,17 @@ const {mutation: mutationOptions} = options ?
     export type LedgerCreditPlatformAccountMutationResult = NonNullable<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>>
     export type LedgerCreditPlatformAccountMutationBody = CreditAccountRestInputDTOV1
     export type LedgerCreditPlatformAccountMutationError = LedgerCreditPlatformAccount400 | LedgerCreditPlatformAccount401 | LedgerCreditPlatformAccount404 | LedgerCreditPlatformAccount422 | LedgerCreditPlatformAccount500 | LedgerCreditPlatformAccount503
+    export type LedgerCreditPlatformAccountMutationVariables = {accountUuid: string;data: CreditAccountRestInputDTOV1}
 
     /**
  * @summary Credit Platform Account
  */
 export const useLedgerCreditPlatformAccount = <TError = LedgerCreditPlatformAccount400 | LedgerCreditPlatformAccount401 | LedgerCreditPlatformAccount404 | LedgerCreditPlatformAccount422 | LedgerCreditPlatformAccount500 | LedgerCreditPlatformAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, TError,{accountUuid: string;data: CreditAccountRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>, TError,LedgerCreditPlatformAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof ledgerCreditPlatformAccount>>,
         TError,
-        {accountUuid: string;data: CreditAccountRestInputDTOV1},
+        LedgerCreditPlatformAccountMutationVariables,
         TContext
       > => {
       return useMutation(getLedgerCreditPlatformAccountMutationOptions(options), queryClient);
@@ -42167,11 +48541,13 @@ export const ledgerDebitPlatformAccount = (
 
 
 
-export const getLedgerDebitPlatformAccountMutationOptions = <TError = LedgerDebitPlatformAccount400 | LedgerDebitPlatformAccount401 | LedgerDebitPlatformAccount404 | LedgerDebitPlatformAccount422 | LedgerDebitPlatformAccount500 | LedgerDebitPlatformAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, TError,{accountUuid: string;data: DebitAccountRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, TError,{accountUuid: string;data: DebitAccountRestInputDTOV1}, TContext> => {
+export const getLedgerDebitPlatformAccountMutationKey = () => ['ledgerDebitPlatformAccount'] as const;
 
-const mutationKey = ['ledgerDebitPlatformAccount'];
+export const getLedgerDebitPlatformAccountMutationOptions = <TError = LedgerDebitPlatformAccount400 | LedgerDebitPlatformAccount401 | LedgerDebitPlatformAccount404 | LedgerDebitPlatformAccount422 | LedgerDebitPlatformAccount500 | LedgerDebitPlatformAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, TError,LedgerDebitPlatformAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, TError,LedgerDebitPlatformAccountMutationVariables, TContext> => {
+
+const mutationKey = getLedgerDebitPlatformAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42181,7 +48557,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, {accountUuid: string;data: DebitAccountRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, LedgerDebitPlatformAccountMutationVariables> = (props) => {
           const {accountUuid,data} = props ?? {};
 
           return  ledgerDebitPlatformAccount(accountUuid,data,)
@@ -42197,16 +48573,17 @@ const {mutation: mutationOptions} = options ?
     export type LedgerDebitPlatformAccountMutationResult = NonNullable<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>>
     export type LedgerDebitPlatformAccountMutationBody = DebitAccountRestInputDTOV1
     export type LedgerDebitPlatformAccountMutationError = LedgerDebitPlatformAccount400 | LedgerDebitPlatformAccount401 | LedgerDebitPlatformAccount404 | LedgerDebitPlatformAccount422 | LedgerDebitPlatformAccount500 | LedgerDebitPlatformAccount503
+    export type LedgerDebitPlatformAccountMutationVariables = {accountUuid: string;data: DebitAccountRestInputDTOV1}
 
     /**
  * @summary Debit Platform Account
  */
 export const useLedgerDebitPlatformAccount = <TError = LedgerDebitPlatformAccount400 | LedgerDebitPlatformAccount401 | LedgerDebitPlatformAccount404 | LedgerDebitPlatformAccount422 | LedgerDebitPlatformAccount500 | LedgerDebitPlatformAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, TError,{accountUuid: string;data: DebitAccountRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>, TError,LedgerDebitPlatformAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof ledgerDebitPlatformAccount>>,
         TError,
-        {accountUuid: string;data: DebitAccountRestInputDTOV1},
+        LedgerDebitPlatformAccountMutationVariables,
         TContext
       > => {
       return useMutation(getLedgerDebitPlatformAccountMutationOptions(options), queryClient);
@@ -42334,11 +48711,13 @@ export const ledgerCreateUserAccount = (
 
 
 
-export const getLedgerCreateUserAccountMutationOptions = <TError = LedgerCreateUserAccount401 | LedgerCreateUserAccount409 | LedgerCreateUserAccount422 | LedgerCreateUserAccount500 | LedgerCreateUserAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,{userUuid: string;data: CreateAccountRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,{userUuid: string;data: CreateAccountRestInputDTOV1}, TContext> => {
+export const getLedgerCreateUserAccountMutationKey = () => ['ledgerCreateUserAccount'] as const;
 
-const mutationKey = ['ledgerCreateUserAccount'];
+export const getLedgerCreateUserAccountMutationOptions = <TError = LedgerCreateUserAccount401 | LedgerCreateUserAccount409 | LedgerCreateUserAccount422 | LedgerCreateUserAccount500 | LedgerCreateUserAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,LedgerCreateUserAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,LedgerCreateUserAccountMutationVariables, TContext> => {
+
+const mutationKey = getLedgerCreateUserAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42348,7 +48727,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, {userUuid: string;data: CreateAccountRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, LedgerCreateUserAccountMutationVariables> = (props) => {
           const {userUuid,data} = props ?? {};
 
           return  ledgerCreateUserAccount(userUuid,data,)
@@ -42364,16 +48743,17 @@ const {mutation: mutationOptions} = options ?
     export type LedgerCreateUserAccountMutationResult = NonNullable<Awaited<ReturnType<typeof ledgerCreateUserAccount>>>
     export type LedgerCreateUserAccountMutationBody = CreateAccountRestInputDTOV1
     export type LedgerCreateUserAccountMutationError = LedgerCreateUserAccount401 | LedgerCreateUserAccount409 | LedgerCreateUserAccount422 | LedgerCreateUserAccount500 | LedgerCreateUserAccount503
+    export type LedgerCreateUserAccountMutationVariables = {userUuid: string;data: CreateAccountRestInputDTOV1}
 
     /**
  * @summary Create User Account
  */
 export const useLedgerCreateUserAccount = <TError = LedgerCreateUserAccount401 | LedgerCreateUserAccount409 | LedgerCreateUserAccount422 | LedgerCreateUserAccount500 | LedgerCreateUserAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,{userUuid: string;data: CreateAccountRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,LedgerCreateUserAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof ledgerCreateUserAccount>>,
         TError,
-        {userUuid: string;data: CreateAccountRestInputDTOV1},
+        LedgerCreateUserAccountMutationVariables,
         TContext
       > => {
       return useMutation(getLedgerCreateUserAccountMutationOptions(options), queryClient);
@@ -42502,11 +48882,13 @@ export const ledgerCreditUserAccount = (
 
 
 
-export const getLedgerCreditUserAccountMutationOptions = <TError = LedgerCreditUserAccount400 | LedgerCreditUserAccount401 | LedgerCreditUserAccount404 | LedgerCreditUserAccount422 | LedgerCreditUserAccount500 | LedgerCreditUserAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, TError,{userUuid: string;accountUuid: string;data: CreditAccountRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, TError,{userUuid: string;accountUuid: string;data: CreditAccountRestInputDTOV1}, TContext> => {
+export const getLedgerCreditUserAccountMutationKey = () => ['ledgerCreditUserAccount'] as const;
 
-const mutationKey = ['ledgerCreditUserAccount'];
+export const getLedgerCreditUserAccountMutationOptions = <TError = LedgerCreditUserAccount400 | LedgerCreditUserAccount401 | LedgerCreditUserAccount404 | LedgerCreditUserAccount422 | LedgerCreditUserAccount500 | LedgerCreditUserAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, TError,LedgerCreditUserAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, TError,LedgerCreditUserAccountMutationVariables, TContext> => {
+
+const mutationKey = getLedgerCreditUserAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42516,7 +48898,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, {userUuid: string;accountUuid: string;data: CreditAccountRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, LedgerCreditUserAccountMutationVariables> = (props) => {
           const {userUuid,accountUuid,data} = props ?? {};
 
           return  ledgerCreditUserAccount(userUuid,accountUuid,data,)
@@ -42532,16 +48914,17 @@ const {mutation: mutationOptions} = options ?
     export type LedgerCreditUserAccountMutationResult = NonNullable<Awaited<ReturnType<typeof ledgerCreditUserAccount>>>
     export type LedgerCreditUserAccountMutationBody = CreditAccountRestInputDTOV1
     export type LedgerCreditUserAccountMutationError = LedgerCreditUserAccount400 | LedgerCreditUserAccount401 | LedgerCreditUserAccount404 | LedgerCreditUserAccount422 | LedgerCreditUserAccount500 | LedgerCreditUserAccount503
+    export type LedgerCreditUserAccountMutationVariables = {userUuid: string;accountUuid: string;data: CreditAccountRestInputDTOV1}
 
     /**
  * @summary Credit User Account
  */
 export const useLedgerCreditUserAccount = <TError = LedgerCreditUserAccount400 | LedgerCreditUserAccount401 | LedgerCreditUserAccount404 | LedgerCreditUserAccount422 | LedgerCreditUserAccount500 | LedgerCreditUserAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, TError,{userUuid: string;accountUuid: string;data: CreditAccountRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreditUserAccount>>, TError,LedgerCreditUserAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof ledgerCreditUserAccount>>,
         TError,
-        {userUuid: string;accountUuid: string;data: CreditAccountRestInputDTOV1},
+        LedgerCreditUserAccountMutationVariables,
         TContext
       > => {
       return useMutation(getLedgerCreditUserAccountMutationOptions(options), queryClient);
@@ -42569,11 +48952,13 @@ export const ledgerDebitUserAccount = (
 
 
 
-export const getLedgerDebitUserAccountMutationOptions = <TError = LedgerDebitUserAccount400 | LedgerDebitUserAccount401 | LedgerDebitUserAccount404 | LedgerDebitUserAccount422 | LedgerDebitUserAccount500 | LedgerDebitUserAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, TError,{userUuid: string;accountUuid: string;data: DebitAccountRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, TError,{userUuid: string;accountUuid: string;data: DebitAccountRestInputDTOV1}, TContext> => {
+export const getLedgerDebitUserAccountMutationKey = () => ['ledgerDebitUserAccount'] as const;
 
-const mutationKey = ['ledgerDebitUserAccount'];
+export const getLedgerDebitUserAccountMutationOptions = <TError = LedgerDebitUserAccount400 | LedgerDebitUserAccount401 | LedgerDebitUserAccount404 | LedgerDebitUserAccount422 | LedgerDebitUserAccount500 | LedgerDebitUserAccount503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, TError,LedgerDebitUserAccountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, TError,LedgerDebitUserAccountMutationVariables, TContext> => {
+
+const mutationKey = getLedgerDebitUserAccountMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42583,7 +48968,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, {userUuid: string;accountUuid: string;data: DebitAccountRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, LedgerDebitUserAccountMutationVariables> = (props) => {
           const {userUuid,accountUuid,data} = props ?? {};
 
           return  ledgerDebitUserAccount(userUuid,accountUuid,data,)
@@ -42599,16 +48984,17 @@ const {mutation: mutationOptions} = options ?
     export type LedgerDebitUserAccountMutationResult = NonNullable<Awaited<ReturnType<typeof ledgerDebitUserAccount>>>
     export type LedgerDebitUserAccountMutationBody = DebitAccountRestInputDTOV1
     export type LedgerDebitUserAccountMutationError = LedgerDebitUserAccount400 | LedgerDebitUserAccount401 | LedgerDebitUserAccount404 | LedgerDebitUserAccount422 | LedgerDebitUserAccount500 | LedgerDebitUserAccount503
+    export type LedgerDebitUserAccountMutationVariables = {userUuid: string;accountUuid: string;data: DebitAccountRestInputDTOV1}
 
     /**
  * @summary Debit User Account
  */
 export const useLedgerDebitUserAccount = <TError = LedgerDebitUserAccount400 | LedgerDebitUserAccount401 | LedgerDebitUserAccount404 | LedgerDebitUserAccount422 | LedgerDebitUserAccount500 | LedgerDebitUserAccount503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, TError,{userUuid: string;accountUuid: string;data: DebitAccountRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerDebitUserAccount>>, TError,LedgerDebitUserAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof ledgerDebitUserAccount>>,
         TError,
-        {userUuid: string;accountUuid: string;data: DebitAccountRestInputDTOV1},
+        LedgerDebitUserAccountMutationVariables,
         TContext
       > => {
       return useMutation(getLedgerDebitUserAccountMutationOptions(options), queryClient);
@@ -42821,11 +49207,13 @@ export const ledgerCreateInternalTransfer = (
 
 
 
-export const getLedgerCreateInternalTransferMutationOptions = <TError = LedgerCreateInternalTransfer400 | LedgerCreateInternalTransfer401 | LedgerCreateInternalTransfer404 | LedgerCreateInternalTransfer409 | LedgerCreateInternalTransfer422 | LedgerCreateInternalTransfer500 | LedgerCreateInternalTransfer503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,{data: CreateInternalTransferRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,{data: CreateInternalTransferRestInputDTOV1}, TContext> => {
+export const getLedgerCreateInternalTransferMutationKey = () => ['ledgerCreateInternalTransfer'] as const;
 
-const mutationKey = ['ledgerCreateInternalTransfer'];
+export const getLedgerCreateInternalTransferMutationOptions = <TError = LedgerCreateInternalTransfer400 | LedgerCreateInternalTransfer401 | LedgerCreateInternalTransfer404 | LedgerCreateInternalTransfer409 | LedgerCreateInternalTransfer422 | LedgerCreateInternalTransfer500 | LedgerCreateInternalTransfer503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,LedgerCreateInternalTransferMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,LedgerCreateInternalTransferMutationVariables, TContext> => {
+
+const mutationKey = getLedgerCreateInternalTransferMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -42835,7 +49223,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, {data: CreateInternalTransferRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, LedgerCreateInternalTransferMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  ledgerCreateInternalTransfer(data,)
@@ -42851,16 +49239,17 @@ const {mutation: mutationOptions} = options ?
     export type LedgerCreateInternalTransferMutationResult = NonNullable<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>>
     export type LedgerCreateInternalTransferMutationBody = CreateInternalTransferRestInputDTOV1
     export type LedgerCreateInternalTransferMutationError = LedgerCreateInternalTransfer400 | LedgerCreateInternalTransfer401 | LedgerCreateInternalTransfer404 | LedgerCreateInternalTransfer409 | LedgerCreateInternalTransfer422 | LedgerCreateInternalTransfer500 | LedgerCreateInternalTransfer503
+    export type LedgerCreateInternalTransferMutationVariables = {data: CreateInternalTransferRestInputDTOV1}
 
     /**
  * @summary Create Internal Transfer
  */
 export const useLedgerCreateInternalTransfer = <TError = LedgerCreateInternalTransfer400 | LedgerCreateInternalTransfer401 | LedgerCreateInternalTransfer404 | LedgerCreateInternalTransfer409 | LedgerCreateInternalTransfer422 | LedgerCreateInternalTransfer500 | LedgerCreateInternalTransfer503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,{data: CreateInternalTransferRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>, TError,LedgerCreateInternalTransferMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof ledgerCreateInternalTransfer>>,
         TError,
-        {data: CreateInternalTransferRestInputDTOV1},
+        LedgerCreateInternalTransferMutationVariables,
         TContext
       > => {
       return useMutation(getLedgerCreateInternalTransferMutationOptions(options), queryClient);
@@ -43278,11 +49667,13 @@ if(bodyAdminAdminUploadStorageOnly.purpose_type !== undefined) {
 
 
 
-export const getAdminAdminUploadStorageOnlyMutationOptions = <TError = AdminAdminUploadStorageOnly401 | AdminAdminUploadStorageOnly422 | AdminAdminUploadStorageOnly500 | AdminAdminUploadStorageOnly503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,{data: BodyAdminAdminUploadStorageOnly}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,{data: BodyAdminAdminUploadStorageOnly}, TContext> => {
+export const getAdminAdminUploadStorageOnlyMutationKey = () => ['adminAdminUploadStorageOnly'] as const;
 
-const mutationKey = ['adminAdminUploadStorageOnly'];
+export const getAdminAdminUploadStorageOnlyMutationOptions = <TError = AdminAdminUploadStorageOnly401 | AdminAdminUploadStorageOnly422 | AdminAdminUploadStorageOnly500 | AdminAdminUploadStorageOnly503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,AdminAdminUploadStorageOnlyMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,AdminAdminUploadStorageOnlyMutationVariables, TContext> => {
+
+const mutationKey = getAdminAdminUploadStorageOnlyMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -43292,7 +49683,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, {data: BodyAdminAdminUploadStorageOnly}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, AdminAdminUploadStorageOnlyMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  adminAdminUploadStorageOnly(data,)
@@ -43308,16 +49699,17 @@ const {mutation: mutationOptions} = options ?
     export type AdminAdminUploadStorageOnlyMutationResult = NonNullable<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>>
     export type AdminAdminUploadStorageOnlyMutationBody = BodyAdminAdminUploadStorageOnly
     export type AdminAdminUploadStorageOnlyMutationError = AdminAdminUploadStorageOnly401 | AdminAdminUploadStorageOnly422 | AdminAdminUploadStorageOnly500 | AdminAdminUploadStorageOnly503
+    export type AdminAdminUploadStorageOnlyMutationVariables = {data: BodyAdminAdminUploadStorageOnly}
 
     /**
  * @summary Admin Upload Storage Only
  */
 export const useAdminAdminUploadStorageOnly = <TError = AdminAdminUploadStorageOnly401 | AdminAdminUploadStorageOnly422 | AdminAdminUploadStorageOnly500 | AdminAdminUploadStorageOnly503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,{data: BodyAdminAdminUploadStorageOnly}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,AdminAdminUploadStorageOnlyMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>,
         TError,
-        {data: BodyAdminAdminUploadStorageOnly},
+        AdminAdminUploadStorageOnlyMutationVariables,
         TContext
       > => {
       return useMutation(getAdminAdminUploadStorageOnlyMutationOptions(options), queryClient);
@@ -43348,11 +49740,13 @@ if(bodyContentUploadContentFile.alt_text !== undefined && bodyContentUploadConte
 
 
 
-export const getContentUploadContentFileMutationOptions = <TError = ContentUploadContentFile400 | ContentUploadContentFile401 | ContentUploadContentFile404 | ContentUploadContentFile409 | ContentUploadContentFile422 | ContentUploadContentFile500 | ContentUploadContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadContentFile>>, TError,{data: BodyContentUploadContentFile}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUploadContentFile>>, TError,{data: BodyContentUploadContentFile}, TContext> => {
+export const getContentUploadContentFileMutationKey = () => ['contentUploadContentFile'] as const;
 
-const mutationKey = ['contentUploadContentFile'];
+export const getContentUploadContentFileMutationOptions = <TError = ContentUploadContentFile400 | ContentUploadContentFile401 | ContentUploadContentFile404 | ContentUploadContentFile409 | ContentUploadContentFile422 | ContentUploadContentFile500 | ContentUploadContentFile503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadContentFile>>, TError,ContentUploadContentFileMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUploadContentFile>>, TError,ContentUploadContentFileMutationVariables, TContext> => {
+
+const mutationKey = getContentUploadContentFileMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -43362,7 +49756,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUploadContentFile>>, {data: BodyContentUploadContentFile}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUploadContentFile>>, ContentUploadContentFileMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  contentUploadContentFile(data,)
@@ -43378,16 +49772,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUploadContentFileMutationResult = NonNullable<Awaited<ReturnType<typeof contentUploadContentFile>>>
     export type ContentUploadContentFileMutationBody = BodyContentUploadContentFile
     export type ContentUploadContentFileMutationError = ContentUploadContentFile400 | ContentUploadContentFile401 | ContentUploadContentFile404 | ContentUploadContentFile409 | ContentUploadContentFile422 | ContentUploadContentFile500 | ContentUploadContentFile503
+    export type ContentUploadContentFileMutationVariables = {data: BodyContentUploadContentFile}
 
     /**
  * @summary Upload Content File
  */
 export const useContentUploadContentFile = <TError = ContentUploadContentFile400 | ContentUploadContentFile401 | ContentUploadContentFile404 | ContentUploadContentFile409 | ContentUploadContentFile422 | ContentUploadContentFile500 | ContentUploadContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadContentFile>>, TError,{data: BodyContentUploadContentFile}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadContentFile>>, TError,ContentUploadContentFileMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUploadContentFile>>,
         TError,
-        {data: BodyContentUploadContentFile},
+        ContentUploadContentFileMutationVariables,
         TContext
       > => {
       return useMutation(getContentUploadContentFileMutationOptions(options), queryClient);
@@ -43601,11 +49996,13 @@ export const contentUpdateContentFile = (
 
 
 
-export const getContentUpdateContentFileMutationOptions = <TError = ContentUpdateContentFile400 | ContentUpdateContentFile401 | ContentUpdateContentFile404 | ContentUpdateContentFile409 | ContentUpdateContentFile422 | ContentUpdateContentFile500 | ContentUpdateContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateContentFile>>, TError,{fileUuid: string;data: UpdateContentFileRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateContentFile>>, TError,{fileUuid: string;data: UpdateContentFileRestInputDTOV1}, TContext> => {
+export const getContentUpdateContentFileMutationKey = () => ['contentUpdateContentFile'] as const;
 
-const mutationKey = ['contentUpdateContentFile'];
+export const getContentUpdateContentFileMutationOptions = <TError = ContentUpdateContentFile400 | ContentUpdateContentFile401 | ContentUpdateContentFile404 | ContentUpdateContentFile409 | ContentUpdateContentFile422 | ContentUpdateContentFile500 | ContentUpdateContentFile503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateContentFile>>, TError,ContentUpdateContentFileMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateContentFile>>, TError,ContentUpdateContentFileMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateContentFileMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -43615,7 +50012,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateContentFile>>, {fileUuid: string;data: UpdateContentFileRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateContentFile>>, ContentUpdateContentFileMutationVariables> = (props) => {
           const {fileUuid,data} = props ?? {};
 
           return  contentUpdateContentFile(fileUuid,data,)
@@ -43631,16 +50028,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUpdateContentFileMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateContentFile>>>
     export type ContentUpdateContentFileMutationBody = UpdateContentFileRestInputDTOV1
     export type ContentUpdateContentFileMutationError = ContentUpdateContentFile400 | ContentUpdateContentFile401 | ContentUpdateContentFile404 | ContentUpdateContentFile409 | ContentUpdateContentFile422 | ContentUpdateContentFile500 | ContentUpdateContentFile503
+    export type ContentUpdateContentFileMutationVariables = {fileUuid: string;data: UpdateContentFileRestInputDTOV1}
 
     /**
  * @summary Update Content File
  */
 export const useContentUpdateContentFile = <TError = ContentUpdateContentFile400 | ContentUpdateContentFile401 | ContentUpdateContentFile404 | ContentUpdateContentFile409 | ContentUpdateContentFile422 | ContentUpdateContentFile500 | ContentUpdateContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateContentFile>>, TError,{fileUuid: string;data: UpdateContentFileRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateContentFile>>, TError,ContentUpdateContentFileMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateContentFile>>,
         TError,
-        {fileUuid: string;data: UpdateContentFileRestInputDTOV1},
+        ContentUpdateContentFileMutationVariables,
         TContext
       > => {
       return useMutation(getContentUpdateContentFileMutationOptions(options), queryClient);
@@ -43664,11 +50062,13 @@ export const contentSoftDeleteContentFile = (
 
 
 
-export const getContentSoftDeleteContentFileMutationOptions = <TError = ContentSoftDeleteContentFile400 | ContentSoftDeleteContentFile401 | ContentSoftDeleteContentFile404 | ContentSoftDeleteContentFile409 | ContentSoftDeleteContentFile422 | ContentSoftDeleteContentFile500 | ContentSoftDeleteContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, TError,{fileUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, TError,{fileUuid: string}, TContext> => {
+export const getContentSoftDeleteContentFileMutationKey = () => ['contentSoftDeleteContentFile'] as const;
 
-const mutationKey = ['contentSoftDeleteContentFile'];
+export const getContentSoftDeleteContentFileMutationOptions = <TError = ContentSoftDeleteContentFile400 | ContentSoftDeleteContentFile401 | ContentSoftDeleteContentFile404 | ContentSoftDeleteContentFile409 | ContentSoftDeleteContentFile422 | ContentSoftDeleteContentFile500 | ContentSoftDeleteContentFile503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, TError,ContentSoftDeleteContentFileMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, TError,ContentSoftDeleteContentFileMutationVariables, TContext> => {
+
+const mutationKey = getContentSoftDeleteContentFileMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -43678,7 +50078,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, {fileUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, ContentSoftDeleteContentFileMutationVariables> = (props) => {
           const {fileUuid} = props ?? {};
 
           return  contentSoftDeleteContentFile(fileUuid,)
@@ -43694,16 +50094,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentSoftDeleteContentFileMutationResult = NonNullable<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>>
 
     export type ContentSoftDeleteContentFileMutationError = ContentSoftDeleteContentFile400 | ContentSoftDeleteContentFile401 | ContentSoftDeleteContentFile404 | ContentSoftDeleteContentFile409 | ContentSoftDeleteContentFile422 | ContentSoftDeleteContentFile500 | ContentSoftDeleteContentFile503
+    export type ContentSoftDeleteContentFileMutationVariables = {fileUuid: string}
 
     /**
  * @summary Soft Delete Content File
  */
 export const useContentSoftDeleteContentFile = <TError = ContentSoftDeleteContentFile400 | ContentSoftDeleteContentFile401 | ContentSoftDeleteContentFile404 | ContentSoftDeleteContentFile409 | ContentSoftDeleteContentFile422 | ContentSoftDeleteContentFile500 | ContentSoftDeleteContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, TError,{fileUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteContentFile>>, TError,ContentSoftDeleteContentFileMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentSoftDeleteContentFile>>,
         TError,
-        {fileUuid: string},
+        ContentSoftDeleteContentFileMutationVariables,
         TContext
       > => {
       return useMutation(getContentSoftDeleteContentFileMutationOptions(options), queryClient);
@@ -43727,11 +50128,13 @@ export const contentRestoreContentFile = (
 
 
 
-export const getContentRestoreContentFileMutationOptions = <TError = ContentRestoreContentFile400 | ContentRestoreContentFile401 | ContentRestoreContentFile404 | ContentRestoreContentFile409 | ContentRestoreContentFile422 | ContentRestoreContentFile500 | ContentRestoreContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreContentFile>>, TError,{fileUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreContentFile>>, TError,{fileUuid: string}, TContext> => {
+export const getContentRestoreContentFileMutationKey = () => ['contentRestoreContentFile'] as const;
 
-const mutationKey = ['contentRestoreContentFile'];
+export const getContentRestoreContentFileMutationOptions = <TError = ContentRestoreContentFile400 | ContentRestoreContentFile401 | ContentRestoreContentFile404 | ContentRestoreContentFile409 | ContentRestoreContentFile422 | ContentRestoreContentFile500 | ContentRestoreContentFile503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreContentFile>>, TError,ContentRestoreContentFileMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreContentFile>>, TError,ContentRestoreContentFileMutationVariables, TContext> => {
+
+const mutationKey = getContentRestoreContentFileMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -43741,7 +50144,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreContentFile>>, {fileUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreContentFile>>, ContentRestoreContentFileMutationVariables> = (props) => {
           const {fileUuid} = props ?? {};
 
           return  contentRestoreContentFile(fileUuid,)
@@ -43757,16 +50160,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentRestoreContentFileMutationResult = NonNullable<Awaited<ReturnType<typeof contentRestoreContentFile>>>
 
     export type ContentRestoreContentFileMutationError = ContentRestoreContentFile400 | ContentRestoreContentFile401 | ContentRestoreContentFile404 | ContentRestoreContentFile409 | ContentRestoreContentFile422 | ContentRestoreContentFile500 | ContentRestoreContentFile503
+    export type ContentRestoreContentFileMutationVariables = {fileUuid: string}
 
     /**
  * @summary Restore Content File
  */
 export const useContentRestoreContentFile = <TError = ContentRestoreContentFile400 | ContentRestoreContentFile401 | ContentRestoreContentFile404 | ContentRestoreContentFile409 | ContentRestoreContentFile422 | ContentRestoreContentFile500 | ContentRestoreContentFile503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreContentFile>>, TError,{fileUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreContentFile>>, TError,ContentRestoreContentFileMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentRestoreContentFile>>,
         TError,
-        {fileUuid: string},
+        ContentRestoreContentFileMutationVariables,
         TContext
       > => {
       return useMutation(getContentRestoreContentFileMutationOptions(options), queryClient);
@@ -43792,11 +50196,13 @@ export const contentCreateCoinCategory = (
 
 
 
-export const getContentCreateCoinCategoryMutationOptions = <TError = ContentCreateCoinCategory400 | ContentCreateCoinCategory401 | ContentCreateCoinCategory404 | ContentCreateCoinCategory409 | ContentCreateCoinCategory422 | ContentCreateCoinCategory500 | ContentCreateCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategory>>, TError,{data: CreateCoinCategoryRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategory>>, TError,{data: CreateCoinCategoryRestInputDTOV1}, TContext> => {
+export const getContentCreateCoinCategoryMutationKey = () => ['contentCreateCoinCategory'] as const;
 
-const mutationKey = ['contentCreateCoinCategory'];
+export const getContentCreateCoinCategoryMutationOptions = <TError = ContentCreateCoinCategory400 | ContentCreateCoinCategory401 | ContentCreateCoinCategory404 | ContentCreateCoinCategory409 | ContentCreateCoinCategory422 | ContentCreateCoinCategory500 | ContentCreateCoinCategory503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategory>>, TError,ContentCreateCoinCategoryMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategory>>, TError,ContentCreateCoinCategoryMutationVariables, TContext> => {
+
+const mutationKey = getContentCreateCoinCategoryMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -43806,7 +50212,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinCategory>>, {data: CreateCoinCategoryRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinCategory>>, ContentCreateCoinCategoryMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  contentCreateCoinCategory(data,)
@@ -43822,16 +50228,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentCreateCoinCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateCoinCategory>>>
     export type ContentCreateCoinCategoryMutationBody = CreateCoinCategoryRestInputDTOV1
     export type ContentCreateCoinCategoryMutationError = ContentCreateCoinCategory400 | ContentCreateCoinCategory401 | ContentCreateCoinCategory404 | ContentCreateCoinCategory409 | ContentCreateCoinCategory422 | ContentCreateCoinCategory500 | ContentCreateCoinCategory503
+    export type ContentCreateCoinCategoryMutationVariables = {data: CreateCoinCategoryRestInputDTOV1}
 
     /**
  * @summary Create Coin Category
  */
 export const useContentCreateCoinCategory = <TError = ContentCreateCoinCategory400 | ContentCreateCoinCategory401 | ContentCreateCoinCategory404 | ContentCreateCoinCategory409 | ContentCreateCoinCategory422 | ContentCreateCoinCategory500 | ContentCreateCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategory>>, TError,{data: CreateCoinCategoryRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategory>>, TError,ContentCreateCoinCategoryMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentCreateCoinCategory>>,
         TError,
-        {data: CreateCoinCategoryRestInputDTOV1},
+        ContentCreateCoinCategoryMutationVariables,
         TContext
       > => {
       return useMutation(getContentCreateCoinCategoryMutationOptions(options), queryClient);
@@ -44045,11 +50452,13 @@ export const contentUpdateCoinCategory = (
 
 
 
-export const getContentUpdateCoinCategoryMutationOptions = <TError = ContentUpdateCoinCategory400 | ContentUpdateCoinCategory401 | ContentUpdateCoinCategory404 | ContentUpdateCoinCategory409 | ContentUpdateCoinCategory422 | ContentUpdateCoinCategory500 | ContentUpdateCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, TError,{categoryUuid: string;data: UpdateCoinCategoryRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, TError,{categoryUuid: string;data: UpdateCoinCategoryRestInputDTOV1}, TContext> => {
+export const getContentUpdateCoinCategoryMutationKey = () => ['contentUpdateCoinCategory'] as const;
 
-const mutationKey = ['contentUpdateCoinCategory'];
+export const getContentUpdateCoinCategoryMutationOptions = <TError = ContentUpdateCoinCategory400 | ContentUpdateCoinCategory401 | ContentUpdateCoinCategory404 | ContentUpdateCoinCategory409 | ContentUpdateCoinCategory422 | ContentUpdateCoinCategory500 | ContentUpdateCoinCategory503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, TError,ContentUpdateCoinCategoryMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, TError,ContentUpdateCoinCategoryMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateCoinCategoryMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44059,7 +50468,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, {categoryUuid: string;data: UpdateCoinCategoryRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, ContentUpdateCoinCategoryMutationVariables> = (props) => {
           const {categoryUuid,data} = props ?? {};
 
           return  contentUpdateCoinCategory(categoryUuid,data,)
@@ -44075,16 +50484,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUpdateCoinCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateCoinCategory>>>
     export type ContentUpdateCoinCategoryMutationBody = UpdateCoinCategoryRestInputDTOV1
     export type ContentUpdateCoinCategoryMutationError = ContentUpdateCoinCategory400 | ContentUpdateCoinCategory401 | ContentUpdateCoinCategory404 | ContentUpdateCoinCategory409 | ContentUpdateCoinCategory422 | ContentUpdateCoinCategory500 | ContentUpdateCoinCategory503
+    export type ContentUpdateCoinCategoryMutationVariables = {categoryUuid: string;data: UpdateCoinCategoryRestInputDTOV1}
 
     /**
  * @summary Update Coin Category
  */
 export const useContentUpdateCoinCategory = <TError = ContentUpdateCoinCategory400 | ContentUpdateCoinCategory401 | ContentUpdateCoinCategory404 | ContentUpdateCoinCategory409 | ContentUpdateCoinCategory422 | ContentUpdateCoinCategory500 | ContentUpdateCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, TError,{categoryUuid: string;data: UpdateCoinCategoryRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategory>>, TError,ContentUpdateCoinCategoryMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateCoinCategory>>,
         TError,
-        {categoryUuid: string;data: UpdateCoinCategoryRestInputDTOV1},
+        ContentUpdateCoinCategoryMutationVariables,
         TContext
       > => {
       return useMutation(getContentUpdateCoinCategoryMutationOptions(options), queryClient);
@@ -44108,11 +50518,13 @@ export const contentSoftDeleteCoinCategory = (
 
 
 
-export const getContentSoftDeleteCoinCategoryMutationOptions = <TError = ContentSoftDeleteCoinCategory400 | ContentSoftDeleteCoinCategory401 | ContentSoftDeleteCoinCategory404 | ContentSoftDeleteCoinCategory409 | ContentSoftDeleteCoinCategory422 | ContentSoftDeleteCoinCategory500 | ContentSoftDeleteCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, TError,{categoryUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, TError,{categoryUuid: string}, TContext> => {
+export const getContentSoftDeleteCoinCategoryMutationKey = () => ['contentSoftDeleteCoinCategory'] as const;
 
-const mutationKey = ['contentSoftDeleteCoinCategory'];
+export const getContentSoftDeleteCoinCategoryMutationOptions = <TError = ContentSoftDeleteCoinCategory400 | ContentSoftDeleteCoinCategory401 | ContentSoftDeleteCoinCategory404 | ContentSoftDeleteCoinCategory409 | ContentSoftDeleteCoinCategory422 | ContentSoftDeleteCoinCategory500 | ContentSoftDeleteCoinCategory503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, TError,ContentSoftDeleteCoinCategoryMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, TError,ContentSoftDeleteCoinCategoryMutationVariables, TContext> => {
+
+const mutationKey = getContentSoftDeleteCoinCategoryMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44122,7 +50534,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, {categoryUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, ContentSoftDeleteCoinCategoryMutationVariables> = (props) => {
           const {categoryUuid} = props ?? {};
 
           return  contentSoftDeleteCoinCategory(categoryUuid,)
@@ -44138,16 +50550,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentSoftDeleteCoinCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>>
 
     export type ContentSoftDeleteCoinCategoryMutationError = ContentSoftDeleteCoinCategory400 | ContentSoftDeleteCoinCategory401 | ContentSoftDeleteCoinCategory404 | ContentSoftDeleteCoinCategory409 | ContentSoftDeleteCoinCategory422 | ContentSoftDeleteCoinCategory500 | ContentSoftDeleteCoinCategory503
+    export type ContentSoftDeleteCoinCategoryMutationVariables = {categoryUuid: string}
 
     /**
  * @summary Soft Delete Coin Category
  */
 export const useContentSoftDeleteCoinCategory = <TError = ContentSoftDeleteCoinCategory400 | ContentSoftDeleteCoinCategory401 | ContentSoftDeleteCoinCategory404 | ContentSoftDeleteCoinCategory409 | ContentSoftDeleteCoinCategory422 | ContentSoftDeleteCoinCategory500 | ContentSoftDeleteCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, TError,{categoryUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>, TError,ContentSoftDeleteCoinCategoryMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentSoftDeleteCoinCategory>>,
         TError,
-        {categoryUuid: string},
+        ContentSoftDeleteCoinCategoryMutationVariables,
         TContext
       > => {
       return useMutation(getContentSoftDeleteCoinCategoryMutationOptions(options), queryClient);
@@ -44264,11 +50677,13 @@ export const contentRestoreCoinCategory = (
 
 
 
-export const getContentRestoreCoinCategoryMutationOptions = <TError = ContentRestoreCoinCategory400 | ContentRestoreCoinCategory401 | ContentRestoreCoinCategory404 | ContentRestoreCoinCategory409 | ContentRestoreCoinCategory422 | ContentRestoreCoinCategory500 | ContentRestoreCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, TError,{categoryUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, TError,{categoryUuid: string}, TContext> => {
+export const getContentRestoreCoinCategoryMutationKey = () => ['contentRestoreCoinCategory'] as const;
 
-const mutationKey = ['contentRestoreCoinCategory'];
+export const getContentRestoreCoinCategoryMutationOptions = <TError = ContentRestoreCoinCategory400 | ContentRestoreCoinCategory401 | ContentRestoreCoinCategory404 | ContentRestoreCoinCategory409 | ContentRestoreCoinCategory422 | ContentRestoreCoinCategory500 | ContentRestoreCoinCategory503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, TError,ContentRestoreCoinCategoryMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, TError,ContentRestoreCoinCategoryMutationVariables, TContext> => {
+
+const mutationKey = getContentRestoreCoinCategoryMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44278,7 +50693,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, {categoryUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, ContentRestoreCoinCategoryMutationVariables> = (props) => {
           const {categoryUuid} = props ?? {};
 
           return  contentRestoreCoinCategory(categoryUuid,)
@@ -44294,16 +50709,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentRestoreCoinCategoryMutationResult = NonNullable<Awaited<ReturnType<typeof contentRestoreCoinCategory>>>
 
     export type ContentRestoreCoinCategoryMutationError = ContentRestoreCoinCategory400 | ContentRestoreCoinCategory401 | ContentRestoreCoinCategory404 | ContentRestoreCoinCategory409 | ContentRestoreCoinCategory422 | ContentRestoreCoinCategory500 | ContentRestoreCoinCategory503
+    export type ContentRestoreCoinCategoryMutationVariables = {categoryUuid: string}
 
     /**
  * @summary Restore Coin Category
  */
 export const useContentRestoreCoinCategory = <TError = ContentRestoreCoinCategory400 | ContentRestoreCoinCategory401 | ContentRestoreCoinCategory404 | ContentRestoreCoinCategory409 | ContentRestoreCoinCategory422 | ContentRestoreCoinCategory500 | ContentRestoreCoinCategory503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, TError,{categoryUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategory>>, TError,ContentRestoreCoinCategoryMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentRestoreCoinCategory>>,
         TError,
-        {categoryUuid: string},
+        ContentRestoreCoinCategoryMutationVariables,
         TContext
       > => {
       return useMutation(getContentRestoreCoinCategoryMutationOptions(options), queryClient);
@@ -44330,11 +50746,13 @@ export const contentCreateCoinCategoryMembership = (
 
 
 
-export const getContentCreateCoinCategoryMembershipMutationOptions = <TError = ContentCreateCoinCategoryMembership400 | ContentCreateCoinCategoryMembership401 | ContentCreateCoinCategoryMembership404 | ContentCreateCoinCategoryMembership409 | ContentCreateCoinCategoryMembership422 | ContentCreateCoinCategoryMembership500 | ContentCreateCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, TError,{categoryUuid: string;data: CreateCoinCategoryMembershipRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, TError,{categoryUuid: string;data: CreateCoinCategoryMembershipRestInputDTOV1}, TContext> => {
+export const getContentCreateCoinCategoryMembershipMutationKey = () => ['contentCreateCoinCategoryMembership'] as const;
 
-const mutationKey = ['contentCreateCoinCategoryMembership'];
+export const getContentCreateCoinCategoryMembershipMutationOptions = <TError = ContentCreateCoinCategoryMembership400 | ContentCreateCoinCategoryMembership401 | ContentCreateCoinCategoryMembership404 | ContentCreateCoinCategoryMembership409 | ContentCreateCoinCategoryMembership422 | ContentCreateCoinCategoryMembership500 | ContentCreateCoinCategoryMembership503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, TError,ContentCreateCoinCategoryMembershipMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, TError,ContentCreateCoinCategoryMembershipMutationVariables, TContext> => {
+
+const mutationKey = getContentCreateCoinCategoryMembershipMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44344,7 +50762,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, {categoryUuid: string;data: CreateCoinCategoryMembershipRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, ContentCreateCoinCategoryMembershipMutationVariables> = (props) => {
           const {categoryUuid,data} = props ?? {};
 
           return  contentCreateCoinCategoryMembership(categoryUuid,data,)
@@ -44360,16 +50778,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentCreateCoinCategoryMembershipMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>>
     export type ContentCreateCoinCategoryMembershipMutationBody = CreateCoinCategoryMembershipRestInputDTOV1
     export type ContentCreateCoinCategoryMembershipMutationError = ContentCreateCoinCategoryMembership400 | ContentCreateCoinCategoryMembership401 | ContentCreateCoinCategoryMembership404 | ContentCreateCoinCategoryMembership409 | ContentCreateCoinCategoryMembership422 | ContentCreateCoinCategoryMembership500 | ContentCreateCoinCategoryMembership503
+    export type ContentCreateCoinCategoryMembershipMutationVariables = {categoryUuid: string;data: CreateCoinCategoryMembershipRestInputDTOV1}
 
     /**
  * @summary Create Coin Category Membership
  */
 export const useContentCreateCoinCategoryMembership = <TError = ContentCreateCoinCategoryMembership400 | ContentCreateCoinCategoryMembership401 | ContentCreateCoinCategoryMembership404 | ContentCreateCoinCategoryMembership409 | ContentCreateCoinCategoryMembership422 | ContentCreateCoinCategoryMembership500 | ContentCreateCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, TError,{categoryUuid: string;data: CreateCoinCategoryMembershipRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>, TError,ContentCreateCoinCategoryMembershipMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentCreateCoinCategoryMembership>>,
         TError,
-        {categoryUuid: string;data: CreateCoinCategoryMembershipRestInputDTOV1},
+        ContentCreateCoinCategoryMembershipMutationVariables,
         TContext
       > => {
       return useMutation(getContentCreateCoinCategoryMembershipMutationOptions(options), queryClient);
@@ -44487,11 +50906,13 @@ export const contentSoftDeleteCoinCategoryMembership = (
 
 
 
-export const getContentSoftDeleteCoinCategoryMembershipMutationOptions = <TError = ContentSoftDeleteCoinCategoryMembership400 | ContentSoftDeleteCoinCategoryMembership401 | ContentSoftDeleteCoinCategoryMembership404 | ContentSoftDeleteCoinCategoryMembership409 | ContentSoftDeleteCoinCategoryMembership422 | ContentSoftDeleteCoinCategoryMembership500 | ContentSoftDeleteCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, TError,{categoryUuid: string;membershipUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, TError,{categoryUuid: string;membershipUuid: string}, TContext> => {
+export const getContentSoftDeleteCoinCategoryMembershipMutationKey = () => ['contentSoftDeleteCoinCategoryMembership'] as const;
 
-const mutationKey = ['contentSoftDeleteCoinCategoryMembership'];
+export const getContentSoftDeleteCoinCategoryMembershipMutationOptions = <TError = ContentSoftDeleteCoinCategoryMembership400 | ContentSoftDeleteCoinCategoryMembership401 | ContentSoftDeleteCoinCategoryMembership404 | ContentSoftDeleteCoinCategoryMembership409 | ContentSoftDeleteCoinCategoryMembership422 | ContentSoftDeleteCoinCategoryMembership500 | ContentSoftDeleteCoinCategoryMembership503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, TError,ContentSoftDeleteCoinCategoryMembershipMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, TError,ContentSoftDeleteCoinCategoryMembershipMutationVariables, TContext> => {
+
+const mutationKey = getContentSoftDeleteCoinCategoryMembershipMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44501,7 +50922,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, {categoryUuid: string;membershipUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, ContentSoftDeleteCoinCategoryMembershipMutationVariables> = (props) => {
           const {categoryUuid,membershipUuid} = props ?? {};
 
           return  contentSoftDeleteCoinCategoryMembership(categoryUuid,membershipUuid,)
@@ -44517,16 +50938,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentSoftDeleteCoinCategoryMembershipMutationResult = NonNullable<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>>
 
     export type ContentSoftDeleteCoinCategoryMembershipMutationError = ContentSoftDeleteCoinCategoryMembership400 | ContentSoftDeleteCoinCategoryMembership401 | ContentSoftDeleteCoinCategoryMembership404 | ContentSoftDeleteCoinCategoryMembership409 | ContentSoftDeleteCoinCategoryMembership422 | ContentSoftDeleteCoinCategoryMembership500 | ContentSoftDeleteCoinCategoryMembership503
+    export type ContentSoftDeleteCoinCategoryMembershipMutationVariables = {categoryUuid: string;membershipUuid: string}
 
     /**
  * @summary Soft Delete Coin Category Membership
  */
 export const useContentSoftDeleteCoinCategoryMembership = <TError = ContentSoftDeleteCoinCategoryMembership400 | ContentSoftDeleteCoinCategoryMembership401 | ContentSoftDeleteCoinCategoryMembership404 | ContentSoftDeleteCoinCategoryMembership409 | ContentSoftDeleteCoinCategoryMembership422 | ContentSoftDeleteCoinCategoryMembership500 | ContentSoftDeleteCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, TError,{categoryUuid: string;membershipUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>, TError,ContentSoftDeleteCoinCategoryMembershipMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentSoftDeleteCoinCategoryMembership>>,
         TError,
-        {categoryUuid: string;membershipUuid: string},
+        ContentSoftDeleteCoinCategoryMembershipMutationVariables,
         TContext
       > => {
       return useMutation(getContentSoftDeleteCoinCategoryMembershipMutationOptions(options), queryClient);
@@ -44551,11 +50973,13 @@ export const contentRestoreCoinCategoryMembership = (
 
 
 
-export const getContentRestoreCoinCategoryMembershipMutationOptions = <TError = ContentRestoreCoinCategoryMembership400 | ContentRestoreCoinCategoryMembership401 | ContentRestoreCoinCategoryMembership404 | ContentRestoreCoinCategoryMembership409 | ContentRestoreCoinCategoryMembership422 | ContentRestoreCoinCategoryMembership500 | ContentRestoreCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, TError,{categoryUuid: string;membershipUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, TError,{categoryUuid: string;membershipUuid: string}, TContext> => {
+export const getContentRestoreCoinCategoryMembershipMutationKey = () => ['contentRestoreCoinCategoryMembership'] as const;
 
-const mutationKey = ['contentRestoreCoinCategoryMembership'];
+export const getContentRestoreCoinCategoryMembershipMutationOptions = <TError = ContentRestoreCoinCategoryMembership400 | ContentRestoreCoinCategoryMembership401 | ContentRestoreCoinCategoryMembership404 | ContentRestoreCoinCategoryMembership409 | ContentRestoreCoinCategoryMembership422 | ContentRestoreCoinCategoryMembership500 | ContentRestoreCoinCategoryMembership503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, TError,ContentRestoreCoinCategoryMembershipMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, TError,ContentRestoreCoinCategoryMembershipMutationVariables, TContext> => {
+
+const mutationKey = getContentRestoreCoinCategoryMembershipMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44565,7 +50989,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, {categoryUuid: string;membershipUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, ContentRestoreCoinCategoryMembershipMutationVariables> = (props) => {
           const {categoryUuid,membershipUuid} = props ?? {};
 
           return  contentRestoreCoinCategoryMembership(categoryUuid,membershipUuid,)
@@ -44581,16 +51005,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentRestoreCoinCategoryMembershipMutationResult = NonNullable<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>>
 
     export type ContentRestoreCoinCategoryMembershipMutationError = ContentRestoreCoinCategoryMembership400 | ContentRestoreCoinCategoryMembership401 | ContentRestoreCoinCategoryMembership404 | ContentRestoreCoinCategoryMembership409 | ContentRestoreCoinCategoryMembership422 | ContentRestoreCoinCategoryMembership500 | ContentRestoreCoinCategoryMembership503
+    export type ContentRestoreCoinCategoryMembershipMutationVariables = {categoryUuid: string;membershipUuid: string}
 
     /**
  * @summary Restore Coin Category Membership
  */
 export const useContentRestoreCoinCategoryMembership = <TError = ContentRestoreCoinCategoryMembership400 | ContentRestoreCoinCategoryMembership401 | ContentRestoreCoinCategoryMembership404 | ContentRestoreCoinCategoryMembership409 | ContentRestoreCoinCategoryMembership422 | ContentRestoreCoinCategoryMembership500 | ContentRestoreCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, TError,{categoryUuid: string;membershipUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>, TError,ContentRestoreCoinCategoryMembershipMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentRestoreCoinCategoryMembership>>,
         TError,
-        {categoryUuid: string;membershipUuid: string},
+        ContentRestoreCoinCategoryMembershipMutationVariables,
         TContext
       > => {
       return useMutation(getContentRestoreCoinCategoryMembershipMutationOptions(options), queryClient);
@@ -44617,11 +51042,13 @@ export const contentReorderCoinCategoryMemberships = (
 
 
 
-export const getContentReorderCoinCategoryMembershipsMutationOptions = <TError = ContentReorderCoinCategoryMemberships400 | ContentReorderCoinCategoryMemberships401 | ContentReorderCoinCategoryMemberships404 | ContentReorderCoinCategoryMemberships409 | ContentReorderCoinCategoryMemberships422 | ContentReorderCoinCategoryMemberships500 | ContentReorderCoinCategoryMemberships503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, TError,{categoryUuid: string;data: ReorderCoinCategoryMembershipsRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, TError,{categoryUuid: string;data: ReorderCoinCategoryMembershipsRestInputDTOV1}, TContext> => {
+export const getContentReorderCoinCategoryMembershipsMutationKey = () => ['contentReorderCoinCategoryMemberships'] as const;
 
-const mutationKey = ['contentReorderCoinCategoryMemberships'];
+export const getContentReorderCoinCategoryMembershipsMutationOptions = <TError = ContentReorderCoinCategoryMemberships400 | ContentReorderCoinCategoryMemberships401 | ContentReorderCoinCategoryMemberships404 | ContentReorderCoinCategoryMemberships409 | ContentReorderCoinCategoryMemberships422 | ContentReorderCoinCategoryMemberships500 | ContentReorderCoinCategoryMemberships503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, TError,ContentReorderCoinCategoryMembershipsMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, TError,ContentReorderCoinCategoryMembershipsMutationVariables, TContext> => {
+
+const mutationKey = getContentReorderCoinCategoryMembershipsMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44631,7 +51058,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, {categoryUuid: string;data: ReorderCoinCategoryMembershipsRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, ContentReorderCoinCategoryMembershipsMutationVariables> = (props) => {
           const {categoryUuid,data} = props ?? {};
 
           return  contentReorderCoinCategoryMemberships(categoryUuid,data,)
@@ -44647,16 +51074,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentReorderCoinCategoryMembershipsMutationResult = NonNullable<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>>
     export type ContentReorderCoinCategoryMembershipsMutationBody = ReorderCoinCategoryMembershipsRestInputDTOV1
     export type ContentReorderCoinCategoryMembershipsMutationError = ContentReorderCoinCategoryMemberships400 | ContentReorderCoinCategoryMemberships401 | ContentReorderCoinCategoryMemberships404 | ContentReorderCoinCategoryMemberships409 | ContentReorderCoinCategoryMemberships422 | ContentReorderCoinCategoryMemberships500 | ContentReorderCoinCategoryMemberships503
+    export type ContentReorderCoinCategoryMembershipsMutationVariables = {categoryUuid: string;data: ReorderCoinCategoryMembershipsRestInputDTOV1}
 
     /**
  * @summary Reorder Coin Category Memberships
  */
 export const useContentReorderCoinCategoryMemberships = <TError = ContentReorderCoinCategoryMemberships400 | ContentReorderCoinCategoryMemberships401 | ContentReorderCoinCategoryMemberships404 | ContentReorderCoinCategoryMemberships409 | ContentReorderCoinCategoryMemberships422 | ContentReorderCoinCategoryMemberships500 | ContentReorderCoinCategoryMemberships503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, TError,{categoryUuid: string;data: ReorderCoinCategoryMembershipsRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>, TError,ContentReorderCoinCategoryMembershipsMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentReorderCoinCategoryMemberships>>,
         TError,
-        {categoryUuid: string;data: ReorderCoinCategoryMembershipsRestInputDTOV1},
+        ContentReorderCoinCategoryMembershipsMutationVariables,
         TContext
       > => {
       return useMutation(getContentReorderCoinCategoryMembershipsMutationOptions(options), queryClient);
@@ -44776,11 +51204,13 @@ export const contentUpdateCoinCategoryMembership = (
 
 
 
-export const getContentUpdateCoinCategoryMembershipMutationOptions = <TError = ContentUpdateCoinCategoryMembership400 | ContentUpdateCoinCategoryMembership401 | ContentUpdateCoinCategoryMembership404 | ContentUpdateCoinCategoryMembership409 | ContentUpdateCoinCategoryMembership422 | ContentUpdateCoinCategoryMembership500 | ContentUpdateCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, TError,{membershipUuid: string;data: UpdateCoinCategoryMembershipRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, TError,{membershipUuid: string;data: UpdateCoinCategoryMembershipRestInputDTOV1}, TContext> => {
+export const getContentUpdateCoinCategoryMembershipMutationKey = () => ['contentUpdateCoinCategoryMembership'] as const;
 
-const mutationKey = ['contentUpdateCoinCategoryMembership'];
+export const getContentUpdateCoinCategoryMembershipMutationOptions = <TError = ContentUpdateCoinCategoryMembership400 | ContentUpdateCoinCategoryMembership401 | ContentUpdateCoinCategoryMembership404 | ContentUpdateCoinCategoryMembership409 | ContentUpdateCoinCategoryMembership422 | ContentUpdateCoinCategoryMembership500 | ContentUpdateCoinCategoryMembership503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, TError,ContentUpdateCoinCategoryMembershipMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, TError,ContentUpdateCoinCategoryMembershipMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateCoinCategoryMembershipMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44790,7 +51220,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, {membershipUuid: string;data: UpdateCoinCategoryMembershipRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, ContentUpdateCoinCategoryMembershipMutationVariables> = (props) => {
           const {membershipUuid,data} = props ?? {};
 
           return  contentUpdateCoinCategoryMembership(membershipUuid,data,)
@@ -44806,16 +51236,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUpdateCoinCategoryMembershipMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>>
     export type ContentUpdateCoinCategoryMembershipMutationBody = UpdateCoinCategoryMembershipRestInputDTOV1
     export type ContentUpdateCoinCategoryMembershipMutationError = ContentUpdateCoinCategoryMembership400 | ContentUpdateCoinCategoryMembership401 | ContentUpdateCoinCategoryMembership404 | ContentUpdateCoinCategoryMembership409 | ContentUpdateCoinCategoryMembership422 | ContentUpdateCoinCategoryMembership500 | ContentUpdateCoinCategoryMembership503
+    export type ContentUpdateCoinCategoryMembershipMutationVariables = {membershipUuid: string;data: UpdateCoinCategoryMembershipRestInputDTOV1}
 
     /**
  * @summary Update Coin Category Membership
  */
 export const useContentUpdateCoinCategoryMembership = <TError = ContentUpdateCoinCategoryMembership400 | ContentUpdateCoinCategoryMembership401 | ContentUpdateCoinCategoryMembership404 | ContentUpdateCoinCategoryMembership409 | ContentUpdateCoinCategoryMembership422 | ContentUpdateCoinCategoryMembership500 | ContentUpdateCoinCategoryMembership503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, TError,{membershipUuid: string;data: UpdateCoinCategoryMembershipRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>, TError,ContentUpdateCoinCategoryMembershipMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateCoinCategoryMembership>>,
         TError,
-        {membershipUuid: string;data: UpdateCoinCategoryMembershipRestInputDTOV1},
+        ContentUpdateCoinCategoryMembershipMutationVariables,
         TContext
       > => {
       return useMutation(getContentUpdateCoinCategoryMembershipMutationOptions(options), queryClient);
@@ -44841,11 +51272,13 @@ export const contentCreateCoinArticle = (
 
 
 
-export const getContentCreateCoinArticleMutationOptions = <TError = ContentCreateCoinArticle400 | ContentCreateCoinArticle401 | ContentCreateCoinArticle404 | ContentCreateCoinArticle409 | ContentCreateCoinArticle422 | ContentCreateCoinArticle500 | ContentCreateCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinArticle>>, TError,{data: CreateCoinArticleRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinArticle>>, TError,{data: CreateCoinArticleRestInputDTOV1}, TContext> => {
+export const getContentCreateCoinArticleMutationKey = () => ['contentCreateCoinArticle'] as const;
 
-const mutationKey = ['contentCreateCoinArticle'];
+export const getContentCreateCoinArticleMutationOptions = <TError = ContentCreateCoinArticle400 | ContentCreateCoinArticle401 | ContentCreateCoinArticle404 | ContentCreateCoinArticle409 | ContentCreateCoinArticle422 | ContentCreateCoinArticle500 | ContentCreateCoinArticle503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinArticle>>, TError,ContentCreateCoinArticleMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinArticle>>, TError,ContentCreateCoinArticleMutationVariables, TContext> => {
+
+const mutationKey = getContentCreateCoinArticleMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -44855,7 +51288,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinArticle>>, {data: CreateCoinArticleRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinArticle>>, ContentCreateCoinArticleMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  contentCreateCoinArticle(data,)
@@ -44871,16 +51304,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentCreateCoinArticleMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateCoinArticle>>>
     export type ContentCreateCoinArticleMutationBody = CreateCoinArticleRestInputDTOV1
     export type ContentCreateCoinArticleMutationError = ContentCreateCoinArticle400 | ContentCreateCoinArticle401 | ContentCreateCoinArticle404 | ContentCreateCoinArticle409 | ContentCreateCoinArticle422 | ContentCreateCoinArticle500 | ContentCreateCoinArticle503
+    export type ContentCreateCoinArticleMutationVariables = {data: CreateCoinArticleRestInputDTOV1}
 
     /**
  * @summary Create Coin Article
  */
 export const useContentCreateCoinArticle = <TError = ContentCreateCoinArticle400 | ContentCreateCoinArticle401 | ContentCreateCoinArticle404 | ContentCreateCoinArticle409 | ContentCreateCoinArticle422 | ContentCreateCoinArticle500 | ContentCreateCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinArticle>>, TError,{data: CreateCoinArticleRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinArticle>>, TError,ContentCreateCoinArticleMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentCreateCoinArticle>>,
         TError,
-        {data: CreateCoinArticleRestInputDTOV1},
+        ContentCreateCoinArticleMutationVariables,
         TContext
       > => {
       return useMutation(getContentCreateCoinArticleMutationOptions(options), queryClient);
@@ -45094,11 +51528,13 @@ export const contentUpdateCoinArticle = (
 
 
 
-export const getContentUpdateCoinArticleMutationOptions = <TError = ContentUpdateCoinArticle400 | ContentUpdateCoinArticle401 | ContentUpdateCoinArticle404 | ContentUpdateCoinArticle409 | ContentUpdateCoinArticle422 | ContentUpdateCoinArticle500 | ContentUpdateCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, TError,{articleUuid: string;data: UpdateCoinArticleRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, TError,{articleUuid: string;data: UpdateCoinArticleRestInputDTOV1}, TContext> => {
+export const getContentUpdateCoinArticleMutationKey = () => ['contentUpdateCoinArticle'] as const;
 
-const mutationKey = ['contentUpdateCoinArticle'];
+export const getContentUpdateCoinArticleMutationOptions = <TError = ContentUpdateCoinArticle400 | ContentUpdateCoinArticle401 | ContentUpdateCoinArticle404 | ContentUpdateCoinArticle409 | ContentUpdateCoinArticle422 | ContentUpdateCoinArticle500 | ContentUpdateCoinArticle503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, TError,ContentUpdateCoinArticleMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, TError,ContentUpdateCoinArticleMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateCoinArticleMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -45108,7 +51544,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, {articleUuid: string;data: UpdateCoinArticleRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, ContentUpdateCoinArticleMutationVariables> = (props) => {
           const {articleUuid,data} = props ?? {};
 
           return  contentUpdateCoinArticle(articleUuid,data,)
@@ -45124,16 +51560,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUpdateCoinArticleMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateCoinArticle>>>
     export type ContentUpdateCoinArticleMutationBody = UpdateCoinArticleRestInputDTOV1
     export type ContentUpdateCoinArticleMutationError = ContentUpdateCoinArticle400 | ContentUpdateCoinArticle401 | ContentUpdateCoinArticle404 | ContentUpdateCoinArticle409 | ContentUpdateCoinArticle422 | ContentUpdateCoinArticle500 | ContentUpdateCoinArticle503
+    export type ContentUpdateCoinArticleMutationVariables = {articleUuid: string;data: UpdateCoinArticleRestInputDTOV1}
 
     /**
  * @summary Update Coin Article
  */
 export const useContentUpdateCoinArticle = <TError = ContentUpdateCoinArticle400 | ContentUpdateCoinArticle401 | ContentUpdateCoinArticle404 | ContentUpdateCoinArticle409 | ContentUpdateCoinArticle422 | ContentUpdateCoinArticle500 | ContentUpdateCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, TError,{articleUuid: string;data: UpdateCoinArticleRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinArticle>>, TError,ContentUpdateCoinArticleMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateCoinArticle>>,
         TError,
-        {articleUuid: string;data: UpdateCoinArticleRestInputDTOV1},
+        ContentUpdateCoinArticleMutationVariables,
         TContext
       > => {
       return useMutation(getContentUpdateCoinArticleMutationOptions(options), queryClient);
@@ -45157,11 +51594,13 @@ export const contentSoftDeleteCoinArticle = (
 
 
 
-export const getContentSoftDeleteCoinArticleMutationOptions = <TError = ContentSoftDeleteCoinArticle400 | ContentSoftDeleteCoinArticle401 | ContentSoftDeleteCoinArticle404 | ContentSoftDeleteCoinArticle409 | ContentSoftDeleteCoinArticle422 | ContentSoftDeleteCoinArticle500 | ContentSoftDeleteCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, TError,{articleUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, TError,{articleUuid: string}, TContext> => {
+export const getContentSoftDeleteCoinArticleMutationKey = () => ['contentSoftDeleteCoinArticle'] as const;
 
-const mutationKey = ['contentSoftDeleteCoinArticle'];
+export const getContentSoftDeleteCoinArticleMutationOptions = <TError = ContentSoftDeleteCoinArticle400 | ContentSoftDeleteCoinArticle401 | ContentSoftDeleteCoinArticle404 | ContentSoftDeleteCoinArticle409 | ContentSoftDeleteCoinArticle422 | ContentSoftDeleteCoinArticle500 | ContentSoftDeleteCoinArticle503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, TError,ContentSoftDeleteCoinArticleMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, TError,ContentSoftDeleteCoinArticleMutationVariables, TContext> => {
+
+const mutationKey = getContentSoftDeleteCoinArticleMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -45171,7 +51610,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, {articleUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, ContentSoftDeleteCoinArticleMutationVariables> = (props) => {
           const {articleUuid} = props ?? {};
 
           return  contentSoftDeleteCoinArticle(articleUuid,)
@@ -45187,16 +51626,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentSoftDeleteCoinArticleMutationResult = NonNullable<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>>
 
     export type ContentSoftDeleteCoinArticleMutationError = ContentSoftDeleteCoinArticle400 | ContentSoftDeleteCoinArticle401 | ContentSoftDeleteCoinArticle404 | ContentSoftDeleteCoinArticle409 | ContentSoftDeleteCoinArticle422 | ContentSoftDeleteCoinArticle500 | ContentSoftDeleteCoinArticle503
+    export type ContentSoftDeleteCoinArticleMutationVariables = {articleUuid: string}
 
     /**
  * @summary Soft Delete Coin Article
  */
 export const useContentSoftDeleteCoinArticle = <TError = ContentSoftDeleteCoinArticle400 | ContentSoftDeleteCoinArticle401 | ContentSoftDeleteCoinArticle404 | ContentSoftDeleteCoinArticle409 | ContentSoftDeleteCoinArticle422 | ContentSoftDeleteCoinArticle500 | ContentSoftDeleteCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, TError,{articleUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>, TError,ContentSoftDeleteCoinArticleMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentSoftDeleteCoinArticle>>,
         TError,
-        {articleUuid: string},
+        ContentSoftDeleteCoinArticleMutationVariables,
         TContext
       > => {
       return useMutation(getContentSoftDeleteCoinArticleMutationOptions(options), queryClient);
@@ -45220,11 +51660,13 @@ export const contentRestoreCoinArticle = (
 
 
 
-export const getContentRestoreCoinArticleMutationOptions = <TError = ContentRestoreCoinArticle400 | ContentRestoreCoinArticle401 | ContentRestoreCoinArticle404 | ContentRestoreCoinArticle409 | ContentRestoreCoinArticle422 | ContentRestoreCoinArticle500 | ContentRestoreCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, TError,{articleUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, TError,{articleUuid: string}, TContext> => {
+export const getContentRestoreCoinArticleMutationKey = () => ['contentRestoreCoinArticle'] as const;
 
-const mutationKey = ['contentRestoreCoinArticle'];
+export const getContentRestoreCoinArticleMutationOptions = <TError = ContentRestoreCoinArticle400 | ContentRestoreCoinArticle401 | ContentRestoreCoinArticle404 | ContentRestoreCoinArticle409 | ContentRestoreCoinArticle422 | ContentRestoreCoinArticle500 | ContentRestoreCoinArticle503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, TError,ContentRestoreCoinArticleMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, TError,ContentRestoreCoinArticleMutationVariables, TContext> => {
+
+const mutationKey = getContentRestoreCoinArticleMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -45234,7 +51676,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, {articleUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, ContentRestoreCoinArticleMutationVariables> = (props) => {
           const {articleUuid} = props ?? {};
 
           return  contentRestoreCoinArticle(articleUuid,)
@@ -45250,16 +51692,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentRestoreCoinArticleMutationResult = NonNullable<Awaited<ReturnType<typeof contentRestoreCoinArticle>>>
 
     export type ContentRestoreCoinArticleMutationError = ContentRestoreCoinArticle400 | ContentRestoreCoinArticle401 | ContentRestoreCoinArticle404 | ContentRestoreCoinArticle409 | ContentRestoreCoinArticle422 | ContentRestoreCoinArticle500 | ContentRestoreCoinArticle503
+    export type ContentRestoreCoinArticleMutationVariables = {articleUuid: string}
 
     /**
  * @summary Restore Coin Article
  */
 export const useContentRestoreCoinArticle = <TError = ContentRestoreCoinArticle400 | ContentRestoreCoinArticle401 | ContentRestoreCoinArticle404 | ContentRestoreCoinArticle409 | ContentRestoreCoinArticle422 | ContentRestoreCoinArticle500 | ContentRestoreCoinArticle503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, TError,{articleUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinArticle>>, TError,ContentRestoreCoinArticleMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentRestoreCoinArticle>>,
         TError,
-        {articleUuid: string},
+        ContentRestoreCoinArticleMutationVariables,
         TContext
       > => {
       return useMutation(getContentRestoreCoinArticleMutationOptions(options), queryClient);
@@ -45285,11 +51728,13 @@ export const contentCreateCoinFaq = (
 
 
 
-export const getContentCreateCoinFaqMutationOptions = <TError = ContentCreateCoinFaq400 | ContentCreateCoinFaq401 | ContentCreateCoinFaq404 | ContentCreateCoinFaq409 | ContentCreateCoinFaq422 | ContentCreateCoinFaq500 | ContentCreateCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinFaq>>, TError,{data: CreateCoinFaqRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinFaq>>, TError,{data: CreateCoinFaqRestInputDTOV1}, TContext> => {
+export const getContentCreateCoinFaqMutationKey = () => ['contentCreateCoinFaq'] as const;
 
-const mutationKey = ['contentCreateCoinFaq'];
+export const getContentCreateCoinFaqMutationOptions = <TError = ContentCreateCoinFaq400 | ContentCreateCoinFaq401 | ContentCreateCoinFaq404 | ContentCreateCoinFaq409 | ContentCreateCoinFaq422 | ContentCreateCoinFaq500 | ContentCreateCoinFaq503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinFaq>>, TError,ContentCreateCoinFaqMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinFaq>>, TError,ContentCreateCoinFaqMutationVariables, TContext> => {
+
+const mutationKey = getContentCreateCoinFaqMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -45299,7 +51744,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinFaq>>, {data: CreateCoinFaqRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinFaq>>, ContentCreateCoinFaqMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  contentCreateCoinFaq(data,)
@@ -45315,16 +51760,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentCreateCoinFaqMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateCoinFaq>>>
     export type ContentCreateCoinFaqMutationBody = CreateCoinFaqRestInputDTOV1
     export type ContentCreateCoinFaqMutationError = ContentCreateCoinFaq400 | ContentCreateCoinFaq401 | ContentCreateCoinFaq404 | ContentCreateCoinFaq409 | ContentCreateCoinFaq422 | ContentCreateCoinFaq500 | ContentCreateCoinFaq503
+    export type ContentCreateCoinFaqMutationVariables = {data: CreateCoinFaqRestInputDTOV1}
 
     /**
  * @summary Create Coin Faq
  */
 export const useContentCreateCoinFaq = <TError = ContentCreateCoinFaq400 | ContentCreateCoinFaq401 | ContentCreateCoinFaq404 | ContentCreateCoinFaq409 | ContentCreateCoinFaq422 | ContentCreateCoinFaq500 | ContentCreateCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinFaq>>, TError,{data: CreateCoinFaqRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinFaq>>, TError,ContentCreateCoinFaqMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentCreateCoinFaq>>,
         TError,
-        {data: CreateCoinFaqRestInputDTOV1},
+        ContentCreateCoinFaqMutationVariables,
         TContext
       > => {
       return useMutation(getContentCreateCoinFaqMutationOptions(options), queryClient);
@@ -45538,11 +51984,13 @@ export const contentUpdateCoinFaq = (
 
 
 
-export const getContentUpdateCoinFaqMutationOptions = <TError = ContentUpdateCoinFaq400 | ContentUpdateCoinFaq401 | ContentUpdateCoinFaq404 | ContentUpdateCoinFaq409 | ContentUpdateCoinFaq422 | ContentUpdateCoinFaq500 | ContentUpdateCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, TError,{faqUuid: string;data: UpdateCoinFaqRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, TError,{faqUuid: string;data: UpdateCoinFaqRestInputDTOV1}, TContext> => {
+export const getContentUpdateCoinFaqMutationKey = () => ['contentUpdateCoinFaq'] as const;
 
-const mutationKey = ['contentUpdateCoinFaq'];
+export const getContentUpdateCoinFaqMutationOptions = <TError = ContentUpdateCoinFaq400 | ContentUpdateCoinFaq401 | ContentUpdateCoinFaq404 | ContentUpdateCoinFaq409 | ContentUpdateCoinFaq422 | ContentUpdateCoinFaq500 | ContentUpdateCoinFaq503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, TError,ContentUpdateCoinFaqMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, TError,ContentUpdateCoinFaqMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateCoinFaqMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -45552,7 +52000,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, {faqUuid: string;data: UpdateCoinFaqRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, ContentUpdateCoinFaqMutationVariables> = (props) => {
           const {faqUuid,data} = props ?? {};
 
           return  contentUpdateCoinFaq(faqUuid,data,)
@@ -45568,16 +52016,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUpdateCoinFaqMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateCoinFaq>>>
     export type ContentUpdateCoinFaqMutationBody = UpdateCoinFaqRestInputDTOV1
     export type ContentUpdateCoinFaqMutationError = ContentUpdateCoinFaq400 | ContentUpdateCoinFaq401 | ContentUpdateCoinFaq404 | ContentUpdateCoinFaq409 | ContentUpdateCoinFaq422 | ContentUpdateCoinFaq500 | ContentUpdateCoinFaq503
+    export type ContentUpdateCoinFaqMutationVariables = {faqUuid: string;data: UpdateCoinFaqRestInputDTOV1}
 
     /**
  * @summary Update Coin Faq
  */
 export const useContentUpdateCoinFaq = <TError = ContentUpdateCoinFaq400 | ContentUpdateCoinFaq401 | ContentUpdateCoinFaq404 | ContentUpdateCoinFaq409 | ContentUpdateCoinFaq422 | ContentUpdateCoinFaq500 | ContentUpdateCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, TError,{faqUuid: string;data: UpdateCoinFaqRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinFaq>>, TError,ContentUpdateCoinFaqMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateCoinFaq>>,
         TError,
-        {faqUuid: string;data: UpdateCoinFaqRestInputDTOV1},
+        ContentUpdateCoinFaqMutationVariables,
         TContext
       > => {
       return useMutation(getContentUpdateCoinFaqMutationOptions(options), queryClient);
@@ -45601,11 +52050,13 @@ export const contentSoftDeleteCoinFaq = (
 
 
 
-export const getContentSoftDeleteCoinFaqMutationOptions = <TError = ContentSoftDeleteCoinFaq400 | ContentSoftDeleteCoinFaq401 | ContentSoftDeleteCoinFaq404 | ContentSoftDeleteCoinFaq409 | ContentSoftDeleteCoinFaq422 | ContentSoftDeleteCoinFaq500 | ContentSoftDeleteCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, TError,{faqUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, TError,{faqUuid: string}, TContext> => {
+export const getContentSoftDeleteCoinFaqMutationKey = () => ['contentSoftDeleteCoinFaq'] as const;
 
-const mutationKey = ['contentSoftDeleteCoinFaq'];
+export const getContentSoftDeleteCoinFaqMutationOptions = <TError = ContentSoftDeleteCoinFaq400 | ContentSoftDeleteCoinFaq401 | ContentSoftDeleteCoinFaq404 | ContentSoftDeleteCoinFaq409 | ContentSoftDeleteCoinFaq422 | ContentSoftDeleteCoinFaq500 | ContentSoftDeleteCoinFaq503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, TError,ContentSoftDeleteCoinFaqMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, TError,ContentSoftDeleteCoinFaqMutationVariables, TContext> => {
+
+const mutationKey = getContentSoftDeleteCoinFaqMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -45615,7 +52066,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, {faqUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, ContentSoftDeleteCoinFaqMutationVariables> = (props) => {
           const {faqUuid} = props ?? {};
 
           return  contentSoftDeleteCoinFaq(faqUuid,)
@@ -45631,16 +52082,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentSoftDeleteCoinFaqMutationResult = NonNullable<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>>
 
     export type ContentSoftDeleteCoinFaqMutationError = ContentSoftDeleteCoinFaq400 | ContentSoftDeleteCoinFaq401 | ContentSoftDeleteCoinFaq404 | ContentSoftDeleteCoinFaq409 | ContentSoftDeleteCoinFaq422 | ContentSoftDeleteCoinFaq500 | ContentSoftDeleteCoinFaq503
+    export type ContentSoftDeleteCoinFaqMutationVariables = {faqUuid: string}
 
     /**
  * @summary Soft Delete Coin Faq
  */
 export const useContentSoftDeleteCoinFaq = <TError = ContentSoftDeleteCoinFaq400 | ContentSoftDeleteCoinFaq401 | ContentSoftDeleteCoinFaq404 | ContentSoftDeleteCoinFaq409 | ContentSoftDeleteCoinFaq422 | ContentSoftDeleteCoinFaq500 | ContentSoftDeleteCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, TError,{faqUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>, TError,ContentSoftDeleteCoinFaqMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentSoftDeleteCoinFaq>>,
         TError,
-        {faqUuid: string},
+        ContentSoftDeleteCoinFaqMutationVariables,
         TContext
       > => {
       return useMutation(getContentSoftDeleteCoinFaqMutationOptions(options), queryClient);
@@ -45664,11 +52116,13 @@ export const contentRestoreCoinFaq = (
 
 
 
-export const getContentRestoreCoinFaqMutationOptions = <TError = ContentRestoreCoinFaq400 | ContentRestoreCoinFaq401 | ContentRestoreCoinFaq404 | ContentRestoreCoinFaq409 | ContentRestoreCoinFaq422 | ContentRestoreCoinFaq500 | ContentRestoreCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, TError,{faqUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, TError,{faqUuid: string}, TContext> => {
+export const getContentRestoreCoinFaqMutationKey = () => ['contentRestoreCoinFaq'] as const;
 
-const mutationKey = ['contentRestoreCoinFaq'];
+export const getContentRestoreCoinFaqMutationOptions = <TError = ContentRestoreCoinFaq400 | ContentRestoreCoinFaq401 | ContentRestoreCoinFaq404 | ContentRestoreCoinFaq409 | ContentRestoreCoinFaq422 | ContentRestoreCoinFaq500 | ContentRestoreCoinFaq503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, TError,ContentRestoreCoinFaqMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, TError,ContentRestoreCoinFaqMutationVariables, TContext> => {
+
+const mutationKey = getContentRestoreCoinFaqMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -45678,7 +52132,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, {faqUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, ContentRestoreCoinFaqMutationVariables> = (props) => {
           const {faqUuid} = props ?? {};
 
           return  contentRestoreCoinFaq(faqUuid,)
@@ -45694,16 +52148,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentRestoreCoinFaqMutationResult = NonNullable<Awaited<ReturnType<typeof contentRestoreCoinFaq>>>
 
     export type ContentRestoreCoinFaqMutationError = ContentRestoreCoinFaq400 | ContentRestoreCoinFaq401 | ContentRestoreCoinFaq404 | ContentRestoreCoinFaq409 | ContentRestoreCoinFaq422 | ContentRestoreCoinFaq500 | ContentRestoreCoinFaq503
+    export type ContentRestoreCoinFaqMutationVariables = {faqUuid: string}
 
     /**
  * @summary Restore Coin Faq
  */
 export const useContentRestoreCoinFaq = <TError = ContentRestoreCoinFaq400 | ContentRestoreCoinFaq401 | ContentRestoreCoinFaq404 | ContentRestoreCoinFaq409 | ContentRestoreCoinFaq422 | ContentRestoreCoinFaq500 | ContentRestoreCoinFaq503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, TError,{faqUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinFaq>>, TError,ContentRestoreCoinFaqMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentRestoreCoinFaq>>,
         TError,
-        {faqUuid: string},
+        ContentRestoreCoinFaqMutationVariables,
         TContext
       > => {
       return useMutation(getContentRestoreCoinFaqMutationOptions(options), queryClient);
@@ -45729,11 +52184,13 @@ export const contentCreateCoinDescription = (
 
 
 
-export const getContentCreateCoinDescriptionMutationOptions = <TError = ContentCreateCoinDescription400 | ContentCreateCoinDescription401 | ContentCreateCoinDescription404 | ContentCreateCoinDescription409 | ContentCreateCoinDescription422 | ContentCreateCoinDescription500 | ContentCreateCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinDescription>>, TError,{data: CreateCoinDescriptionRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinDescription>>, TError,{data: CreateCoinDescriptionRestInputDTOV1}, TContext> => {
+export const getContentCreateCoinDescriptionMutationKey = () => ['contentCreateCoinDescription'] as const;
 
-const mutationKey = ['contentCreateCoinDescription'];
+export const getContentCreateCoinDescriptionMutationOptions = <TError = ContentCreateCoinDescription400 | ContentCreateCoinDescription401 | ContentCreateCoinDescription404 | ContentCreateCoinDescription409 | ContentCreateCoinDescription422 | ContentCreateCoinDescription500 | ContentCreateCoinDescription503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinDescription>>, TError,ContentCreateCoinDescriptionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinDescription>>, TError,ContentCreateCoinDescriptionMutationVariables, TContext> => {
+
+const mutationKey = getContentCreateCoinDescriptionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -45743,7 +52200,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinDescription>>, {data: CreateCoinDescriptionRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateCoinDescription>>, ContentCreateCoinDescriptionMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  contentCreateCoinDescription(data,)
@@ -45759,16 +52216,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentCreateCoinDescriptionMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateCoinDescription>>>
     export type ContentCreateCoinDescriptionMutationBody = CreateCoinDescriptionRestInputDTOV1
     export type ContentCreateCoinDescriptionMutationError = ContentCreateCoinDescription400 | ContentCreateCoinDescription401 | ContentCreateCoinDescription404 | ContentCreateCoinDescription409 | ContentCreateCoinDescription422 | ContentCreateCoinDescription500 | ContentCreateCoinDescription503
+    export type ContentCreateCoinDescriptionMutationVariables = {data: CreateCoinDescriptionRestInputDTOV1}
 
     /**
  * @summary Create Coin Description
  */
 export const useContentCreateCoinDescription = <TError = ContentCreateCoinDescription400 | ContentCreateCoinDescription401 | ContentCreateCoinDescription404 | ContentCreateCoinDescription409 | ContentCreateCoinDescription422 | ContentCreateCoinDescription500 | ContentCreateCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinDescription>>, TError,{data: CreateCoinDescriptionRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateCoinDescription>>, TError,ContentCreateCoinDescriptionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentCreateCoinDescription>>,
         TError,
-        {data: CreateCoinDescriptionRestInputDTOV1},
+        ContentCreateCoinDescriptionMutationVariables,
         TContext
       > => {
       return useMutation(getContentCreateCoinDescriptionMutationOptions(options), queryClient);
@@ -45982,11 +52440,13 @@ export const contentUpdateCoinDescription = (
 
 
 
-export const getContentUpdateCoinDescriptionMutationOptions = <TError = ContentUpdateCoinDescription400 | ContentUpdateCoinDescription401 | ContentUpdateCoinDescription404 | ContentUpdateCoinDescription409 | ContentUpdateCoinDescription422 | ContentUpdateCoinDescription500 | ContentUpdateCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, TError,{descriptionUuid: string;data: UpdateCoinDescriptionRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, TError,{descriptionUuid: string;data: UpdateCoinDescriptionRestInputDTOV1}, TContext> => {
+export const getContentUpdateCoinDescriptionMutationKey = () => ['contentUpdateCoinDescription'] as const;
 
-const mutationKey = ['contentUpdateCoinDescription'];
+export const getContentUpdateCoinDescriptionMutationOptions = <TError = ContentUpdateCoinDescription400 | ContentUpdateCoinDescription401 | ContentUpdateCoinDescription404 | ContentUpdateCoinDescription409 | ContentUpdateCoinDescription422 | ContentUpdateCoinDescription500 | ContentUpdateCoinDescription503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, TError,ContentUpdateCoinDescriptionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, TError,ContentUpdateCoinDescriptionMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateCoinDescriptionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -45996,7 +52456,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, {descriptionUuid: string;data: UpdateCoinDescriptionRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, ContentUpdateCoinDescriptionMutationVariables> = (props) => {
           const {descriptionUuid,data} = props ?? {};
 
           return  contentUpdateCoinDescription(descriptionUuid,data,)
@@ -46012,16 +52472,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUpdateCoinDescriptionMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateCoinDescription>>>
     export type ContentUpdateCoinDescriptionMutationBody = UpdateCoinDescriptionRestInputDTOV1
     export type ContentUpdateCoinDescriptionMutationError = ContentUpdateCoinDescription400 | ContentUpdateCoinDescription401 | ContentUpdateCoinDescription404 | ContentUpdateCoinDescription409 | ContentUpdateCoinDescription422 | ContentUpdateCoinDescription500 | ContentUpdateCoinDescription503
+    export type ContentUpdateCoinDescriptionMutationVariables = {descriptionUuid: string;data: UpdateCoinDescriptionRestInputDTOV1}
 
     /**
  * @summary Update Coin Description
  */
 export const useContentUpdateCoinDescription = <TError = ContentUpdateCoinDescription400 | ContentUpdateCoinDescription401 | ContentUpdateCoinDescription404 | ContentUpdateCoinDescription409 | ContentUpdateCoinDescription422 | ContentUpdateCoinDescription500 | ContentUpdateCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, TError,{descriptionUuid: string;data: UpdateCoinDescriptionRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateCoinDescription>>, TError,ContentUpdateCoinDescriptionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateCoinDescription>>,
         TError,
-        {descriptionUuid: string;data: UpdateCoinDescriptionRestInputDTOV1},
+        ContentUpdateCoinDescriptionMutationVariables,
         TContext
       > => {
       return useMutation(getContentUpdateCoinDescriptionMutationOptions(options), queryClient);
@@ -46045,11 +52506,13 @@ export const contentSoftDeleteCoinDescription = (
 
 
 
-export const getContentSoftDeleteCoinDescriptionMutationOptions = <TError = ContentSoftDeleteCoinDescription400 | ContentSoftDeleteCoinDescription401 | ContentSoftDeleteCoinDescription404 | ContentSoftDeleteCoinDescription409 | ContentSoftDeleteCoinDescription422 | ContentSoftDeleteCoinDescription500 | ContentSoftDeleteCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, TError,{descriptionUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, TError,{descriptionUuid: string}, TContext> => {
+export const getContentSoftDeleteCoinDescriptionMutationKey = () => ['contentSoftDeleteCoinDescription'] as const;
 
-const mutationKey = ['contentSoftDeleteCoinDescription'];
+export const getContentSoftDeleteCoinDescriptionMutationOptions = <TError = ContentSoftDeleteCoinDescription400 | ContentSoftDeleteCoinDescription401 | ContentSoftDeleteCoinDescription404 | ContentSoftDeleteCoinDescription409 | ContentSoftDeleteCoinDescription422 | ContentSoftDeleteCoinDescription500 | ContentSoftDeleteCoinDescription503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, TError,ContentSoftDeleteCoinDescriptionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, TError,ContentSoftDeleteCoinDescriptionMutationVariables, TContext> => {
+
+const mutationKey = getContentSoftDeleteCoinDescriptionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -46059,7 +52522,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, {descriptionUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, ContentSoftDeleteCoinDescriptionMutationVariables> = (props) => {
           const {descriptionUuid} = props ?? {};
 
           return  contentSoftDeleteCoinDescription(descriptionUuid,)
@@ -46075,16 +52538,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentSoftDeleteCoinDescriptionMutationResult = NonNullable<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>>
 
     export type ContentSoftDeleteCoinDescriptionMutationError = ContentSoftDeleteCoinDescription400 | ContentSoftDeleteCoinDescription401 | ContentSoftDeleteCoinDescription404 | ContentSoftDeleteCoinDescription409 | ContentSoftDeleteCoinDescription422 | ContentSoftDeleteCoinDescription500 | ContentSoftDeleteCoinDescription503
+    export type ContentSoftDeleteCoinDescriptionMutationVariables = {descriptionUuid: string}
 
     /**
  * @summary Soft Delete Coin Description
  */
 export const useContentSoftDeleteCoinDescription = <TError = ContentSoftDeleteCoinDescription400 | ContentSoftDeleteCoinDescription401 | ContentSoftDeleteCoinDescription404 | ContentSoftDeleteCoinDescription409 | ContentSoftDeleteCoinDescription422 | ContentSoftDeleteCoinDescription500 | ContentSoftDeleteCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, TError,{descriptionUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>, TError,ContentSoftDeleteCoinDescriptionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentSoftDeleteCoinDescription>>,
         TError,
-        {descriptionUuid: string},
+        ContentSoftDeleteCoinDescriptionMutationVariables,
         TContext
       > => {
       return useMutation(getContentSoftDeleteCoinDescriptionMutationOptions(options), queryClient);
@@ -46201,11 +52665,13 @@ export const contentRestoreCoinDescription = (
 
 
 
-export const getContentRestoreCoinDescriptionMutationOptions = <TError = ContentRestoreCoinDescription400 | ContentRestoreCoinDescription401 | ContentRestoreCoinDescription404 | ContentRestoreCoinDescription409 | ContentRestoreCoinDescription422 | ContentRestoreCoinDescription500 | ContentRestoreCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, TError,{descriptionUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, TError,{descriptionUuid: string}, TContext> => {
+export const getContentRestoreCoinDescriptionMutationKey = () => ['contentRestoreCoinDescription'] as const;
 
-const mutationKey = ['contentRestoreCoinDescription'];
+export const getContentRestoreCoinDescriptionMutationOptions = <TError = ContentRestoreCoinDescription400 | ContentRestoreCoinDescription401 | ContentRestoreCoinDescription404 | ContentRestoreCoinDescription409 | ContentRestoreCoinDescription422 | ContentRestoreCoinDescription500 | ContentRestoreCoinDescription503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, TError,ContentRestoreCoinDescriptionMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, TError,ContentRestoreCoinDescriptionMutationVariables, TContext> => {
+
+const mutationKey = getContentRestoreCoinDescriptionMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -46215,7 +52681,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, {descriptionUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, ContentRestoreCoinDescriptionMutationVariables> = (props) => {
           const {descriptionUuid} = props ?? {};
 
           return  contentRestoreCoinDescription(descriptionUuid,)
@@ -46231,16 +52697,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentRestoreCoinDescriptionMutationResult = NonNullable<Awaited<ReturnType<typeof contentRestoreCoinDescription>>>
 
     export type ContentRestoreCoinDescriptionMutationError = ContentRestoreCoinDescription400 | ContentRestoreCoinDescription401 | ContentRestoreCoinDescription404 | ContentRestoreCoinDescription409 | ContentRestoreCoinDescription422 | ContentRestoreCoinDescription500 | ContentRestoreCoinDescription503
+    export type ContentRestoreCoinDescriptionMutationVariables = {descriptionUuid: string}
 
     /**
  * @summary Restore Coin Description
  */
 export const useContentRestoreCoinDescription = <TError = ContentRestoreCoinDescription400 | ContentRestoreCoinDescription401 | ContentRestoreCoinDescription404 | ContentRestoreCoinDescription409 | ContentRestoreCoinDescription422 | ContentRestoreCoinDescription500 | ContentRestoreCoinDescription503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, TError,{descriptionUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreCoinDescription>>, TError,ContentRestoreCoinDescriptionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentRestoreCoinDescription>>,
         TError,
-        {descriptionUuid: string},
+        ContentRestoreCoinDescriptionMutationVariables,
         TContext
       > => {
       return useMutation(getContentRestoreCoinDescriptionMutationOptions(options), queryClient);
@@ -46266,11 +52733,13 @@ export const contentCreateSiteContent = (
 
 
 
-export const getContentCreateSiteContentMutationOptions = <TError = ContentCreateSiteContent400 | ContentCreateSiteContent401 | ContentCreateSiteContent404 | ContentCreateSiteContent409 | ContentCreateSiteContent422 | ContentCreateSiteContent500 | ContentCreateSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateSiteContent>>, TError,{data: CreateSiteContentRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentCreateSiteContent>>, TError,{data: CreateSiteContentRestInputDTOV1}, TContext> => {
+export const getContentCreateSiteContentMutationKey = () => ['contentCreateSiteContent'] as const;
 
-const mutationKey = ['contentCreateSiteContent'];
+export const getContentCreateSiteContentMutationOptions = <TError = ContentCreateSiteContent400 | ContentCreateSiteContent401 | ContentCreateSiteContent404 | ContentCreateSiteContent409 | ContentCreateSiteContent422 | ContentCreateSiteContent500 | ContentCreateSiteContent503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateSiteContent>>, TError,ContentCreateSiteContentMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentCreateSiteContent>>, TError,ContentCreateSiteContentMutationVariables, TContext> => {
+
+const mutationKey = getContentCreateSiteContentMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -46280,7 +52749,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateSiteContent>>, {data: CreateSiteContentRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateSiteContent>>, ContentCreateSiteContentMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  contentCreateSiteContent(data,)
@@ -46296,16 +52765,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentCreateSiteContentMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateSiteContent>>>
     export type ContentCreateSiteContentMutationBody = CreateSiteContentRestInputDTOV1
     export type ContentCreateSiteContentMutationError = ContentCreateSiteContent400 | ContentCreateSiteContent401 | ContentCreateSiteContent404 | ContentCreateSiteContent409 | ContentCreateSiteContent422 | ContentCreateSiteContent500 | ContentCreateSiteContent503
+    export type ContentCreateSiteContentMutationVariables = {data: CreateSiteContentRestInputDTOV1}
 
     /**
  * @summary Create Site Content
  */
 export const useContentCreateSiteContent = <TError = ContentCreateSiteContent400 | ContentCreateSiteContent401 | ContentCreateSiteContent404 | ContentCreateSiteContent409 | ContentCreateSiteContent422 | ContentCreateSiteContent500 | ContentCreateSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateSiteContent>>, TError,{data: CreateSiteContentRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateSiteContent>>, TError,ContentCreateSiteContentMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentCreateSiteContent>>,
         TError,
-        {data: CreateSiteContentRestInputDTOV1},
+        ContentCreateSiteContentMutationVariables,
         TContext
       > => {
       return useMutation(getContentCreateSiteContentMutationOptions(options), queryClient);
@@ -46519,11 +52989,13 @@ export const contentUpdateSiteContent = (
 
 
 
-export const getContentUpdateSiteContentMutationOptions = <TError = ContentUpdateSiteContent400 | ContentUpdateSiteContent401 | ContentUpdateSiteContent404 | ContentUpdateSiteContent409 | ContentUpdateSiteContent422 | ContentUpdateSiteContent500 | ContentUpdateSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateSiteContent>>, TError,{siteContentUuid: string;data: UpdateSiteContentRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateSiteContent>>, TError,{siteContentUuid: string;data: UpdateSiteContentRestInputDTOV1}, TContext> => {
+export const getContentUpdateSiteContentMutationKey = () => ['contentUpdateSiteContent'] as const;
 
-const mutationKey = ['contentUpdateSiteContent'];
+export const getContentUpdateSiteContentMutationOptions = <TError = ContentUpdateSiteContent400 | ContentUpdateSiteContent401 | ContentUpdateSiteContent404 | ContentUpdateSiteContent409 | ContentUpdateSiteContent422 | ContentUpdateSiteContent500 | ContentUpdateSiteContent503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateSiteContent>>, TError,ContentUpdateSiteContentMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateSiteContent>>, TError,ContentUpdateSiteContentMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateSiteContentMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -46533,7 +53005,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateSiteContent>>, {siteContentUuid: string;data: UpdateSiteContentRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateSiteContent>>, ContentUpdateSiteContentMutationVariables> = (props) => {
           const {siteContentUuid,data} = props ?? {};
 
           return  contentUpdateSiteContent(siteContentUuid,data,)
@@ -46549,16 +53021,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentUpdateSiteContentMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateSiteContent>>>
     export type ContentUpdateSiteContentMutationBody = UpdateSiteContentRestInputDTOV1
     export type ContentUpdateSiteContentMutationError = ContentUpdateSiteContent400 | ContentUpdateSiteContent401 | ContentUpdateSiteContent404 | ContentUpdateSiteContent409 | ContentUpdateSiteContent422 | ContentUpdateSiteContent500 | ContentUpdateSiteContent503
+    export type ContentUpdateSiteContentMutationVariables = {siteContentUuid: string;data: UpdateSiteContentRestInputDTOV1}
 
     /**
  * @summary Update Site Content
  */
 export const useContentUpdateSiteContent = <TError = ContentUpdateSiteContent400 | ContentUpdateSiteContent401 | ContentUpdateSiteContent404 | ContentUpdateSiteContent409 | ContentUpdateSiteContent422 | ContentUpdateSiteContent500 | ContentUpdateSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateSiteContent>>, TError,{siteContentUuid: string;data: UpdateSiteContentRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateSiteContent>>, TError,ContentUpdateSiteContentMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateSiteContent>>,
         TError,
-        {siteContentUuid: string;data: UpdateSiteContentRestInputDTOV1},
+        ContentUpdateSiteContentMutationVariables,
         TContext
       > => {
       return useMutation(getContentUpdateSiteContentMutationOptions(options), queryClient);
@@ -46582,11 +53055,13 @@ export const contentSoftDeleteSiteContent = (
 
 
 
-export const getContentSoftDeleteSiteContentMutationOptions = <TError = ContentSoftDeleteSiteContent400 | ContentSoftDeleteSiteContent401 | ContentSoftDeleteSiteContent404 | ContentSoftDeleteSiteContent409 | ContentSoftDeleteSiteContent422 | ContentSoftDeleteSiteContent500 | ContentSoftDeleteSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, TError,{siteContentUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, TError,{siteContentUuid: string}, TContext> => {
+export const getContentSoftDeleteSiteContentMutationKey = () => ['contentSoftDeleteSiteContent'] as const;
 
-const mutationKey = ['contentSoftDeleteSiteContent'];
+export const getContentSoftDeleteSiteContentMutationOptions = <TError = ContentSoftDeleteSiteContent400 | ContentSoftDeleteSiteContent401 | ContentSoftDeleteSiteContent404 | ContentSoftDeleteSiteContent409 | ContentSoftDeleteSiteContent422 | ContentSoftDeleteSiteContent500 | ContentSoftDeleteSiteContent503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, TError,ContentSoftDeleteSiteContentMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, TError,ContentSoftDeleteSiteContentMutationVariables, TContext> => {
+
+const mutationKey = getContentSoftDeleteSiteContentMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -46596,7 +53071,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, {siteContentUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, ContentSoftDeleteSiteContentMutationVariables> = (props) => {
           const {siteContentUuid} = props ?? {};
 
           return  contentSoftDeleteSiteContent(siteContentUuid,)
@@ -46612,16 +53087,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentSoftDeleteSiteContentMutationResult = NonNullable<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>>
 
     export type ContentSoftDeleteSiteContentMutationError = ContentSoftDeleteSiteContent400 | ContentSoftDeleteSiteContent401 | ContentSoftDeleteSiteContent404 | ContentSoftDeleteSiteContent409 | ContentSoftDeleteSiteContent422 | ContentSoftDeleteSiteContent500 | ContentSoftDeleteSiteContent503
+    export type ContentSoftDeleteSiteContentMutationVariables = {siteContentUuid: string}
 
     /**
  * @summary Soft Delete Site Content
  */
 export const useContentSoftDeleteSiteContent = <TError = ContentSoftDeleteSiteContent400 | ContentSoftDeleteSiteContent401 | ContentSoftDeleteSiteContent404 | ContentSoftDeleteSiteContent409 | ContentSoftDeleteSiteContent422 | ContentSoftDeleteSiteContent500 | ContentSoftDeleteSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, TError,{siteContentUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>, TError,ContentSoftDeleteSiteContentMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentSoftDeleteSiteContent>>,
         TError,
-        {siteContentUuid: string},
+        ContentSoftDeleteSiteContentMutationVariables,
         TContext
       > => {
       return useMutation(getContentSoftDeleteSiteContentMutationOptions(options), queryClient);
@@ -46738,11 +53214,13 @@ export const contentRestoreSiteContent = (
 
 
 
-export const getContentRestoreSiteContentMutationOptions = <TError = ContentRestoreSiteContent400 | ContentRestoreSiteContent401 | ContentRestoreSiteContent404 | ContentRestoreSiteContent409 | ContentRestoreSiteContent422 | ContentRestoreSiteContent500 | ContentRestoreSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreSiteContent>>, TError,{siteContentUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreSiteContent>>, TError,{siteContentUuid: string}, TContext> => {
+export const getContentRestoreSiteContentMutationKey = () => ['contentRestoreSiteContent'] as const;
 
-const mutationKey = ['contentRestoreSiteContent'];
+export const getContentRestoreSiteContentMutationOptions = <TError = ContentRestoreSiteContent400 | ContentRestoreSiteContent401 | ContentRestoreSiteContent404 | ContentRestoreSiteContent409 | ContentRestoreSiteContent422 | ContentRestoreSiteContent500 | ContentRestoreSiteContent503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreSiteContent>>, TError,ContentRestoreSiteContentMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentRestoreSiteContent>>, TError,ContentRestoreSiteContentMutationVariables, TContext> => {
+
+const mutationKey = getContentRestoreSiteContentMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -46752,7 +53230,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreSiteContent>>, {siteContentUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentRestoreSiteContent>>, ContentRestoreSiteContentMutationVariables> = (props) => {
           const {siteContentUuid} = props ?? {};
 
           return  contentRestoreSiteContent(siteContentUuid,)
@@ -46768,16 +53246,17 @@ const {mutation: mutationOptions} = options ?
     export type ContentRestoreSiteContentMutationResult = NonNullable<Awaited<ReturnType<typeof contentRestoreSiteContent>>>
 
     export type ContentRestoreSiteContentMutationError = ContentRestoreSiteContent400 | ContentRestoreSiteContent401 | ContentRestoreSiteContent404 | ContentRestoreSiteContent409 | ContentRestoreSiteContent422 | ContentRestoreSiteContent500 | ContentRestoreSiteContent503
+    export type ContentRestoreSiteContentMutationVariables = {siteContentUuid: string}
 
     /**
  * @summary Restore Site Content
  */
 export const useContentRestoreSiteContent = <TError = ContentRestoreSiteContent400 | ContentRestoreSiteContent401 | ContentRestoreSiteContent404 | ContentRestoreSiteContent409 | ContentRestoreSiteContent422 | ContentRestoreSiteContent500 | ContentRestoreSiteContent503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreSiteContent>>, TError,{siteContentUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentRestoreSiteContent>>, TError,ContentRestoreSiteContentMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentRestoreSiteContent>>,
         TError,
-        {siteContentUuid: string},
+        ContentRestoreSiteContentMutationVariables,
         TContext
       > => {
       return useMutation(getContentRestoreSiteContentMutationOptions(options), queryClient);
@@ -46897,11 +53376,13 @@ export const reportCreateManualTrade = (
 
 
 
-export const getReportCreateManualTradeMutationOptions = <TError = ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,{data: CreateManualTradeRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,{data: CreateManualTradeRestInputDTOV1}, TContext> => {
+export const getReportCreateManualTradeMutationKey = () => ['reportCreateManualTrade'] as const;
 
-const mutationKey = ['reportCreateManualTrade'];
+export const getReportCreateManualTradeMutationOptions = <TError = ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,ReportCreateManualTradeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,ReportCreateManualTradeMutationVariables, TContext> => {
+
+const mutationKey = getReportCreateManualTradeMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -46911,7 +53392,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportCreateManualTrade>>, {data: CreateManualTradeRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportCreateManualTrade>>, ReportCreateManualTradeMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  reportCreateManualTrade(data,)
@@ -46927,16 +53408,17 @@ const {mutation: mutationOptions} = options ?
     export type ReportCreateManualTradeMutationResult = NonNullable<Awaited<ReturnType<typeof reportCreateManualTrade>>>
     export type ReportCreateManualTradeMutationBody = CreateManualTradeRestInputDTOV1
     export type ReportCreateManualTradeMutationError = ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503
+    export type ReportCreateManualTradeMutationVariables = {data: CreateManualTradeRestInputDTOV1}
 
     /**
  * @summary Create Manual Trade
  */
 export const useReportCreateManualTrade = <TError = ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,{data: CreateManualTradeRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,ReportCreateManualTradeMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof reportCreateManualTrade>>,
         TError,
-        {data: CreateManualTradeRestInputDTOV1},
+        ReportCreateManualTradeMutationVariables,
         TContext
       > => {
       return useMutation(getReportCreateManualTradeMutationOptions(options), queryClient);
@@ -47056,11 +53538,13 @@ export const reportUpdateManualTrade = (
 
 
 
-export const getReportUpdateManualTradeMutationOptions = <TError = ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,{manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,{manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}, TContext> => {
+export const getReportUpdateManualTradeMutationKey = () => ['reportUpdateManualTrade'] as const;
 
-const mutationKey = ['reportUpdateManualTrade'];
+export const getReportUpdateManualTradeMutationOptions = <TError = ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,ReportUpdateManualTradeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,ReportUpdateManualTradeMutationVariables, TContext> => {
+
+const mutationKey = getReportUpdateManualTradeMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -47070,7 +53554,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportUpdateManualTrade>>, {manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportUpdateManualTrade>>, ReportUpdateManualTradeMutationVariables> = (props) => {
           const {manualTradeUuid,data} = props ?? {};
 
           return  reportUpdateManualTrade(manualTradeUuid,data,)
@@ -47086,20 +53570,126 @@ const {mutation: mutationOptions} = options ?
     export type ReportUpdateManualTradeMutationResult = NonNullable<Awaited<ReturnType<typeof reportUpdateManualTrade>>>
     export type ReportUpdateManualTradeMutationBody = UpdateManualTradeRestInputDTOV1
     export type ReportUpdateManualTradeMutationError = ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503
+    export type ReportUpdateManualTradeMutationVariables = {manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}
 
     /**
  * @summary Update Manual Trade
  */
 export const useReportUpdateManualTrade = <TError = ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,{manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,ReportUpdateManualTradeMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof reportUpdateManualTrade>>,
         TError,
-        {manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1},
+        ReportUpdateManualTradeMutationVariables,
         TContext
       > => {
       return useMutation(getReportUpdateManualTradeMutationOptions(options), queryClient);
     }
+
+/**
+ * Search campaign payouts for a specific user (report view).
+ *
+ * Returns the same payout structure as the marketing domain, containing user
+ * identity (first name, last name, phone number), campaign info, and payout details.
+ * @summary Search User Payouts
+ */
+export const reportSearchUserPayouts = (
+    userUuid: string,
+    params?: ReportSearchUserPayoutsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchUserCampaignPayoutsReportOutputDTOV1>(
+      {url: `/api/v1/admin/report/users/${userUuid}/payouts`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getReportSearchUserPayoutsQueryKey = (userUuid: string,
+    params?: ReportSearchUserPayoutsParams,) => {
+    return [
+    `/api/v1/admin/report/users/${userUuid}/payouts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getReportSearchUserPayoutsQueryOptions = <TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(userUuid: string,
+    params?: ReportSearchUserPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReportSearchUserPayoutsQueryKey(userUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reportSearchUserPayouts>>> = ({ signal }) => reportSearchUserPayouts(userUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReportSearchUserPayoutsQueryResult = NonNullable<Awaited<ReturnType<typeof reportSearchUserPayouts>>>
+export type ReportSearchUserPayoutsQueryError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503
+
+
+export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
+ userUuid: string,
+    params: undefined |  ReportSearchUserPayoutsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportSearchUserPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof reportSearchUserPayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
+ userUuid: string,
+    params?: ReportSearchUserPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reportSearchUserPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof reportSearchUserPayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
+ userUuid: string,
+    params?: ReportSearchUserPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search User Payouts
+ */
+
+export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
+ userUuid: string,
+    params?: ReportSearchUserPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReportSearchUserPayoutsQueryOptions(userUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 /**
  * @summary Search Addresses
@@ -47496,11 +54086,13 @@ export const cryptoApproveWithdraw = (
 
 
 
-export const getCryptoApproveWithdrawMutationOptions = <TError = CryptoApproveWithdraw400 | CryptoApproveWithdraw401 | CryptoApproveWithdraw404 | CryptoApproveWithdraw422 | CryptoApproveWithdraw500 | CryptoApproveWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,{cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,{cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1}, TContext> => {
+export const getCryptoApproveWithdrawMutationKey = () => ['cryptoApproveWithdraw'] as const;
 
-const mutationKey = ['cryptoApproveWithdraw'];
+export const getCryptoApproveWithdrawMutationOptions = <TError = CryptoApproveWithdraw400 | CryptoApproveWithdraw401 | CryptoApproveWithdraw404 | CryptoApproveWithdraw422 | CryptoApproveWithdraw500 | CryptoApproveWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,CryptoApproveWithdrawMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,CryptoApproveWithdrawMutationVariables, TContext> => {
+
+const mutationKey = getCryptoApproveWithdrawMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -47510,7 +54102,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, {cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, CryptoApproveWithdrawMutationVariables> = (props) => {
           const {cryptoWithdrawUuid,data} = props ?? {};
 
           return  cryptoApproveWithdraw(cryptoWithdrawUuid,data,)
@@ -47526,16 +54118,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoApproveWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoApproveWithdraw>>>
     export type CryptoApproveWithdrawMutationBody = ApproveWithdrawRestInputDTOV1
     export type CryptoApproveWithdrawMutationError = CryptoApproveWithdraw400 | CryptoApproveWithdraw401 | CryptoApproveWithdraw404 | CryptoApproveWithdraw422 | CryptoApproveWithdraw500 | CryptoApproveWithdraw503
+    export type CryptoApproveWithdrawMutationVariables = {cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1}
 
     /**
  * @summary Approve Withdraw
  */
 export const useCryptoApproveWithdraw = <TError = CryptoApproveWithdraw400 | CryptoApproveWithdraw401 | CryptoApproveWithdraw404 | CryptoApproveWithdraw422 | CryptoApproveWithdraw500 | CryptoApproveWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,{cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveWithdraw>>, TError,CryptoApproveWithdrawMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoApproveWithdraw>>,
         TError,
-        {cryptoWithdrawUuid: string;data: ApproveWithdrawRestInputDTOV1},
+        CryptoApproveWithdrawMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoApproveWithdrawMutationOptions(options), queryClient);
@@ -47562,11 +54155,13 @@ export const cryptoRejectWithdraw = (
 
 
 
-export const getCryptoRejectWithdrawMutationOptions = <TError = CryptoRejectWithdraw400 | CryptoRejectWithdraw401 | CryptoRejectWithdraw404 | CryptoRejectWithdraw422 | CryptoRejectWithdraw500 | CryptoRejectWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,{cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,{cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1}, TContext> => {
+export const getCryptoRejectWithdrawMutationKey = () => ['cryptoRejectWithdraw'] as const;
 
-const mutationKey = ['cryptoRejectWithdraw'];
+export const getCryptoRejectWithdrawMutationOptions = <TError = CryptoRejectWithdraw400 | CryptoRejectWithdraw401 | CryptoRejectWithdraw404 | CryptoRejectWithdraw422 | CryptoRejectWithdraw500 | CryptoRejectWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,CryptoRejectWithdrawMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,CryptoRejectWithdrawMutationVariables, TContext> => {
+
+const mutationKey = getCryptoRejectWithdrawMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -47576,7 +54171,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, {cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, CryptoRejectWithdrawMutationVariables> = (props) => {
           const {cryptoWithdrawUuid,data} = props ?? {};
 
           return  cryptoRejectWithdraw(cryptoWithdrawUuid,data,)
@@ -47592,16 +54187,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoRejectWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoRejectWithdraw>>>
     export type CryptoRejectWithdrawMutationBody = RejectWithdrawRestInputDTOV1
     export type CryptoRejectWithdrawMutationError = CryptoRejectWithdraw400 | CryptoRejectWithdraw401 | CryptoRejectWithdraw404 | CryptoRejectWithdraw422 | CryptoRejectWithdraw500 | CryptoRejectWithdraw503
+    export type CryptoRejectWithdrawMutationVariables = {cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1}
 
     /**
  * @summary Reject Withdraw
  */
 export const useCryptoRejectWithdraw = <TError = CryptoRejectWithdraw400 | CryptoRejectWithdraw401 | CryptoRejectWithdraw404 | CryptoRejectWithdraw422 | CryptoRejectWithdraw500 | CryptoRejectWithdraw503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,{cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectWithdraw>>, TError,CryptoRejectWithdrawMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoRejectWithdraw>>,
         TError,
-        {cryptoWithdrawUuid: string;data: RejectWithdrawRestInputDTOV1},
+        CryptoRejectWithdrawMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoRejectWithdrawMutationOptions(options), queryClient);
@@ -47634,11 +54230,13 @@ export const cryptoCompleteWithdrawManually = (
 
 
 
-export const getCryptoCompleteWithdrawManuallyMutationOptions = <TError = CryptoCompleteWithdrawManually400 | CryptoCompleteWithdrawManually401 | CryptoCompleteWithdrawManually404 | CryptoCompleteWithdrawManually409 | CryptoCompleteWithdrawManually422 | CryptoCompleteWithdrawManually500 | CryptoCompleteWithdrawManually503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,{cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,{cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1}, TContext> => {
+export const getCryptoCompleteWithdrawManuallyMutationKey = () => ['cryptoCompleteWithdrawManually'] as const;
 
-const mutationKey = ['cryptoCompleteWithdrawManually'];
+export const getCryptoCompleteWithdrawManuallyMutationOptions = <TError = CryptoCompleteWithdrawManually400 | CryptoCompleteWithdrawManually401 | CryptoCompleteWithdrawManually404 | CryptoCompleteWithdrawManually409 | CryptoCompleteWithdrawManually422 | CryptoCompleteWithdrawManually500 | CryptoCompleteWithdrawManually503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,CryptoCompleteWithdrawManuallyMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,CryptoCompleteWithdrawManuallyMutationVariables, TContext> => {
+
+const mutationKey = getCryptoCompleteWithdrawManuallyMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -47648,7 +54246,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, {cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, CryptoCompleteWithdrawManuallyMutationVariables> = (props) => {
           const {cryptoWithdrawUuid,data} = props ?? {};
 
           return  cryptoCompleteWithdrawManually(cryptoWithdrawUuid,data,)
@@ -47664,16 +54262,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoCompleteWithdrawManuallyMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>>
     export type CryptoCompleteWithdrawManuallyMutationBody = CompleteWithdrawManuallyRestInputDTOV1
     export type CryptoCompleteWithdrawManuallyMutationError = CryptoCompleteWithdrawManually400 | CryptoCompleteWithdrawManually401 | CryptoCompleteWithdrawManually404 | CryptoCompleteWithdrawManually409 | CryptoCompleteWithdrawManually422 | CryptoCompleteWithdrawManually500 | CryptoCompleteWithdrawManually503
+    export type CryptoCompleteWithdrawManuallyMutationVariables = {cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1}
 
     /**
  * @summary Complete Withdraw Manually
  */
 export const useCryptoCompleteWithdrawManually = <TError = CryptoCompleteWithdrawManually400 | CryptoCompleteWithdrawManually401 | CryptoCompleteWithdrawManually404 | CryptoCompleteWithdrawManually409 | CryptoCompleteWithdrawManually422 | CryptoCompleteWithdrawManually500 | CryptoCompleteWithdrawManually503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,{cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>, TError,CryptoCompleteWithdrawManuallyMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoCompleteWithdrawManually>>,
         TError,
-        {cryptoWithdrawUuid: string;data: CompleteWithdrawManuallyRestInputDTOV1},
+        CryptoCompleteWithdrawManuallyMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoCompleteWithdrawManuallyMutationOptions(options), queryClient);
@@ -47698,11 +54297,13 @@ export const cryptoRevertWithdrawToPendingApproval = (
 
 
 
-export const getCryptoRevertWithdrawToPendingApprovalMutationOptions = <TError = CryptoRevertWithdrawToPendingApproval400 | CryptoRevertWithdrawToPendingApproval401 | CryptoRevertWithdrawToPendingApproval404 | CryptoRevertWithdrawToPendingApproval422 | CryptoRevertWithdrawToPendingApproval500 | CryptoRevertWithdrawToPendingApproval503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,{cryptoWithdrawUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,{cryptoWithdrawUuid: string}, TContext> => {
+export const getCryptoRevertWithdrawToPendingApprovalMutationKey = () => ['cryptoRevertWithdrawToPendingApproval'] as const;
 
-const mutationKey = ['cryptoRevertWithdrawToPendingApproval'];
+export const getCryptoRevertWithdrawToPendingApprovalMutationOptions = <TError = CryptoRevertWithdrawToPendingApproval400 | CryptoRevertWithdrawToPendingApproval401 | CryptoRevertWithdrawToPendingApproval404 | CryptoRevertWithdrawToPendingApproval422 | CryptoRevertWithdrawToPendingApproval500 | CryptoRevertWithdrawToPendingApproval503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,CryptoRevertWithdrawToPendingApprovalMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,CryptoRevertWithdrawToPendingApprovalMutationVariables, TContext> => {
+
+const mutationKey = getCryptoRevertWithdrawToPendingApprovalMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -47712,7 +54313,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, {cryptoWithdrawUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, CryptoRevertWithdrawToPendingApprovalMutationVariables> = (props) => {
           const {cryptoWithdrawUuid} = props ?? {};
 
           return  cryptoRevertWithdrawToPendingApproval(cryptoWithdrawUuid,)
@@ -47728,16 +54329,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoRevertWithdrawToPendingApprovalMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>>
 
     export type CryptoRevertWithdrawToPendingApprovalMutationError = CryptoRevertWithdrawToPendingApproval400 | CryptoRevertWithdrawToPendingApproval401 | CryptoRevertWithdrawToPendingApproval404 | CryptoRevertWithdrawToPendingApproval422 | CryptoRevertWithdrawToPendingApproval500 | CryptoRevertWithdrawToPendingApproval503
+    export type CryptoRevertWithdrawToPendingApprovalMutationVariables = {cryptoWithdrawUuid: string}
 
     /**
  * @summary Revert Withdraw To Pending Approval
  */
 export const useCryptoRevertWithdrawToPendingApproval = <TError = CryptoRevertWithdrawToPendingApproval400 | CryptoRevertWithdrawToPendingApproval401 | CryptoRevertWithdrawToPendingApproval404 | CryptoRevertWithdrawToPendingApproval422 | CryptoRevertWithdrawToPendingApproval500 | CryptoRevertWithdrawToPendingApproval503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,{cryptoWithdrawUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>, TError,CryptoRevertWithdrawToPendingApprovalMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoRevertWithdrawToPendingApproval>>,
         TError,
-        {cryptoWithdrawUuid: string},
+        CryptoRevertWithdrawToPendingApprovalMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoRevertWithdrawToPendingApprovalMutationOptions(options), queryClient);
@@ -47951,11 +54553,13 @@ export const cryptoApproveDeposit = (
 
 
 
-export const getCryptoApproveDepositMutationOptions = <TError = CryptoApproveDeposit400 | CryptoApproveDeposit401 | CryptoApproveDeposit404 | CryptoApproveDeposit422 | CryptoApproveDeposit500 | CryptoApproveDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,{cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,{cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1}, TContext> => {
+export const getCryptoApproveDepositMutationKey = () => ['cryptoApproveDeposit'] as const;
 
-const mutationKey = ['cryptoApproveDeposit'];
+export const getCryptoApproveDepositMutationOptions = <TError = CryptoApproveDeposit400 | CryptoApproveDeposit401 | CryptoApproveDeposit404 | CryptoApproveDeposit422 | CryptoApproveDeposit500 | CryptoApproveDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,CryptoApproveDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,CryptoApproveDepositMutationVariables, TContext> => {
+
+const mutationKey = getCryptoApproveDepositMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -47965,7 +54569,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoApproveDeposit>>, {cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoApproveDeposit>>, CryptoApproveDepositMutationVariables> = (props) => {
           const {cryptoDepositUuid,data} = props ?? {};
 
           return  cryptoApproveDeposit(cryptoDepositUuid,data,)
@@ -47981,16 +54585,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoApproveDepositMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoApproveDeposit>>>
     export type CryptoApproveDepositMutationBody = ApproveDepositRestInputDTOV1
     export type CryptoApproveDepositMutationError = CryptoApproveDeposit400 | CryptoApproveDeposit401 | CryptoApproveDeposit404 | CryptoApproveDeposit422 | CryptoApproveDeposit500 | CryptoApproveDeposit503
+    export type CryptoApproveDepositMutationVariables = {cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1}
 
     /**
  * @summary Approve Deposit
  */
 export const useCryptoApproveDeposit = <TError = CryptoApproveDeposit400 | CryptoApproveDeposit401 | CryptoApproveDeposit404 | CryptoApproveDeposit422 | CryptoApproveDeposit500 | CryptoApproveDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,{cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoApproveDeposit>>, TError,CryptoApproveDepositMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoApproveDeposit>>,
         TError,
-        {cryptoDepositUuid: string;data: ApproveDepositRestInputDTOV1},
+        CryptoApproveDepositMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoApproveDepositMutationOptions(options), queryClient);
@@ -48017,11 +54622,13 @@ export const cryptoRejectDeposit = (
 
 
 
-export const getCryptoRejectDepositMutationOptions = <TError = CryptoRejectDeposit400 | CryptoRejectDeposit401 | CryptoRejectDeposit404 | CryptoRejectDeposit422 | CryptoRejectDeposit500 | CryptoRejectDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,{cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,{cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1}, TContext> => {
+export const getCryptoRejectDepositMutationKey = () => ['cryptoRejectDeposit'] as const;
 
-const mutationKey = ['cryptoRejectDeposit'];
+export const getCryptoRejectDepositMutationOptions = <TError = CryptoRejectDeposit400 | CryptoRejectDeposit401 | CryptoRejectDeposit404 | CryptoRejectDeposit422 | CryptoRejectDeposit500 | CryptoRejectDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,CryptoRejectDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,CryptoRejectDepositMutationVariables, TContext> => {
+
+const mutationKey = getCryptoRejectDepositMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -48031,7 +54638,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRejectDeposit>>, {cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRejectDeposit>>, CryptoRejectDepositMutationVariables> = (props) => {
           const {cryptoDepositUuid,data} = props ?? {};
 
           return  cryptoRejectDeposit(cryptoDepositUuid,data,)
@@ -48047,16 +54654,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoRejectDepositMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoRejectDeposit>>>
     export type CryptoRejectDepositMutationBody = RejectDepositRestInputDTOV1
     export type CryptoRejectDepositMutationError = CryptoRejectDeposit400 | CryptoRejectDeposit401 | CryptoRejectDeposit404 | CryptoRejectDeposit422 | CryptoRejectDeposit500 | CryptoRejectDeposit503
+    export type CryptoRejectDepositMutationVariables = {cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1}
 
     /**
  * @summary Reject Deposit
  */
 export const useCryptoRejectDeposit = <TError = CryptoRejectDeposit400 | CryptoRejectDeposit401 | CryptoRejectDeposit404 | CryptoRejectDeposit422 | CryptoRejectDeposit500 | CryptoRejectDeposit503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,{cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRejectDeposit>>, TError,CryptoRejectDepositMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoRejectDeposit>>,
         TError,
-        {cryptoDepositUuid: string;data: RejectDepositRestInputDTOV1},
+        CryptoRejectDepositMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoRejectDepositMutationOptions(options), queryClient);
@@ -48176,11 +54784,13 @@ export const cryptoCreateNetworkCurrencyConfig = (
 
 
 
-export const getCryptoCreateNetworkCurrencyConfigMutationOptions = <TError = CryptoCreateNetworkCurrencyConfig400 | CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,{data: CreateNetworkCurrencyConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,{data: CreateNetworkCurrencyConfigRestInputDTOV1}, TContext> => {
+export const getCryptoCreateNetworkCurrencyConfigMutationKey = () => ['cryptoCreateNetworkCurrencyConfig'] as const;
 
-const mutationKey = ['cryptoCreateNetworkCurrencyConfig'];
+export const getCryptoCreateNetworkCurrencyConfigMutationOptions = <TError = CryptoCreateNetworkCurrencyConfig400 | CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,CryptoCreateNetworkCurrencyConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,CryptoCreateNetworkCurrencyConfigMutationVariables, TContext> => {
+
+const mutationKey = getCryptoCreateNetworkCurrencyConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -48190,7 +54800,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, {data: CreateNetworkCurrencyConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, CryptoCreateNetworkCurrencyConfigMutationVariables> = (props) => {
           const {data} = props ?? {};
 
           return  cryptoCreateNetworkCurrencyConfig(data,)
@@ -48206,16 +54816,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoCreateNetworkCurrencyConfigMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>>
     export type CryptoCreateNetworkCurrencyConfigMutationBody = CreateNetworkCurrencyConfigRestInputDTOV1
     export type CryptoCreateNetworkCurrencyConfigMutationError = CryptoCreateNetworkCurrencyConfig400 | CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503
+    export type CryptoCreateNetworkCurrencyConfigMutationVariables = {data: CreateNetworkCurrencyConfigRestInputDTOV1}
 
     /**
  * @summary Create Network Currency Config
  */
 export const useCryptoCreateNetworkCurrencyConfig = <TError = CryptoCreateNetworkCurrencyConfig400 | CryptoCreateNetworkCurrencyConfig401 | CryptoCreateNetworkCurrencyConfig409 | CryptoCreateNetworkCurrencyConfig422 | CryptoCreateNetworkCurrencyConfig500 | CryptoCreateNetworkCurrencyConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,{data: CreateNetworkCurrencyConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>, TError,CryptoCreateNetworkCurrencyConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoCreateNetworkCurrencyConfig>>,
         TError,
-        {data: CreateNetworkCurrencyConfigRestInputDTOV1},
+        CryptoCreateNetworkCurrencyConfigMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoCreateNetworkCurrencyConfigMutationOptions(options), queryClient);
@@ -48335,11 +54946,13 @@ export const cryptoUpdateNetworkCurrencyConfig = (
 
 
 
-export const getCryptoUpdateNetworkCurrencyConfigMutationOptions = <TError = CryptoUpdateNetworkCurrencyConfig400 | CryptoUpdateNetworkCurrencyConfig401 | CryptoUpdateNetworkCurrencyConfig404 | CryptoUpdateNetworkCurrencyConfig422 | CryptoUpdateNetworkCurrencyConfig500 | CryptoUpdateNetworkCurrencyConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,{networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,{networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1}, TContext> => {
+export const getCryptoUpdateNetworkCurrencyConfigMutationKey = () => ['cryptoUpdateNetworkCurrencyConfig'] as const;
 
-const mutationKey = ['cryptoUpdateNetworkCurrencyConfig'];
+export const getCryptoUpdateNetworkCurrencyConfigMutationOptions = <TError = CryptoUpdateNetworkCurrencyConfig400 | CryptoUpdateNetworkCurrencyConfig401 | CryptoUpdateNetworkCurrencyConfig404 | CryptoUpdateNetworkCurrencyConfig422 | CryptoUpdateNetworkCurrencyConfig500 | CryptoUpdateNetworkCurrencyConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,CryptoUpdateNetworkCurrencyConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,CryptoUpdateNetworkCurrencyConfigMutationVariables, TContext> => {
+
+const mutationKey = getCryptoUpdateNetworkCurrencyConfigMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -48349,7 +54962,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, {networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, CryptoUpdateNetworkCurrencyConfigMutationVariables> = (props) => {
           const {networkCurrencyConfigUuid,data} = props ?? {};
 
           return  cryptoUpdateNetworkCurrencyConfig(networkCurrencyConfigUuid,data,)
@@ -48365,16 +54978,17 @@ const {mutation: mutationOptions} = options ?
     export type CryptoUpdateNetworkCurrencyConfigMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>>
     export type CryptoUpdateNetworkCurrencyConfigMutationBody = UpdateNetworkCurrencyConfigRestInputDTOV1
     export type CryptoUpdateNetworkCurrencyConfigMutationError = CryptoUpdateNetworkCurrencyConfig400 | CryptoUpdateNetworkCurrencyConfig401 | CryptoUpdateNetworkCurrencyConfig404 | CryptoUpdateNetworkCurrencyConfig422 | CryptoUpdateNetworkCurrencyConfig500 | CryptoUpdateNetworkCurrencyConfig503
+    export type CryptoUpdateNetworkCurrencyConfigMutationVariables = {networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1}
 
     /**
  * @summary Update Network Currency Config
  */
 export const useCryptoUpdateNetworkCurrencyConfig = <TError = CryptoUpdateNetworkCurrencyConfig400 | CryptoUpdateNetworkCurrencyConfig401 | CryptoUpdateNetworkCurrencyConfig404 | CryptoUpdateNetworkCurrencyConfig422 | CryptoUpdateNetworkCurrencyConfig500 | CryptoUpdateNetworkCurrencyConfig503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,{networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>, TError,CryptoUpdateNetworkCurrencyConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoUpdateNetworkCurrencyConfig>>,
         TError,
-        {networkCurrencyConfigUuid: string;data: UpdateNetworkCurrencyConfigRestInputDTOV1},
+        CryptoUpdateNetworkCurrencyConfigMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoUpdateNetworkCurrencyConfigMutationOptions(options), queryClient);
@@ -48585,11 +55199,13 @@ export const cryptoRetryAggregation = (
 
 
 
-export const getCryptoRetryAggregationMutationOptions = <TError = CryptoRetryAggregation400 | CryptoRetryAggregation401 | CryptoRetryAggregation404 | CryptoRetryAggregation422 | CryptoRetryAggregation500 | CryptoRetryAggregation503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,{cryptoAggregationUuid: string}, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,{cryptoAggregationUuid: string}, TContext> => {
+export const getCryptoRetryAggregationMutationKey = () => ['cryptoRetryAggregation'] as const;
 
-const mutationKey = ['cryptoRetryAggregation'];
+export const getCryptoRetryAggregationMutationOptions = <TError = CryptoRetryAggregation400 | CryptoRetryAggregation401 | CryptoRetryAggregation404 | CryptoRetryAggregation422 | CryptoRetryAggregation500 | CryptoRetryAggregation503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,CryptoRetryAggregationMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,CryptoRetryAggregationMutationVariables, TContext> => {
+
+const mutationKey = getCryptoRetryAggregationMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -48599,7 +55215,7 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRetryAggregation>>, {cryptoAggregationUuid: string}> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoRetryAggregation>>, CryptoRetryAggregationMutationVariables> = (props) => {
           const {cryptoAggregationUuid} = props ?? {};
 
           return  cryptoRetryAggregation(cryptoAggregationUuid,)
@@ -48615,17 +55231,2255 @@ const {mutation: mutationOptions} = options ?
     export type CryptoRetryAggregationMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoRetryAggregation>>>
 
     export type CryptoRetryAggregationMutationError = CryptoRetryAggregation400 | CryptoRetryAggregation401 | CryptoRetryAggregation404 | CryptoRetryAggregation422 | CryptoRetryAggregation500 | CryptoRetryAggregation503
+    export type CryptoRetryAggregationMutationVariables = {cryptoAggregationUuid: string}
 
     /**
  * @summary Retry Aggregation
  */
 export const useCryptoRetryAggregation = <TError = CryptoRetryAggregation400 | CryptoRetryAggregation401 | CryptoRetryAggregation404 | CryptoRetryAggregation422 | CryptoRetryAggregation500 | CryptoRetryAggregation503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,{cryptoAggregationUuid: string}, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoRetryAggregation>>, TError,CryptoRetryAggregationMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof cryptoRetryAggregation>>,
         TError,
-        {cryptoAggregationUuid: string},
+        CryptoRetryAggregationMutationVariables,
         TContext
       > => {
       return useMutation(getCryptoRetryAggregationMutationOptions(options), queryClient);
     }
+
+/**
+ * @summary Search Campaigns
+ */
+export const marketingSearchCampaigns = (
+    params?: MarketingSearchCampaignsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchCampaignsOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/campaigns`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchCampaignsQueryKey = (params?: MarketingSearchCampaignsParams,) => {
+    return [
+    `/api/v1/admin/marketing/campaigns`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchCampaignsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(params?: MarketingSearchCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchCampaignsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchCampaigns>>> = ({ signal }) => marketingSearchCampaigns(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchCampaignsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchCampaigns>>>
+export type MarketingSearchCampaignsQueryError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503
+
+
+export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
+ params: undefined |  MarketingSearchCampaignsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchCampaigns>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchCampaigns>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
+ params?: MarketingSearchCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchCampaigns>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchCampaigns>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
+ params?: MarketingSearchCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Campaigns
+ */
+
+export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
+ params?: MarketingSearchCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchCampaignsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create Campaign
+ */
+export const marketingCreateCampaign = (
+    bodyMarketingCreateCampaign: BodyMarketingCreateCampaign,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`name`, bodyMarketingCreateCampaign.name);
+formData.append(`description`, bodyMarketingCreateCampaign.description);
+formData.append(`campaign_type`, bodyMarketingCreateCampaign.campaign_type);
+formData.append(`target_number`, bodyMarketingCreateCampaign.target_number.toString())
+formData.append(`started_at`, bodyMarketingCreateCampaign.started_at);
+formData.append(`ended_at`, bodyMarketingCreateCampaign.ended_at);
+formData.append(`currency_type`, bodyMarketingCreateCampaign.currency_type);
+formData.append(`max_reward_amount`, bodyMarketingCreateCampaign.max_reward_amount.toString())
+formData.append(`usage_limit_amount`, bodyMarketingCreateCampaign.usage_limit_amount.toString())
+formData.append(`status_type`, bodyMarketingCreateCampaign.status_type);
+formData.append(`audience_type`, bodyMarketingCreateCampaign.audience_type);
+if(bodyMarketingCreateCampaign.referrer_reward !== undefined && bodyMarketingCreateCampaign.referrer_reward !== null) {
+ formData.append(`referrer_reward`, bodyMarketingCreateCampaign.referrer_reward.toString())
+ }
+if(bodyMarketingCreateCampaign.referee_reward !== undefined && bodyMarketingCreateCampaign.referee_reward !== null) {
+ formData.append(`referee_reward`, bodyMarketingCreateCampaign.referee_reward.toString())
+ }
+if(bodyMarketingCreateCampaign.condition_action_type !== undefined && bodyMarketingCreateCampaign.condition_action_type !== null) {
+ formData.append(`condition_action_type`, bodyMarketingCreateCampaign.condition_action_type);
+ }
+if(bodyMarketingCreateCampaign.notification_type !== undefined && bodyMarketingCreateCampaign.notification_type !== null) {
+ formData.append(`notification_type`, bodyMarketingCreateCampaign.notification_type);
+ }
+if(bodyMarketingCreateCampaign.utm_campaign !== undefined && bodyMarketingCreateCampaign.utm_campaign !== null) {
+ formData.append(`utm_campaign`, bodyMarketingCreateCampaign.utm_campaign);
+ }
+if(bodyMarketingCreateCampaign.sponsor_user_uuid !== undefined && bodyMarketingCreateCampaign.sponsor_user_uuid !== null) {
+ formData.append(`sponsor_user_uuid`, bodyMarketingCreateCampaign.sponsor_user_uuid);
+ }
+if(bodyMarketingCreateCampaign.audience_file !== undefined && bodyMarketingCreateCampaign.audience_file !== null) {
+ formData.append(`audience_file`, bodyMarketingCreateCampaign.audience_file);
+ }
+
+      return axiosInstance<CreateCampaignOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/campaigns`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingCreateCampaignMutationKey = () => ['marketingCreateCampaign'] as const;
+
+export const getMarketingCreateCampaignMutationOptions = <TError = MarketingCreateCampaign400 | MarketingCreateCampaign401 | MarketingCreateCampaign409 | MarketingCreateCampaign422 | MarketingCreateCampaign500 | MarketingCreateCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateCampaign>>, TError,MarketingCreateCampaignMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingCreateCampaign>>, TError,MarketingCreateCampaignMutationVariables, TContext> => {
+
+const mutationKey = getMarketingCreateCampaignMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingCreateCampaign>>, MarketingCreateCampaignMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  marketingCreateCampaign(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingCreateCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingCreateCampaign>>>
+    export type MarketingCreateCampaignMutationBody = BodyMarketingCreateCampaign
+    export type MarketingCreateCampaignMutationError = MarketingCreateCampaign400 | MarketingCreateCampaign401 | MarketingCreateCampaign409 | MarketingCreateCampaign422 | MarketingCreateCampaign500 | MarketingCreateCampaign503
+    export type MarketingCreateCampaignMutationVariables = {data: BodyMarketingCreateCampaign}
+
+    /**
+ * @summary Create Campaign
+ */
+export const useMarketingCreateCampaign = <TError = MarketingCreateCampaign400 | MarketingCreateCampaign401 | MarketingCreateCampaign409 | MarketingCreateCampaign422 | MarketingCreateCampaign500 | MarketingCreateCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateCampaign>>, TError,MarketingCreateCampaignMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingCreateCampaign>>,
+        TError,
+        MarketingCreateCampaignMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarketingCreateCampaignMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Campaign
+ */
+export const marketingGetCampaign = (
+    campaignUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GetCampaignDetailOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/campaigns/${campaignUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingGetCampaignQueryKey = (campaignUuid: string,) => {
+    return [
+    `/api/v1/admin/marketing/campaigns/${campaignUuid}`
+    ] as const;
+    }
+
+
+export const getMarketingGetCampaignQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingGetCampaignQueryKey(campaignUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingGetCampaign>>> = ({ signal }) => marketingGetCampaign(campaignUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: campaignUuid !== null && campaignUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingGetCampaignQueryResult = NonNullable<Awaited<ReturnType<typeof marketingGetCampaign>>>
+export type MarketingGetCampaignQueryError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503
+
+
+export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
+ campaignUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetCampaign>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetCampaign>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetCampaign>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetCampaign>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Campaign
+ */
+
+export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingGetCampaignQueryOptions(campaignUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Update Campaign
+ */
+export const marketingUpdateCampaign = (
+    campaignUuid: string,
+    updateCampaignRestInputDTOV1: UpdateCampaignRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<unknown>(
+      {url: `/api/v1/admin/marketing/campaigns/${campaignUuid}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateCampaignRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingUpdateCampaignMutationKey = () => ['marketingUpdateCampaign'] as const;
+
+export const getMarketingUpdateCampaignMutationOptions = <TError = MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,MarketingUpdateCampaignMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,MarketingUpdateCampaignMutationVariables, TContext> => {
+
+const mutationKey = getMarketingUpdateCampaignMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpdateCampaign>>, MarketingUpdateCampaignMutationVariables> = (props) => {
+          const {campaignUuid,data} = props ?? {};
+
+          return  marketingUpdateCampaign(campaignUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingUpdateCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpdateCampaign>>>
+    export type MarketingUpdateCampaignMutationBody = UpdateCampaignRestInputDTOV1
+    export type MarketingUpdateCampaignMutationError = MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503
+    export type MarketingUpdateCampaignMutationVariables = {campaignUuid: string;data: UpdateCampaignRestInputDTOV1}
+
+    /**
+ * @summary Update Campaign
+ */
+export const useMarketingUpdateCampaign = <TError = MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,MarketingUpdateCampaignMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingUpdateCampaign>>,
+        TError,
+        MarketingUpdateCampaignMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarketingUpdateCampaignMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Append Campaign Audience
+ */
+export const marketingAppendCampaignAudience = (
+    campaignUuid: string,
+    bodyMarketingAppendCampaignAudience: BodyMarketingAppendCampaignAudience,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`audience_file`, bodyMarketingAppendCampaignAudience.audience_file);
+
+      return axiosInstance<AppendCampaignAudienceOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/campaigns/${campaignUuid}/audience`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingAppendCampaignAudienceMutationKey = () => ['marketingAppendCampaignAudience'] as const;
+
+export const getMarketingAppendCampaignAudienceMutationOptions = <TError = MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,MarketingAppendCampaignAudienceMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,MarketingAppendCampaignAudienceMutationVariables, TContext> => {
+
+const mutationKey = getMarketingAppendCampaignAudienceMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, MarketingAppendCampaignAudienceMutationVariables> = (props) => {
+          const {campaignUuid,data} = props ?? {};
+
+          return  marketingAppendCampaignAudience(campaignUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingAppendCampaignAudienceMutationResult = NonNullable<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>>
+    export type MarketingAppendCampaignAudienceMutationBody = BodyMarketingAppendCampaignAudience
+    export type MarketingAppendCampaignAudienceMutationError = MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503
+    export type MarketingAppendCampaignAudienceMutationVariables = {campaignUuid: string;data: BodyMarketingAppendCampaignAudience}
+
+    /**
+ * @summary Append Campaign Audience
+ */
+export const useMarketingAppendCampaignAudience = <TError = MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,MarketingAppendCampaignAudienceMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingAppendCampaignAudience>>,
+        TError,
+        MarketingAppendCampaignAudienceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarketingAppendCampaignAudienceMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Gift Code Campaigns
+ */
+export const marketingSearchGiftCodeCampaigns = (
+    params?: MarketingSearchGiftCodeCampaignsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchGiftCodeCampaignsOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchGiftCodeCampaignsQueryKey = (params?: MarketingSearchGiftCodeCampaignsParams,) => {
+    return [
+    `/api/v1/admin/marketing/gift-code-campaigns`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchGiftCodeCampaignsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(params?: MarketingSearchGiftCodeCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchGiftCodeCampaignsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>> = ({ signal }) => marketingSearchGiftCodeCampaigns(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchGiftCodeCampaignsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>>
+export type MarketingSearchGiftCodeCampaignsQueryError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503
+
+
+export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
+ params: undefined |  MarketingSearchGiftCodeCampaignsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
+ params?: MarketingSearchGiftCodeCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
+ params?: MarketingSearchGiftCodeCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Gift Code Campaigns
+ */
+
+export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
+ params?: MarketingSearchGiftCodeCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchGiftCodeCampaignsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Gift Code Campaign
+ */
+export const marketingGetGiftCodeCampaign = (
+    campaignUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCodeCampaignDetailOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingGetGiftCodeCampaignQueryKey = (campaignUuid: string,) => {
+    return [
+    `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}`
+    ] as const;
+    }
+
+
+export const getMarketingGetGiftCodeCampaignQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingGetGiftCodeCampaignQueryKey(campaignUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>> = ({ signal }) => marketingGetGiftCodeCampaign(campaignUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: campaignUuid !== null && campaignUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingGetGiftCodeCampaignQueryResult = NonNullable<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>>
+export type MarketingGetGiftCodeCampaignQueryError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503
+
+
+export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
+ campaignUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Gift Code Campaign
+ */
+
+export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingGetGiftCodeCampaignQueryOptions(campaignUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Export Gift Code Campaign Codes
+ */
+export const marketingExportGiftCodeCampaignCodes = (
+    campaignUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<unknown>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}/codes/export`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingExportGiftCodeCampaignCodesQueryKey = (campaignUuid: string,) => {
+    return [
+    `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}/codes/export`
+    ] as const;
+    }
+
+
+export const getMarketingExportGiftCodeCampaignCodesQueryOptions = <TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingExportGiftCodeCampaignCodesQueryKey(campaignUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>> = ({ signal }) => marketingExportGiftCodeCampaignCodes(campaignUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: campaignUuid !== null && campaignUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingExportGiftCodeCampaignCodesQueryResult = NonNullable<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>>
+export type MarketingExportGiftCodeCampaignCodesQueryError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503
+
+
+export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
+ campaignUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>,
+          TError,
+          Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>,
+          TError,
+          Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Export Gift Code Campaign Codes
+ */
+
+export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
+ campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingExportGiftCodeCampaignCodesQueryOptions(campaignUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Search Gift Codes
+ */
+export const marketingSearchGiftCodes = (
+    campaignUuid: string,
+    params?: MarketingSearchGiftCodesParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchGiftCodesOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}/codes`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchGiftCodesQueryKey = (campaignUuid: string,
+    params?: MarketingSearchGiftCodesParams,) => {
+    return [
+    `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}/codes`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchGiftCodesQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(campaignUuid: string,
+    params?: MarketingSearchGiftCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchGiftCodesQueryKey(campaignUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchGiftCodes>>> = ({ signal }) => marketingSearchGiftCodes(campaignUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: campaignUuid !== null && campaignUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchGiftCodesQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchGiftCodes>>>
+export type MarketingSearchGiftCodesQueryError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503
+
+
+export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
+ campaignUuid: string,
+    params: undefined |  MarketingSearchGiftCodesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchGiftCodes>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchGiftCodes>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
+ campaignUuid: string,
+    params?: MarketingSearchGiftCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchGiftCodes>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchGiftCodes>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
+ campaignUuid: string,
+    params?: MarketingSearchGiftCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Gift Codes
+ */
+
+export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
+ campaignUuid: string,
+    params?: MarketingSearchGiftCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchGiftCodesQueryOptions(campaignUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Search Campaign Payouts
+ */
+export const marketingSearchCampaignPayouts = (
+    campaignUuid: string,
+    params?: MarketingSearchCampaignPayoutsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchCampaignPayoutsOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}/payouts`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchCampaignPayoutsQueryKey = (campaignUuid: string,
+    params?: MarketingSearchCampaignPayoutsParams,) => {
+    return [
+    `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}/payouts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchCampaignPayoutsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(campaignUuid: string,
+    params?: MarketingSearchCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchCampaignPayoutsQueryKey(campaignUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>> = ({ signal }) => marketingSearchCampaignPayouts(campaignUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: campaignUuid !== null && campaignUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchCampaignPayoutsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>>
+export type MarketingSearchCampaignPayoutsQueryError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503
+
+
+export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
+ campaignUuid: string,
+    params: undefined |  MarketingSearchCampaignPayoutsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
+ campaignUuid: string,
+    params?: MarketingSearchCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
+ campaignUuid: string,
+    params?: MarketingSearchCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Campaign Payouts
+ */
+
+export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
+ campaignUuid: string,
+    params?: MarketingSearchCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchCampaignPayoutsQueryOptions(campaignUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Search User Gift Code Payouts
+ */
+export const marketingSearchUserGiftCodePayouts = (
+    userUuid: string,
+    params?: MarketingSearchUserGiftCodePayoutsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchUserGiftCodePayoutsOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/users/${userUuid}/gift-code-payouts`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchUserGiftCodePayoutsQueryKey = (userUuid: string,
+    params?: MarketingSearchUserGiftCodePayoutsParams,) => {
+    return [
+    `/api/v1/admin/marketing/users/${userUuid}/gift-code-payouts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchUserGiftCodePayoutsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(userUuid: string,
+    params?: MarketingSearchUserGiftCodePayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchUserGiftCodePayoutsQueryKey(userUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>> = ({ signal }) => marketingSearchUserGiftCodePayouts(userUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchUserGiftCodePayoutsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>>
+export type MarketingSearchUserGiftCodePayoutsQueryError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503
+
+
+export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
+ userUuid: string,
+    params: undefined |  MarketingSearchUserGiftCodePayoutsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
+ userUuid: string,
+    params?: MarketingSearchUserGiftCodePayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
+ userUuid: string,
+    params?: MarketingSearchUserGiftCodePayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search User Gift Code Payouts
+ */
+
+export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
+ userUuid: string,
+    params?: MarketingSearchUserGiftCodePayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchUserGiftCodePayoutsQueryOptions(userUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Append Gift Code Campaign Audience
+ */
+export const marketingAppendGiftCodeCampaignAudience = (
+    campaignUuid: string,
+    bodyMarketingAppendGiftCodeCampaignAudience: BodyMarketingAppendGiftCodeCampaignAudience,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`audience_file`, bodyMarketingAppendGiftCodeCampaignAudience.audience_file);
+
+      return axiosInstance<AppendGiftCodeCampaignAudienceOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/${campaignUuid}/audience`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingAppendGiftCodeCampaignAudienceMutationKey = () => ['marketingAppendGiftCodeCampaignAudience'] as const;
+
+export const getMarketingAppendGiftCodeCampaignAudienceMutationOptions = <TError = MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,MarketingAppendGiftCodeCampaignAudienceMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,MarketingAppendGiftCodeCampaignAudienceMutationVariables, TContext> => {
+
+const mutationKey = getMarketingAppendGiftCodeCampaignAudienceMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, MarketingAppendGiftCodeCampaignAudienceMutationVariables> = (props) => {
+          const {campaignUuid,data} = props ?? {};
+
+          return  marketingAppendGiftCodeCampaignAudience(campaignUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingAppendGiftCodeCampaignAudienceMutationResult = NonNullable<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>>
+    export type MarketingAppendGiftCodeCampaignAudienceMutationBody = BodyMarketingAppendGiftCodeCampaignAudience
+    export type MarketingAppendGiftCodeCampaignAudienceMutationError = MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503
+    export type MarketingAppendGiftCodeCampaignAudienceMutationVariables = {campaignUuid: string;data: BodyMarketingAppendGiftCodeCampaignAudience}
+
+    /**
+ * @summary Append Gift Code Campaign Audience
+ */
+export const useMarketingAppendGiftCodeCampaignAudience = <TError = MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,MarketingAppendGiftCodeCampaignAudienceMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>,
+        TError,
+        MarketingAppendGiftCodeCampaignAudienceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarketingAppendGiftCodeCampaignAudienceMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Update Unique Gift Code Campaign
+ */
+export const marketingUpdateUniqueGiftCodeCampaign = (
+    campaignUuid: string,
+    updateUniqueGiftCodeCampaignRestInputDTOV1: UpdateUniqueGiftCodeCampaignRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/unique/${campaignUuid}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateUniqueGiftCodeCampaignRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingUpdateUniqueGiftCodeCampaignMutationKey = () => ['marketingUpdateUniqueGiftCodeCampaign'] as const;
+
+export const getMarketingUpdateUniqueGiftCodeCampaignMutationOptions = <TError = MarketingUpdateUniqueGiftCodeCampaign400 | MarketingUpdateUniqueGiftCodeCampaign401 | MarketingUpdateUniqueGiftCodeCampaign404 | MarketingUpdateUniqueGiftCodeCampaign409 | MarketingUpdateUniqueGiftCodeCampaign422 | MarketingUpdateUniqueGiftCodeCampaign500 | MarketingUpdateUniqueGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, TError,MarketingUpdateUniqueGiftCodeCampaignMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, TError,MarketingUpdateUniqueGiftCodeCampaignMutationVariables, TContext> => {
+
+const mutationKey = getMarketingUpdateUniqueGiftCodeCampaignMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, MarketingUpdateUniqueGiftCodeCampaignMutationVariables> = (props) => {
+          const {campaignUuid,data} = props ?? {};
+
+          return  marketingUpdateUniqueGiftCodeCampaign(campaignUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingUpdateUniqueGiftCodeCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>>
+    export type MarketingUpdateUniqueGiftCodeCampaignMutationBody = UpdateUniqueGiftCodeCampaignRestInputDTOV1
+    export type MarketingUpdateUniqueGiftCodeCampaignMutationError = MarketingUpdateUniqueGiftCodeCampaign400 | MarketingUpdateUniqueGiftCodeCampaign401 | MarketingUpdateUniqueGiftCodeCampaign404 | MarketingUpdateUniqueGiftCodeCampaign409 | MarketingUpdateUniqueGiftCodeCampaign422 | MarketingUpdateUniqueGiftCodeCampaign500 | MarketingUpdateUniqueGiftCodeCampaign503
+    export type MarketingUpdateUniqueGiftCodeCampaignMutationVariables = {campaignUuid: string;data: UpdateUniqueGiftCodeCampaignRestInputDTOV1}
+
+    /**
+ * @summary Update Unique Gift Code Campaign
+ */
+export const useMarketingUpdateUniqueGiftCodeCampaign = <TError = MarketingUpdateUniqueGiftCodeCampaign400 | MarketingUpdateUniqueGiftCodeCampaign401 | MarketingUpdateUniqueGiftCodeCampaign404 | MarketingUpdateUniqueGiftCodeCampaign409 | MarketingUpdateUniqueGiftCodeCampaign422 | MarketingUpdateUniqueGiftCodeCampaign500 | MarketingUpdateUniqueGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>, TError,MarketingUpdateUniqueGiftCodeCampaignMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingUpdateUniqueGiftCodeCampaign>>,
+        TError,
+        MarketingUpdateUniqueGiftCodeCampaignMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarketingUpdateUniqueGiftCodeCampaignMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Update Static Gift Code Campaign
+ */
+export const marketingUpdateStaticGiftCodeCampaign = (
+    campaignUuid: string,
+    updateStaticGiftCodeCampaignRestInputDTOV1: UpdateStaticGiftCodeCampaignRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/static/${campaignUuid}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateStaticGiftCodeCampaignRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingUpdateStaticGiftCodeCampaignMutationKey = () => ['marketingUpdateStaticGiftCodeCampaign'] as const;
+
+export const getMarketingUpdateStaticGiftCodeCampaignMutationOptions = <TError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,MarketingUpdateStaticGiftCodeCampaignMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,MarketingUpdateStaticGiftCodeCampaignMutationVariables, TContext> => {
+
+const mutationKey = getMarketingUpdateStaticGiftCodeCampaignMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, MarketingUpdateStaticGiftCodeCampaignMutationVariables> = (props) => {
+          const {campaignUuid,data} = props ?? {};
+
+          return  marketingUpdateStaticGiftCodeCampaign(campaignUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingUpdateStaticGiftCodeCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>>
+    export type MarketingUpdateStaticGiftCodeCampaignMutationBody = UpdateStaticGiftCodeCampaignRestInputDTOV1
+    export type MarketingUpdateStaticGiftCodeCampaignMutationError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503
+    export type MarketingUpdateStaticGiftCodeCampaignMutationVariables = {campaignUuid: string;data: UpdateStaticGiftCodeCampaignRestInputDTOV1}
+
+    /**
+ * @summary Update Static Gift Code Campaign
+ */
+export const useMarketingUpdateStaticGiftCodeCampaign = <TError = MarketingUpdateStaticGiftCodeCampaign400 | MarketingUpdateStaticGiftCodeCampaign401 | MarketingUpdateStaticGiftCodeCampaign404 | MarketingUpdateStaticGiftCodeCampaign409 | MarketingUpdateStaticGiftCodeCampaign422 | MarketingUpdateStaticGiftCodeCampaign500 | MarketingUpdateStaticGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>, TError,MarketingUpdateStaticGiftCodeCampaignMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingUpdateStaticGiftCodeCampaign>>,
+        TError,
+        MarketingUpdateStaticGiftCodeCampaignMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarketingUpdateStaticGiftCodeCampaignMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Create Unique Gift Code Campaign
+ */
+export const marketingCreateUniqueGiftCodeCampaign = (
+    createUniqueGiftCodeCampaignRestInputDTOV1: CreateUniqueGiftCodeCampaignRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<CreateUniqueGiftCodeCampaignOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/unique`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createUniqueGiftCodeCampaignRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingCreateUniqueGiftCodeCampaignMutationKey = () => ['marketingCreateUniqueGiftCodeCampaign'] as const;
+
+export const getMarketingCreateUniqueGiftCodeCampaignMutationOptions = <TError = MarketingCreateUniqueGiftCodeCampaign400 | MarketingCreateUniqueGiftCodeCampaign401 | MarketingCreateUniqueGiftCodeCampaign409 | MarketingCreateUniqueGiftCodeCampaign422 | MarketingCreateUniqueGiftCodeCampaign500 | MarketingCreateUniqueGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, TError,MarketingCreateUniqueGiftCodeCampaignMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, TError,MarketingCreateUniqueGiftCodeCampaignMutationVariables, TContext> => {
+
+const mutationKey = getMarketingCreateUniqueGiftCodeCampaignMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, MarketingCreateUniqueGiftCodeCampaignMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  marketingCreateUniqueGiftCodeCampaign(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingCreateUniqueGiftCodeCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>>
+    export type MarketingCreateUniqueGiftCodeCampaignMutationBody = CreateUniqueGiftCodeCampaignRestInputDTOV1
+    export type MarketingCreateUniqueGiftCodeCampaignMutationError = MarketingCreateUniqueGiftCodeCampaign400 | MarketingCreateUniqueGiftCodeCampaign401 | MarketingCreateUniqueGiftCodeCampaign409 | MarketingCreateUniqueGiftCodeCampaign422 | MarketingCreateUniqueGiftCodeCampaign500 | MarketingCreateUniqueGiftCodeCampaign503
+    export type MarketingCreateUniqueGiftCodeCampaignMutationVariables = {data: CreateUniqueGiftCodeCampaignRestInputDTOV1}
+
+    /**
+ * @summary Create Unique Gift Code Campaign
+ */
+export const useMarketingCreateUniqueGiftCodeCampaign = <TError = MarketingCreateUniqueGiftCodeCampaign400 | MarketingCreateUniqueGiftCodeCampaign401 | MarketingCreateUniqueGiftCodeCampaign409 | MarketingCreateUniqueGiftCodeCampaign422 | MarketingCreateUniqueGiftCodeCampaign500 | MarketingCreateUniqueGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>, TError,MarketingCreateUniqueGiftCodeCampaignMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingCreateUniqueGiftCodeCampaign>>,
+        TError,
+        MarketingCreateUniqueGiftCodeCampaignMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarketingCreateUniqueGiftCodeCampaignMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Create Static Gift Code Campaign
+ */
+export const marketingCreateStaticGiftCodeCampaign = (
+    bodyMarketingCreateStaticGiftCodeCampaign: BodyMarketingCreateStaticGiftCodeCampaign,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`name`, bodyMarketingCreateStaticGiftCodeCampaign.name);
+if(bodyMarketingCreateStaticGiftCodeCampaign.description !== undefined && bodyMarketingCreateStaticGiftCodeCampaign.description !== null) {
+ formData.append(`description`, bodyMarketingCreateStaticGiftCodeCampaign.description);
+ }
+formData.append(`code`, bodyMarketingCreateStaticGiftCodeCampaign.code);
+formData.append(`variant_type`, bodyMarketingCreateStaticGiftCodeCampaign.variant_type);
+formData.append(`currency_type`, bodyMarketingCreateStaticGiftCodeCampaign.currency_type);
+formData.append(`reward_amount`, bodyMarketingCreateStaticGiftCodeCampaign.reward_amount.toString())
+formData.append(`usage_limit_amount`, bodyMarketingCreateStaticGiftCodeCampaign.usage_limit_amount.toString())
+formData.append(`started_at`, bodyMarketingCreateStaticGiftCodeCampaign.started_at);
+formData.append(`ended_at`, bodyMarketingCreateStaticGiftCodeCampaign.ended_at);
+formData.append(`status_type`, bodyMarketingCreateStaticGiftCodeCampaign.status_type);
+formData.append(`audience_type`, bodyMarketingCreateStaticGiftCodeCampaign.audience_type);
+if(bodyMarketingCreateStaticGiftCodeCampaign.equivalent_code !== undefined && bodyMarketingCreateStaticGiftCodeCampaign.equivalent_code !== null) {
+ formData.append(`equivalent_code`, bodyMarketingCreateStaticGiftCodeCampaign.equivalent_code);
+ }
+if(bodyMarketingCreateStaticGiftCodeCampaign.condition_action_type !== undefined && bodyMarketingCreateStaticGiftCodeCampaign.condition_action_type !== null) {
+ formData.append(`condition_action_type`, bodyMarketingCreateStaticGiftCodeCampaign.condition_action_type);
+ }
+if(bodyMarketingCreateStaticGiftCodeCampaign.notification_type !== undefined && bodyMarketingCreateStaticGiftCodeCampaign.notification_type !== null) {
+ formData.append(`notification_type`, bodyMarketingCreateStaticGiftCodeCampaign.notification_type);
+ }
+if(bodyMarketingCreateStaticGiftCodeCampaign.utm_campaign !== undefined && bodyMarketingCreateStaticGiftCodeCampaign.utm_campaign !== null) {
+ formData.append(`utm_campaign`, bodyMarketingCreateStaticGiftCodeCampaign.utm_campaign);
+ }
+if(bodyMarketingCreateStaticGiftCodeCampaign.sponsor_user_uuid !== undefined && bodyMarketingCreateStaticGiftCodeCampaign.sponsor_user_uuid !== null) {
+ formData.append(`sponsor_user_uuid`, bodyMarketingCreateStaticGiftCodeCampaign.sponsor_user_uuid);
+ }
+if(bodyMarketingCreateStaticGiftCodeCampaign.audience_file !== undefined && bodyMarketingCreateStaticGiftCodeCampaign.audience_file !== null) {
+ formData.append(`audience_file`, bodyMarketingCreateStaticGiftCodeCampaign.audience_file);
+ }
+
+      return axiosInstance<CreateStaticGiftCodeCampaignOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/gift-code-campaigns/static`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingCreateStaticGiftCodeCampaignMutationKey = () => ['marketingCreateStaticGiftCodeCampaign'] as const;
+
+export const getMarketingCreateStaticGiftCodeCampaignMutationOptions = <TError = MarketingCreateStaticGiftCodeCampaign400 | MarketingCreateStaticGiftCodeCampaign401 | MarketingCreateStaticGiftCodeCampaign409 | MarketingCreateStaticGiftCodeCampaign422 | MarketingCreateStaticGiftCodeCampaign500 | MarketingCreateStaticGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, TError,MarketingCreateStaticGiftCodeCampaignMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, TError,MarketingCreateStaticGiftCodeCampaignMutationVariables, TContext> => {
+
+const mutationKey = getMarketingCreateStaticGiftCodeCampaignMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, MarketingCreateStaticGiftCodeCampaignMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  marketingCreateStaticGiftCodeCampaign(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingCreateStaticGiftCodeCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>>
+    export type MarketingCreateStaticGiftCodeCampaignMutationBody = BodyMarketingCreateStaticGiftCodeCampaign
+    export type MarketingCreateStaticGiftCodeCampaignMutationError = MarketingCreateStaticGiftCodeCampaign400 | MarketingCreateStaticGiftCodeCampaign401 | MarketingCreateStaticGiftCodeCampaign409 | MarketingCreateStaticGiftCodeCampaign422 | MarketingCreateStaticGiftCodeCampaign500 | MarketingCreateStaticGiftCodeCampaign503
+    export type MarketingCreateStaticGiftCodeCampaignMutationVariables = {data: BodyMarketingCreateStaticGiftCodeCampaign}
+
+    /**
+ * @summary Create Static Gift Code Campaign
+ */
+export const useMarketingCreateStaticGiftCodeCampaign = <TError = MarketingCreateStaticGiftCodeCampaign400 | MarketingCreateStaticGiftCodeCampaign401 | MarketingCreateStaticGiftCodeCampaign409 | MarketingCreateStaticGiftCodeCampaign422 | MarketingCreateStaticGiftCodeCampaign500 | MarketingCreateStaticGiftCodeCampaign503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>, TError,MarketingCreateStaticGiftCodeCampaignMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingCreateStaticGiftCodeCampaign>>,
+        TError,
+        MarketingCreateStaticGiftCodeCampaignMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarketingCreateStaticGiftCodeCampaignMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Payout Limit Config
+ */
+export const marketingGetPayoutLimitConfig = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PayoutLimitConfigOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/payout-limit-config`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingGetPayoutLimitConfigQueryKey = () => {
+    return [
+    `/api/v1/admin/marketing/payout-limit-config`
+    ] as const;
+    }
+
+
+export const getMarketingGetPayoutLimitConfigQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingGetPayoutLimitConfigQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>> = ({ signal }) => marketingGetPayoutLimitConfig(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingGetPayoutLimitConfigQueryResult = NonNullable<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>>
+export type MarketingGetPayoutLimitConfigQueryError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503
+
+
+export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Payout Limit Config
+ */
+
+export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingGetPayoutLimitConfigQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Upsert Payout Limit Config
+ */
+export const marketingUpsertPayoutLimitConfig = (
+    upsertPayoutLimitConfigRestInputDTOV1: UpsertPayoutLimitConfigRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PayoutLimitConfigOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/payout-limit-config`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: upsertPayoutLimitConfigRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingUpsertPayoutLimitConfigMutationKey = () => ['marketingUpsertPayoutLimitConfig'] as const;
+
+export const getMarketingUpsertPayoutLimitConfigMutationOptions = <TError = MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,MarketingUpsertPayoutLimitConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,MarketingUpsertPayoutLimitConfigMutationVariables, TContext> => {
+
+const mutationKey = getMarketingUpsertPayoutLimitConfigMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, MarketingUpsertPayoutLimitConfigMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  marketingUpsertPayoutLimitConfig(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingUpsertPayoutLimitConfigMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>>
+    export type MarketingUpsertPayoutLimitConfigMutationBody = UpsertPayoutLimitConfigRestInputDTOV1
+    export type MarketingUpsertPayoutLimitConfigMutationError = MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503
+    export type MarketingUpsertPayoutLimitConfigMutationVariables = {data: UpsertPayoutLimitConfigRestInputDTOV1}
+
+    /**
+ * @summary Upsert Payout Limit Config
+ */
+export const useMarketingUpsertPayoutLimitConfig = <TError = MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,MarketingUpsertPayoutLimitConfigMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>,
+        TError,
+        MarketingUpsertPayoutLimitConfigMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarketingUpsertPayoutLimitConfigMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Manual Transfers
+ */
+export const marketingSearchManualTransfers = (
+    params?: MarketingSearchManualTransfersParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchManualTransfersOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/manual-transfers`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchManualTransfersQueryKey = (params?: MarketingSearchManualTransfersParams,) => {
+    return [
+    `/api/v1/admin/marketing/manual-transfers`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchManualTransfersQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(params?: MarketingSearchManualTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchManualTransfersQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchManualTransfers>>> = ({ signal }) => marketingSearchManualTransfers(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchManualTransfersQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchManualTransfers>>>
+export type MarketingSearchManualTransfersQueryError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503
+
+
+export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
+ params: undefined |  MarketingSearchManualTransfersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchManualTransfers>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchManualTransfers>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
+ params?: MarketingSearchManualTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchManualTransfers>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchManualTransfers>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
+ params?: MarketingSearchManualTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Manual Transfers
+ */
+
+export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
+ params?: MarketingSearchManualTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchManualTransfersQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Execute the transfer. Every value is re-derived here; the confirmation step is never trusted.
+ * @summary Execute Manual Transfer
+ */
+export const marketingExecuteManualTransfer = (
+    manualTransferRestInputDTOV1: ManualTransferRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<ExecuteManualTransferOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/manual-transfers`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: manualTransferRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingExecuteManualTransferMutationKey = () => ['marketingExecuteManualTransfer'] as const;
+
+export const getMarketingExecuteManualTransferMutationOptions = <TError = MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,MarketingExecuteManualTransferMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,MarketingExecuteManualTransferMutationVariables, TContext> => {
+
+const mutationKey = getMarketingExecuteManualTransferMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, MarketingExecuteManualTransferMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  marketingExecuteManualTransfer(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingExecuteManualTransferMutationResult = NonNullable<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>>
+    export type MarketingExecuteManualTransferMutationBody = ManualTransferRestInputDTOV1
+    export type MarketingExecuteManualTransferMutationError = MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503
+    export type MarketingExecuteManualTransferMutationVariables = {data: ManualTransferRestInputDTOV1}
+
+    /**
+ * @summary Execute Manual Transfer
+ */
+export const useMarketingExecuteManualTransfer = <TError = MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,MarketingExecuteManualTransferMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingExecuteManualTransfer>>,
+        TError,
+        MarketingExecuteManualTransferMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarketingExecuteManualTransferMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Manual Transfer
+ */
+export const marketingGetManualTransfer = (
+    manualTransferUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<ManualTransferDetailOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/manual-transfers/${manualTransferUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingGetManualTransferQueryKey = (manualTransferUuid: string,) => {
+    return [
+    `/api/v1/admin/marketing/manual-transfers/${manualTransferUuid}`
+    ] as const;
+    }
+
+
+export const getMarketingGetManualTransferQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(manualTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingGetManualTransferQueryKey(manualTransferUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingGetManualTransfer>>> = ({ signal }) => marketingGetManualTransfer(manualTransferUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: manualTransferUuid !== null && manualTransferUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingGetManualTransferQueryResult = NonNullable<Awaited<ReturnType<typeof marketingGetManualTransfer>>>
+export type MarketingGetManualTransferQueryError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503
+
+
+export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
+ manualTransferUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetManualTransfer>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetManualTransfer>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
+ manualTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingGetManualTransfer>>,
+          TError,
+          Awaited<ReturnType<typeof marketingGetManualTransfer>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
+ manualTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Manual Transfer
+ */
+
+export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
+ manualTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingGetManualTransferQueryOptions(manualTransferUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Search Manual Transfer Recipients
+ */
+export const marketingSearchManualTransferRecipients = (
+    manualTransferUuid: string,
+    params?: MarketingSearchManualTransferRecipientsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchManualTransferRecipientsOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/manual-transfers/${manualTransferUuid}/recipients`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchManualTransferRecipientsQueryKey = (manualTransferUuid: string,
+    params?: MarketingSearchManualTransferRecipientsParams,) => {
+    return [
+    `/api/v1/admin/marketing/manual-transfers/${manualTransferUuid}/recipients`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchManualTransferRecipientsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(manualTransferUuid: string,
+    params?: MarketingSearchManualTransferRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchManualTransferRecipientsQueryKey(manualTransferUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>> = ({ signal }) => marketingSearchManualTransferRecipients(manualTransferUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: manualTransferUuid !== null && manualTransferUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchManualTransferRecipientsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>>
+export type MarketingSearchManualTransferRecipientsQueryError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503
+
+
+export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
+ manualTransferUuid: string,
+    params: undefined |  MarketingSearchManualTransferRecipientsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
+ manualTransferUuid: string,
+    params?: MarketingSearchManualTransferRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
+ manualTransferUuid: string,
+    params?: MarketingSearchManualTransferRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Manual Transfer Recipients
+ */
+
+export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
+ manualTransferUuid: string,
+    params?: MarketingSearchManualTransferRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchManualTransferRecipientsQueryOptions(manualTransferUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Resolve the recipient CSV and return the users. Writes nothing.
+ * @summary Preview Manual Transfer Recipients
+ */
+export const marketingPreviewManualTransferRecipients = (
+    bodyMarketingPreviewManualTransferRecipients: BodyMarketingPreviewManualTransferRecipients,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`recipients_file`, bodyMarketingPreviewManualTransferRecipients.recipients_file);
+
+      return axiosInstance<PreviewManualTransferRecipientsOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/manual-transfers/recipients/preview`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingPreviewManualTransferRecipientsMutationKey = () => ['marketingPreviewManualTransferRecipients'] as const;
+
+export const getMarketingPreviewManualTransferRecipientsMutationOptions = <TError = MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,MarketingPreviewManualTransferRecipientsMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,MarketingPreviewManualTransferRecipientsMutationVariables, TContext> => {
+
+const mutationKey = getMarketingPreviewManualTransferRecipientsMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, MarketingPreviewManualTransferRecipientsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  marketingPreviewManualTransferRecipients(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingPreviewManualTransferRecipientsMutationResult = NonNullable<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>>
+    export type MarketingPreviewManualTransferRecipientsMutationBody = BodyMarketingPreviewManualTransferRecipients
+    export type MarketingPreviewManualTransferRecipientsMutationError = MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503
+    export type MarketingPreviewManualTransferRecipientsMutationVariables = {data: BodyMarketingPreviewManualTransferRecipients}
+
+    /**
+ * @summary Preview Manual Transfer Recipients
+ */
+export const useMarketingPreviewManualTransferRecipients = <TError = MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,MarketingPreviewManualTransferRecipientsMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>,
+        TError,
+        MarketingPreviewManualTransferRecipientsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarketingPreviewManualTransferRecipientsMutationOptions(options), queryClient);
+    }
+
+/**
+ * Build the confirmation screen. Writes nothing; the ceiling `warning` is advisory.
+ * @summary Confirm Manual Transfer
+ */
+export const marketingConfirmManualTransfer = (
+    manualTransferRestInputDTOV1: ManualTransferRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<ManualTransferConfirmationOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/manual-transfers/confirmation`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: manualTransferRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingConfirmManualTransferMutationKey = () => ['marketingConfirmManualTransfer'] as const;
+
+export const getMarketingConfirmManualTransferMutationOptions = <TError = MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,MarketingConfirmManualTransferMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,MarketingConfirmManualTransferMutationVariables, TContext> => {
+
+const mutationKey = getMarketingConfirmManualTransferMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, MarketingConfirmManualTransferMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  marketingConfirmManualTransfer(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarketingConfirmManualTransferMutationResult = NonNullable<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>>
+    export type MarketingConfirmManualTransferMutationBody = ManualTransferRestInputDTOV1
+    export type MarketingConfirmManualTransferMutationError = MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503
+    export type MarketingConfirmManualTransferMutationVariables = {data: ManualTransferRestInputDTOV1}
+
+    /**
+ * @summary Confirm Manual Transfer
+ */
+export const useMarketingConfirmManualTransfer = <TError = MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,MarketingConfirmManualTransferMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof marketingConfirmManualTransfer>>,
+        TError,
+        MarketingConfirmManualTransferMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarketingConfirmManualTransferMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Referral Campaign Payouts
+ */
+export const marketingSearchReferralCampaignPayouts = (
+    campaignUuid: string,
+    params?: MarketingSearchReferralCampaignPayoutsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchReferralCampaignPayoutsOutputDTOV1>(
+      {url: `/api/v1/admin/marketing/campaigns/${campaignUuid}/payouts`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getMarketingSearchReferralCampaignPayoutsQueryKey = (campaignUuid: string,
+    params?: MarketingSearchReferralCampaignPayoutsParams,) => {
+    return [
+    `/api/v1/admin/marketing/campaigns/${campaignUuid}/payouts`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getMarketingSearchReferralCampaignPayoutsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(campaignUuid: string,
+    params?: MarketingSearchReferralCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMarketingSearchReferralCampaignPayoutsQueryKey(campaignUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>> = ({ signal }) => marketingSearchReferralCampaignPayouts(campaignUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: campaignUuid !== null && campaignUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type MarketingSearchReferralCampaignPayoutsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>>
+export type MarketingSearchReferralCampaignPayoutsQueryError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503
+
+
+export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
+ campaignUuid: string,
+    params: undefined |  MarketingSearchReferralCampaignPayoutsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
+ campaignUuid: string,
+    params?: MarketingSearchReferralCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>,
+          TError,
+          Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
+ campaignUuid: string,
+    params?: MarketingSearchReferralCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Referral Campaign Payouts
+ */
+
+export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
+ campaignUuid: string,
+    params?: MarketingSearchReferralCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getMarketingSearchReferralCampaignPayoutsQueryOptions(campaignUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Bottom-table view of treasury inventory: observed vs. derived balance per (location, currency).
+ *
+ * Read-only. No CRUD for locations in Phase 1 -- KUCOIN_SPOT is seeded via migration.
+ * @summary List Treasury Positions
+ */
+export const treasuryListTreasuryPositions = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<TreasuryPositionOutputDTOV1[]>(
+      {url: `/api/v1/admin/treasury/positions`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getTreasuryListTreasuryPositionsQueryKey = () => {
+    return [
+    `/api/v1/admin/treasury/positions`
+    ] as const;
+    }
+
+
+export const getTreasuryListTreasuryPositionsQueryOptions = <TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getTreasuryListTreasuryPositionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>> = ({ signal }) => treasuryListTreasuryPositions(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type TreasuryListTreasuryPositionsQueryResult = NonNullable<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>>
+export type TreasuryListTreasuryPositionsQueryError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503
+
+
+export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof treasuryListTreasuryPositions>>,
+          TError,
+          Awaited<ReturnType<typeof treasuryListTreasuryPositions>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof treasuryListTreasuryPositions>>,
+          TError,
+          Awaited<ReturnType<typeof treasuryListTreasuryPositions>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List Treasury Positions
+ */
+
+export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getTreasuryListTreasuryPositionsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

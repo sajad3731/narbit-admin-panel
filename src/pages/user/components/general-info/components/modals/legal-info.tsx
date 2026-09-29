@@ -1,8 +1,8 @@
-import type { DialogProps } from '@mui/material';
-
 import { type FC } from 'react';
 
-import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack } from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, Stack } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 

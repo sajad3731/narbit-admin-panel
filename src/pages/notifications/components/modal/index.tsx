@@ -1,24 +1,22 @@
-import type { DialogProps } from '@mui/material';
 import type { NotificationConfigFormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
-import { X } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import {
   Box,
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  IconButton,
   Stack,
   Tab,
   Tabs,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { cleanEmptyParams } from '@/utils/params';
 
@@ -29,6 +27,8 @@ import { useTranslate } from '@/locales';
 
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
+
+import { NOTIFICATION_CHANNEL_WRITE_PERMS } from '../../permissions';
 
 import { Form } from '@/components/hook-form/form-provider';
 import { toast } from '@/components/snackbar';
@@ -226,7 +226,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
 
   // ========================= RENDER ========================= //
   return (
-    <Dialog {...dialogProps}>
+    <Dialog {...dialogProps} onClose={closeForm}>
       {/* Header */}
       <DialogTitle
         sx={{
@@ -237,9 +237,6 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
         }}
       >
         {t('edit-notification')}
-        <IconButton onClick={closeForm} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       {/* Content */}
       <DialogContent>
@@ -308,6 +305,7 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
               ? PERM.notificationUpdateNotificationConfig
               : PERM.notificationCreateNotificationConfig
           }
+          allOf={NOTIFICATION_CHANNEL_WRITE_PERMS}
         >
           <Button
             onClick={handleSubmit}

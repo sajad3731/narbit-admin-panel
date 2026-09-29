@@ -93,6 +93,7 @@ export function TableHeadCustom({
                   if (!headCell.id) return;
                   onSort(headCell.id);
                 }}
+                sx={{ cursor: headCell?.id ? 'pointer' : 'default' }}
               >
                 {headCell.label}
 

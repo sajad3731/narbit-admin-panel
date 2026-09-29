@@ -5,6 +5,7 @@
   "minimum": "Enter at least {{minimum}} characters",
   "maximum": "Enter at most {{maximum}} characters",
   "not-valid-": "{{fieldname}} is not valid",
+  "date-end-before-start": "The end date must be after the start date",
   "content": {
     "slug-pattern": "Slug must match pattern: a-z, 0-9, dashes",
     "site-key-pattern": "Key must start with a-z and contain only a-z, 0-9, _",

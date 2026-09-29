@@ -28,7 +28,7 @@ export const MarketConfigsTableRow: FC<MarketConfigsTableRowProps> = ({
     aria-checked={selected}
     tabIndex={-1}
     onClick={onRowAction}
-    sx={{ cursor: 'pointer' }}
+    sx={{ cursor: onRowAction ? 'pointer' : 'default' }}
   >
     {/* row */}
     <TableCell align="left">

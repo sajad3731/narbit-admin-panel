@@ -1,23 +1,22 @@
 import type { MappedCryptoWithdrawal } from '@/domains/crypto/mappers/search-crypto-withdrawals.mapper';
-import type { DialogProps } from '@mui/material';
 import type { FC } from 'react';
 
 import { QRCodeSVG } from 'qrcode.react';
 
-import { Copy, X } from 'lucide-react';
+import { Copy } from 'lucide-react';
 
 import {
   Box,
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
   Divider,
   Grid,
-  IconButton,
   Stack,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 
@@ -54,7 +53,7 @@ export const TransferStep: FC<TransferStepProps> = ({
   };
 
   return (
-    <Dialog fullWidth maxWidth="sm" {...dialogProps}>
+    <Dialog fullWidth maxWidth="sm" {...dialogProps} onClose={closeFormHandler}>
       <DialogTitle
         sx={{
           display: 'flex',
@@ -64,9 +63,6 @@ export const TransferStep: FC<TransferStepProps> = ({
         }}
       >
         {t('manual-withdraw-submit')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
 
       <DialogContent className="ss02">

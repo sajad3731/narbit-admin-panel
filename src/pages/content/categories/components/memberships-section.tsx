@@ -27,7 +27,6 @@ import { toast } from 'sonner';
 import {
   Box,
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
@@ -37,6 +36,8 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
+
+import { Dialog } from '@/components/dialog';
 
 import { CurrencyType } from '@/api/generated/api';
 import { useCreateMembership } from '@/domains/content/categories/memberships/hooks/useCreateMembership';

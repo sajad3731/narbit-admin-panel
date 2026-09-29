@@ -11,6 +11,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { getOtcGetOtcTradeQueryOptions } from '@/api/generated/api';
+import { addDecimalStrings } from '@/utils/number';
 import { useSearchOtcTrades } from '@/domains/otc/hooks/useSearchOtcTrades';
 import { useTranslate } from '@/locales';
 
@@ -25,7 +26,8 @@ import { defaultValues, getFormSchema, type FormValues } from './schema';
 
 export interface CurrencyAmount {
   currency: string;
-  amount: number;
+  /** Decimal string, never a number — see `sumByCurrency`. */
+  amount: string;
 }
 
 export interface SettlementsKpi {
@@ -36,9 +38,24 @@ export interface SettlementsKpi {
   netProfit: CurrencyAmount[];
 }
 
+/** Absolute value of a decimal string — the sign is a leading character, not arithmetic. */
+const absAmount = (amount: string): string => (amount.startsWith('-') ? amount.slice(1) : amount);
+
+/**
+ * Totals the page's settlement amounts per currency, on the string form.
+ *
+ * These are display-ready amounts with up to 18 decimals; `Number` corrupts each
+ * one on the way in and the error then compounds across every row added
+ * (0.1 + 0.2 => 0.30000000000000004), so a KPI reading a page of trades would
+ * grow a junk tail on a figure that is there to be read as profit.
+ */
 const sumByCurrency = (entries: CurrencyAmount[]): CurrencyAmount[] => {
-  const map = new Map<string, number>();
-  entries.forEach(({ currency, amount }) => map.set(currency, (map.get(currency) ?? 0) + amount));
+  const map = new Map<string, string>();
+  entries.forEach(({ currency, amount }) => {
+    // A malformed amount leaves the running total as it was rather than zeroing it.
+    const running = map.get(currency) ?? '0';
+    map.set(currency, addDecimalStrings(running, amount) ?? running);
+  });
   return Array.from(map.entries()).map(([currency, amount]) => ({ currency, amount }));
 };
 
@@ -138,22 +155,24 @@ export const useOtcSettlements = () => {
     return {
       tradesOnPage: details.length,
       mismatchCount: details.filter((d) => d.hasSettlement && d.mismatchSignedNumber !== 0).length,
+      // The sign test stays numeric — comparing against zero is exact — while the
+      // value that gets summed is always the string.
       positiveMismatch: sumByCurrency(
         details
           .filter((d) => d.hasSettlement && d.mismatchSignedNumber > 0)
-          .map((d) => ({ currency: d.mismatchCurrency, amount: d.mismatchSignedNumber }))
+          .map((d) => ({ currency: d.mismatchCurrency, amount: d.mismatchSignedAmount }))
       ),
       negativeMismatch: sumByCurrency(
         details
           .filter((d) => d.hasSettlement && d.mismatchSignedNumber < 0)
-          .map((d) => ({ currency: d.mismatchCurrency, amount: Math.abs(d.mismatchSignedNumber) }))
+          .map((d) => ({ currency: d.mismatchCurrency, amount: absAmount(d.mismatchSignedAmount) }))
       ),
       netProfit: sumByCurrency(
         details
           .filter((d) => d.hasSettlement)
           .map((d) => ({
             currency: d.quoteCurrency,
-            amount: Number(d.settlement?.netProfitAmount ?? 0),
+            amount: d.settlement?.netProfitAmount || '0',
           }))
       ),
     };

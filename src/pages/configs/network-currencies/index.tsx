@@ -6,7 +6,7 @@ import type {
 import type { FormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type FC, useEffect, useMemo, useState } from 'react';
+import { type FC, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import { Grid, Paper, Table, TableBody } from '@mui/material';
@@ -22,6 +22,8 @@ import {
   TableSkeleton,
   useTable,
 } from '@/components/table';
+
+import { useResetPageOnChange } from '@/hooks/use-reset-page-on-change';
 
 import { useSearchNetworkCurrencyConfigs } from '@/domains/configs/network-currencies/hooks/useSearchNetworkCurrencyConfigs';
 import { filterNetworkCurrencyGroups } from '@/domains/configs/network-currencies/mappers/search-network-currency-configs.mapper';
@@ -98,10 +100,7 @@ const NetworkAndCryptocurrencyConfigs: FC = () => {
 
   // A filter that shrinks the result set can leave the table on a page that no
   // longer exists — go back to the first one whenever the filters change.
-  useEffect(() => {
-    table.onResetPage();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, virtualMachineType]);
+  useResetPageOnChange(table, [search, virtualMachineType]);
 
   const TABLE_HEAD: TableHeadCellProps<keyof NetworkCurrencyGroup>[] = [
     { label: t('row') },

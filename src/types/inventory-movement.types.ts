@@ -1,27 +1,9 @@
-// Inventory enums. Each is the single source of truth for its values — the
-// const object drives chip configs (src/constants/chips.ts), select options
-// (src/constants/selects.ts) and schema validation, and the type is derived
-// from it. Mirrors the generated-api enum style.
+// Inventory enums the generated api has no enum for. Each is the single source of
+// truth for its values — the const object drives chip configs
+// (src/constants/chips.ts) and the type is derived from it. Mirrors the
+// generated-api enum style; movement and enforcement types come from the api.
 
-export const InventoryMovementType = {
-  TRADE_FILL: 'TRADE_FILL',
-  REBALANCE_TOPUP: 'REBALANCE_TOPUP',
-  REBALANCE_WITHDRAWAL: 'REBALANCE_WITHDRAWAL',
-  INITIAL_SEED: 'INITIAL_SEED',
-  CORRECTION: 'CORRECTION',
-} as const;
-
-export type InventoryMovementType =
-  (typeof InventoryMovementType)[keyof typeof InventoryMovementType];
-
-export const InventoryEnforcementMode = {
-  ALERT_ONLY: 'ALERT_ONLY',
-  BLOCK_ON_EMPTY: 'BLOCK_ON_EMPTY',
-} as const;
-
-export type InventoryEnforcementMode =
-  (typeof InventoryEnforcementMode)[keyof typeof InventoryEnforcementMode];
-
+/** A pair's health. The dashboard DTO types `state` as a plain string. */
 export const InventoryState = {
   OK: 'OK',
   WARN: 'WARN',

@@ -1,24 +1,23 @@
 import type { FC } from 'react';
-import type { DialogProps } from '@mui/material';
 
-import { X, XCircle, CheckCircle2 } from 'lucide-react';
+import { XCircle, CheckCircle2 } from 'lucide-react';
 
 import {
   Grid,
   Stack,
-  Dialog,
   Button,
   Divider,
   useTheme,
-  IconButton,
   Typography,
   DialogTitle,
   DialogContent,
   DialogActions,
 } from '@mui/material';
 
+import { Dialog, type DialogProps } from '@/components/dialog';
+
 import { fThousandSeparator } from '@/utils/number';
-import { fullNameCreator } from '@/utils/format-name';
+import { fullNameCreator } from '@/utils/string';
 
 import { useTranslate } from '@/locales';
 import { useDeposit } from '@/domains/deposits/hooks/useDeposit';
@@ -48,7 +47,9 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
   };
 
   const { data: depositData, isFetching } = useDeposit(id);
-  const { mutateAsync: approveDeposit, isPending } = useApproveDeposit(() => {
+  // `mutate`, not an un-awaited `mutateAsync`: the axios interceptor already
+  // toasts a failure, which would otherwise also surface as an unhandled rejection.
+  const { mutate: approveDeposit, isPending } = useApproveDeposit(() => {
     closeFormHandler();
     toast.success(m('financial-management.deposit.successful-approve'));
   });
@@ -59,7 +60,7 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
   };
 
   return (
-    <Dialog {...dialogProps}>
+    <Dialog {...dialogProps} onClose={closeFormHandler}>
       <DialogTitle
         sx={{
           display: 'flex',
@@ -69,9 +70,6 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
         }}
       >
         {t('deposit-slip-confirmation')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       <DialogContent sx={{ position: 'relative' }} className="ss02">
         <LoadingSection show={isFetching} />
@@ -146,7 +144,9 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
                 onClick={onSubmit}
                 loading={isPending}
                 size="large"
-                disabled={isFetching}
+                // Nothing to approve until the slip has loaded — never sign off on
+                // a deposit the admin hasn't seen.
+                disabled={isFetching || !depositData}
               >
                 {t('confirm')}
               </Button>

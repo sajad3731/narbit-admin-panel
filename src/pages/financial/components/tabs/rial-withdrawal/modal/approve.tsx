@@ -1,24 +1,23 @@
 import type { FC } from 'react';
-import type { DialogProps } from '@mui/material';
 
-import { X, XCircle, CheckCircle2 } from 'lucide-react';
+import { XCircle, CheckCircle2 } from 'lucide-react';
 
 import {
   Grid,
   Stack,
-  Dialog,
   Button,
   Divider,
   useTheme,
-  IconButton,
   DialogTitle,
   DialogContent,
   DialogActions,
   Typography,
 } from '@mui/material';
 
+import { Dialog, type DialogProps } from '@/components/dialog';
+
 import { fThousandSeparator } from '@/utils/number';
-import { fullNameCreator } from '@/utils/format-name';
+import { fullNameCreator } from '@/utils/string';
 
 import { useTranslate } from '@/locales';
 
@@ -47,7 +46,9 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
   };
 
   const { data: withdrawalData, isFetching } = useWithdrawal(id);
-  const { mutateAsync: approveWithdrawal, isPending } = useApproveWithdrawal(() => {
+  // `mutate`, not an un-awaited `mutateAsync`: the axios interceptor already
+  // toasts a failure, which would otherwise also surface as an unhandled rejection.
+  const { mutate: approveWithdrawal, isPending } = useApproveWithdrawal(() => {
     closeFormHandler();
     toast.success(m('financial-management.withdrawal.successful-approve'));
   });
@@ -58,7 +59,7 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
   };
 
   return (
-    <Dialog {...dialogProps}>
+    <Dialog {...dialogProps} onClose={closeFormHandler}>
       <DialogTitle
         sx={{
           display: 'flex',
@@ -68,9 +69,6 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
         }}
       >
         {t('withdraw-confirmation')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       <DialogContent sx={{ position: 'relative' }} className="ss02">
         <LoadingSection show={isFetching} />
@@ -133,7 +131,9 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
                 onClick={onSubmit}
                 loading={isPending}
                 size="large"
-                disabled={isFetching}
+                // Nothing to approve until the request has loaded — never sign off
+                // on a withdrawal the admin hasn't seen.
+                disabled={isFetching || !withdrawalData}
               >
                 {t('confirm')}
               </Button>

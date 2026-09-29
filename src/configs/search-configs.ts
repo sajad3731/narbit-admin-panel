@@ -2,11 +2,16 @@ import type { MappedSearchBankAccountsInput } from '@/domains/bank-account/mappe
 import type { MappedSearchMarketConfigsInput } from '@/domains/configs/markets/mappers/search-market-configs.mapper';
 import type { MappedSearchDepositsInput } from '@/domains/deposits/mappers/search-deposits.mapper';
 import type { MappedSearchFeaturesInput } from '@/domains/features/mappers/search-features.mapper';
-import type { MappedSearchOtcTradesInput } from '@/domains/otc/mappers/search-otc-trades.mapper';
 import type { MappedSearchUsersInput } from '@/domains/user/mappers/search-users.mapper';
 import type { MappedSearchKycInput } from '@/domains/verification/kyc/mappers/search-kyc.mapper';
 import type { MappedSearchWithdrawalsInput } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
+import type { MappedSearchManualTransfersInput } from '@/domains/marketing/mappers/search-manual-transfers.mapper';
+import type { MarketingSearchCampaignPayoutsParams } from '@/api/generated/api';
 import type { SearchConfig } from '@/utils/search';
+
+// The one place the "complete Iranian mobile" shape is defined — the same
+// pattern the phone field and the manual-trade schema validate against.
+import { IR_MOBILE_FULL } from '@/utils/number';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Regex helpers
@@ -29,7 +34,6 @@ import type { SearchConfig } from '@/utils/search';
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ── Phone (max 11) ────────────────────────────────────────────────────────────
-const IR_MOBILE_FULL = /^09\d{9}$/;
 const IR_MOBILE_CANDIDATE = /^\d{1,11}$/;
 // Any 1–11 digit run could be a fragment of a phone (max length 11).
 
@@ -192,10 +196,7 @@ export const bankAccountsSearchConfig: SearchConfig<keyof MappedSearchBankAccoun
   ],
 };
 
-// ── TRADES ────────────────────────────────────────────────────────────────────
-export const tradesSearchConfig: SearchConfig<keyof MappedSearchOtcTradesInput> = {
-  fields: [],
-};
+// ── MARKET CONFIGS ────────────────────────────────────────────────────────────
 export const marketConfigsSearchConfig: SearchConfig<keyof MappedSearchMarketConfigsInput> = {
   fields: [],
 };
@@ -203,4 +204,54 @@ export const marketConfigsSearchConfig: SearchConfig<keyof MappedSearchMarketCon
 // ── TRADES ────────────────────────────────────────────────────────────────────
 export const searchConfig: SearchConfig<'search'> = {
   fields: [{ apiKey: 'search', regex: /./ }],
+};
+
+// ── GIFT-CODE PAYOUTS ─────────────────────────────────────────────────────────
+// The endpoint splits the one search box in two: `search` is an ILIKE over the
+// beneficiary's first/last name, `phone_number` an ILIKE over their number.
+export const searchPayoutUsersConfig: SearchConfig<keyof MarketingSearchCampaignPayoutsParams> = {
+  fields: [
+    {
+      apiKey: 'phone_number',
+      regex: IR_MOBILE_FULL,
+      partialRegex: IR_MOBILE_CANDIDATE,
+      priority: 10,
+    },
+    { apiKey: 'search', regex: FA_NAME, partialRegex: FA_NAME, priority: 20 },
+  ],
+};
+
+// ── MANUAL TRANSFERS ──────────────────────────────────────────────────────────
+// One box, two params: a digit run is a recipient's phone number, anything else
+// is an ILIKE over the transfer's title and description.
+export const searchManualTransfersConfig: SearchConfig<keyof MappedSearchManualTransfersInput> = {
+  fields: [
+    {
+      apiKey: 'recipient_phone_number',
+      regex: IR_MOBILE_FULL,
+      partialRegex: IR_MOBILE_CANDIDATE,
+      priority: 10,
+    },
+    { apiKey: 'search', regex: /[^\d]/, partialRegex: /[^\d]/, priority: 20 },
+  ],
+};
+
+// The recipients of one transfer have a single text filter — an ILIKE over the
+// name and the phone number — so whatever is typed goes to `search`.
+export const searchManualTransferRecipientsConfig: SearchConfig<'search'> = {
+  fields: [{ apiKey: 'search', regex: /./ }],
+};
+
+// ── REFERRAL CAMPAIGN PAYOUTS ─────────────────────────────────────────────────
+// The users of one campaign have a single text filter — an ILIKE over the full
+// name and the phone number — so whatever is typed goes to `search`.
+export const searchReferralCampaignPayoutsConfig: SearchConfig<'search'> = {
+  fields: [{ apiKey: 'search', regex: /./ }],
+};
+
+// ── CAMPAIGNS ─────────────────────────────────────────────────────────────────
+// The campaign search has one text filter and it is an ILIKE on the name, so
+// there is nothing to detect — whatever is typed goes to `name`.
+export const campaignsSearchConfig: SearchConfig<'name'> = {
+  fields: [{ apiKey: 'name', regex: /./ }],
 };

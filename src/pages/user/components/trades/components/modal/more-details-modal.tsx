@@ -62,7 +62,7 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({
 
   const [completeFormOpen, setCompleteFormOpen] = useState(false);
 
-  const { data, isLoading, isError, error, refetch } = useOtcTradeDetail(otcTradeUuid, {
+  const { data, isLoading, isError, error } = useOtcTradeDetail(otcTradeUuid, {
     query: { enabled: !!otcTradeUuid },
   });
 
@@ -144,11 +144,9 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({
               <Box>
                 {completeFormOpen ? (
                   <CompleteTradeForm
-                    otcTradeUuid={data.id}
-                    onCompleted={() => {
-                      setCompleteFormOpen(false);
-                      refetch();
-                    }}
+                    trade={data}
+                    // The completion hook refetches this trade and the trade lists.
+                    onCompleted={() => setCompleteFormOpen(false)}
                   />
                 ) : (
                   <Button

@@ -5,6 +5,7 @@ const ROOTS = {
   CONTENT: '/content',
   CONFIGS: '/configs',
   BANNERS: '/banners',
+  MARKETING: '/marketing',
 };
 
 // ----------------------------------------------------------------------
@@ -31,13 +32,8 @@ export const paths = {
     cryptoDepositWithdraw: `${ROOTS.FINANCIAL}/crypto-deposit-withdraw`,
     inventory: {
       root: `${ROOTS.FINANCIAL}/inventory`,
-      movements: `${ROOTS.FINANCIAL}/inventory/movements`,
-      configs: {
-        root: `${ROOTS.FINANCIAL}/inventory/configs`,
-        edit: `${ROOTS.FINANCIAL}/inventory/configs/:uuid`,
-      },
-      alerts: `${ROOTS.FINANCIAL}/inventory/alerts`,
-      reports: `${ROOTS.FINANCIAL}/inventory/reports`,
+      transactions: `${ROOTS.FINANCIAL}/inventory/transactions`,
+      pnlHistory: `${ROOTS.FINANCIAL}/inventory/pnl-history`,
     },
     otc: {
       root: `${ROOTS.FINANCIAL}/otc`,
@@ -65,6 +61,13 @@ export const paths = {
   banners: {
     root: `${ROOTS.BANNERS}`,
     details: `${ROOTS.BANNERS}/:id`,
+  },
+  // MARKETING
+  marketing: {
+    root: `${ROOTS.MARKETING}`,
+    giftCodes: `${ROOTS.MARKETING}/gift-codes`,
+    campaigns: `${ROOTS.MARKETING}/campaigns`,
+    manualTransfers: `${ROOTS.MARKETING}/manual-transfers`,
   },
   // CONTENT
   content: {

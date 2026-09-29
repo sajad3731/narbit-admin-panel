@@ -1,20 +1,18 @@
 import type { FC } from 'react';
-import type { DialogProps } from '@mui/material';
 import type { FormValues } from '../../schema';
 
-import { X } from 'lucide-react';
 import { useWatch, useFormContext } from 'react-hook-form';
 
 import {
   Stack,
-  Dialog,
   Button,
-  IconButton,
   Typography,
   DialogTitle,
   DialogContent,
   DialogActions,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 
@@ -69,9 +67,6 @@ export const CreateElementModal: FC<CreateElementModalProps> = ({
         }}
       >
         {t('add-new-image')}
-        <IconButton onClick={closeForm} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       <DialogContent>
         <Stack

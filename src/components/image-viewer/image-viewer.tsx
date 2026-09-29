@@ -123,7 +123,9 @@ export const ImageViewer: FC<ImageViewerProps> = ({
       anchor.download = getFileName(src, title);
       anchor.click();
 
-      URL.revokeObjectURL(objectUrl);
+      // Revoking synchronously can cancel the download before the browser has
+      // started reading the blob, so let the click settle first.
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
     } catch {
       window.open(src, '_blank', 'noopener,noreferrer');
     }

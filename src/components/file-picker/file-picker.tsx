@@ -8,7 +8,6 @@ import {
   Box,
   Grid,
   Stack,
-  Dialog,
   Button,
   TextField,
   IconButton,
@@ -19,6 +18,8 @@ import {
   InputAdornment,
   FormHelperText,
 } from '@mui/material';
+
+import { Dialog } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 import { useContentFile } from '@/domains/content/content-files/hooks/useContentFile';
@@ -168,9 +169,6 @@ export const FilePicker: FC<FilePickerProps> = ({
           sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}
         >
           {t('content.file.select-file')}
-          <IconButton size="small" onClick={() => setPickerOpen(false)}>
-            <X />
-          </IconButton>
         </DialogTitle>
         <DialogContent dividers>
           <TextField

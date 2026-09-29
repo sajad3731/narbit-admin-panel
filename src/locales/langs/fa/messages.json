@@ -10,7 +10,7 @@
     "session-expired": "جلسه شما منقضی شده است. لطفاً دوباره وارد شوید.",
     "logout-failed": "خروج از حساب با خطا مواجه شد."
   },
-  "languageSwitch": {
+  "language-switch": {
     "success": "زبان با موفقیت تغییر کرد!",
     "error": "تغییر زبان با خطا مواجه شد!",
     "loading": "در حال بارگذاری ..."
@@ -92,5 +92,33 @@
     "save-success": "تنظیمات اعلان با موفقیت ذخیره شد",
     "partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
     "mattermost-test-success": "پیام آزمایشی به متترموست ارسال شد"
+  },
+  "manual-transfer": {
+    "executed": "انتقال با موفقیت انجام شد. {{count}} گیرنده.",
+    "no-recipients-resolved": "هیچ‌کدام از ردیف‌های فایل به حساب معتبری نگاشت نشد."
+  },
+  "gift": {
+    "created": "کد هدیه با موفقیت ایجاد شد.",
+    "updated": "کد هدیه با موفقیت ویرایش شد.",
+    "cap-saved": "سقف سوشال با موفقیت ذخیره شد.",
+    "unresolved-rows": "{{count}} ردیف از فایل شناسایی نشد.",
+    "audience-appended": "{{added}} کاربر افزوده شد و {{skipped}} ردیف تکراری نادیده گرفته شد.",
+    "code-count-exceeds-budget": "تعداد کدها می‌تواند بیش از سقف بودجه خرج کند."
+  },
+  "campaign": {
+    "created": "کمپین با موفقیت ایجاد شد.",
+    "updated": "کمپین با موفقیت ویرایش شد."
+  },
+  "upload": {
+    "errors": {
+      "file-invalid-type": "نوع فایل باید {{accept}} باشد",
+      "file-invalid-type-generic": "نوع این فایل مجاز نیست",
+      "file-too-large": "حجم فایل باید کمتر از {{size}} باشد",
+      "file-too-large-generic": "حجم فایل بیش از حد مجاز است",
+      "file-too-small": "حجم فایل باید بیشتر از {{size}} باشد",
+      "file-too-small-generic": "حجم فایل کمتر از حد مجاز است",
+      "too-many-files": "حداکثر {{max}} فایل می‌توانید انتخاب کنید",
+      "too-many-files-generic": "تعداد فایل‌های انتخاب‌شده بیش از حد مجاز است"
+    }
   }
 }

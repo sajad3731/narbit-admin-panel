@@ -1,24 +1,22 @@
 import type { NetworkCurrencyGroup } from '@/domains/configs/network-currencies/mappers/search-network-currency-configs.mapper';
-import type { DialogProps } from '@mui/material';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
 import { type FC, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import {
   Alert,
   Button,
-  Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  IconButton,
   Stack,
   Tab,
   Tabs,
   Typography,
 } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 
@@ -107,7 +105,7 @@ export const EditNetworkCurrencyConfigModal: FC<EditNetworkCurrencyConfigModalPr
 
   // =============== RENDERS =============== //
   return (
-    <Dialog fullWidth maxWidth="md" {...dialogProps}>
+    <Dialog fullWidth maxWidth="md" {...dialogProps} onClose={closeFormHandler}>
       <DialogTitle
         sx={{
           display: 'flex',
@@ -117,9 +115,6 @@ export const EditNetworkCurrencyConfigModal: FC<EditNetworkCurrencyConfigModalPr
         }}
       >
         {t('network-currencies.edit-cryptocurrency')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
 
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>

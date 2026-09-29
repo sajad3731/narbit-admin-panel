@@ -1,9 +1,16 @@
 import type { FC } from 'react';
 import type { VerticalItemProps } from './type';
 
-import { Stack, Typography } from '@mui/material';
+import { Skeleton, Stack, Typography } from '@mui/material';
 
-export const VerticalItem: FC<VerticalItemProps> = ({ title, text, badge }) => (
+export const VerticalItem: FC<VerticalItemProps> = ({
+  title,
+  text,
+  badge,
+  isLoading,
+  titleTypographyProps,
+  textTypographyProps,
+}) => (
   <Stack
     direction="column"
     sx={{
@@ -14,13 +21,17 @@ export const VerticalItem: FC<VerticalItemProps> = ({ title, text, badge }) => (
   >
     <Typography
       variant="caption"
+      {...titleTypographyProps}
       sx={{
         color: 'text.secondary',
+        ...titleTypographyProps?.sx,
       }}
     >
       {title}
     </Typography>
-    {badge ? (
+    {isLoading ? (
+      <Skeleton width={100} />
+    ) : badge ? (
       <Stack
         direction="row"
         sx={{
@@ -31,9 +42,11 @@ export const VerticalItem: FC<VerticalItemProps> = ({ title, text, badge }) => (
         <Typography
           component="div"
           variant="body1"
+          {...textTypographyProps}
           sx={{
             fontWeight: 600,
             maxWidth: '50%',
+            ...textTypographyProps?.sx,
           }}
         >
           {text}
@@ -46,8 +59,10 @@ export const VerticalItem: FC<VerticalItemProps> = ({ title, text, badge }) => (
       <Typography
         component="div"
         variant="body1"
+        {...textTypographyProps}
         sx={{
           fontWeight: 600,
+          ...textTypographyProps?.sx,
         }}
       >
         {text}

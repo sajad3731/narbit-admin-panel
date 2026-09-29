@@ -16,16 +16,16 @@ import type {
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   OTCMarketStatusType,
   OTCOrderAttemptStatusType,
+  OTCProviderInventoryMovementType,
   OTCTradeStatusType,
   SeverityType,
   TradeSideType,
+  TreasuryBalanceComparisonStatusType,
   UserActivationStatusType,
+  CampaignPayoutStatusType,
+  CampaignStatusType,
+  GiftCodeStatusType,
 } from '@/api/generated/api';
-import type {
-  InventoryEnforcementMode,
-  InventoryMovementType,
-  InventoryState,
-} from '@/types/inventory-movement.types';
 import type { ChipProps } from '@mui/material/Chip';
 
 type TChipType = Pick<ChipProps, 'color' | 'label'>;
@@ -215,39 +215,31 @@ export const FeatureStatusChipMapper: Record<FeatureDisplayType, TChipType> = {
   VISIBLE: { label: 'feature-display-types.VISIBLE', color: 'success' },
 };
 
-export const MovementTypeChipMapper: Record<InventoryMovementType, TChipType> = {
-  TRADE_FILL: { label: 'inventory.movement-types.TRADE_FILL', color: 'info' },
-  REBALANCE_TOPUP: { label: 'inventory.movement-types.REBALANCE_TOPUP', color: 'success' },
-  REBALANCE_WITHDRAWAL: {
-    label: 'inventory.movement-types.REBALANCE_WITHDRAWAL',
-    color: 'warning',
-  },
-  INITIAL_SEED: { label: 'inventory.movement-types.INITIAL_SEED', color: 'secondary' },
-  CORRECTION: { label: 'inventory.movement-types.CORRECTION', color: 'default' },
-};
-
-export const InventoryStateChipMapper: Record<Partial<InventoryState>, TChipType> = {
-  OK: { label: 'inventory.states.OK', color: 'default' },
-  WARN: { label: 'inventory.states.WARN', color: 'warning' },
-  ALERT: { label: 'inventory.states.ALERT', color: 'error' },
-  NEGATIVE: { label: 'inventory.states.NEGATIVE', color: 'error' },
-  UNTRACKED: { label: 'inventory.states.OK', color: 'default' },
-};
-
-export const EnforcementModeChipMapper: Record<InventoryEnforcementMode, TChipType> = {
-  ALERT_ONLY: { label: 'inventory.enforcement-modes.ALERT_ONLY', color: 'default' },
-  BLOCK_ON_EMPTY: { label: 'inventory.enforcement-modes.BLOCK_ON_EMPTY', color: 'error' },
-};
-
-export const TrackMovementsChipMapper: Record<'true' | 'false', TChipType> = {
-  true: { label: 'active', color: 'success' },
-  false: { label: 'not-active', color: 'default' },
+export const BalanceComparisonStatusChipMapper: Record<
+  TreasuryBalanceComparisonStatusType,
+  TChipType
+> = {
+  NEEDS_TOPUP: { label: 'inventory.comparison-status.NEEDS_TOPUP', color: 'error' },
+  NEEDS_SELL: { label: 'inventory.comparison-status.NEEDS_SELL', color: 'info' },
+  BALANCED: { label: 'inventory.comparison-status.BALANCED', color: 'success' },
 };
 
 export const SideChipMapper: Record<TradeSideType, TChipType> = {
   BUY: { label: 'trade-sides.BUY', color: 'success' },
   SELL: { label: 'trade-sides.SELL', color: 'error' },
 };
+
+export const InventoryMovementTypeChipMapper: Record<OTCProviderInventoryMovementType, TChipType> =
+  {
+    TRADE_FILL: { label: 'inventory.movement-types.TRADE_FILL', color: 'default' },
+    REBALANCE_TOPUP: { label: 'inventory.movement-types.REBALANCE_TOPUP', color: 'info' },
+    REBALANCE_WITHDRAWAL: {
+      label: 'inventory.movement-types.REBALANCE_WITHDRAWAL',
+      color: 'warning',
+    },
+    INITIAL_SEED: { label: 'inventory.movement-types.INITIAL_SEED', color: 'default' },
+    CORRECTION: { label: 'inventory.movement-types.CORRECTION', color: 'secondary' },
+  };
 
 export const AttemptStatusChipMapper: Record<OTCOrderAttemptStatusType, TChipType> = {
   INITIAL: { label: 'attempt-status.INITIAL', color: 'info' },
@@ -296,9 +288,26 @@ export const KycFlowTypeChipMapper: Record<KYCFlowType, TChipType> = {
   SMART: { label: 'kyc-flow-types.SMART', color: 'secondary' },
 };
 
+export const CampaignStatusChipMapper: Record<CampaignStatusType, TChipType> = {
+  ACTIVE: { label: 'gift.statuses.ACTIVE', color: 'success' },
+  INACTIVE: { label: 'gift.statuses.INACTIVE', color: 'default' },
+};
+
+export const GiftCodeStatusChipMapper: Record<GiftCodeStatusType, TChipType> = {
+  ACTIVE: { label: 'gift.statuses.ACTIVE', color: 'success' },
+  INACTIVE: { label: 'gift.statuses.INACTIVE', color: 'default' },
+};
+
 export const ManualTradeStatusChipMapper: Record<ManualTradeStatusType, TChipType> = {
   SUCCESSFUL: { label: 'manual-trade-statuses.SUCCESSFUL', color: 'success' },
   PENDING_PAYMENT: { label: 'manual-trade-statuses.PENDING_PAYMENT', color: 'warning' },
   FAILED: { label: 'manual-trade-statuses.FAILED', color: 'error' },
   CANCELLED: { label: 'manual-trade-statuses.CANCELLED', color: 'default' },
+};
+
+// A payout is either paid or taken back — a reversal leaves the row in place, so
+// the status is the only thing separating money the user kept from money undone.
+export const CampaignPayoutStatusChipMapper: Record<CampaignPayoutStatusType, TChipType> = {
+  COMPLETED: { label: 'gift.payout-statuses.COMPLETED', color: 'success' },
+  REVERSED: { label: 'gift.payout-statuses.REVERSED', color: 'error' },
 };

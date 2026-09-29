@@ -14,7 +14,7 @@
         "toman-withdraw": "برداشت تومان",
         "crypto-deposit-withdraw": "واریز و برداشت رمزارز",
         "asset-management": "مدیریت دارایی",
-        "inventory": "مدیریت موجودی",
+        "inventory": "مدیریت دارایی",
         "otc": "تسویه‌های OTC",
         "manual-trade": "معاملات دستی"
       },
@@ -30,6 +30,12 @@
         "fiat-config": "کانفیگ فیات"
       },
       "banners": "بنرها",
+      "marketing": {
+        "root": "بازاریابی",
+        "gift-codes": "کدهای هدیه",
+        "campaigns": "کمپین‌ها",
+        "manual-transfers": "انتقال دستی"
+      },
       "content": {
         "root": "محتوا",
         "categories": "دسته‌بندی‌ها",

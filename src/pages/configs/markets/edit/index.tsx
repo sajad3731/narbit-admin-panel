@@ -73,7 +73,9 @@ const EditMarket: FC = () => {
         cleanEmptyParams({
           id,
           ...rest,
-          quoteCurrency: marketConfigs?.quoteCurrencyData?.code,
+          // The always-present code, not the nullable meta: without a currency the
+          // order values would be taken for IRR and converted toman → rial.
+          quoteCurrency: marketConfigs?.quoteCurrency,
         }) as MappedUpdateMarketConfigsInput
       );
 
@@ -165,7 +167,7 @@ const EditMarket: FC = () => {
           <Grid size={{ xs: 12, md: 6 }}>
             <MarketInformationForm
               isEditMode={!mutationLoading && editMode}
-              quoteCurrency={marketConfigs?.quoteCurrencyData?.code as CurrencyType}
+              quoteCurrency={marketConfigs?.quoteCurrency as CurrencyType}
             />
           </Grid>
           <Grid size={{ xs: 12, md: 6 }}>

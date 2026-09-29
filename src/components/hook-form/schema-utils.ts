@@ -22,7 +22,44 @@ type SchemaErrorMessages = {
   invalid?: string;
 };
 
+/**
+ * Whatever a picker hands back. The adapter is picked per language —
+ * `AdapterDayjs` in en, `AdapterDateFnsJalali` in fa — so one and the same field
+ * holds a dayjs in one locale and a native `Date` in the other. Validating a
+ * date therefore means validating anything dayjs can read, never one class.
+ */
+export type PickerValue = dayjs.Dayjs | Date | string;
+
+const isFilledDate = (val: unknown): val is PickerValue => {
+  if (val === null || val === undefined || val === '') return false;
+  return dayjs(val as never).isValid();
+};
+
+type NumberInputProps = {
+  min?: number;
+  max?: number;
+  int?: boolean;
+  fallback?: number;
+  error?: string;
+};
+
 export function getSchemaUtils(t: TranslateFn) {
+  const numberInput = (props?: NumberInputProps) => {
+    let num = z.number({ error: props?.error ?? t('field-required') });
+    if (props?.int) num = num.int({ error: props?.error });
+    if (props?.min != null) num = num.min(props.min, { error: props?.error });
+    if (props?.max != null) num = num.max(props.max, { error: props?.error });
+
+    return z
+      .union([z.string(), z.number(), z.null(), z.undefined()])
+      .transform((val) => {
+        if (val === '' || val == null) return props?.fallback ?? 0;
+        const n = typeof val === 'string' ? Number(val) : val;
+        return Number.isNaN(n) ? (props?.fallback ?? 0) : n;
+      })
+      .pipe(num);
+  };
+
   return {
     /**
      * Phone number
@@ -53,13 +90,7 @@ export function getSchemaUtils(t: TranslateFn) {
      * Apply for single date pickers.
      */
     date: (props?: { error?: SchemaErrorMessages }) =>
-      z.union([z.string(), z.date()]).refine(
-        (val) => {
-          if (!val) return false;
-          return dayjs(val).isValid();
-        },
-        { error: props?.error?.invalid ?? t('invalid-date') }
-      ),
+      z.custom<PickerValue>(isFilledDate, props?.error?.invalid ?? t('invalid-date')),
 
     /**
      * Date Range
@@ -81,13 +112,13 @@ export function getSchemaUtils(t: TranslateFn) {
         };
       }
     ) => {
-      const startField = z.custom<dayjs.Dayjs | null>(
-        (val) => val !== null && dayjs.isDayjs(val) && val.isValid(),
+      const startField = z.custom<PickerValue | null>(
+        isFilledDate,
         props?.error?.startRequired ?? t('date-start-required')
       );
 
-      const endField = z.custom<dayjs.Dayjs | null>(
-        (val) => val !== null && dayjs.isDayjs(val) && val.isValid(),
+      const endField = z.custom<PickerValue | null>(
+        isFilledDate,
         props?.error?.endRequired ?? t('date-end-required')
       );
       return {
@@ -108,13 +139,16 @@ export function getSchemaUtils(t: TranslateFn) {
     dateRangeRefine:
       (startName: string, endName: string, errorMsg?: string) =>
       (data: Record<string, unknown>, ctx: z.RefinementCtx) => {
-        const start = data[startName];
-        const end = data[endName];
+        const start = dayjs(data[startName] as never);
+        const end = dayjs(data[endName] as never);
 
         const bothValid =
-          dayjs.isDayjs(start) && start.isValid() && dayjs.isDayjs(end) && end.isValid();
+          isFilledDate(data[startName]) &&
+          isFilledDate(data[endName]) &&
+          start.isValid() &&
+          end.isValid();
 
-        if (bothValid && (start as dayjs.Dayjs).isAfter(end as dayjs.Dayjs)) {
+        if (bothValid && start.isAfter(end)) {
           ctx.addIssue({
             code: z.ZodIssueCode.custom,
             path: [endName],
@@ -153,28 +187,26 @@ export function getSchemaUtils(t: TranslateFn) {
      * Numeric text input — for `<Field.Text type="number" />`.
      * That field keeps its form value as a *raw string* ('' when empty),
      * so accept string/number and coerce to a number before validating.
+     *
+     * Note the coercion runs *before* the rules: an empty input becomes the
+     * fallback (0), which quietly satisfies `min: 0`. Use `requiredNumberInput`
+     * when the field has to be filled in.
      */
-    numberInput: (props?: {
-      min?: number;
-      max?: number;
-      int?: boolean;
-      fallback?: number;
-      error?: string;
-    }) => {
-      let num = z.number({ error: props?.error ?? t('field-required') });
-      if (props?.int) num = num.int({ error: props?.error });
-      if (props?.min != null) num = num.min(props.min, { error: props?.error });
-      if (props?.max != null) num = num.max(props.max, { error: props?.error });
+    numberInput,
 
-      return z
+    /**
+     * The same input, but actually required.
+     *
+     * Rejects the empty value first, so a blank field is a field error instead
+     * of a silent zero. An explicitly typed `0` still passes `min: 0`.
+     */
+    requiredNumberInput: (props?: NumberInputProps) =>
+      z
         .union([z.string(), z.number(), z.null(), z.undefined()])
-        .transform((val) => {
-          if (val === '' || val == null) return props?.fallback ?? 0;
-          const n = typeof val === 'string' ? Number(val) : val;
-          return Number.isNaN(n) ? (props?.fallback ?? 0) : n;
+        .refine((val) => val != null && String(val).trim() !== '', {
+          error: props?.error ?? t('field-required'),
         })
-        .pipe(num);
-    },
+        .pipe(numberInput(props)),
 
     // برای checkboxهای «حتماً باید تیک بخورد»
     mustBeTrue: (props?: { error?: string }) =>

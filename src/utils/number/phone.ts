@@ -71,3 +71,17 @@ export const removePhoneCountryPrefix = (phone: string | null | undefined): stri
 
   return `0${national}`;
 };
+
+/**
+ * A complete Iranian mobile number, in the shape the panel takes it: `09…`.
+ *
+ * Shared rather than re-declared per call site, because several places have to
+ * agree on it — `RHFPhoneUser` uses it to decide when a lookup is worth firing,
+ * and the forms around it use the same test to decide when a previously
+ * resolved uuid has gone stale. Two copies drifting apart leaves a resolved
+ * user attached to a number that no longer matches it.
+ */
+export const IR_MOBILE_FULL = /^09\d{9}$/;
+
+export const isCompleteIranMobile = (value: unknown): boolean =>
+  IR_MOBILE_FULL.test(typeof value === 'string' ? value : '');

@@ -1,22 +1,24 @@
-import { useOtcGetInventoryDigest } from '@/api/generated/api';
+import type { OtcGetInventoryDigestParams } from '@/api/generated/api';
 
-import {
-  mapInventoryDigest,
-  mapInventoryDigestInput,
-  type MappedInventoryDigestInput,
-} from '../mappers/inventory-digest.mapper';
+import { useOtcGetInventoryDigest } from '@/api/generated/api';
+import { useCurrencies } from '@/domains/currencies/hooks/useCurrencies';
+
+import { mapInventoryDigest } from '../mappers/inventory-digest.mapper';
 
 type OriginalQueryOptions = Parameters<typeof useOtcGetInventoryDigest>;
 
+/** Net movement per provider and currency over a period; `period_to` is exclusive. */
 export const useInventoryDigest = (
-  params: MappedInventoryDigestInput,
+  params: OtcGetInventoryDigestParams,
   options?: OriginalQueryOptions[1]
-) =>
-  useOtcGetInventoryDigest(mapInventoryDigestInput(params), {
+) => {
+  const { data: currencies } = useCurrencies();
+
+  return useOtcGetInventoryDigest(params, {
     query: {
       queryKey: ['inventory-digest', params],
       ...options?.query,
-      enabled: Boolean(params.from && params.to) && options?.query?.enabled !== false,
-      select: mapInventoryDigest,
+      select: (data) => mapInventoryDigest(data, currencies?.metaByCode),
     },
   });
+};

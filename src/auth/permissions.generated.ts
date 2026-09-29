@@ -193,12 +193,18 @@ export const PERM = {
   fiatGetIdentifiedDeposit: 'fiat:get:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid',
   /** GET /api/v1/admin/fiat/payment-service-configs/{payment_service_config_uuid} */
   fiatGetPaymentServiceConfig: 'fiat:get:api-v1-admin-fiat-payment-service-configs-payment_service_config_uuid',
+  /** GET /api/v1/admin/fiat/platform-bank-account-configs/balance-total */
+  fiatGetPlatformAccountsTotalBalance: 'fiat:get:api-v1-admin-fiat-platform-bank-account-configs-balance-total',
   /** GET /api/v1/admin/fiat/platform-bank-account-configs/{platform_bank_account_config_uuid} */
   fiatGetPlatformBankAccountConfig: 'fiat:get:api-v1-admin-fiat-platform-bank-account-configs-platform_bank_account_config_uuid',
+  /** GET /api/v1/admin/fiat/platform-bank-account-configs/balance-comparison */
+  fiatGetPlatformBankVsWalletBalanceComparison: 'fiat:get:api-v1-admin-fiat-platform-bank-account-configs-balance-comparison',
   /** PATCH /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/ignore */
   fiatIgnoreIdentifiedDeposit: 'fiat:patch:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid-ignore',
   /** PATCH /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/mark-duplicate */
   fiatMarkIdentifiedDepositDuplicate: 'fiat:patch:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid-mark-duplicate',
+  /** POST /api/v1/admin/fiat/platform-bank-account-configs/{platform_bank_account_config_uuid}/balance/refresh */
+  fiatRefreshPlatformBankAccountBalance: 'fiat:post:api-v1-admin-fiat-platform-bank-account-configs-platform_bank_account_config_uuid-balance-refresh',
   /** POST /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/refund */
   fiatRefundIdentifiedDeposit: 'fiat:post:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid-refund',
   /** PATCH /api/v1/admin/fiat/deposits/{fiat_deposit_uuid}/reject */
@@ -253,6 +259,8 @@ export const PERM = {
   ledgerGetJournalEntry: 'ledger:get:api-v1-admin-ledger-journal-entries-journal_entry_uuid',
   /** GET /api/v1/admin/ledger/users/{user_uuid}/accounts/by-currency-and-type */
   ledgerGetOrCreateUserAccount: 'ledger:get:api-v1-admin-ledger-users-user_uuid-accounts-by-currency-and-type',
+  /** GET /api/v1/admin/ledger/user-wallets/total-balance */
+  ledgerGetTotalUserWalletBalance: 'ledger:get:api-v1-admin-ledger-user-wallets-total-balance',
   /** GET /api/v1/admin/ledger/internal-transfers */
   ledgerSearchInternalTransfers: 'ledger:get:api-v1-admin-ledger-internal-transfers',
   /** GET /api/v1/admin/ledger/journal-entries */
@@ -261,6 +269,56 @@ export const PERM = {
   ledgerSearchPlatformAccounts: 'ledger:get:api-v1-admin-ledger-platform-accounts',
   /** GET /api/v1/admin/ledger/users/{user_uuid}/accounts */
   ledgerSearchUserAccounts: 'ledger:get:api-v1-admin-ledger-users-user_uuid-accounts',
+  /** POST /api/v1/admin/marketing/campaigns/{campaign_uuid}/audience */
+  marketingAppendCampaignAudience: 'marketing:post:api-v1-admin-marketing-campaigns-campaign_uuid-audience',
+  /** POST /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid}/audience */
+  marketingAppendGiftCodeCampaignAudience: 'marketing:post:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid-audience',
+  /** POST /api/v1/admin/marketing/manual-transfers/confirmation */
+  marketingConfirmManualTransfer: 'marketing:post:api-v1-admin-marketing-manual-transfers-confirmation',
+  /** POST /api/v1/admin/marketing/campaigns */
+  marketingCreateCampaign: 'marketing:post:api-v1-admin-marketing-campaigns',
+  /** POST /api/v1/admin/marketing/gift-code-campaigns/static */
+  marketingCreateStaticGiftCodeCampaign: 'marketing:post:api-v1-admin-marketing-gift-code-campaigns-static',
+  /** POST /api/v1/admin/marketing/gift-code-campaigns/unique */
+  marketingCreateUniqueGiftCodeCampaign: 'marketing:post:api-v1-admin-marketing-gift-code-campaigns-unique',
+  /** POST /api/v1/admin/marketing/manual-transfers */
+  marketingExecuteManualTransfer: 'marketing:post:api-v1-admin-marketing-manual-transfers',
+  /** GET /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid}/codes/export */
+  marketingExportGiftCodeCampaignCodes: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid-codes-export',
+  /** GET /api/v1/admin/marketing/campaigns/{campaign_uuid} */
+  marketingGetCampaign: 'marketing:get:api-v1-admin-marketing-campaigns-campaign_uuid',
+  /** GET /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid} */
+  marketingGetGiftCodeCampaign: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid',
+  /** GET /api/v1/admin/marketing/manual-transfers/{manual_transfer_uuid} */
+  marketingGetManualTransfer: 'marketing:get:api-v1-admin-marketing-manual-transfers-manual_transfer_uuid',
+  /** GET /api/v1/admin/marketing/payout-limit-config */
+  marketingGetPayoutLimitConfig: 'marketing:get:api-v1-admin-marketing-payout-limit-config',
+  /** POST /api/v1/admin/marketing/manual-transfers/recipients/preview */
+  marketingPreviewManualTransferRecipients: 'marketing:post:api-v1-admin-marketing-manual-transfers-recipients-preview',
+  /** GET /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid}/payouts */
+  marketingSearchCampaignPayouts: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid-payouts',
+  /** GET /api/v1/admin/marketing/campaigns */
+  marketingSearchCampaigns: 'marketing:get:api-v1-admin-marketing-campaigns',
+  /** GET /api/v1/admin/marketing/gift-code-campaigns */
+  marketingSearchGiftCodeCampaigns: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns',
+  /** GET /api/v1/admin/marketing/gift-code-campaigns/{campaign_uuid}/codes */
+  marketingSearchGiftCodes: 'marketing:get:api-v1-admin-marketing-gift-code-campaigns-campaign_uuid-codes',
+  /** GET /api/v1/admin/marketing/manual-transfers/{manual_transfer_uuid}/recipients */
+  marketingSearchManualTransferRecipients: 'marketing:get:api-v1-admin-marketing-manual-transfers-manual_transfer_uuid-recipients',
+  /** GET /api/v1/admin/marketing/manual-transfers */
+  marketingSearchManualTransfers: 'marketing:get:api-v1-admin-marketing-manual-transfers',
+  /** GET /api/v1/admin/marketing/campaigns/{campaign_uuid}/payouts */
+  marketingSearchReferralCampaignPayouts: 'marketing:get:api-v1-admin-marketing-campaigns-campaign_uuid-payouts',
+  /** GET /api/v1/admin/marketing/users/{user_uuid}/gift-code-payouts */
+  marketingSearchUserGiftCodePayouts: 'marketing:get:api-v1-admin-marketing-users-user_uuid-gift-code-payouts',
+  /** PUT /api/v1/admin/marketing/campaigns/{campaign_uuid} */
+  marketingUpdateCampaign: 'marketing:put:api-v1-admin-marketing-campaigns-campaign_uuid',
+  /** PATCH /api/v1/admin/marketing/gift-code-campaigns/static/{campaign_uuid} */
+  marketingUpdateStaticGiftCodeCampaign: 'marketing:patch:api-v1-admin-marketing-gift-code-campaigns-static-campaign_uuid',
+  /** PATCH /api/v1/admin/marketing/gift-code-campaigns/unique/{campaign_uuid} */
+  marketingUpdateUniqueGiftCodeCampaign: 'marketing:patch:api-v1-admin-marketing-gift-code-campaigns-unique-campaign_uuid',
+  /** PUT /api/v1/admin/marketing/payout-limit-config */
+  marketingUpsertPayoutLimitConfig: 'marketing:put:api-v1-admin-marketing-payout-limit-config',
   /** PATCH /api/v1/admin/notification-configs/{notification_config_uuid}/activate */
   notificationActivateNotificationConfig: 'notification:patch:api-v1-admin-notification-configs-notification_config_uuid-activate',
   /** POST /api/v1/admin/notification-configs/app-push */
@@ -319,6 +377,10 @@ export const PERM = {
   otcCreateOtcProviderInventoryConfig: 'otc:post:api-v1-admin-otc-provider-inventory-configs',
   /** GET /api/v1/admin/otc/provider-inventory-movements.csv */
   otcExportInventoryMovementsCsv: 'otc:get:api-v1-admin-otc-provider-inventory-movements.csv',
+  /** GET /api/v1/admin/otc/inventory-pnl-transactions.csv */
+  otcExportInventoryPnlTransactionsCsv: 'otc:get:api-v1-admin-otc-inventory-pnl-transactions.csv',
+  /** GET /api/v1/admin/otc/inventory-balance-comparison */
+  otcGetCurrencyInventoryBalanceComparison: 'otc:get:api-v1-admin-otc-inventory-balance-comparison',
   /** GET /api/v1/admin/otc/inventory-alerts */
   otcGetInventoryAlerts: 'otc:get:api-v1-admin-otc-inventory-alerts',
   /** GET /api/v1/admin/otc/inventory-dashboard */
@@ -327,6 +389,8 @@ export const PERM = {
   otcGetInventoryDigest: 'otc:get:api-v1-admin-otc-inventory-digest',
   /** GET /api/v1/admin/otc/inventory-pnl-report */
   otcGetInventoryPnlReport: 'otc:get:api-v1-admin-otc-inventory-pnl-report',
+  /** GET /api/v1/admin/otc/inventory-pnl-transactions */
+  otcGetInventoryPnlTransactions: 'otc:get:api-v1-admin-otc-inventory-pnl-transactions',
   /** GET /api/v1/admin/otc/fee-configs/{otc_fee_config_uuid} */
   otcGetOtcFeeConfig: 'otc:get:api-v1-admin-otc-fee-configs-otc_fee_config_uuid',
   /** GET /api/v1/admin/otc/market-configs/{otc_market_config_uuid} */
@@ -337,10 +401,16 @@ export const PERM = {
   otcGetOtcTrade: 'otc:get:api-v1-admin-otc-trades-otc_trade_uuid',
   /** POST /api/v1/admin/otc/trades/{otc_trade_uuid}/incomplete */
   otcIncompleteOtcTrade: 'otc:post:api-v1-admin-otc-trades-otc_trade_uuid-incomplete',
+  /** GET /api/v1/admin/otc/provider-inventory-movements/topup/preview */
+  otcPreviewTopup: 'otc:get:api-v1-admin-otc-provider-inventory-movements-topup-preview',
+  /** GET /api/v1/admin/otc/provider-inventory-movements/withdrawal/preview */
+  otcPreviewWithdrawal: 'otc:get:api-v1-admin-otc-provider-inventory-movements-withdrawal-preview',
   /** POST /api/v1/admin/otc/provider-inventory-movements/correction */
   otcRecordCorrection: 'otc:post:api-v1-admin-otc-provider-inventory-movements-correction',
   /** POST /api/v1/admin/otc/provider-inventory-movements/initial-seed */
   otcRecordInitialSeed: 'otc:post:api-v1-admin-otc-provider-inventory-movements-initial-seed',
+  /** POST /api/v1/admin/otc/provider-inventory-movements/manual-trade-fill */
+  otcRecordManualTradeFill: 'otc:post:api-v1-admin-otc-provider-inventory-movements-manual-trade-fill',
   /** POST /api/v1/admin/otc/provider-inventory-movements/topup */
   otcRecordTopup: 'otc:post:api-v1-admin-otc-provider-inventory-movements-topup',
   /** POST /api/v1/admin/otc/provider-inventory-movements/withdrawal */
@@ -385,8 +455,12 @@ export const PERM = {
   reportGetManualTrade: 'report:get:api-v1-admin-report-manual-trades-manual_trade_uuid',
   /** GET /api/v1/admin/report/manual-trades */
   reportSearchManualTrades: 'report:get:api-v1-admin-report-manual-trades',
+  /** GET /api/v1/admin/report/users/{user_uuid}/payouts */
+  reportSearchUserPayouts: 'report:get:api-v1-admin-report-users-user_uuid-payouts',
   /** PATCH /api/v1/admin/report/manual-trades/{manual_trade_uuid} */
   reportUpdateManualTrade: 'report:patch:api-v1-admin-report-manual-trades-manual_trade_uuid',
+  /** GET /api/v1/admin/treasury/positions */
+  treasuryListTreasuryPositions: 'treasury:get:api-v1-admin-treasury-positions',
   /** POST /api/v1/admin/kyb/requests/{legal_identity_uuid}/activate */
   userActivateLegalIdentity: 'user:post:api-v1-admin-kyb-requests-legal_identity_uuid-activate',
   /** PATCH /api/v1/admin/users/{user_uuid}/kyc/consent-document */

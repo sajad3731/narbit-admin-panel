@@ -49,6 +49,8 @@ export const mapNetworkCurrencyConfig = (config: NetworkCurrencyConfigOutputDTOV
   minimum_aggregation_amount: toMeaningfulAmount(config.minimum_aggregation_amount),
   gas_topup_amount: toMeaningfulAmount(config.gas_topup_amount),
   native_reserve_amount: toMeaningfulAmount(config.native_reserve_amount),
+  hot_balance_ceiling: toMeaningfulAmount(config.hot_balance_ceiling),
+  admin_approval_threshold_amount: toMeaningfulAmount(config.admin_approval_threshold_amount),
   /**
    * What the UI calls a "network" is the token standard the currency lives on
    * (ERC20 / BEP20 / TRC20); a NATIVE coin has no standard of its own, so it is

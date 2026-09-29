@@ -18,6 +18,8 @@ import MenuItem from '@mui/material/MenuItem';
 import Select from '@mui/material/Select';
 import TextField from '@mui/material/TextField';
 
+import { useAnchoredMenu } from '@/hooks/use-anchored-menu';
+
 import { ClearAdornment, clearableInputSx } from './clearable-field';
 import { HelperText } from './help-text';
 
@@ -43,6 +45,7 @@ export function RHFSelect({
   ...other
 }: RHFSelectProps) {
   const { control } = useFormContext();
+  const anchoredMenu = useAnchoredMenu();
 
   const labelId = `${name}-select`;
 
@@ -54,7 +57,11 @@ export function RHFSelect({
         ...(hideIcon && { '& .MuiSelect-select': { pr: '14px !important' } }),
       },
       ...(hideIcon && { IconComponent: () => null }),
+      onOpen: anchoredMenu.onOpen,
+      onClose: anchoredMenu.onClose,
       MenuProps: {
+        // Re-anchors the dropdown to the input when an ancestor scrolls.
+        action: anchoredMenu.action,
         slotProps: {
           paper: {
             sx: { maxHeight: 240 },
@@ -72,6 +79,7 @@ export function RHFSelect({
       control={control}
       render={({ field, fieldState: { error } }) => (
         <TextField
+          className="ss02"
           {...field}
           value={field.value ?? ''}
           select
@@ -134,6 +142,7 @@ export function RHFMultiSelect({
   ...other
 }: RHFMultiSelectProps) {
   const { control } = useFormContext();
+  const anchoredMenu = useAnchoredMenu();
 
   const labelId = `${name}-multi-select`;
 
@@ -217,6 +226,19 @@ export function RHFMultiSelect({
                 return selectedItems.map((item) => item.label).join(', ');
               }}
               {...slotProps?.select}
+              onOpen={(event) => {
+                anchoredMenu.onOpen();
+                slotProps?.select?.onOpen?.(event);
+              }}
+              onClose={(event) => {
+                anchoredMenu.onClose();
+                slotProps?.select?.onClose?.(event);
+              }}
+              MenuProps={{
+                ...slotProps?.select?.MenuProps,
+                // Re-anchors the dropdown to the input when an ancestor scrolls.
+                action: anchoredMenu.action,
+              }}
               inputProps={{
                 id: labelId,
                 ...slotProps?.select?.inputProps,

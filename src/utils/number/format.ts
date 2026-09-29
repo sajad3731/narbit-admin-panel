@@ -2,7 +2,12 @@ import type { InputNumberValue } from './types';
 
 import { formatNumberLocale } from '@/locales';
 
-import { setDecimalPrecision, toRawDecimalString, trimTrailingZerosDecimal } from './raw-decimal';
+import {
+  multiplyDecimalStrings,
+  setDecimalPrecision,
+  toRawDecimalString,
+  trimTrailingZerosDecimal,
+} from './raw-decimal';
 
 type Options = Intl.NumberFormatOptions;
 
@@ -60,15 +65,39 @@ export function fCurrency(inputValue: InputNumberValue, options?: Options) {
   }).format(number);
 }
 
+/**
+ * Percent <-> rate. `isRevers` turns a stored rate into the percent the admin
+ * reads (`0.007` -> `0.7`); the default direction is the one that goes back out
+ * to the API (`0.7` -> `0.007`).
+ *
+ * Mapper-boundary only: the backend stores rates as fractions while forms and
+ * tables work in percent units. Pass `isRevers` on the way in, omit it on the
+ * way out. Rendering the «٪» sign is the UI's job — append it at the call site
+ * rather than formatting here.
+ *
+ * Scaled on the string form: `Number(v) * 100` and `/ 100` drift on about a
+ * quarter of one-decimal inputs (`0.7 / 100` is `0.006999999999999999`), and
+ * this value is written straight into the request body, so the drift would be
+ * stored, not just displayed.
+ *
+ * Every percentage field goes through here, in both directions, with no
+ * exceptions: the backend's `1` is 100% and `0.01` is 1%. Nothing is capped —
+ * `1.5` is a valid 150%. A nullable field keeps its `null` at the call site
+ * (`v == null ? v : percent(v)`), since this returns a string.
+ *
+ * Anything that isn't a number comes back as `''`. `''` fails the endpoint's
+ * pattern check, where a `Number('') === 0` path would have quietly stored a 0%
+ * fee instead.
+ */
 export function percent(
   inputValue: InputNumberValue,
   precision?: number | string,
   isRevers?: boolean
 ) {
-  const number = processInput(inputValue);
-  if (number === null) return '';
+  const scaled = multiplyDecimalStrings(inputValue, isRevers ? '100' : '0.01');
+  if (scaled === null) return '';
 
-  return normalizeAndTrimDecimal(isRevers ? number * 100 : number / 100, { precision }).toString();
+  return normalizeAndTrimDecimal(scaled, { precision });
 }
 
 export function fShortenNumber(inputValue: InputNumberValue, options?: Options) {
@@ -88,13 +117,17 @@ export function fShortenNumber(inputValue: InputNumberValue, options?: Options) 
 
 export function fData(inputValue: InputNumberValue) {
   const number = processInput(inputValue);
-  if (number === null || number === 0) return '0 bytes';
+
+  // `Math.log` of a non-positive or infinite size lands the index outside
+  // `units`, which used to render as "Infinity undefined". This string is shown
+  // to the admin (dropzone rejection messages), so it has to degrade readably.
+  if (number === null || !Number.isFinite(number) || number <= 0) return '0 bytes';
 
   const units = ['bytes', 'Kb', 'Mb', 'Gb', 'Tb', 'Pb', 'Eb', 'Zb', 'Yb'];
   const decimal = 2;
   const baseValue = 1024;
 
-  const index = Math.floor(Math.log(number) / Math.log(baseValue));
+  const index = Math.min(Math.floor(Math.log(number) / Math.log(baseValue)), units.length - 1);
   return `${parseFloat((number / baseValue ** index).toFixed(decimal))} ${units[index]}`;
 }
 

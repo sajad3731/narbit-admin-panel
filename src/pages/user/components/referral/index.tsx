@@ -6,6 +6,7 @@ import { useUserReferrals } from '@/domains/referral/hooks/useSearchUserReferral
 import { useTranslate } from '@/locales';
 
 import { InviteList } from './components/invite-list';
+import { InviteesFilter } from './components/invitees-filter';
 import { ReferralList } from './components/referral-list';
 
 interface ReferralProps {
@@ -75,6 +76,7 @@ export const Referral: FC<ReferralProps> = ({ id }) => {
         >
           {t('invited-people')}
         </Typography>
+        <InviteesFilter />
         <InviteList userId={id} />
       </Grid>
       <Grid size={{ xs: 12, md: 6 }}>

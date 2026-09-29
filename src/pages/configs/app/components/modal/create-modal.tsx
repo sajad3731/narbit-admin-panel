@@ -1,19 +1,10 @@
-import type { DialogProps } from '@mui/material';
-
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
 import { useEffect, type FC } from 'react';
 import { useForm } from 'react-hook-form';
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Stack,
-} from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, Stack } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 
@@ -22,7 +13,7 @@ import { Field, Form } from '@/components/hook-form';
 import { LoadingSection } from '@/components/loading-section';
 import { useAppConfigs } from '@/domains/configs/app/hooks/useAppConfigs';
 import { useCreateAppConfigs } from '@/domains/configs/app/hooks/useCreateAppConfigs';
-import { nullsToEmptyStrings } from '@/utils/nulls-to-empty-strings';
+import { nullsToEmptyStrings } from '@/utils/object';
 import { defaultValues, getFormSchema, type FormValues } from './schema';
 
 interface CreateAppConfigModalProps extends Omit<DialogProps, 'id'> {
@@ -70,13 +61,13 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
     // Optional fields come back as `null` from the API, but the inputs are
     // controlled — coerce nulls to '' so React doesn't warn on null values.
     const values = id && appConfigs ? nullsToEmptyStrings(appConfigs) : defaultValues;
-    methods.reset(values as FormValues);
+    methods.reset({ ...values, file: null } as FormValues);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dialogProps.open, appConfigs, id]);
 
   // =============== RENDERS =============== //
   return (
-    <Dialog {...dialogProps}>
+    <Dialog {...dialogProps} onClose={closeFormHandler}>
       <DialogTitle
         sx={{
           display: 'flex',
@@ -86,9 +77,6 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
         }}
       >
         {id ? t('edit-version') : t('create-new-version')}
-        <IconButton onClick={closeFormHandler} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent sx={{ position: 'relative' }}>
@@ -117,7 +105,16 @@ export const CreateAppConfigModal: FC<CreateAppConfigModalProps> = ({ id, ...dia
             <Field.Text name="update_link" label={t('update-link')} />
             <Field.Text name="website_url" label={t('website-address')} required />
             <Field.Text name="web_version" label={t('web-version')} required />
-            <Field.Upload name="file" />
+            <Field.Upload
+              name="file"
+              accept={{
+                'application/vnd.android.package-archive': ['.apk'],
+                'application/x-authorware-bin': ['.aab'],
+                'application/octet-stream': ['.ipa'],
+                'application/x-msdownload': ['.exe'],
+                'application/x-apple-diskimage': ['.dmg'],
+              }}
+            />
           </Stack>
         </DialogContent>
         <DialogActions>

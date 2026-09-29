@@ -1,0 +1,742 @@
+{#-
+================================================================================
+ NARBIT — TRANSACTIONAL EMAIL SHELL
+ The hardcoded part. One template for all 15 notification emails.
+ Spec: docs/email-notification-templates.md
+ Design: Figma "Email Templates", Templates section, 15 frames
+================================================================================
+
+ WHAT THIS FILE IS
+ -----------------
+ Header, hero, footer, and all styling. Rendered by Jinja2 at send time.
+ The PM cannot edit any of it.
+
+ The PM's markdown becomes ONE variable: `body`. It arrives already converted to
+ HTML and already token-substituted (spec §5.1 steps 1–2), so it is injected with
+ `| safe`. That is the ONLY `| safe` in this file and it must stay that way.
+
+ RENDER CONTEXT
+ --------------
+ subject           str    email subject, also the <title>
+ preheader         str    optional inbox preview line; falls back to `subject`
+
+ title             str    hero headline, e.g. "واریز موفق"
+ subtitle          str    optional hero sub-line
+ code              str    optional — OTP only. Renders as a tinted pill INSIDE
+                          the hero, under the title. Not part of the body.
+ variant           str    'success' | 'error' | 'info'  → badge colour only
+ hero_url          str    this template's illustration — `hero/hero-otp.jpg`,
+                          relative to `assets_base_url` (see ASSET URLS below)
+ body              str    finished HTML from the PM's markdown — the rows.
+                          May be empty (OTP); the row is then skipped entirely
+ font_url          str    optional — `fonts/IRANYekanXVF.woff2`.
+                          Omit and every client simply uses Tahoma.
+
+ assets_base_url   str    ONE value — the published `cdn/` folder, e.g.
+                          https://example.com/emails  (see ASSET URLS)
+
+ settings.*               the global settings record (spec §3.1)
+   brand_name      str
+   logo_url        str    optional — `logo.png`; falls back to a text wordmark
+   nav_links       [{label, url}]   ORDER IS RIGHT-TO-LEFT — index 0 renders
+                                    rightmost, matching Persian reading order.
+                                    Same for app_links and social_links.
+   dashboard_cta   {label, url}     the dark pill in the header
+   support_phone   str
+   support_email   str
+   address         str
+   hours_note      str
+   app_links       [{label, url, icon_url?}]   icon 20×20
+   social_links    [{label, url, icon_url?}]   icon 36×36
+   icons           {phone, mail, address, hours}  the four contact glyphs, 20×20
+   security_note   str
+
+ DESIGN NOTES — read before changing anything
+ --------------------------------------------
+ * The hero gradient is BRAND ORANGE in every variant, success and error alike.
+   `variant` changes only the small badge on the illustration (green tick / red
+   warning), and that badge is baked into the illustration PNG. So `variant`
+   selects nothing at render time — it is kept in the context because the admin
+   form stores it and it names the illustration.
+ * The hero's text half is a FLAT colour. The gradient, the glow and the glass
+   effect all live inside the PNG, which is why this template needs no CSS
+   gradient and no VML. Verified by sampling the Figma frame.
+ * Title and subtitle sit INSIDE the hero, over the gradient. They cannot come
+   from the markdown body — markdown has no way to place text over a background.
+   Hence they are their own fields. See spec §3.2.
+ * The illustration differs per template, not per variant: wallet for deposit
+   and withdraw, shield for KYC, card for bank account, and so on. `hero_url` is
+   therefore per-template. See spec §8 item 1.
+
+ PLACEHOLDERS — grep `TODO(` before shipping
+ -------------------------------------------
+ Every image is behind an `{% if %}` with a text or colour fallback, so the
+ email is sendable today and improves as assets land.
+
+   TODO(copy)     the global settings record
+
+ ASSET URLS
+ ----------
+ Every image field takes a path relative to the published `cdn/` folder, and
+ `assets_base_url` says where that folder lives. The paths are already correct
+ in `docs/email/cdn/` — publish the folder as-is and set the one base URL.
+
+   assets_base_url = https://example.com/emails
+   hero_url        = hero/hero-deposit-success.jpg
+   → https://example.com/emails/hero/hero-deposit-success.jpg
+
+ A field containing `//` is treated as a full URL and passed through, so any
+ single asset can be pointed elsewhere without touching the base.
+
+ PIPELINE NOTE
+ -------------
+ A CSS inliner (premailer) must run over the whole rendered document, LAST.
+ See spec §5.1 — the order matters and the flags are not optional.
+-#}
+{#- Font stack. EVERY name is deliberately UNQUOTED, including the two-word
+    `Segoe UI`: this template is rendered with autoescape on, so a quoted name
+    comes out as &#39; inside the <style> block, where entities are NOT decoded.
+    cssutils then drops that one declaration and premailer inlines everything
+    around it, so the element keeps its font-size and silently loses its
+    font-family — no error anywhere. Measured: with quotes, `.email-body p`
+    reaches the inlined tag as `style="font-size:14px"` and nothing else.
+    CSS permits a space-separated identifier sequence as a family name, so
+    `Segoe UI` unquoted is valid and survives the pipeline intact. Verified
+    through jinja → premailer end to end. Do not add quotes here.
+
+    WHY THESE NAMES AND NOT A FULLER SYSTEM STACK
+    ---------------------------------------------
+    CSS font fallback is per CHARACTER, not per element. Every template mixes
+    Arabic-script and Latin/ASCII runs — the footer's `021-4568795` and
+    `support@example.com`, the `Google Play` card, the IBAN value, and the
+    OTP code itself when it arrives as ASCII digits. So any family that covers
+    Latin but NOT Arabic gets picked up for the Latin runs while the Persian
+    falls through to the next name, putting two typefaces on one line.
+
+    Roboto and Helvetica Neue have no Arabic coverage at all. They could never
+    render the Persian, so their only possible effect here is that mismatch —
+    they are therefore deliberately absent. Every name below either covers both
+    scripts (Tahoma, Segoe UI) or resolves to a pair the vendor designed to sit
+    together (-apple-system → SF Pro + SF Arabic).
+
+    Android ships none of these and falls to sans-serif → Roboto + Noto Naskh
+    Arabic, which is exactly what it already did; this changes nothing there. -#}
+{%- set FONT        = 'IRANYekanX, -apple-system, BlinkMacSystemFont, Segoe UI, Tahoma, Arial, sans-serif' -%}
+{%- set BRAND       = '#FF5C00' -%}
+{%- set FG          = '#09090B' -%}
+{%- set MUTED_FG    = '#71717A' -%}
+{%- set MUTED_BG    = '#F4F4F5' -%}
+{%- set DARK        = '#18181B' -%}
+{%- set DARK_FG     = '#FAFAFA' -%}
+{%- set BADGE = {'success': '#16A34A', 'error': '#DC2626', 'info': BRAND} -%}
+{%- set accent = BADGE.get(variant, BRAND) -%}
+{#- The hero's text half is a FLAT colour in the design — sampled from the
+    Figma frame, uniform across the whole right side. The gradient and glow
+    live entirely inside the illustration PNG. That means no CSS gradient and
+    no VML fallback anywhere in this template, and Outlook renders the hero
+    correctly with no special handling. -#}
+{%- set HERO_BG     = '#FFCFB3' -%}
+{#- The OTP code pill: black at 5% over HERO_BG, pre-composited to a flat
+    value. Outlook has no alpha support, and a flat colour needs no fallback. -#}
+{%- set CODE_BG     = '#F2C5AA' -%}
+{#- ---------------------------------------------------------------------------
+    Asset URL resolution.
+
+    Every image field may hold EITHER a full URL or a path relative to the
+    published `cdn/` folder — `hero/hero-otp.jpg`, `contact/phone.png`,
+    `logo.png`. Relative paths are resolved against `assets_base_url`.
+
+    That means the backend configures ONE value. The 25 image fields stay as
+    the short paths in `docs/email/cdn/`, and moving to a different host is a
+    single environment change rather than 25 config edits.
+
+    A field that already carries `https://` is passed through untouched, so an
+    individual asset can still be overridden or pointed at a different host.
+
+    With no `assets_base_url` and no absolute URL, `asset()` yields an empty
+    string — which every `{% if %}` in this file treats as "no image", falling
+    back to the text wordmark, the flat hero, and the label-only cards. The
+    email still sends. Nothing here is load-bearing.
+--------------------------------------------------------------------------- -#}
+{%- set CDN = (assets_base_url | default('', true)) | trim | trim('/') -%}
+{%- macro asset(path) -%}
+  {%- if not path -%}
+  {%- elif '//' in path -%}{{ path }}
+  {%- elif CDN -%}{{ CDN }}/{{ path | trim('/') }}
+  {%- endif -%}
+{%- endmacro -%}
+{#- Resolved once, then used everywhere below. `| trim` turns the macro's
+    Markup into a plain string so `{% if %}` reads false when it is empty. -#}
+{%- set LOGO_SRC = asset(settings.logo_url) | trim -%}
+{%- set HERO_SRC = asset(hero_url) | trim -%}
+{%- set FONT_SRC = asset(font_url) | trim -%}
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:v="urn:schemas-microsoft-com:vml"
+      xmlns:o="urn:schemas-microsoft-com:office:office"
+      lang="fa" dir="rtl">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="x-apple-disable-message-reformatting" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <title>{{ subject }}</title>
+
+  <!--[if mso]>
+  <noscript><xml><o:OfficeDocumentSettings>
+    <o:PixelsPerInch>96</o:PixelsPerInch>
+  </o:OfficeDocumentSettings></xml></noscript>
+  <![endif]-->
+
+  {# ------------------------------------------------------------------
+     OUTLOOK FONT GUARD — must come BEFORE the @font-face block.
+
+     Word's engine does not fall through a font stack the way a browser
+     does: given a family it cannot resolve, it can drop to Times New
+     Roman rather than to the next name in the list. For Persian text that
+     is far worse than the Tahoma we would have had without any of this.
+     So Outlook is pinned to Tahoma explicitly and never sees the web font.
+     Do not remove this when editing the stack.
+     ------------------------------------------------------------------ #}
+  <!--[if mso]>
+  <style type="text/css">
+    * { font-family: Tahoma, Arial, sans-serif !important; }
+  </style>
+  <![endif]-->
+
+  <style type="text/css">
+    {% if FONT_SRC %}
+    /* ------------------------------------------------------------------
+       Brand font — PROGRESSIVE ENHANCEMENT ONLY.
+
+       Loads in Apple Mail (macOS + iOS), Outlook for Mac, Samsung Mail and
+       Thunderbird. Does NOT load in any Gmail client, Outlook on Windows,
+       Outlook.com, or Yahoo — those strip @font-face and fall back to
+       Tahoma, which is the design's stated fallback anyway (§8).
+
+       The font is a variable font, so `font-weight: 100 900` is what makes
+       bold work; without the range only one weight renders and headings
+       come out light. Requires `Access-Control-Allow-Origin: *` on the
+       host — Apple Mail renders in a WebView and applies CORS to fonts,
+       unlike images (§8 item 1).
+       ------------------------------------------------------------------ */
+    @font-face {
+      font-family: IRANYekanX;
+      src: url('{{ FONT_SRC }}') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    {% endif %}
+
+    /* --- client resets ------------------------------------------------ */
+    body { margin:0; padding:0; width:100% !important; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
+    table { border-collapse:collapse; mso-table-lspace:0pt; mso-table-rspace:0pt; }
+    img { border:0; outline:none; text-decoration:none; -ms-interpolation-mode:bicubic; display:block; }
+    a { text-decoration:none; }
+
+    /* ==================================================================
+       THE PM'S CONTENT — everything under .email-body
+       These rules style HTML the PM generated from markdown. They are what
+       the inliner stamps onto those tags at send time.
+       ================================================================== */
+    .email-body { font-family:{{ FONT }}; font-size:14px; line-height:1.85; color:{{ FG }}; direction:rtl; text-align:right; }
+
+    .email-body p { margin:0 0 12px 0; font-size:14px; color:{{ MUTED_FG }}; }
+    .email-body p:last-child { margin-bottom:0; }
+    .email-body strong, .email-body b { font-weight:bold; color:{{ FG }}; }
+    .email-body em, .email-body i { font-style:italic; }
+    .email-body a { color:{{ BRAND }}; text-decoration:underline; }
+    .email-body hr { border:0; border-top:1px solid #E4E4E7; margin:20px 0; }
+
+    .email-body h1, .email-body h2, .email-body h3 { margin:0 0 10px 0; font-weight:bold; color:{{ FG }}; line-height:1.5; }
+    .email-body h1 { font-size:18px; }
+    .email-body h2 { font-size:16px; }
+    .email-body h3 { font-size:14px; }
+
+    .email-body ul, .email-body ol { margin:0 0 12px 0; padding:0 22px 0 0; color:{{ MUTED_FG }}; }
+    .email-body li { margin:0 0 6px 0; }
+
+    /* --- the label/value rows -----------------------------------------
+       The design draws each row as its own rounded grey pill with an 8px
+       gap, not as a bordered table. `border-spacing: 0 8px` on a separated
+       table reproduces that exactly.
+
+       Outlook ignores border-spacing and renders the rows flush against each
+       other. That is the accepted degradation — the rows stay legible, they
+       just lose the gaps.
+
+       GFM REQUIRES a header row, so the PM's FIRST pair arrives as
+       <thead><th>, not <td> (spec §3.3). `th` is therefore styled identically
+       to `td`; the row must not look like a header.
+
+       RTL: first-child renders on the RIGHT. Per the design that cell is the
+       LABEL — bold and dark. The value is muted and sits left.
+       ------------------------------------------------------------------ */
+    .email-body table { width:100%; border-collapse:separate; border-spacing:0 8px; margin:8px 0; direction:rtl; }
+
+    .email-body th, .email-body td {
+      background-color:{{ MUTED_BG }}; padding:16px; font-size:13px;
+      line-height:1.6; vertical-align:middle; border:0;
+    }
+    .email-body th:first-child, .email-body td:first-child {
+      border-radius:0 8px 8px 0; text-align:right;
+      font-weight:bold; color:{{ FG }}; width:42%;
+    }
+    .email-body th:last-child, .email-body td:last-child {
+      border-radius:8px 0 0 8px; text-align:left;
+      font-weight:normal; color:{{ MUTED_FG }};
+    }
+
+    /* --- code fences --------------------------------------------------
+       NOT the OTP code — that is the `code` field, rendered in the hero.
+       These rules only catch a fence the PM types into the body, so that it
+       degrades to something presentable rather than to browser defaults. */
+    .email-body pre {
+      margin:12px 0; padding:16px; background-color:{{ MUTED_BG }};
+      border-radius:12px; text-align:center; direction:ltr;
+    }
+    .email-body pre code {
+      font-family:{{ FONT }}; font-size:20px; font-weight:bold;
+      letter-spacing:-0.6px; color:{{ FG }}; background:none; padding:0;
+    }
+    .email-body code {
+      font-family:{{ FONT }}; background-color:{{ MUTED_BG }};
+      padding:2px 6px; border-radius:4px; font-size:13px;
+    }
+
+    .email-body img { max-width:100%; height:auto; margin:10px 0; }
+
+    /* ==================================================================
+       MOBILE
+
+       Deliberately NO `display:block` on any <td>. A td forced to block
+       breaks the table's internal layout and the cell escapes its
+       container — measured at left:-28px in a 375px viewport, which is
+       what made the hero bleed past the card edge. Every column below
+       stays a real table cell and shrinks by percentage instead.
+
+       The hero must never stack. Its PNG has the gradient baked in with
+       OPAQUE WHITE rounded corners on the left edge — those are corners
+       of the hero card itself. Side by side that is exactly right;
+       stacked, the image's top-left corner lands mid-card and shows a
+       white notch against the peach. So the hero keeps two columns at
+       every width and only rebalances.
+       ================================================================== */
+    @media only screen and (max-width:620px) {
+      .sm-full   { width:100% !important; max-width:100% !important; }
+      .sm-px     { padding-left:16px !important; padding-right:16px !important; }
+      .sm-center { text-align:center !important; }
+      .sm-hide   { display:none !important; }
+
+      /* hero — rebalance towards the text, which needs the room more */
+      .hero-text   { width:54% !important; padding:16px 14px 16px 0 !important; }
+      .hero-img    { width:46% !important; }
+      .sm-title    { font-size:19px !important; line-height:25px !important; letter-spacing:0 !important; }
+      .sm-subtitle { font-size:11px !important; line-height:17px !important; margin-top:6px !important; }
+
+      /* header — drop the three nav links; the logo and the pill stay and
+         fit comfortably. Cleaner than wrapping onto a second line. */
+      .sm-nav      { display:none !important; }
+
+      /* footer app cards stay four across once the type shrinks */
+      .app-card    { padding:10px 2px !important; }
+      .app-label   { font-size:9px !important; }
+      .app-icon    { margin-bottom:5px !important; }
+
+      {% if HERO_SRC %}
+      /* ------------------------------------------------------------------
+         THE ILLUSTRATION BECOMES A BACKGROUND ON MOBILE.
+
+         The PNG has a fixed 3:2 ratio; the text column's height does not —
+         it grows with the title, the subtitle, and the OTP pill. Whenever
+         text wins, a centred <img> leaves the cell's flat peach above and
+         below it. That is not harmless padding: the PNG carries its OWN
+         gradient, so the mismatch reads as a discoloured rectangle floating
+         inside the hero. Measured at 375px: 28px of it on withdraw-success,
+         58px on OTP.
+
+         As a background the illustration fills whatever height the text
+         dictates and the seam disappears.
+
+         Desktop is untouched: the <img> still renders at its natural size
+         and Outlook, which ignores background-image on a td, never reaches
+         this breakpoint anyway.
+
+         THE BACKGROUND GOES ON THE WHOLE HERO, NOT ON THE IMAGE CELL, and
+         the sides of the PNG are not interchangeable:
+
+           left / top / bottom edges  gradient. Cropping or abutting these
+                                      shows a hard edge.
+           right edge, from x=521/600  a flat #FFCFB3 strip, the same colour
+                                      as the hero. Free to crop or to abut.
+
+         `auto 100%` scales the PNG to exactly the hero's height, so top and
+         bottom always land flush — no vertical seam at any text length.
+         `left center` anchors the gradient edge, so nothing is ever cropped
+         off the left and the artwork is unreachable however tall the text
+         grows. Whatever the PNG does not cover on the right is filled by the
+         hero's own background-color, which the PNG's right edge already
+         matches exactly — so that join is invisible without having to land
+         on any particular pixel.
+
+         Both earlier attempts put the background on the .hero-img CELL, and
+         both failed on the same cause — the cell's width is a percentage of
+         the viewport while its height is set by the text, so the two are
+         independent and no single rule holds for every subtitle length:
+
+           cover + right anchor   couples the horizontal crop to text height.
+                                  A longer subtitle makes the cell taller,
+                                  cover then scales by height, and the excess
+                                  is cropped off the LEFT — through the
+                                  artwork. At 375px that removed 125px of a
+                                  600px PNG, eating the wallet and the status
+                                  badge on the four multi-line templates.
+
+           auto 100% + left       artwork safe, but the crop lands wherever
+                                  W/H puts it. It has to land past x=521 to
+                                  be flat, i.e. W ≥ 1.30 × H — and at 375px
+                                  the cell is 158×133, so it does not. Hard
+                                  vertical seam mid-hero.
+
+         Spanning the hero removes the coupling: the flat colour to the right
+         of the PNG is now the hero's own background rather than a
+         neighbouring cell, so there is no boundary to align in the first
+         place. The cells only reserve space, so they must not paint over it.
+         ------------------------------------------------------------------ */
+      .hero-box {
+        background-image:url('{{ HERO_SRC }}') !important;
+        background-size:auto 100% !important;
+        background-position:left center !important;
+        background-repeat:no-repeat !important;
+      }
+      .hero-text, .hero-img { background-color:transparent !important; }
+      .hero-img img { display:none !important; }
+      {% endif %}
+
+      /* OTP pill — at full size it forces the hero ~58px taller than the
+         illustration. Shrinking it keeps the text column within the
+         illustration's height for a single-line title. */
+      .code-pill { margin-top:8px !important; }
+      .sm-code   { height:auto !important; padding:9px 10px !important; border-radius:10px !important; }
+      .sm-code span { font-size:15px !important; line-height:22px !important; }
+
+      .email-body th, .email-body td { padding:11px 12px !important; font-size:12px !important; }
+      .email-body th:first-child, .email-body td:first-child { width:38% !important; }
+      .email-body pre code { font-size:18px !important; }
+    }
+  </style>
+</head>
+
+<body style="margin:0; padding:0; background-color:#FFFFFF;">
+
+  {# Inbox preview line — hidden in the email, shown next to the subject. #}
+  <div style="display:none; font-size:1px; color:#FFFFFF; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden;">
+    {{ preheader | default(subject, true) }}
+    &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="background-color:#FFFFFF;">
+    <tr>
+      <td align="center" style="padding:0;">
+
+        <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+        <table role="presentation" class="sm-full" width="600" cellpadding="0" cellspacing="0" border="0"
+               style="width:600px; max-width:600px; background-color:#FFFFFF;">
+
+          {# ==========================================================
+             HEADER — identical in all 15
+             logo right · nav left · dark dashboard pill
+             ========================================================== #}
+          <tr>
+            <td class="sm-px" style="padding:32px 40px 24px 40px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td align="right" style="vertical-align:middle; white-space:nowrap;">
+                    {% if LOGO_SRC %}
+                      {# TODO(assets): needs an absolute https:// URL. Source is
+                         the header lockup in Figma — see docs/email/assets/. #}
+                      <img src="{{ LOGO_SRC }}" width="93" height="32"
+                           alt="{{ settings.brand_name }}"
+                           style="display:inline-block; width:93px; height:32px;" />
+                    {% else %}
+                      {# Fallback until the logo is hosted — a text wordmark. #}
+                      <span style="font-family:{{ FONT }}; font-size:18px; font-weight:bold; color:{{ FG }};">{{ settings.brand_name }}</span>
+                    {% endif %}
+                  </td>
+                  <td align="left" style="vertical-align:middle;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="left" style="display:inline-block;">
+                      <tr>
+                        {% for link in settings.nav_links %}
+                          <td class="sm-nav" style="padding:0 8px; vertical-align:middle; white-space:nowrap;">
+                            <a href="{{ link.url }}"
+                               style="font-family:{{ FONT }}; font-size:12px; font-weight:500; color:{{ FG }}; text-decoration:none;">{{ link.label }}</a>
+                          </td>
+                        {% endfor %}
+                        {% if settings.dashboard_cta %}
+                          <td style="padding:0 8px 0 0; vertical-align:middle;">
+                            {# Dark pill. Outlook squares the corners; accepted. #}
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                              <tr>
+                                <td bgcolor="{{ DARK }}" style="background-color:{{ DARK }}; border-radius:8px; padding:8px 14px;">
+                                  <a href="{{ settings.dashboard_cta.url }}"
+                                     style="font-family:{{ FONT }}; font-size:12px; font-weight:500; color:{{ DARK_FG }}; text-decoration:none; white-space:nowrap;">{{ settings.dashboard_cta.label }}</a>
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                        {% endif %}
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          {# ==========================================================
+             HERO — brand gradient, illustration + title + subtitle
+             The gradient is orange in EVERY variant. See design notes.
+             ========================================================== #}
+          <tr>
+            <td class="sm-px" style="padding:0 40px;">
+              <table role="presentation" width="520" cellpadding="0" cellspacing="0" border="0"
+                     class="sm-full hero-box" bgcolor="{{ HERO_BG }}"
+                     style="width:520px; max-width:520px; background-color:{{ HERO_BG }}; border-radius:16px;">
+                <tr>
+                  {# Text half — FIRST, so RTL puts it on the right, as designed.
+                     Flat background; the 16px radius applies to its two right
+                     corners only. Outlook squares them; accepted. #}
+                  <td class="hero-text" width="42%" align="right"
+                      bgcolor="{{ HERO_BG }}"
+                      style="width:42%; background-color:{{ HERO_BG }}; border-radius:0 16px 16px 0;
+                             padding:32px 24px 32px 0; vertical-align:middle; text-align:right;">
+                    <div class="sm-title"
+                         style="font-family:{{ FONT }}; font-size:30px; line-height:36px;
+                                font-weight:bold; color:{{ FG }}; letter-spacing:-0.5px; margin:0;">{{ title }}</div>
+                    {% if subtitle %}
+                      <div style="font-family:{{ FONT }}; font-size:14px; line-height:22px;
+                                  font-weight:500; color:{{ FG }}; margin:10px 0 0 0;">{{ subtitle }}</div>
+                    {% endif %}
+
+                    {# OTP only. The code belongs HERE, inside the hero, not in
+                       the body — the design puts it in a tinted pill directly
+                       under the title, and the OTP email has no rows at all.
+
+                       CODE_BG is the flat composite of black 5% over the hero,
+                       not an rgba() — Outlook does not support alpha colours,
+                       and a flat value needs no fallback. #}
+                    {% if code %}
+                      <table role="presentation" class="code-pill" width="100%" cellpadding="0" cellspacing="0" border="0"
+                             style="margin:14px 0 0 0;">
+                        <tr>
+                          <td class="sm-code" align="center" height="60" bgcolor="{{ CODE_BG }}"
+                              style="height:60px; background-color:{{ CODE_BG }}; border-radius:12px;
+                                     padding:16px 12px; text-align:center; vertical-align:middle;">
+                            <span dir="ltr"
+                                  style="font-family:{{ FONT }}; font-size:20px; line-height:28px;
+                                         font-weight:bold; color:{{ FG }}; letter-spacing:-0.6px;">{{ code }}</span>
+                          </td>
+                        </tr>
+                      </table>
+                    {% endif %}
+                  </td>
+
+                  {# Illustration half — SECOND, so RTL puts it on the left.
+                     The PNG carries the gradient, the glow, the glass shapes and
+                     the status badge, with its own two left corners already
+                     rounded against white. Nothing else needs to know about it. #}
+                  <td class="hero-img" width="58%" align="center"
+                      bgcolor="{{ HERO_BG }}"
+                      style="width:58%; background-color:{{ HERO_BG }}; padding:0; vertical-align:middle; font-size:0; line-height:0; border-radius:16px 0 0 16px;">
+                    {% if HERO_SRC %}
+                      {# TODO(assets): 300×200 logical, exported @2x (600×400).
+                         Must be an absolute https:// URL — relative paths do not
+                         resolve in mail clients and data: URIs are blocked by
+                         Gmail and stripped by Outlook.
+
+                         The width/height ATTRIBUTES are for Outlook, which ignores
+                         the style. The style is what makes it fluid everywhere
+                         else: `height:auto` is the load-bearing part — without it
+                         a narrow viewport stretches the width while the height
+                         stays pinned at 200px and the illustration distorts. #}
+                      <img src="{{ HERO_SRC }}" width="300" height="200" alt=""
+                           style="display:block; width:100%; max-width:300px; height:auto;
+                                  border-radius:16px 0 0 16px;" />
+                    {% else %}
+                      {# Placeholder disc, so the hero still reads as designed
+                         before the illustrations are hosted. #}
+                      <table role="presentation" width="100%" height="200" cellpadding="0" cellspacing="0" border="0"
+                             style="width:100%; max-width:300px; height:200px; border-radius:16px 0 0 16px;">
+                        <tr>
+                          <td align="center" height="200" style="height:200px; vertical-align:middle;">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                              <tr>
+                                <td width="100" height="100" align="center" bgcolor="#FFFFFF"
+                                    style="width:100px; height:100px; background-color:#FFFFFF; border-radius:50%;">&nbsp;</td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                    {% endif %}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          {# ==========================================================
+             BODY — THE EDITABLE SLOT (the label/value rows)
+             `body` is already HTML and already token-substituted.
+             `| safe` is correct here ONLY because step 2 escaped every
+             runtime value and step 1 ran with raw HTML disabled.
+             ========================================================== #}
+          {# Skipped entirely when the body is empty — the OTP template has no
+             rows, and an empty cell would still contribute its padding. #}
+          {% if body and body | trim %}
+            <tr>
+              <td class="email-body sm-px" dir="rtl"
+                  style="padding:8px 40px 0 40px; font-family:{{ FONT }}; font-size:14px; line-height:1.85; color:{{ FG }}; text-align:right;">
+                {{ body | safe }}
+              </td>
+            </tr>
+          {% endif %}
+
+          {# ========================================================== #}
+          <tr>
+            <td class="sm-px" style="padding:32px 40px 0 40px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr><td height="1" style="height:1px; background-color:#E4E4E7; font-size:0; line-height:0;">&nbsp;</td></tr>
+              </table>
+            </td>
+          </tr>
+
+          {# ==========================================================
+             FOOTER — identical in all 15
+             ========================================================== #}
+          <tr>
+            <td class="sm-px" style="padding:24px 40px 0 40px;" align="right">
+              {% if LOGO_SRC %}
+                <img src="{{ LOGO_SRC }}" width="93" height="32" alt="{{ settings.brand_name }}"
+                     style="display:inline-block; width:93px; height:32px;" />
+              {% else %}
+                <span style="font-family:{{ FONT }}; font-size:16px; font-weight:bold; color:{{ FG }};">{{ settings.brand_name }}</span>
+              {% endif %}
+            </td>
+          </tr>
+
+          {# --- contact lines. Icon sits at the right (start) in RTL. --- #}
+          <tr>
+            <td class="sm-px" style="padding:12px 40px 0 40px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl">
+                {% set icons = settings.icons | default({}, true) %}
+                {% set contact_lines = [
+                     ('tel:'   ~ (settings.support_phone | default('')), settings.support_phone, 'ltr', icons.phone),
+                     ('mailto:'~ (settings.support_email | default('')), settings.support_email, 'ltr', icons.mail),
+                     (none, settings.address,    'rtl', icons.address),
+                     (none, settings.hours_note, 'rtl', icons.hours)
+                   ] %}
+                {% for href, text, direction, icon in contact_lines %}
+                  {% if text %}
+                    <tr>
+                      {# Icon column comes first, so in RTL it sits at the far
+                         right — where the design puts it. With no icon the
+                         column still holds its width, so the lines stay aligned.
+                         TODO(assets): 20×20, exported @3x. #}
+                      <td width="24" align="center" style="width:24px; padding:4px 0;">
+                        {% set icon_src = asset(icon) | trim %}{% if icon_src %}
+                          <img src="{{ icon_src }}" width="20" height="20" alt=""
+                               style="display:block; width:20px; height:20px; margin:0 auto;" />
+                        {% else %}&nbsp;{% endif %}
+                      </td>
+                      <td align="right" dir="{{ direction }}"
+                          style="padding:4px 0; font-family:{{ FONT }}; font-size:12px; line-height:20px; color:{{ MUTED_FG }}; text-align:right;">
+                        {% if href %}<a href="{{ href }}" style="color:{{ MUTED_FG }}; text-decoration:none;">{{ text }}</a>{% else %}{{ text }}{% endif %}
+                      </td>
+                    </tr>
+                  {% endif %}
+                {% endfor %}
+              </table>
+            </td>
+          </tr>
+
+          {# --- app links: four cards --- #}
+          {% if settings.app_links %}
+            <tr>
+              <td class="sm-px" style="padding:20px 40px 0 40px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl">
+                  <tr>
+                    {% for link in settings.app_links %}
+                      <td align="center" width="25%"
+                          style="width:25%; padding:0 4px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                          <tr>
+                            <td align="center" bgcolor="{{ MUTED_BG }}"
+                                style="background-color:{{ MUTED_BG }}; border-radius:8px; padding:14px 6px;">
+                              <a href="{{ link.url }}" style="text-decoration:none;">
+                                {% set icon_src = asset(link.icon_url) | trim %}
+                                {% if icon_src %}
+                                  <img src="{{ icon_src }}" width="20" height="20" alt=""
+                                       style="display:block; width:20px; height:20px; margin:0 auto 8px auto;" />
+                                {% endif %}
+                                <span style="font-family:{{ FONT }}; font-size:11px; font-weight:500; color:{{ FG }}; white-space:nowrap;">{{ link.label }}</span>
+                              </a>
+                            </td>
+                          </tr>
+                        </table>
+                      </td>
+                    {% endfor %}
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          {% endif %}
+
+          {# --- social icons --- #}
+          {% if settings.social_links %}
+            <tr>
+              <td class="sm-px" align="center" style="padding:20px 40px 0 40px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                  <tr>
+                    {% for link in settings.social_links %}
+                      <td align="center" style="padding:0 6px;">
+                        <a href="{{ link.url }}" style="text-decoration:none;">
+                          {% set icon_src = asset(link.icon_url) | trim %}
+                          {% if icon_src %}
+                            <img src="{{ icon_src }}" width="36" height="36" alt="{{ link.label }}"
+                                 style="display:block; width:36px; height:36px;" />
+                          {% else %}
+                            <span style="font-family:{{ FONT }}; font-size:11px; color:{{ MUTED_FG }};">{{ link.label }}</span>
+                          {% endif %}
+                        </a>
+                      </td>
+                    {% endfor %}
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          {% endif %}
+
+          {# --- security note --- #}
+          {% if settings.security_note %}
+            <tr>
+              <td class="sm-px" align="center"
+                  style="padding:24px 40px 32px 40px; font-family:{{ FONT }};
+                         font-size:11px; line-height:20px; color:{{ MUTED_FG }}; text-align:center;">
+                {{ settings.security_note }}
+              </td>
+            </tr>
+          {% endif %}
+
+        </table>
+        <!--[if mso]></td></tr></table><![endif]-->
+
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

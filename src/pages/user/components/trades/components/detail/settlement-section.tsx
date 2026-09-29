@@ -4,7 +4,7 @@ import type { MappedOtcTradeDetail } from '@/domains/otc/mappers/otc-trade-detai
 import { Box, Stack, Divider, Typography } from '@mui/material';
 
 import { toJalali } from '@/utils/date';
-import { signedAmountSxColor } from '@/utils/amount-color';
+import { signedAmountSxColor } from '@/utils/ui';
 
 import { useTranslate } from '@/locales';
 

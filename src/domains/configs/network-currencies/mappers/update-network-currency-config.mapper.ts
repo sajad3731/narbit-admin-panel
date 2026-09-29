@@ -24,6 +24,8 @@ export interface MappedUpdateNetworkCurrencyConfigInput extends Omit<
   | 'minimum_aggregation_amount'
   | 'gas_topup_amount'
   | 'native_reserve_amount'
+  | 'hot_balance_ceiling'
+  | 'admin_approval_threshold_amount'
 > {
   id: string;
   /**
@@ -38,6 +40,8 @@ export interface MappedUpdateNetworkCurrencyConfigInput extends Omit<
   minimum_aggregation_amount?: string;
   gas_topup_amount?: string;
   native_reserve_amount?: string;
+  hot_balance_ceiling?: string;
+  admin_approval_threshold_amount?: string;
 }
 
 export const mapUpdateNetworkCurrencyConfigInput = ({
@@ -88,7 +92,11 @@ export const mapNetworkCurrencyConfigToFormValues = (config: NetworkCurrencyConf
   minimum_aggregation_amount: toMeaningfulAmount(config.minimum_aggregation_amount) ?? '',
   gas_topup_amount: toMeaningfulAmount(config.gas_topup_amount) ?? '',
   native_reserve_amount: toMeaningfulAmount(config.native_reserve_amount) ?? '',
+  hot_balance_ceiling: toMeaningfulAmount(config.hot_balance_ceiling) ?? '',
+  admin_approval_threshold_amount: toMeaningfulAmount(config.admin_approval_threshold_amount) ?? '',
   explorer_transaction_url_template: config.explorer_transaction_url_template ?? '',
   explorer_address_url_template: config.explorer_address_url_template ?? '',
   status_type: config.status_type,
+  withdraw_status_type: config.withdraw_status_type,
+  deposit_status_type: config.deposit_status_type,
 });

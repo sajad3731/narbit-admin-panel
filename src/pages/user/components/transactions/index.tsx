@@ -1,71 +1,90 @@
 import type { TabsOwnProps } from '@mui/material';
+import type { FC } from 'react';
 
-import { type FC, useState } from 'react';
-
-import { Tab, Tabs, Paper, useTheme, useMediaQuery } from '@mui/material';
+import { Paper, Tab, Tabs } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
-import { TomanDeposit } from './components/toman-deposit';
-import { TomanWithdrawal } from './components/toman-withdrawal';
-import { CryptocurrencyDeposit } from './components/cryptocurrency-deposit';
-import { CryptocurrencyWithdrawal } from './components/cryptocurrency-withdrawal';
+import { EmptyContent } from '@/components/empty-content';
 
-const a11yProps = (index: number) => ({
-  id: `full-width-tab-${index}`,
-  'aria-controls': `full-width-tabpanel-${index}`,
-});
+import { useGuardedTabs } from '@/hooks/use-guarded-tabs';
+import { useTabParam } from '@/hooks/use-tab-param';
 
+import { Deposit } from './components/deposit';
+import { Withdrawal } from './components/withdrawal';
+import {
+  TRANSACTION_DIRECTIONS,
+  TRANSACTIONS_PARAM,
+  TRANSACTIONS_PARAM_DEPENDENTS,
+  type TransactionDirection,
+} from './constants';
+
+// ----------------------------------------------------------------------
+
+/**
+ * The «تراکنش‌ها» tab of the user page. It picks a direction and nothing else —
+ * each side owns its instruments, and each instrument fetches its own rows.
+ */
 export const Transactions: FC = () => {
-  const [value, setValue] = useState(0);
+  const [direction, setDirection] = useTabParam(
+    'DEPOSIT' satisfies TransactionDirection,
+    TRANSACTIONS_PARAM.DIRECTION,
+    TRANSACTIONS_PARAM_DEPENDENTS[TRANSACTIONS_PARAM.DIRECTION]
+  );
 
-  const { t } = useTranslate();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
+  const { t } = useTranslate('common');
 
-  const handleChange: TabsOwnProps['onChange'] = (event, newValue) => {
-    setValue(newValue);
+  const { tabs, activeTab } = useGuardedTabs(TRANSACTION_DIRECTIONS, direction);
+
+  const handleChange: TabsOwnProps['onChange'] = (_event, value: TransactionDirection) => {
+    setDirection(value);
   };
 
-  const tabs = [
-    { label: t('toman-deposit'), content: <TomanDeposit /> },
-    { label: t('toman-withdrawal'), content: <TomanWithdrawal /> },
-    { label: t('cryptocurrency-deposit'), content: <CryptocurrencyDeposit /> },
-    { label: t('cryptocurrency-withdrawal'), content: <CryptocurrencyWithdrawal /> },
-  ];
+  if (!activeTab)
+    return (
+      <Paper className="ss02">
+        <EmptyContent title="no-access-section" />
+      </Paper>
+    );
+
+  const renderSelectedTab = () => {
+    switch (activeTab) {
+      case 'DEPOSIT':
+        return <Deposit />;
+      case 'WITHDRAWAL':
+        return <Withdrawal />;
+
+      default:
+        // eslint-disable-next-line react/jsx-no-useless-fragment
+        return <></>;
+    }
+  };
 
   return (
-    <Paper
-      // TODO: need to apply "ss02" class dynamically due to cover font family changes
-      className="ss02"
-    >
+    <Paper className="ss02">
       <Tabs
-        value={value}
+        value={activeTab}
         onChange={handleChange}
-        variant={isMobile ? 'scrollable' : 'fullWidth'}
-        scrollButtons="auto"
-        allowScrollButtonsMobile
+        variant="fullWidth"
         aria-label={t('tabs')}
         sx={{
           direction: 'ltr',
-          '.MuiTabs-scrollButtons.Mui-disabled': {
-            opacity: 0.3,
-          },
           borderBottom: 0.5,
           borderColor: ({ palette }) => palette.action.disabled,
-          marginBottom: 3,
         }}
       >
-        {tabs.map((item, index) => (
+        {tabs.map(({ value, label }) => (
           <Tab
-            key={index}
-            label={item.label}
+            key={value}
+            value={value}
+            label={t(label)}
             sx={{ fontFamily: 'inherit' }}
-            {...a11yProps(index)}
+            id={`transactions-tab-${value}`}
+            aria-controls={`transactions-tabpanel-${value}`}
           />
         ))}
       </Tabs>
-      {tabs[value].content}
+      {renderSelectedTab()}
     </Paper>
   );
 };

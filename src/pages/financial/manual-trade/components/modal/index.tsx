@@ -1,29 +1,21 @@
-import type { DialogProps } from '@mui/material';
 import type { FC } from 'react';
 import type { TradeFormValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import dayjs from 'dayjs';
-import { X } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  IconButton,
-  MenuItem,
-} from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, Grid, MenuItem } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 
 import { useCreateManualTrade } from '@/domains/report/hooks/useCreateManualTrade';
 import { useManualTrade } from '@/domains/report/hooks/useManualTrade';
 import { useUpdateManualTrade } from '@/domains/report/hooks/useUpdateManualTrade';
+import { useLookupUserByPhone } from '@/domains/user/hooks/useLookupUserByPhone';
 
 import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
 import { Field, Form } from '@/components/hook-form';
@@ -50,6 +42,9 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
 
   const isEdit = Boolean(id);
 
+  // Resolves «شماره موبایل کاربر» to the account holder's name as it is typed.
+  const lookupUserByPhone = useLookupUserByPhone();
+
   // Rebuilding the zod schema on every render is pure waste.
   const formSchema = useMemo(() => getTradeFormSchema(t), [t]);
 
@@ -74,12 +69,14 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
     methods.reset({
       phone_number: trade.user_phone,
       base_amount: trade.base_amount,
-      base_currency_type: trade.base_currency_meta?.code,
+      // The always-present codes, not the meta: they decide how the amounts are
+      // converted when the edit is sent back.
+      base_currency_type: trade.base_currency_type,
       quote_amount: trade.quote_amount,
-      quote_currency_type: trade.quote_currency_meta?.code,
+      quote_currency_type: trade.quote_currency_type,
       unit_price: trade.unit_price,
       status_type: trade.status_type,
-      created_at: trade.created_at ? dayjs(trade.created_at) : null,
+      occurred_at: trade.occurred_at ? dayjs(trade.occurred_at) : null,
     } as unknown as TradeFormValues);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dialogProps.open, trade]);
@@ -104,9 +101,10 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
   });
 
   const onSubmit = methods.handleSubmit(async (values) => {
-    // The phone is not part of the patch body — a trade cannot change hands.
+    // Neither the phone nor the trade date is part of the patch body — a trade
+    // cannot change hands, and when it happened is fixed at creation.
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { phone_number: _phone, ...editable } = values;
+    const { phone_number: _phone, occurred_at: _occurredAt, ...editable } = values;
 
     if (id) {
       await updateTrade({ id, ...editable });
@@ -137,9 +135,6 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
     >
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         {isEdit ? t('edit-manual-trade') : t('add-new-manual-trade')}
-        <IconButton size="small" edge="end" onClick={closeHandler}>
-          <X />
-        </IconButton>
       </DialogTitle>
 
       {isEdit && isFetching ? (
@@ -178,18 +173,21 @@ export const ManualTradeModal: FC<ManualTradeModalProps> = ({ id, onClose, ...di
               {/* -------- Trade date -------- */}
               <Grid size={12}>
                 <Field.DateTimePicker
-                  name="created_at"
+                  name="occurred_at"
                   label={t('registration-date')}
+                  // The patch body has no date field — when a trade happened is
+                  // fixed at creation — so editing only shows it.
+                  disabled={isEdit}
                   slotProps={{ textField: { fullWidth: true } }}
                 />
               </Grid>
               {/* -------- User -------- */}
               <Grid size={12}>
-                <Field.Text
+                <Field.PhoneUser
                   name="phone_number"
                   label={t('user-phone-number')}
                   disabled={isEdit}
-                  slotProps={{ htmlInput: { dir: 'ltr' } }}
+                  onValidateUser={lookupUserByPhone}
                 />
               </Grid>
               {/* -------- Status -------- */}

@@ -3,6 +3,8 @@ import type { FC } from 'react';
 
 import { TableCell, TableRow, Typography } from '@mui/material';
 
+import { addDecimalStrings } from '@/utils/number';
+
 import { useTranslate } from '@/locales';
 
 import { ShowCurrency } from '@/components/show-currency';
@@ -28,9 +30,15 @@ export const WalletTableRow: FC<WalletTableRowProps> = ({
 
   const isRial = row.currency === 'IRR';
 
-  const currencyType = isRial ? t('toman') : row.currencyData?.name;
+  // IRR goes in as its code so ShowCurrency labels it toman in whole units. Any
+  // other currency falls back to its code when the meta carries no name — never
+  // to nothing, which would read as rial and cut a crypto balance to a whole
+  // number.
+  const currencyType = isRial ? 'IRR' : (row.currencyData?.name ?? row.currency);
 
-  const total = Number(row?.blocked ?? 0) + Number(row?.available ?? 0);
+  // Balances carry up to 18 decimals, so the two sides are added on their string
+  // form — `Number()` would render a total like 0.30000000000000004 in the cell.
+  const total = addDecimalStrings(row?.blocked, row?.available) ?? '0';
 
   return (
     <TableRow hover selected={selected} aria-checked={selected} tabIndex={-1} onClick={onRowAction}>

@@ -8,7 +8,7 @@ import { useTranslate } from '@/locales';
 
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
-import { blurThenRun } from '@/utils/blur-then-run';
+import { blurThenRun } from '@/utils/ui';
 
 // ----------------------------------------------------------------------
 

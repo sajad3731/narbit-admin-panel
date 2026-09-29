@@ -10,7 +10,7 @@ import {
   Users,
   Wallet as WalletIcon,
 } from 'lucide-react';
-import { type FC, useState } from 'react';
+import { type FC, useEffect } from 'react';
 
 import {
   Box,
@@ -28,12 +28,19 @@ import {
 import { useParams } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
 
+import { PERM } from '@/auth/permissions.generated';
+
 import { useUser } from '@/domains/user/hooks/useUser';
 import { useTranslate } from '@/locales';
 
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
+import { useGuardedTabs } from '@/hooks/use-guarded-tabs';
+import { useTabParam } from '@/hooks/use-tab-param';
 
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
+import { EmptyContent } from '@/components/empty-content';
+
+import { DEFAULT_USER_TAB, USER_TAB } from './constants';
 
 import { BankAccounts } from './components/bank-accounts';
 import { Events } from './components/events';
@@ -41,11 +48,20 @@ import { GeneralInfo } from './components/general-info';
 import { GeneralInfoContextProvider } from './components/general-info/components/context';
 import { Referral } from './components/referral';
 import { Trades } from './components/trades';
+import { TRADES_PARAM_KEYS, TRADES_PERMS } from './components/trades/constants';
 import { Transactions } from './components/transactions';
+import { TRANSACTIONS_PARAM_KEYS, TRANSACTIONS_PERMS } from './components/transactions/constants';
 import { Wallet } from './components/wallet';
 
+/** The nested tabs' own keys — dropped whenever the page's tab changes. */
+const NESTED_TAB_KEYS = [...TRANSACTIONS_PARAM_KEYS, ...TRADES_PARAM_KEYS];
+
 const User: FC = () => {
-  const [value, setValue] = useState(0);
+  // The tab is read from `?tab=` so the page can be opened straight onto one
+  // from outside, and so a reload lands back on the tab that was being read.
+  // Leaving a tab drops the nested tabs' own levels with it, so they never
+  // linger in the address of another tab.
+  const [tab, setTab] = useTabParam(DEFAULT_USER_TAB, 'tab', NESTED_TAB_KEYS);
 
   const { t } = useTranslate('common');
   const { copy } = useCopyToClipboard();
@@ -54,19 +70,23 @@ const User: FC = () => {
   const { id } = useParams();
   const { data: user } = useUser(id);
 
-  function a11yProps(index: number) {
+  function a11yProps(value: string) {
     return {
-      id: `full-width-tab-${index}`,
-      'aria-controls': `full-width-tabpanel-${index}`,
+      id: `full-width-tab-${value}`,
+      'aria-controls': `full-width-tabpanel-${value}`,
     };
   }
 
-  const handleChange: TabsOwnProps['onChange'] = (_event, newValue) => {
-    setValue(newValue);
+  const handleChange: TabsOwnProps['onChange'] = (_event, newValue: string) => {
+    setTab(newValue);
   };
 
-  const tabs = [
+  // Each tab names the endpoint its panel reads, so a role opens the user page
+  // with exactly the tabs it may fetch — the ones it may not are the only thing
+  // missing, never the page itself.
+  const allTabs = [
     {
+      value: USER_TAB.GENERAL_INFO,
       label: t('general-information'),
       content: (
         <GeneralInfoContextProvider>
@@ -74,14 +94,61 @@ const User: FC = () => {
         </GeneralInfoContextProvider>
       ),
       icon: <IdCard />,
+      perm: PERM.userGetUser,
     },
-    { label: t('trades'), content: <Trades id={user?.id} />, icon: <Repeat /> },
-    { label: t('transactions'), content: <Transactions />, icon: <ArrowRightLeft /> },
-    { label: t('wallet'), content: <Wallet id={user?.id} />, icon: <WalletIcon /> },
-    { label: t('referrals'), content: <Referral id={user?.id} />, icon: <Users /> },
-    { label: t('bank-accounts'), content: <BankAccounts />, icon: <CreditCard /> },
-    { label: t('activities'), content: <Events />, icon: <SquareActivity /> },
+    {
+      value: USER_TAB.TRADES,
+      label: t('trades'),
+      content: <Trades id={user?.id} phone={user?.phone} />,
+      icon: <Repeat />,
+      anyOf: TRADES_PERMS,
+    },
+    {
+      value: USER_TAB.TRANSACTIONS,
+      label: t('transactions.root'),
+      content: <Transactions />,
+      icon: <ArrowRightLeft />,
+      anyOf: TRANSACTIONS_PERMS,
+    },
+    {
+      value: USER_TAB.WALLET,
+      label: t('wallet'),
+      content: <Wallet id={user?.id} />,
+      icon: <WalletIcon />,
+      perm: PERM.ledgerSearchUserAccounts,
+    },
+    {
+      value: USER_TAB.REFERRALS,
+      label: t('referrals'),
+      content: <Referral id={user?.id} />,
+      icon: <Users />,
+      perm: PERM.userSearchUserReferrals,
+    },
+    {
+      value: USER_TAB.BANK_ACCOUNTS,
+      label: t('bank-accounts'),
+      content: <BankAccounts />,
+      icon: <CreditCard />,
+      perm: PERM.userSearchBankAccounts,
+    },
+    {
+      value: USER_TAB.ACTIVITIES,
+      label: t('activities'),
+      content: <Events />,
+      icon: <SquareActivity />,
+      perm: PERM.userSearchUserEvents,
+    },
   ];
+
+  const { tabs, activeTab } = useGuardedTabs(allTabs, tab);
+
+  // A URL may name a tab this role cannot read, or none at all; `useGuardedTabs`
+  // then falls back to the first tab that survived. Write that resolution back
+  // so the address bar never claims a tab other than the one on screen, and a
+  // link copied from here opens the same thing for whoever receives it.
+  useEffect(() => {
+    if (activeTab && activeTab !== tab) setTab(activeTab);
+  }, [activeTab, tab, setTab]);
 
   return (
     <>
@@ -130,7 +197,7 @@ const User: FC = () => {
         </Paper>
         <Box sx={{ width: '100%' }}>
           <Tabs
-            value={value}
+            value={activeTab ?? false}
             onChange={handleChange}
             variant={isMobile ? 'scrollable' : 'fullWidth'}
             scrollButtons="auto"
@@ -146,17 +213,19 @@ const User: FC = () => {
               marginBottom: 3,
             }}
           >
-            {tabs.map((item, index) => (
+            {tabs.map((item) => (
               <Tab
-                key={index}
+                key={item.value}
+                value={item.value}
                 label={item.label}
                 sx={{ fontFamily: 'inherit' }}
                 icon={item.icon}
-                {...a11yProps(index)}
+                {...a11yProps(item.value)}
               />
             ))}
           </Tabs>
-          {user && tabs[value].content}
+          {!activeTab && <EmptyContent title="no-access-section" />}
+          {user && tabs.find(({ value }) => value === activeTab)?.content}
         </Box>
       </Stack>
     </>

@@ -5,7 +5,7 @@ import type {
   LedgerSearchUserAccountsParams,
 } from '@/api/generated/api';
 
-import { formatWithPrecision, rialToToman } from '@/utils/number';
+import { formatAmountByCurrency, rialToToman } from '@/utils/number';
 import { tablePageCorrection } from '@/utils/table';
 
 export interface MappedUserAccountsInput {
@@ -52,40 +52,34 @@ export interface MappedUserAccounts {
   } | null;
 }
 
-export const mapUserAccounts = (account: AccountOutputDTOV1): MappedUserAccounts => {
-  const isRial = account.currency_type === 'IRR';
-
-  return {
-    id: account.account_uuid,
-    userId: account.user_uuid,
-    currency: account.currency_type,
-    accountType: account.account_type,
-    available: formatWithPrecision(
-      account.available,
-      isRial ? 'IRR' : account.currency_meta?.precision
-    ),
-    blocked: formatWithPrecision(
-      account.blocked,
-      isRial ? 'IRR' : account.currency_meta?.precision
-    ),
-    version: account.version,
-    parentId: account.parent_account_uuid,
-    isDeleted: account.is_deleted,
-    createdAt: account.created_at,
-    updatedAt: account.updated_at,
-    createdByAdmin: account.created_by_admin,
-    updatedByAdmin: account.updated_by_admin,
-    value_in_irr: rialToToman(account.value_in_irr),
-    valueInUsdt: formatWithPrecision(account.value_in_usdt, 'USDT'),
-    currencyData: account.currency_meta
-      ? {
-          code: account.currency_meta.code,
-          enName: account.currency_meta.english_name,
-          name: account.currency_meta.persian_name,
-          precision: account.currency_meta.precision,
-          canBeQuoteCurrency: account.currency_meta.can_be_quote_currency,
-          logo: account.currency_meta.logo_url,
-        }
-      : null,
-  };
-};
+export const mapUserAccounts = (account: AccountOutputDTOV1): MappedUserAccounts => ({
+  id: account.account_uuid,
+  userId: account.user_uuid,
+  currency: account.currency_type,
+  accountType: account.account_type,
+  available: formatAmountByCurrency(
+    account.available,
+    account.currency_type,
+    account.currency_meta
+  ),
+  blocked: formatAmountByCurrency(account.blocked, account.currency_type, account.currency_meta),
+  version: account.version,
+  parentId: account.parent_account_uuid,
+  isDeleted: account.is_deleted,
+  createdAt: account.created_at,
+  updatedAt: account.updated_at,
+  createdByAdmin: account.created_by_admin,
+  updatedByAdmin: account.updated_by_admin,
+  value_in_irr: rialToToman(account.value_in_irr),
+  valueInUsdt: formatAmountByCurrency(account.value_in_usdt, 'USDT') || '0',
+  currencyData: account.currency_meta
+    ? {
+        code: account.currency_meta.code,
+        enName: account.currency_meta.english_name,
+        name: account.currency_meta.persian_name,
+        precision: account.currency_meta.precision,
+        canBeQuoteCurrency: account.currency_meta.can_be_quote_currency,
+        logo: account.currency_meta.logo_url,
+      }
+    : null,
+});

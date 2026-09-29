@@ -1,22 +1,13 @@
-import type { DialogProps } from '@mui/material';
 import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  IconButton,
-  Stack,
-} from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, Grid, Stack } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useCreateSiteContent } from '@/domains/content/site-content/hooks/useCreateSiteContent';
 import { useUpdateSiteContent } from '@/domains/content/site-content/hooks/useUpdateSiteContent';
@@ -112,12 +103,9 @@ export const SiteContentModal: FC<SiteContentModalProps> = ({ id, ...dialogProps
   };
 
   return (
-    <Dialog {...dialogProps} fullWidth maxWidth="md">
+    <Dialog {...dialogProps} fullWidth maxWidth="md" onClose={close}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         {id ? t('content.edit-site') : t('content.create-site')}
-        <IconButton size="small" onClick={close} edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent>

@@ -20,6 +20,7 @@ import {
 } from '@/components/table';
 
 import { useSearchPlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/useSearchPlatformBankAccounts';
+import { PlatformAccountBalances } from './components/balances/account-balances';
 import { CreatePlatformBankAccountModal } from './components/modal/create-modal';
 import { SearchForm } from './components/table/search-form';
 import { PlatformBankAccountsTableRow } from './components/table/table-row';
@@ -67,55 +68,59 @@ export const PlatformBankAccountConfigs: FC = () => {
   ];
 
   return (
-    <Paper>
-      <SearchForm onCreate={() => setShowCreateModal(true)} />
+    <>
+      <PlatformAccountBalances />
 
-      <Scrollbar>
-        <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 1200 }}>
-          <TableHeadCustom
-            headCells={TABLE_HEAD}
-            rowCount={rows.length}
-            numSelected={table.selected.length}
-          />
-          <TableBody>
-            {isFetching ? (
-              <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
-            ) : (
-              <>
-                {rows.map((row, index) => (
-                  <PlatformBankAccountsTableRow
-                    key={row.id}
-                    row={row}
-                    rowNumber={table.page * table.rowsPerPage + index + 1}
-                    onRowAction={() => {
-                      setShowCreateModal(true);
-                      setSelectedRow(row.id);
-                    }}
-                  />
-                ))}
-                <TableNoData notFound={!rows.length} />
-              </>
-            )}
-          </TableBody>
-        </Table>
-      </Scrollbar>
+      <Paper>
+        <SearchForm onCreate={() => setShowCreateModal(true)} />
 
-      <TablePaginationCustom
-        page={table.page}
-        count={data?.total || 0}
-        rowsPerPage={table.rowsPerPage}
-        onPageChange={table.onChangePage}
-        onRowsPerPageChange={table.onChangeRowsPerPage}
-      />
+        <Scrollbar>
+          <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 1200 }}>
+            <TableHeadCustom
+              headCells={TABLE_HEAD}
+              rowCount={rows.length}
+              numSelected={table.selected.length}
+            />
+            <TableBody>
+              {isFetching ? (
+                <TableSkeleton rowCount={table.rowsPerPage} cellCount={TABLE_HEAD.length} />
+              ) : (
+                <>
+                  {rows.map((row, index) => (
+                    <PlatformBankAccountsTableRow
+                      key={row.id}
+                      row={row}
+                      rowNumber={table.page * table.rowsPerPage + index + 1}
+                      onRowAction={() => {
+                        setShowCreateModal(true);
+                        setSelectedRow(row.id);
+                      }}
+                    />
+                  ))}
+                  <TableNoData notFound={!rows.length} />
+                </>
+              )}
+            </TableBody>
+          </Table>
+        </Scrollbar>
 
-      <CreatePlatformBankAccountModal
-        open={showCreateModal}
-        onClose={() => {
-          setShowCreateModal(false);
-          setSelectedRow(null);
-        }}
-        id={selectedRow}
-      />
-    </Paper>
+        <TablePaginationCustom
+          page={table.page}
+          count={data?.total || 0}
+          rowsPerPage={table.rowsPerPage}
+          onPageChange={table.onChangePage}
+          onRowsPerPageChange={table.onChangeRowsPerPage}
+        />
+
+        <CreatePlatformBankAccountModal
+          open={showCreateModal}
+          onClose={() => {
+            setShowCreateModal(false);
+            setSelectedRow(null);
+          }}
+          id={selectedRow}
+        />
+      </Paper>
+    </>
   );
 };

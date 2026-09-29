@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Outlet, RouterProvider, createBrowserRouter } from 'react-router';
 
 import App from './app';
+import { isSessionExpiredError } from './api/client/axios';
 import { routesSection } from './routes/sections';
 import { ErrorBoundary } from './routes/components';
 
@@ -12,6 +13,9 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: (failureCount, error: any) => {
+        // The app is already leaving for the SSO — see `SessionExpiredError`.
+        if (isSessionExpiredError(error)) return false;
+
         const status = error?.response?.status;
 
         // Never retry on these — they won't change on retry

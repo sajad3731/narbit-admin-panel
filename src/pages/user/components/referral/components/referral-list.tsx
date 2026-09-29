@@ -104,7 +104,7 @@ export const ReferralList: FC<ReferralItemProps> = ({ userId }) => {
                   gap: 3,
                 }}
               >
-                <VerticalItem title={t('user-share')} text={`${Number(item.percent)}%`} />
+                <VerticalItem title={t('user-share')} text={`${item.percent}%`} />
                 <VerticalItem title={t('friend-share')} text={`${Number(item.referralFee)}%`} />
               </Stack>
             </Stack>

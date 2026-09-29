@@ -1,22 +1,13 @@
 // components/modal/create-group.tsx
-import type { DialogProps } from '@mui/material';
 import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
 import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 
-import {
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  IconButton,
-  Stack,
-  MenuItem,
-} from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, Stack, MenuItem } from '@mui/material';
+
+import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
 
@@ -81,9 +72,6 @@ export const CreateGroupModal: FC<CreateGroupModalProps> = ({
         sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 2 }}
       >
         {initialValues ? t('edit-banner') : t('create-new-banner')}
-        <IconButton onClick={handleClose} size="small" edge="end">
-          <X />
-        </IconButton>
       </DialogTitle>
       <Form methods={methods}>
         <DialogContent>

@@ -1,9 +1,14 @@
 import type { FC } from 'react';
 import type { ShowCurrencyProps } from './types';
 
-import { Stack, Typography } from '@mui/material';
+import { Skeleton, Stack, Typography } from '@mui/material';
 
-import { fThousandSeparator } from '@/utils/number';
+import {
+  fThousandSeparator,
+  isTomanDisplayCurrency,
+  normalizeAndTrimDecimal,
+  toPersianDigits,
+} from '@/utils/number';
 
 import { useTranslate } from '@/locales';
 
@@ -12,10 +17,23 @@ export const ShowCurrency: FC<ShowCurrencyProps> = ({
   currencyType,
   stackProps,
   typographyProps,
+  isLoading,
+  persianDigits = false,
 }) => {
   const { t } = useTranslate('common');
 
-  if (!value) return <Typography variant="body2">-</Typography>;
+  // Only genuinely absent values become a dash. A zero the backend actually sent
+  // is a real figure — "no fee" and "unknown fee" must not look the same on a
+  // financial dashboard, and `!value` collapsed 0 and "0" into the dash too.
+  if (value == null || value === undefined || value === '')
+    return <Typography variant="body2">-</Typography>;
+
+  // Rial and toman are shown in whole units only. A figure passed without a
+  // currency is taken to be the platform default, IRR, so it gets the same cut.
+  const isToman = isTomanDisplayCurrency(currencyType);
+  const amount = fThousandSeparator(
+    isToman ? normalizeAndTrimDecimal(value, { mode: 'integer' }) : value
+  );
 
   return (
     <Stack
@@ -32,12 +50,16 @@ export const ShowCurrency: FC<ShowCurrencyProps> = ({
       ]}
     >
       <Typography variant="body2" sx={{ direction: 'rtl' }} {...typographyProps}>
-        {fThousandSeparator(value)}
+        {isLoading ? (
+          <Skeleton variant="text" width={100} />
+        ) : persianDigits ? (
+          toPersianDigits(amount ?? '')
+        ) : (
+          amount
+        )}
       </Typography>
       <Typography variant="body2" {...typographyProps}>
-        {!currencyType || currencyType === 'ریال' || currencyType === 'IRR'
-          ? t('toman')
-          : currencyType}
+        {isToman ? t('toman') : currencyType}
       </Typography>
     </Stack>
   );

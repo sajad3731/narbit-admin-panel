@@ -6,6 +6,7 @@ import { useMemo, useEffect, useCallback } from 'react';
 import keycloak from '@/lib/keycloak';
 
 import { jwtDecode } from '@/auth/utils/utils';
+import { expireSession, loginAndReturn, signOut } from '@/auth/utils/keycloak-redirect';
 
 import { AuthContext } from '../context/auth-context';
 
@@ -63,8 +64,20 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       });
 
       if (authenticated) {
-        // *Override the initial type with our custom type
-        const userInfo = await (keycloak.loadUserInfo() as unknown as KeycloakUserType);
+        let userInfo: KeycloakUserType;
+        try {
+          // *Override the initial type with our custom type
+          userInfo = (await keycloak.loadUserInfo()) as unknown as KeycloakUserType;
+        } catch (error) {
+          // *The userinfo endpoint can fail on its own (CORS, a missing `openid`
+          // scope, a network blip) while the session is valid. Treating that as
+          // signed out sends AuthGuard back to Keycloak, which bounces straight
+          // back here — a redirect loop. The token carries the same profile
+          // claims, so fall back to it.
+          console.error('Keycloak userinfo failed, using the token claims:', error);
+          userInfo = (keycloak.idTokenParsed ??
+            keycloak.tokenParsed) as unknown as KeycloakUserType;
+        }
 
         setState({
           user: userInfo,
@@ -96,7 +109,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         await keycloak.updateToken(60);
         setState({ accessToken: keycloak.token ?? null });
       } catch {
-        keycloak.logout();
+        expireSession();
       }
     }, 60_000);
 
@@ -108,16 +121,14 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const status = state.loading ? 'loading' : checkAuthenticated;
 
+  // Both go through the fixed landing URL — see `keycloak-redirect.ts`. Login
+  // parks the current page first so the admin comes back to it.
   const login = useCallback(() => {
-    keycloak.login({
-      redirectUri: import.meta.env.VITE_REDIRECT_URI,
-    });
+    loginAndReturn();
   }, []);
 
   const logout = useCallback(() => {
-    keycloak.logout({
-      redirectUri: import.meta.env.VITE_REDIRECT_URI,
-    });
+    signOut();
   }, []);
 
   const updateToken = useCallback(async () => {
@@ -129,7 +140,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         roles: extractRoles(keycloak.token),
       });
     } catch {
-      keycloak.logout();
+      expireSession();
     }
   }, [setState]);
 
@@ -140,7 +151,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         await keycloak.updateToken(30);
         setState({ accessToken: keycloak.token ?? null });
       } catch {
-        keycloak.logout();
+        expireSession();
       }
     };
 

@@ -13,6 +13,10 @@ export default defineConfig({
     basicSsl(),
     react(),
     checker({
+      // Dev-only. In build mode the checker spawns its own full TS program and
+      // a full ESLint pass over src/** inside `vite build` — heavy enough to OOM
+      // CI. Type checking runs in its own `typecheck` CI job instead.
+      enableBuild: false,
       typescript: true,
       eslint: {
         useFlatConfig: true,
@@ -32,6 +36,10 @@ export default defineConfig({
         replacement: path.resolve(process.cwd(), 'src/$1'),
       },
     ],
+  },
+  build: {
+    // Gzip-sizing every chunk costs memory we don't have on the CI runner.
+    reportCompressedSize: false,
   },
   server: {
     port: PORT,

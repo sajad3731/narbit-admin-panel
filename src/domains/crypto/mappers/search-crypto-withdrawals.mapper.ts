@@ -7,7 +7,7 @@ import type { MappedCurrencies } from '@/domains/currencies/mapper/currencies.ma
 import type { SortDirection } from '@mui/material';
 
 import { toMeaningfulAmount } from '@/domains/configs/network-currencies/network-currencies.rules';
-import { formatByCurrenciesObject, rialToToman, subtractDecimalStrings } from '@/utils/number';
+import { formatAmountByCurrency, rialToToman, subtractDecimalStrings } from '@/utils/number';
 import { cleanEmptyParams } from '@/utils/params';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
@@ -58,11 +58,15 @@ export const mapCryptoWithdrawal = (
   // Amounts keep their own keys and stay decimal strings — they are cut to the
   // currency's precision when the config knows it, and otherwise only lose the
   // padding zeros the backend stores them with.
-  amount: formatByCurrenciesObject(withdrawal.amount, withdrawal.currency_type, metaByCode),
-  service_fee: formatByCurrenciesObject(
+  amount: formatAmountByCurrency(
+    withdrawal.amount,
+    withdrawal.currency_type,
+    withdrawal.currency_type_meta ?? metaByCode?.[withdrawal.currency_type]
+  ),
+  service_fee: formatAmountByCurrency(
     withdrawal.service_fee,
     withdrawal.currency_type,
-    metaByCode
+    withdrawal.currency_type_meta ?? metaByCode?.[withdrawal.currency_type]
   ),
   // Network fees are paid in the chain's own coin, which the DTO does not name —
   // no currency's precision applies to them, so they are only trimmed.
@@ -83,9 +87,9 @@ export const mapCryptoWithdrawal = (
    * amount of `0.3` leaves `0.19999999999999998`, and the precision cut below
    * would then show it as `0.19999999`.
    */
-  final_amount: formatByCurrenciesObject(
+  final_amount: formatAmountByCurrency(
     subtractDecimalStrings(withdrawal.amount, withdrawal.service_fee),
     withdrawal.currency_type,
-    metaByCode
+    withdrawal.currency_type_meta ?? metaByCode?.[withdrawal.currency_type]
   ),
 });

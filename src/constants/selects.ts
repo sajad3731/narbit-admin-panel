@@ -26,8 +26,19 @@ import {
   TransferMethodType,
   UserActivationStatusType,
   VirtualMachineType,
+  CampaignActionType,
+  CampaignPayoutStatusType,
+  CampaignStatusType,
+  GiftCodeStatusType,
+  GiftCodeVariantType,
+  OTCProviderInventoryEnforcementMode,
+  ParticipatorType,
 } from '@/api/generated/api';
-import { InventoryEnforcementMode, InventoryMovementType } from '@/types/inventory-movement.types';
+import {
+  GiftAudienceGroup,
+  GiftExistingUserScope,
+  GiftNewUserScope,
+} from '@/types/gift-code.types';
 
 /**
  * Builds `{ value, label }` select options from a generated-api enum const.
@@ -57,6 +68,7 @@ export const USER_LEVEL: {
   { value: 'ONE', label: 'kyc-level.ONE' },
   { value: 'TWO', label: 'kyc-level.TWO' },
   { value: 'LEGAL', label: 'kyc-level.LEGAL' },
+  { value: 'VIP', label: 'kyc-level.VIP' },
 ];
 
 export const ACCOUNT_STATUS = enumToOptions(UserActivationStatusType, 'user-status');
@@ -112,10 +124,8 @@ export const TRADE_STATUS = enumToOptions(OTCTradeStatusType, 'trade-status');
 
 export const MARKET_CONFIGS_STATUS = enumToOptions(OTCMarketStatusType, 'market-status');
 
-export const INVENTORY_MOVEMENT = enumToOptions(InventoryMovementType, 'inventory.movement-types');
-
 export const ENFORCEMENT_MODE = enumToOptions(
-  InventoryEnforcementMode,
+  OTCProviderInventoryEnforcementMode,
   'inventory.enforcement-modes'
 );
 
@@ -181,3 +191,86 @@ export const MANUAL_VERIFIED_CRYPTO_WITHDRAW_REQUEST: {
 ];
 
 export const MANUAL_TRADE_STATUS = enumToOptions(ManualTradeStatusType, 'manual-trade-statuses');
+
+/** «نوع کد» — a social campaign is the one that carries an equivalent code. */
+export const GIFT_CODE_VARIANT = enumToOptions(GiftCodeVariantType, 'gift.variant-types');
+
+export const GIFT_CAMPAIGN_STATUS = enumToOptions(CampaignStatusType, 'gift.statuses');
+
+export const GIFT_PAYOUT_STATUS = enumToOptions(CampaignPayoutStatusType, 'gift.payout-statuses');
+
+/** The status of the code itself, which a static campaign can be edited to flip. */
+export const GIFT_CODE_STATUS = enumToOptions(GiftCodeStatusType, 'gift.statuses');
+
+export const GIFT_ACTION = enumToOptions(CampaignActionType, 'gift.actions');
+
+/**
+ * Which leg of the campaign event a payout belongs to — the referrer's, the
+ * referee's, or the user's own.
+ */
+export const CAMPAIGN_PARTICIPATOR = enumToOptions(ParticipatorType, 'campaign.participator-types');
+
+/**
+ * The audience selects of the create form. The API takes one flat
+ * `CampaignAudienceType`; these three drive the two-step question the design
+ * asks, and `toCampaignAudienceType` folds the answer back down.
+ */
+export const GIFT_AUDIENCE_GROUP = enumToOptions(GiftAudienceGroup, 'gift.audience-groups');
+
+export const GIFT_NEW_USER_SCOPE = enumToOptions(GiftNewUserScope, 'gift.audience-scopes');
+
+export const GIFT_EXISTING_USER_SCOPE = enumToOptions(
+  GiftExistingUserScope,
+  'gift.audience-scopes'
+);
+
+/**
+ * Curated, not the whole enum: `NotificationType` carries all 104 system events,
+ * and only the gift-code announcement can be attached to a campaign.
+ */
+export const GIFT_NOTIFICATION_TYPE: { value: NotificationType; label: string }[] = [
+  { value: 'GIFT_CODE', label: 'notification-types.GIFT_CODE' },
+];
+
+// ----------------------------------------------------------------------
+// Manual transfers — the credit an admin sends straight to users' accounts.
+
+/**
+ * Curated, not the whole enum — same reason as `GIFT_NOTIFICATION_TYPE`: only
+ * these two announcements make sense on money an admin sends by hand.
+ */
+export const MANUAL_TRANSFER_NOTIFICATION_TYPE: { value: NotificationType; label: string }[] = [
+  { value: 'MANUAL_TRANSFER', label: 'notification-types.MANUAL_TRANSFER' },
+  { value: 'CAMPAIGN_REWARD_RECEIVED', label: 'notification-types.CAMPAIGN_REWARD_RECEIVED' },
+];
+
+// ----------------------------------------------------------------------
+// Email templates — the hero illustration each one carries.
+
+/**
+ * The fifteen published heroes, one per email template
+ * (docs/email-notification-templates.md §4, §8a).
+ *
+ * The value is the short path the email shell resolves against the backend's
+ * single `assets_base_url` (docs/email/cdn/README.md §1), not a full URL — so
+ * moving host later is one backend value rather than fifteen config edits. The
+ * set is fixed: the illustrations are exported per template, and a path outside
+ * it resolves to nothing, which the shell renders as the flat hero fallback.
+ */
+export const EMAIL_HERO: { value: string; label: string }[] = [
+  { value: 'hero/hero-deposit-success.jpg', label: 'email-hero.deposit-success' },
+  { value: 'hero/hero-deposit-failed.jpg', label: 'email-hero.deposit-failed' },
+  { value: 'hero/hero-withdraw-success.jpg', label: 'email-hero.withdraw-success' },
+  { value: 'hero/hero-withdraw-failed.jpg', label: 'email-hero.withdraw-failed' },
+  { value: 'hero/hero-login-success.jpg', label: 'email-hero.login-success' },
+  { value: 'hero/hero-login-failed.jpg', label: 'email-hero.login-failed' },
+  { value: 'hero/hero-kyc-approved.jpg', label: 'email-hero.kyc-approved' },
+  { value: 'hero/hero-kyc-rejected.jpg', label: 'email-hero.kyc-rejected' },
+  { value: 'hero/hero-2fa-enabled.jpg', label: 'email-hero.2fa-enabled' },
+  { value: 'hero/hero-password-changed.jpg', label: 'email-hero.password-changed' },
+  { value: 'hero/hero-trade-success.jpg', label: 'email-hero.trade-success' },
+  { value: 'hero/hero-email-verified.jpg', label: 'email-hero.email-verified' },
+  { value: 'hero/hero-bank-added.jpg', label: 'email-hero.bank-added' },
+  { value: 'hero/hero-bank-removed.jpg', label: 'email-hero.bank-removed' },
+  { value: 'hero/hero-otp.jpg', label: 'email-hero.otp' },
+];

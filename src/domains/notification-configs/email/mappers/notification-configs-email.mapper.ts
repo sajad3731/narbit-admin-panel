@@ -10,6 +10,14 @@ export interface MappedNotificationConfigsEmail {
   status: boolean;
   subject?: string | null;
   isHtml?: boolean;
+  // The hero block of the email shell, kept under the API's own names:
+  // `subject` is the envelope subject line, `title` / `subtitle` the heading
+  // pair rendered over the illustration, `code` the OTP pill, and `hero_url`
+  // the illustration's short path (docs/email-notification-templates.md §3.2).
+  title?: string | null;
+  subtitle?: string | null;
+  code?: string | null;
+  hero_url?: string | null;
   // isArchived: boolean;
   // originId: string | null;
   createdAt: string;
@@ -26,6 +34,10 @@ export const mapNotificationConfigsEmail = (
   status: convertStatusToBoolean(email.status_type),
   subject: email.subject,
   isHtml: email.is_html,
+  title: email.title,
+  subtitle: email.subtitle,
+  code: email.code,
+  hero_url: email.hero_url,
   // isArchived: email.is_archived,
   // originId: email.origin_uuid,
   createdAt: email.created_at,

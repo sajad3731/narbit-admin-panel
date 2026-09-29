@@ -29,6 +29,9 @@ export function LocalizationProvider({ children }: Props) {
           okButtonLabel: 'تایید',
           clearButtonLabel: 'پاک کردن',
           todayButtonLabel: 'امروز',
+          // MUI's faIR bundle translates the "Next" step button as «آینده» (as in
+          // *the future*) — it moves from the date step to the time step.
+          nextStepButtonLabel: 'بعدی',
           datePickerToolbarTitle: 'انتخاب تاریخ',
           dateTimePickerToolbarTitle: 'انتخاب تاریخ و زمان',
           timePickerToolbarTitle: 'انتخاب زمان',
