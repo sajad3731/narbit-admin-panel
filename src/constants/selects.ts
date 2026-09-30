@@ -4,6 +4,7 @@ import {
   CryptoDepositStatusType,
   CryptoWithdrawStatusType,
   DepositType,
+  EmailVariantType,
   FeatureBadgeVariantType,
   FeatureDisplayType,
   FiatDepositStatusType,
@@ -274,3 +275,13 @@ export const EMAIL_HERO: { value: string; label: string }[] = [
   { value: 'hero/hero-bank-removed.jpg', label: 'email-hero.bank-removed' },
   { value: 'hero/hero-otp.jpg', label: 'email-hero.otp' },
 ];
+
+/**
+ * The badge an email's hero illustration carries — authoring metadata, nothing
+ * more (docs/email-notification-templates.md §5.4.1).
+ *
+ * It picks no illustration and no colour: the badge is baked into the hero JPG
+ * and the gradient is brand orange in every variant, so two templates differing
+ * only here render byte-identical HTML. `hero_url` above chooses the artwork.
+ */
+export const EMAIL_VARIANT = enumToOptions(EmailVariantType, 'email-variants');

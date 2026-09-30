@@ -511,10 +511,17 @@ illustration. It also becomes load-bearing the moment the design moves the badge
 PNG — `accent` is already wired and would only need referencing. Until then: round-trip it
 faithfully, and change nothing in the output based on it.
 
-> **This is the field that is missing from the API.** Of the five new per-template fields in
-> §5.4, `variant` is the one still absent from the generated DTO as of 2026-09-27 — `title`,
-> `subtitle`, `code` and `hero_url` all landed in the regen. The panel therefore cannot render
-> the §6 select yet, and this is the gap to close. See §8.
+> **Landed in the API as of 2026-09-30**, as `variant?: EmailVariantType | null` on the create,
+> update and output DTOs — so all five per-template fields of §5.4 are now present and the §6
+> select is built (`EMAIL_VARIANT` in `src/constants/selects.ts`).
+>
+> **The generated enum is upper-case** — `SUCCESS` | `ERROR` | `INFO`, not the lower-case triple
+> this section specifies. The panel sends what the DTO declares; the three values and their
+> meaning are unchanged. Either the backend normalises on the way in, or this section's casing
+> should be corrected to match — worth settling before the templates are seeded (§9 phase 6).
+>
+> The DTO also types it **nullable**, where this section calls it required. The panel treats it as
+> required while the channel is enabled — same as `title` — so nothing it writes leaves it unset.
 
 ---
 
@@ -857,7 +864,7 @@ Audited across all 15 rendered outputs:
 | 1b | Publish the assets to a static host, fill the URLs in | DevOps | **the only blocker left** |
 | 2 | Build the shell — layout, CSS for markdown-generated tables/headings/lists/OTP fence, RTL | Frontend | **done** — `docs/email/base.html.j2` |
 | 3 | Markdown pipeline, CSS inliner, token substitution, `variant` column (§5.1) | Backend | reference impl. supplied |
-| 4 | Admin panel: `format="markdown"` + `variant` select (§6) | Frontend | not started |
+| 4 | Admin panel: `format="markdown"` + `variant` select (§6) | Frontend | **select done**; `format="markdown"` waits on phase 3 — the API still carries `is_html` and stores HTML |
 | 5 | Preview endpoint + iframe | Backend + Frontend | not started |
 | 6 | Seed the 15 templates from §4, PM review | Frontend + PM | not started |
 | 7 | Client testing on Outlook 365 and Gmail Android, colours confirmed against Figma | Frontend | not started |

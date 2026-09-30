@@ -1,4 +1,4 @@
-import type { CreateEmailConfigRestInputDTOV1 } from '@/api/generated/api';
+import type { CreateEmailConfigRestInputDTOV1, EmailVariantType } from '@/api/generated/api';
 
 import { convertBooleanToStatus } from '@/utils/table';
 
@@ -12,6 +12,7 @@ export interface MappedCreateNotificationConfigsEmailInput {
   subtitle?: string | null;
   code?: string | null;
   hero_url?: string | null;
+  variant?: EmailVariantType | null;
 }
 
 export const mapCreateNotificationConfigsEmailInput = (
@@ -25,4 +26,5 @@ export const mapCreateNotificationConfigsEmailInput = (
   subtitle: input.subtitle,
   code: input.code,
   hero_url: input.hero_url,
+  variant: input.variant,
 });

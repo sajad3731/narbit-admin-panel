@@ -7,7 +7,7 @@ import Stack from '@mui/material/Stack';
 
 import { useTranslate } from '@/locales';
 
-import { EMAIL_HERO } from '@/constants/selects';
+import { EMAIL_HERO, EMAIL_VARIANT } from '@/constants/selects';
 
 import { Field } from '@/components/hook-form';
 
@@ -60,6 +60,22 @@ export const EmailConfigForm: FC<EmailConfigFormProps> = ({ variables = [] }) =>
               104 system events with no flag marking which of them is an OTP, so
               the field is always offered rather than guessed at. */}
           <Field.Text name="code" label={t('hero-code')} helperText={t('hero-code-helper')} />
+          {/* Authoring metadata: it records which badge the chosen illustration
+              carries, and drives nothing at render time — the badge is baked into
+              the JPG and the hero gradient is brand orange in every variant
+              (docs/email-notification-templates.md §5.4.1). It sits above the
+              illustration select because it is what the author decides first. */}
+          <Field.Select
+            name="variant"
+            label={t('email-variant')}
+            helperText={t('email-variant-helper')}
+          >
+            {EMAIL_VARIANT.map(({ value, label }) => (
+              <MenuItem key={value} value={value}>
+                {t(label)}
+              </MenuItem>
+            ))}
+          </Field.Select>
           {/* A fixed set of fifteen: one illustration per template, exported and
               published under `cdn/hero/`. The value is the short path the shell
               resolves against the backend's `assets_base_url`, so the panel

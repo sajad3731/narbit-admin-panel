@@ -238,6 +238,13 @@
   "hero-code-helper": "OTP template only; renders in a pill inside the hero, under the title. Accepts a variable such as {OTP_CODE}.",
   "hero-image": "Hero illustration",
   "hero-image-helper": "One of the 15 published illustrations; left empty, the hero falls back to a flat colour.",
+  "email-variant": "Message type",
+  "email-variant-helper": "Records the badge the hero illustration carries; changes nothing in the rendered email.",
+  "email-variants": {
+    "SUCCESS": "Success",
+    "ERROR": "Error",
+    "INFO": "Info"
+  },
   "email-hero": {
     "deposit-success": "Deposit — success",
     "deposit-failed": "Deposit — failed",

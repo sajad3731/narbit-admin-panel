@@ -44,6 +44,7 @@ export const useEmailChannel = (
       subtitle: data.subtitle || '',
       code: data.code || '',
       hero_url: data.hero_url || '',
+      variant: data.variant || '',
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
