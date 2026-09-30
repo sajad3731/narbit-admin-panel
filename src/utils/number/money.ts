@@ -133,13 +133,19 @@ export type AmountPrecisionMeta = Pick<CurrencyMeta, 'precision'>;
 
 // The USD stablecoins, which all share one precision. Listed through the generated
 // enum so a code the API renames or drops fails the build here instead of quietly
-// falling out of the set. Only read when a value arrives with no meta at all — see
-// `formatAmountByCurrency`.
+// falling out of the set. Commodity-backed tokens (PAXG, XAUt) are deliberately
+// absent — they are priced in USD but carry their own precision. Only read when a
+// value arrives with no meta at all — see `formatAmountByCurrency`.
 const STABLECOIN_CURRENCIES: ReadonlySet<string> = new Set<CurrencyType>([
   CurrencyType.USDT,
   CurrencyType.USDC,
   CurrencyType.DAI,
   CurrencyType.USDE,
+  CurrencyType.USDG,
+  CurrencyType.USDD,
+  CurrencyType.USD1,
+  CurrencyType.PYUSD,
+  CurrencyType.RLUSD,
 ]);
 
 /**
