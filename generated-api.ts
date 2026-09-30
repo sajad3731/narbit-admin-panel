@@ -26,28 +26,55 @@ export type CurrencyType = typeof CurrencyType[keyof typeof CurrencyType];
 
 
 export const CurrencyType = {
+  USDG: 'USDG',
+  USDT: 'USDT',
+  AAVE: 'AAVE',
   ADA: 'ADA',
+  ASTER: 'ASTER',
   AVAX: 'AVAX',
   BCH: 'BCH',
   BNB: 'BNB',
   BTC: 'BTC',
+  CRO: 'CRO',
+  CC: 'CC',
   DAI: 'DAI',
   DOGE: 'DOGE',
+  DOT: 'DOT',
+  ENA: 'ENA',
   ETH: 'ETH',
+  HBAR: 'HBAR',
+  GRAM: 'GRAM',
   HYPE: 'HYPE',
+  ICP: 'ICP',
   IRR: 'IRR',
   LEO: 'LEO',
   LINK: 'LINK',
   LTC: 'LTC',
+  M: 'M',
+  MNT: 'MNT',
   NEAR: 'NEAR',
+  OKB: 'OKB',
+  ONDO: 'ONDO',
   PAXG: 'PAXG',
+  PEPE: 'PEPE',
+  PUMP: 'PUMP',
+  PYUSD: 'PYUSD',
+  QNT: 'QNT',
+  RLUSD: 'RLUSD',
+  SHIB: 'SHIB',
+  SKY: 'SKY',
   SOL: 'SOL',
   SUI: 'SUI',
+  TAO: 'TAO',
   TRX: 'TRX',
   UNI: 'UNI',
+  USD1: 'USD1',
   USDC: 'USDC',
+  USDD: 'USDD',
   USDE: 'USDE',
-  USDT: 'USDT',
+  WLD: 'WLD',
+  WLFI: 'WLFI',
+  XAUt: 'XAUt',
   XLM: 'XLM',
   XMR: 'XMR',
   XRP: 'XRP',
@@ -1219,6 +1246,18 @@ export interface CreateCoinFaqRestInputDTOV1 {
   coin_category_uuid?: string | null;
 }
 
+/**
+ * Outcome badge carried by an email's hero illustration.
+ */
+export type EmailVariantType = typeof EmailVariantType[keyof typeof EmailVariantType];
+
+
+export const EmailVariantType = {
+  SUCCESS: 'SUCCESS',
+  ERROR: 'ERROR',
+  INFO: 'INFO',
+} as const;
+
 export interface CreateEmailConfigRestInputDTOV1 {
   subject?: string | null;
   message: string;
@@ -1227,6 +1266,7 @@ export interface CreateEmailConfigRestInputDTOV1 {
   subtitle?: string | null;
   code?: string | null;
   hero_url?: string | null;
+  variant?: EmailVariantType | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
@@ -1743,6 +1783,7 @@ export interface EmailConfigDTOV1 {
   subtitle?: string | null;
   code?: string | null;
   hero_url?: string | null;
+  variant?: EmailVariantType | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   created_at: string;
   updated_at: string;
@@ -1759,6 +1800,7 @@ export interface EmailConfigOutputDTOV1 {
   subtitle?: string | null;
   code?: string | null;
   hero_url?: string | null;
+  variant?: EmailVariantType | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   created_at: string;
   updated_at: string;
@@ -3385,6 +3427,24 @@ export interface OTCProviderInventoryConfigOutputDTOV1 {
 }
 
 /**
+ * What a TRADE_FILL inventory row stands for, for the user-flow figures (volumes, averages, stop-loss).
+ *
+ * USER_TRADE:   a user's own trade against the platform's exposure (USDT/IRR, or a triangle leg
+ *               that spends/receives USDT at the exchange) -- counted as user flow.
+ * PASS_THROUGH: both rows of a cross trade hedged 1:1 at a real provider (the user side on the
+ *               system provider, the hedge on the exchange) -- they offset each other, so they move
+ *               balances but are left out of the user-flow figures.
+ * Rows that are not TRADE_FILL carry no flow type.
+ */
+export type OTCProviderInventoryMovementFlowType = typeof OTCProviderInventoryMovementFlowType[keyof typeof OTCProviderInventoryMovementFlowType];
+
+
+export const OTCProviderInventoryMovementFlowType = {
+  USER_TRADE: 'USER_TRADE',
+  PASS_THROUGH: 'PASS_THROUGH',
+} as const;
+
+/**
  * Source of a provider-inventory movement entry.
  */
 export type OTCProviderInventoryMovementType = typeof OTCProviderInventoryMovementType[keyof typeof OTCProviderInventoryMovementType];
@@ -3415,6 +3475,7 @@ export interface OTCProviderInventoryMovementOutputDTOV1 {
   side_type?: TradeSideType | null;
   value_in_irr?: string | null;
   value_in_usdt?: string | null;
+  flow_type?: OTCProviderInventoryMovementFlowType | null;
   readonly currency_meta: CurrencyMeta | null;
 }
 
@@ -4568,6 +4629,7 @@ export interface UpdateEmailConfigRestInputDTOV1 {
   subtitle?: string | null;
   code?: string | null;
   hero_url?: string | null;
+  variant?: EmailVariantType | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
