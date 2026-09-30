@@ -9,7 +9,11 @@ import { CurrencyType, OTCProviderInventoryMovementType } from '@/api/generated/
 import { ShowCurrency } from '@/components/show-currency';
 import { ShowWithLogo } from '@/components/show-with-logo';
 import { TChip } from '@/components/translated-chip';
-import { InventoryMovementTypeChipMapper, SideChipMapper } from '@/constants/chips';
+import {
+  InventoryMovementFlowTypeChipMapper,
+  InventoryMovementTypeChipMapper,
+  SideChipMapper,
+} from '@/constants/chips';
 
 // ----------------------------------------------------------------------
 
@@ -41,6 +45,17 @@ export const TransactionRow: FC<TransactionRowProps> = ({ rowNumber, row }) => (
           ? SideChipMapper[row.side_type]
           : InventoryMovementTypeChipMapper[row.movement_type])}
       />
+    </TableCell>
+
+    <TableCell>
+      {/* Only a trade fill stands for a flow; every other movement leaves it empty. */}
+      {row.flow_type && (
+        <TChip
+          size="small"
+          variant="soft"
+          {...InventoryMovementFlowTypeChipMapper[row.flow_type]}
+        />
+      )}
     </TableCell>
 
     <TableCell>

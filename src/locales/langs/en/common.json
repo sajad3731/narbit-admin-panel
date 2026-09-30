@@ -724,6 +724,11 @@
       "INITIAL_SEED": "Initial balance",
       "CORRECTION": "Correction"
     },
+    "flow-type": "Flow",
+    "flow-types": {
+      "USER_TRADE": "User trade",
+      "PASS_THROUGH": "Pass-through"
+    },
     "comparison-status": {
       "NEEDS_TOPUP": "Needs supply",
       "NEEDS_SELL": "Needs sale",

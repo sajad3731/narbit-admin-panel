@@ -110,6 +110,7 @@ const InventoryTransactionsPage: FC = () => {
     { label: t('row') },
     { label: t('currency') },
     { label: t('inventory.trade-side') },
+    { label: t('inventory.flow-type') },
     { label: t('inventory.amount') },
     { label: t('inventory.value-in-usdt') },
     { label: t('inventory.unit-price') },

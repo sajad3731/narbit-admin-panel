@@ -16,6 +16,7 @@ import type {
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   OTCMarketStatusType,
   OTCOrderAttemptStatusType,
+  OTCProviderInventoryMovementFlowType,
   OTCProviderInventoryMovementType,
   OTCTradeStatusType,
   SeverityType,
@@ -240,6 +241,20 @@ export const InventoryMovementTypeChipMapper: Record<OTCProviderInventoryMovemen
     INITIAL_SEED: { label: 'inventory.movement-types.INITIAL_SEED', color: 'default' },
     CORRECTION: { label: 'inventory.movement-types.CORRECTION', color: 'secondary' },
   };
+
+/**
+ * What a trade fill stands for. A pass-through is the hedged half of a cross
+ * trade: it moves balances but is left out of the user-flow figures, so it reads
+ * as a quiet `default` against the user's own trade. Only `TRADE_FILL` rows
+ * carry a flow type at all.
+ */
+export const InventoryMovementFlowTypeChipMapper: Record<
+  OTCProviderInventoryMovementFlowType,
+  TChipType
+> = {
+  USER_TRADE: { label: 'inventory.flow-types.USER_TRADE', color: 'primary' },
+  PASS_THROUGH: { label: 'inventory.flow-types.PASS_THROUGH', color: 'default' },
+};
 
 export const AttemptStatusChipMapper: Record<OTCOrderAttemptStatusType, TChipType> = {
   INITIAL: { label: 'attempt-status.INITIAL', color: 'info' },

@@ -1025,6 +1025,11 @@
       "INITIAL_SEED": "موجودی اولیه",
       "CORRECTION": "اصلاح"
     },
+    "flow-type": "نوع جریان",
+    "flow-types": {
+      "USER_TRADE": "معامله کاربر",
+      "PASS_THROUGH": "پوشش ریسک"
+    },
     "comparison-status": {
       "NEEDS_TOPUP": "نیاز به تامین",
       "NEEDS_SELL": "نیاز به فروش",
