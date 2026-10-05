@@ -13,16 +13,17 @@ import { useTranslate } from '@/locales';
 
 import { Field } from '@/components/hook-form';
 
-import { FutureActionButton } from '@/components/future-action-button';
 import { defaultValues } from '../schema';
 
 // ----------------------------------------------------------------------
 
-interface SearchFormProps {}
+interface SearchFormProps {
+  openManualTransactionModal: () => void;
+}
 
 // ----------------------------------------------------------------------
 
-export const SearchForm: FC<SearchFormProps> = () => {
+export const SearchForm: FC<SearchFormProps> = ({ openManualTransactionModal }) => {
   const { t } = useTranslate('common');
 
   const { data: bankList, isFetching: bankListLoading } = useBankAccountsConfigs();
@@ -113,12 +114,15 @@ export const SearchForm: FC<SearchFormProps> = () => {
       </Grid>
       {/* -------- Modal -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-        <FutureActionButton
+        {/* <FutureActionButton
           fullWidth
           variant="text"
           size="large"
           label={t('manual-transaction-registration')}
-        />
+        /> */}
+        <Button fullWidth variant="text" size="large" onClick={openManualTransactionModal}>
+          {t('manual-transaction-registration')}
+        </Button>
       </Grid>
     </Grid>
   );

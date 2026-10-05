@@ -123,7 +123,7 @@
   "creation-date": "تاریخ ایجاد",
   "source-wallet": "کیف پول مبدا",
   "sheba/card-number": "شماره شبا/ کارت",
-  "tracking-code": "کدرهیگری",
+  "tracking-code": "کد رهگیری",
   "assets": "دارایی‌ها",
   "asset-value-in-toman": "ارزش دارایی به تومان",
   "number-of-invitees": "تعداد دعوت شدگان",
@@ -1457,5 +1457,7 @@
     "receive-date": "تاریخ دریافت",
     "gift-code-status": "وضعیت",
     "rewards": "جوایز و انتقال داخلی"
-  }
+  },
+  "origin-sheba-number":"شماره شبا مبدا",
+  "destination-account": "حساب مقصد"
 }
