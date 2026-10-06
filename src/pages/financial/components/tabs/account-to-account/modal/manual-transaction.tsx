@@ -1,4 +1,4 @@
-import { DialogProps } from '@/components/dialog';
+import type { DialogProps } from '@/components/dialog';
 import { Field, Form } from '@/components/hook-form';
 import { useTranslate } from '@/locales';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,13 +10,17 @@ import {
   DialogTitle,
   MenuItem,
   Stack,
+  Typography,
 } from '@mui/material';
-import { useForm } from 'react-hook-form';
-import {
-  ManualTransactionInput,
-  manualTransactionSchema,
-  ManualTransactionValues,
-} from './manual-transaction-schema';
+import { useForm, useWatch } from 'react-hook-form';
+import type { ManualTransactionInput, ManualTransactionValues } from './manual-transaction-schema';
+import { manualTransactionSchema } from './manual-transaction-schema';
+import { useSearchPlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/useSearchPlatformBankAccounts';
+import { useEffect, useState } from 'react';
+import { useDebounce } from 'minimal-shared/hooks';
+import { normalizeDigits } from '@/utils/number';
+import { useSearchUsers } from '@/domains/user/hooks/useSearchUsers';
+import { useSearchBankAccounts } from '@/domains/bank-account/hooks/useSearchBankAccounts';
 
 const SourceShebaList = [
   {
@@ -31,11 +35,35 @@ const SourceShebaList = [
 
 const ManualTransaction = ({ id, ...dialogProps }: DialogProps) => {
   const { t } = useTranslate('common');
+  const [phoneInput, setPhoneInput] = useState('');
+  const debouncedPhone = useDebounce(normalizeDigits(phoneInput), 400);
+
+  const { data: platformBankAccounts } = useSearchPlatformBankAccounts();
+  console.log('platformBankAccounts');
+  console.log(platformBankAccounts);
+
+  const { data: users, isFetching } = useSearchUsers(
+    { phone: debouncedPhone },
+    {
+      query: {
+        enabled: debouncedPhone.length >= 3,
+      },
+    }
+  );
+
+  console.log('usersData');
+  console.log(users);
+
+  const destinationAccounts = platformBankAccounts?.rows.filter(
+    (item) =>
+      item.transfer_method_type === 'MANUAL' ||
+      (item.transfer_method_type === 'ACCOUNT_TO_ACCOUNT' && item.fiat_transfer_type === 'DEPOSIT')
+  );
 
   const form = useForm<ManualTransactionInput, unknown, ManualTransactionValues>({
     resolver: zodResolver(manualTransactionSchema),
     defaultValues: {
-      userMobile: '',
+      user: null,
       sourceSheba: '',
       destinationAccount: '',
       amount: '',
@@ -43,6 +71,25 @@ const ManualTransaction = ({ id, ...dialogProps }: DialogProps) => {
       file: undefined,
     },
   });
+
+  const selectedUser = useWatch({ control: form.control, name: 'user' });
+  console.log('selectedUser');
+  console.log(selectedUser);
+
+  const { data: userBankAccounts } = useSearchBankAccounts(
+    {
+      userId: selectedUser?.id,
+    },
+    {
+      query: {
+        enabled: !!selectedUser,
+      },
+    }
+  );
+
+  useEffect(() => {
+    form.resetField('sourceSheba', { defaultValue: '' });
+  }, [selectedUser?.id, form]);
 
   const onSubmit = (data: ManualTransactionValues) => {
     console.log(data);
@@ -78,28 +125,68 @@ const ManualTransaction = ({ id, ...dialogProps }: DialogProps) => {
               paddingTop: '24px',
             }}
           >
-            <Field.Text required name="userMobile" label={t('user-phone-number')} />
-            <Field.Select clearable name="sourceSheba" label={t('origin-sheba-number')}>
+            <Field.Autocomplete
+              name="user"
+              label={t('user-phone-number')}
+              options={users?.rows ?? []}
+              loading={isFetching}
+              filterOptions={(options) => options}
+              getOptionLabel={(option) => option.phone}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              onInputChange={(_, value, reason) => {
+                if (reason === 'input') setPhoneInput(value);
+                if (reason === 'clear') setPhoneInput('');
+              }}
+              noOptionsText={
+                phoneInput.length < 3 ? t('type-at-least-3-digits') : t('data-not-found')
+              }
+              renderOption={(props, option) => (
+                <li {...props} key={option.id}>
+                  <Stack>
+                    <Typography variant="body2">{option.phone}</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {option.fullName}
+                    </Typography>
+                  </Stack>
+                </li>
+              )}
+            />
+            <Field.Select
+              clearable
+              name="sourceSheba"
+              label={t('origin-sheba-number')}
+              disabled={selectedUser ? false : true}
+            >
               <MenuItem value="" sx={{ display: 'none' }} />
-              {SourceShebaList.map(({ label, value }, index) => (
-                <MenuItem
-                  tabIndex={index}
-                  key={`parent id select - ${value + index}`}
-                  value={value}
-                >
-                  {label}
+              {userBankAccounts?.rows?.map((item, index) => (
+                <MenuItem tabIndex={index} key={item.id} value={item.id}>
+                  <Stack direction="row" spacing={1.5}>
+                    <img
+                      src={item.logoUrl ?? ''}
+                      alt="bank-logo"
+                      style={{ width: '16px', height: '16px' }}
+                    />
+                    <Typography>{item.sheba}</Typography>
+                  </Stack>
                 </MenuItem>
               ))}
             </Field.Select>
             <Field.Select clearable name="destinationAccount" label={t('destination-account')}>
               <MenuItem value="" sx={{ display: 'none' }} />
-              {SourceShebaList.map(({ label, value }, index) => (
+              {destinationAccounts?.map((item, index) => (
                 <MenuItem
                   tabIndex={index}
-                  key={`parent id select - ${value + index}`}
-                  value={value}
+                  key={item.platform_bank_account_config_uuid}
+                  value={item.platform_bank_account_config_uuid}
                 >
-                  {label}
+                  <Stack direction="row" spacing={1.5}>
+                    <img
+                      src={item.bank_type_meta.logo_url}
+                      alt="bank-logo"
+                      style={{ width: '16px', height: '16px' }}
+                    />
+                    <Typography>{item.sheba_number}</Typography>
+                  </Stack>
                 </MenuItem>
               ))}
             </Field.Select>

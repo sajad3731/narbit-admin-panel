@@ -1458,6 +1458,7 @@
     "gift-code-status": "وضعیت",
     "rewards": "جوایز و انتقال داخلی"
   },
-  "origin-sheba-number":"شماره شبا مبدا",
-  "destination-account": "حساب مقصد"
+  "origin-sheba-number": "شماره شبا مبدا",
+  "destination-account": "حساب مقصد",
+  "type-at-least-3-digits": "حداقل 3 کاراکتر وارد کنید"
 }
