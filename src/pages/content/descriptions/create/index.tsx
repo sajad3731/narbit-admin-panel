@@ -4,16 +4,16 @@ import { toast } from 'sonner';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Box, Grid, Paper, Stack, Button, MenuItem } from '@mui/material';
+import { Box, Grid, Paper, Stack, Button } from '@mui/material';
 
 import { paths } from '@/routes/paths';
 import { useRouter } from '@/routes/hooks';
 
 import { useTranslate } from '@/locales';
-import { CurrencyType } from '@/api/generated/api';
 import { useCreateDescription } from '@/domains/content/descriptions/hooks/useCreateDescription';
 
 import { Form, Field } from '@/components/hook-form';
+import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 
 import {
@@ -72,14 +72,11 @@ const CreateCoinDescriptionPage: FC = () => {
             }}
           >
             <Grid size={{ xs: 12, sm: 6 }}>
-              <Field.Select name="currencyType" label={t('content.description.currency-type')}>
-                <MenuItem value="" />
-                {Object.values(CurrencyType).map((c) => (
-                  <MenuItem key={c} value={c}>
-                    {c}
-                  </MenuItem>
-                ))}
-              </Field.Select>
+              <CurrenciesAutoComplete
+                name="currencyType"
+                label={t('content.description.currency-type')}
+                valueKey="code"
+              />
             </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <Field.Switch name="isPublished" label={t('content.is-published')} />

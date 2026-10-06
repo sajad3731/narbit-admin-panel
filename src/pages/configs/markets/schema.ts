@@ -1,11 +1,6 @@
 import { z } from 'zod';
 
-import {
-  CurrencyType,
-  StrategyType,
-  OTCMarketStatusType,
-  ProvisionStatusType,
-} from '@/api/generated/api';
+import { StrategyType, OTCMarketStatusType, ProvisionStatusType } from '@/api/generated/api';
 
 import { optionalField, getSchemaUtils } from '@/components/hook-form';
 
@@ -18,7 +13,7 @@ export const getFormSchema = (t: TranslateFn) => {
 
   return z.object({
     // search: schemaUtils.string().optional().nullable(),
-    baseCurrency: optionalField(schemaUtils.enum(CurrencyType)).default(null),
+    baseCurrency: optionalField(schemaUtils.currencyCode()).default(null),
     status: optionalField(schemaUtils.enum(OTCMarketStatusType)).optional().nullable(),
   });
 };
@@ -33,21 +28,21 @@ export const defaultValues: FormValues = {
 // ============================= MARKET CONFIG DETAILS ============================= //
 
 /**
- * A server-owned code the form only carries through; no input edits it. Checking
- * it against the generated enum would reject any currency or strategy newer than
- * the deployed build, and with no input to show that error, submit would fail
+ * A server-owned strategy the form only carries through; no input edits it. Like
+ * `currencyCode`, it is not checked against the generated enum: a value newer
+ * than the deployed build has no input to show the error, so submit would fail
  * silently. The backend stays the judge of what is valid.
  */
-const carriedCode = <T extends string>(t: TranslateFn) =>
-  z.custom<T>((value) => typeof value === 'string' && value !== '', t('field-required'));
+const carriedStrategy = (t: TranslateFn) =>
+  z.custom<StrategyType>((value) => typeof value === 'string' && value !== '', t('field-required'));
 
 export const getDetailsFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    baseCurrency: carriedCode<CurrencyType>(t),
-    quoteCurrency: carriedCode<CurrencyType>(t),
-    strategy: carriedCode<StrategyType>(t),
+    baseCurrency: schemaUtils.currencyCode(),
+    quoteCurrency: schemaUtils.currencyCode(),
+    strategy: carriedStrategy(t),
     status: optionalField(schemaUtils.enum(OTCMarketStatusType)).default('INACTIVATED_BY_ADMIN'),
     priceTickSize: z.string().min(1, t('field-required')),
     quoteAmountTickSize: z.string().min(1, t('field-required')),
@@ -64,10 +59,10 @@ export const getDetailsFormSchema = (t: TranslateFn) => {
           name: z.string(),
           providerId: z.string(),
           provisionId: z.string().optional(),
-          baseCurrency: optionalField(carriedCode<CurrencyType>(t)).optional(),
-          quoteCurrency: optionalField(carriedCode<CurrencyType>(t)).optional(),
+          baseCurrency: optionalField(schemaUtils.currencyCode()).optional(),
+          quoteCurrency: optionalField(schemaUtils.currencyCode()).optional(),
           priority: z.number().optional(),
-          strategy: optionalField(carriedCode<StrategyType>(t)).optional(),
+          strategy: optionalField(carriedStrategy(t)).optional(),
           status: optionalField(schemaUtils.enum(ProvisionStatusType)),
           coefficient: z.string().optional(),
         })
@@ -101,8 +96,8 @@ export const getCreateFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    baseCurrency: optionalField(schemaUtils.enum(CurrencyType)).default(null),
-    quoteCurrency: optionalField(schemaUtils.enum(CurrencyType)).default(null),
+    baseCurrency: optionalField(schemaUtils.currencyCode()).default(null),
+    quoteCurrency: optionalField(schemaUtils.currencyCode()).default(null),
     strategy: schemaUtils.enum(StrategyType),
   });
 };

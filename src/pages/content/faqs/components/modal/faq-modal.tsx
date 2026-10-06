@@ -23,13 +23,13 @@ import {
 import { Dialog, type DialogProps } from '@/components/dialog';
 
 import { useTranslate } from '@/locales';
-import { CurrencyType } from '@/api/generated/api';
 import { useCreateFaq } from '@/domains/content/faqs/hooks/useCreateFaq';
 import { useFaq } from '@/domains/content/faqs/hooks/useFaq';
 import { useUpdateFaq } from '@/domains/content/faqs/hooks/useUpdateFaq';
 import { useSearchCategories } from '@/domains/content/categories/hooks/useSearchCategories';
 
 import { Form, Field } from '@/components/hook-form';
+import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
 
 import { PERM } from '@/auth/permissions.generated';
 import { useRoles } from '@/auth/context/use-roles';
@@ -200,14 +200,11 @@ export const FaqModal: FC<FaqModalProps> = ({ id, ...dialogProps }) => {
             </Grid>
             {scope === 'coin' && (
               <Grid size={{ xs: 12, sm: 6 }}>
-                <Field.Select name="currencyType" label={t('content.article.currency-type')}>
-                  <MenuItem value="" />
-                  {Object.values(CurrencyType).map((c) => (
-                    <MenuItem key={c} value={c}>
-                      {c}
-                    </MenuItem>
-                  ))}
-                </Field.Select>
+                <CurrenciesAutoComplete
+                  name="currencyType"
+                  label={t('content.article.currency-type')}
+                  valueKey="code"
+                />
               </Grid>
             )}
             {scope === 'category' && (

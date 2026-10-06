@@ -1,9 +1,9 @@
 import type { TranslateFn } from '@/types/schema.types';
+import type { CurrencyType } from '@/api/generated/api';
 
 import { z } from 'zod';
 
 import {
-  CurrencyType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   NetworkCurrencyType,
   NetworkType,
@@ -119,7 +119,7 @@ export const getCreateFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    currency_type: schemaUtils.enum(CurrencyType),
+    currency_type: schemaUtils.currencyCode(),
     virtual_machine_type: schemaUtils.enum(VirtualMachineType),
     network_type: schemaUtils.enum(NetworkType),
     network_currency_type: schemaUtils.enum(NetworkCurrencyType),

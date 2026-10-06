@@ -2,7 +2,7 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { CryptoWithdrawStatusType, CurrencyType } from '@/api/generated/api';
+import { CryptoWithdrawStatusType } from '@/api/generated/api';
 
 import { getSchemaUtils } from '@/components/hook-form';
 
@@ -16,7 +16,7 @@ export const getFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    currency_types: z.array(schemaUtils.enum(CurrencyType)).optional(),
+    currency_types: z.array(schemaUtils.currencyCode()).optional(),
     status_types: z.array(schemaUtils.enum(CryptoWithdrawStatusType)).optional(),
   });
 };

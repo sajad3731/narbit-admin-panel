@@ -2,7 +2,7 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { CurrencyType, ManualTradeStatusType } from '@/api/generated/api';
+import { ManualTradeStatusType } from '@/api/generated/api';
 
 import { getSchemaUtils } from '@/components/hook-form';
 
@@ -20,10 +20,10 @@ export const getTradeFormSchema = (t: TranslateFn) => {
     phone_number: schemaUtils.phoneNumber({ isValid: isCompleteIranMobile }),
     // «مقدار/ارز دریافتی» — what the user gets out of the trade.
     base_amount: schemaUtils.numberInput({ min: 0 }),
-    base_currency_type: schemaUtils.enum(CurrencyType),
+    base_currency_type: schemaUtils.currencyCode(),
     // «مقدار/ارز پرداختی» — what the user pays with.
     quote_amount: schemaUtils.numberInput({ min: 0 }),
-    quote_currency_type: schemaUtils.enum(CurrencyType),
+    quote_currency_type: schemaUtils.currencyCode(),
     // The base priced in the quote currency.
     unit_price: schemaUtils.numberInput({ min: 0 }),
     status_type: schemaUtils.enum(ManualTradeStatusType),

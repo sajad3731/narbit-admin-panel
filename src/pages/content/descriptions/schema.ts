@@ -2,8 +2,6 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { CurrencyType } from '@/api/generated/api';
-
 import { getSchemaUtils } from '@/components/hook-form';
 
 // ============================= LIST FILTER ============================= //
@@ -33,7 +31,7 @@ export const filtersDefaultValues: FiltersFormValues = {
 export const getDetailsSchema = (t: TranslateFn) => {
   const utils = getSchemaUtils(t);
   return z.object({
-    currencyType: utils.enum(CurrencyType),
+    currencyType: utils.currencyCode(),
     shortIntro: z.string().optional().nullable(),
     longDescriptionHtml: utils.editor(),
     isPublished: utils.boolean().default(false),
