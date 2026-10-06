@@ -32,11 +32,14 @@ import { RialWithdrawalTableRow } from './table/table-row';
 import { ApproveModal } from './modal/approve';
 import { RejectModal } from './modal/reject';
 import NewFiatWithdrawModal from './modal/new-fiat-withdraw';
+import ManualFiatWithdrawModal from './modal/manual-fiat-withdraw';
 
 export const RialWithdrawal: FC = () => {
   // =============== STATES =============== //
   const [selectedRow, setSelectedRow] = useState<string | null>(null);
-  const [modalType, setModalType] = useState<'ACCEPT' | 'REJECT' | 'NEW_WITHDRAW' | null>(null);
+  const [modalType, setModalType] = useState<
+    'ACCEPT' | 'REJECT' | 'NEW_WITHDRAW' | 'MANUAL_WITHDRAW' | null
+  >(null);
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -80,6 +83,10 @@ export const RialWithdrawal: FC = () => {
 
   const openNewFiatWithdrawModal = () => {
     setModalType('NEW_WITHDRAW');
+  };
+
+  const openManualFiatWithdrawModal = () => {
+    setModalType('MANUAL_WITHDRAW');
   };
 
   return (
@@ -139,6 +146,7 @@ export const RialWithdrawal: FC = () => {
         onReject={() => {
           setModalType('REJECT');
         }}
+        openManualFiatWithdrawModal={openManualFiatWithdrawModal}
       />
       <RejectModal
         open={modalType === 'REJECT'}
@@ -151,6 +159,13 @@ export const RialWithdrawal: FC = () => {
 
       <NewFiatWithdrawModal
         open={modalType === 'NEW_WITHDRAW'}
+        onClose={() => {
+          setModalType(null);
+        }}
+      />
+
+      <ManualFiatWithdrawModal
+        open={modalType === 'MANUAL_WITHDRAW'}
         onClose={() => {
           setModalType(null);
         }}
