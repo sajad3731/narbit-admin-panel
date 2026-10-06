@@ -105,12 +105,14 @@ export const MarketProvidersForm: FC<MarketProvidersFormProps> = ({ mode, isLoad
     // Keep configured provisions ordered by their saved priority (unconfigured
     // providers fall to the end in their natural order), so the list reflects
     // the order persisted on the backend rather than the providers-endpoint order.
+    // Priorities are then renumbered by position, as a drag does: an unconfigured
+    // provider's index-based fallback could otherwise repeat a saved priority.
     const ordered: DetailsConfigFormValues['provisions'] = normalized
       .sort((a, b) => {
         if (a.hasProvision !== b.hasProvision) return a.hasProvision ? -1 : 1;
         return (a.value.priority ?? 0) - (b.value.priority ?? 0);
       })
-      .map((entry) => entry.value);
+      .map((entry, index) => ({ ...entry.value, priority: index + 1 }));
 
     replace(ordered);
     // eslint-disable-next-line react-hooks/exhaustive-deps

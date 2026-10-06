@@ -617,7 +617,8 @@
     "DISABLE_TWO_FACTOR": "غیرفعال‌سازی احراز هویت دو مرحله‌ای",
     "INQUIRY_BANK_INFO": "استعلام اطلاعات بانکی",
     "INQUIRY_IDENTITY_INFO": "استعلام اطلاعات هویتی",
-    "INQUIRY_POSTAL_CODE_INFO": "استعلام اطلاعات کد پستی"
+    "INQUIRY_POSTAL_CODE_INFO": "استعلام اطلاعات کد پستی",
+    "AUTH_CREDENTIAL_CLONE_DETECTED": "استفاده از اطلاعات ورود کپی‌شده شناسایی شد"
   },
   "notification-types": {
     "REGISTER": "ثبت‌نام",
@@ -638,6 +639,7 @@
     "ANTI_FRAUD_UNFREEZE": "مسدودسازی ضدتقلب لغو شد",
     "RESTRICTION_APPLIED": "محدودیت اعمال شد",
     "RESTRICTION_LIFTED": "محدودیت برداشته شد",
+    "AUTH_CREDENTIAL_CLONE_DETECTED": "استفاده از اطلاعات ورود کپی‌شده شناسایی شد",
     "KYC_LEVEL1_APPROVED": "احراز هویت سطح ۱ تأیید شد",
     "KYC_LEVEL1_REJECTED": "احراز هویت سطح ۱ رد شد",
     "KYC_LEVEL2_APPROVED": "احراز هویت سطح ۲ تأیید شد",

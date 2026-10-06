@@ -32,13 +32,22 @@ export const defaultValues: FormValues = {
 
 // ============================= MARKET CONFIG DETAILS ============================= //
 
+/**
+ * A server-owned code the form only carries through; no input edits it. Checking
+ * it against the generated enum would reject any currency or strategy newer than
+ * the deployed build, and with no input to show that error, submit would fail
+ * silently. The backend stays the judge of what is valid.
+ */
+const carriedCode = <T extends string>(t: TranslateFn) =>
+  z.custom<T>((value) => typeof value === 'string' && value !== '', t('field-required'));
+
 export const getDetailsFormSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    baseCurrency: schemaUtils.enum(CurrencyType),
-    quoteCurrency: schemaUtils.enum(CurrencyType),
-    strategy: schemaUtils.enum(StrategyType),
+    baseCurrency: carriedCode<CurrencyType>(t),
+    quoteCurrency: carriedCode<CurrencyType>(t),
+    strategy: carriedCode<StrategyType>(t),
     status: optionalField(schemaUtils.enum(OTCMarketStatusType)).default('INACTIVATED_BY_ADMIN'),
     priceTickSize: z.string().min(1, t('field-required')),
     quoteAmountTickSize: z.string().min(1, t('field-required')),
@@ -55,10 +64,10 @@ export const getDetailsFormSchema = (t: TranslateFn) => {
           name: z.string(),
           providerId: z.string(),
           provisionId: z.string().optional(),
-          baseCurrency: optionalField(schemaUtils.enum(CurrencyType)).optional(),
-          quoteCurrency: optionalField(schemaUtils.enum(CurrencyType)).optional(),
+          baseCurrency: optionalField(carriedCode<CurrencyType>(t)).optional(),
+          quoteCurrency: optionalField(carriedCode<CurrencyType>(t)).optional(),
           priority: z.number().optional(),
-          strategy: optionalField(schemaUtils.enum(StrategyType)).optional(),
+          strategy: optionalField(carriedCode<StrategyType>(t)).optional(),
           status: optionalField(schemaUtils.enum(ProvisionStatusType)),
           coefficient: z.string().optional(),
         })

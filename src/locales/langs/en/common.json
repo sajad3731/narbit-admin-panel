@@ -359,6 +359,7 @@
     "ANTI_FRAUD_UNFREEZE": "Anti-fraud unfreeze",
     "RESTRICTION_APPLIED": "Restriction applied",
     "RESTRICTION_LIFTED": "Restriction lifted",
+    "AUTH_CREDENTIAL_CLONE_DETECTED": "Cloned credentials detected",
     "KYC_LEVEL1_APPROVED": "KYC level 1 approved",
     "KYC_LEVEL1_REJECTED": "KYC level 1 rejected",
     "KYC_LEVEL2_APPROVED": "KYC level 2 approved",
@@ -498,6 +499,7 @@
     "INQUIRY_BANK_INFO": "Bank info inquiry",
     "INQUIRY_IDENTITY_INFO": "Identity inquiry",
     "INQUIRY_POSTAL_CODE_INFO": "Postal code inquiry",
+    "AUTH_CREDENTIAL_CLONE_DETECTED": "Cloned credentials detected",
     "ASSESS_CONSENT_DOCUMENT": "Assess consent document",
     "ASSESS_NATIONAL_CARD_IMAGE": "Assess national card image"
   },
