@@ -1,7 +1,8 @@
 # Email Notification Templates — Implementation Spec
 
-**Status:** proposal, for review by PM and Backend Lead
-**Date:** 2026-08-05 (revision 2 — supersedes the 2026-08-03 structured-form proposal)
+**Status:** proposal, for review by PM and Backend Lead — panel side built, backend send path pending
+**Date:** 2026-08-05 (revision 2 — supersedes the 2026-08-03 structured-form proposal); status notes current as of 2026-10-06
+**Handover / current state:** [`docs/email/README.md`](email/README.md) — start there; this file is the design rationale
 **Source of truth:** [Figma — Email Templates](https://www.figma.com/design/Ipvfcju1ptNLqunmDLRfWQ/Email-Templates?node-id=34-490&m=dev) (`Templates` section, 15 frames)
 
 ---
@@ -150,7 +151,8 @@ hosted against it, see §8.
 
 ### 3.2 Per-template content
 
-Five fields on the existing email notification config.
+Five new fields (`title`, `subtitle`, `code`, `variant`, `hero_url`) beside the existing `subject` and
+`body` (`message`) on the email notification config.
 
 | Field | Type | Required | Notes |
 |---|---|---|---|
@@ -158,8 +160,8 @@ Five fields on the existing email notification config.
 | `title` | string | yes | hero headline — sits **over the gradient**, so it cannot come from markdown |
 | `subtitle` | string | no | hero sub-line, same reason; absent in OTP |
 | `code` | string | no | **OTP only** — renders in a tinted pill inside the hero, under the title |
-| `variant` | `success` \| `error` \| `info` | yes | **exactly these three, lowercase.** Records which badge the illustration carries — it does **not** draw it, and changes nothing in the rendered HTML. Full contract in §5.4.1 |
-| `hero_url` | string | yes | this template's illustration (§8a) |
+| `variant` | `SUCCESS` \| `ERROR` \| `INFO` | yes | **exactly these three** (the API's casing — see §5.4.1). Records which badge the illustration carries — it does **not** draw it, and changes nothing in the rendered HTML. Full contract in §5.4.1 |
+| `hero_url` | string | yes | this template's illustration, as a short path — `hero/hero-otp.jpg` (§8a). §4 abbreviates it to the file stem |
 | `body` | markdown string | no | the editable slot — the rows, plus any free text. Empty in OTP |
 
 > **Corrected after opening the Figma file.** Revision 2's first draft put the title and subtitle
@@ -307,11 +309,20 @@ no client-side token handling.
 ```jsonc
 {
   "subject": "واریز موفق",
-  "variant": "success",
-  "message": "**واریز موفق**\n\nکیف پول شما شارژ شد.\n\n| مقدار | {AMOUNT} |\n| --- | --- |\n| شماره پیگیری | {TRACKING_CODE} |\n| تاریخ ثبت | {CREATED_AT} |\n",
-  "is_html": false
+  "title": "واریز موفق",
+  "subtitle": "کیف پول شما شارژ شد.",
+  "code": null,
+  "variant": "SUCCESS",
+  "hero_url": "hero/hero-deposit-success.jpg",
+  "message": "| مقدار | {AMOUNT} |\n| --- | --- |\n| شماره پیگیری | {TRACKING_CODE} |\n| تاریخ ثبت | {CREATED_AT} |\n",
+  "is_html": false,
+  "status_type": "ACTIVE"
 }
 ```
+
+The title and subtitle are their own fields (§3.2) — they never appear in `message`. This is the
+target shape; today the panel still writes HTML with `is_html: true` for every record that is not
+already stored as markdown (§6).
 
 `message` is a plain markdown string. The variable chips need no special handling on the way out or
 back in: the node serialises to bare `{ID}` (`src/components/editor/extension/variable.ts:100`) and
@@ -327,19 +338,17 @@ Two escaping details the backend parser must handle, both produced by the serial
 
 ### 5.1 Rendering pipeline — the order is load-bearing
 
-Render input is the global settings + the config's `variant` and `body` + the runtime variable
-values.
-
-Render input is the global settings + the config's `variant` and `body` + the runtime variable
-values.
+Render input is the global settings + the config's per-template fields (§3.2) + the runtime
+variable values.
 
 ```
-1. markdown → HTML          markdown-it / mistune, GFM tables enabled, raw HTML OFF
+1. markdown → HTML          markdown-it / mistune, GFM tables + strikethrough on, raw HTML OFF
 1b. flatten the table head  <thead>/<th> → ordinary <tbody>/<td> rows (§5.5)
 2. substitute {TOKEN}       replace against runtime data, each value HTML-escaped before insertion
 2b. build the text part     from the markdown SOURCE, in parallel with the HTML (§5.6)
 3. render the shell         Jinja2 renders docs/email/base.html.j2 with {{ body | safe }},
-                            plus variant → hero image URL + accent colour, plus global settings
+                            plus title / subtitle / code / hero_url, plus global settings
+                            (`variant` is passed but drives nothing — §5.4.1)
 4. inline the CSS           premailer (or equivalent) over the WHOLE document — email clients need
                             style="" on the element, not a <style> block
 5. assemble multipart       multipart/alternative: text/plain FIRST, text/html SECOND (§5.6)
@@ -386,40 +395,18 @@ backend should reimplement it in the real send path, keeping the order.
   added and silently un-style every email (§8 item 6).
 - Do not blank an unknown token. Leaving `{FOO}` visible in the delivered email is a loud bug
   report; an empty cell is a silent one.
+- Do not pre-escape the hero `code` (or `title` / `subtitle`). They go into the shell as plain
+  strings and autoescape escapes them once; escaping before as well delivers `&amp;amp;`.
+- Do not expect tokens inside a link target. markdown-it percent-encodes the braces
+  (`[x]({URL})` → `href="%7BURL%7D"`), so they are never substituted there — and must not be, since
+  the step-2 escaping is text-safe, not attribute-safe.
 
-### 5.5 Flatten the GFM header row (step 1b)
-
-GFM has no table syntax without a header row, and the toolbar inserts tables with
-`withHeaderRow: true`, so the PM's first label/value pair always arrives as `<thead><th>`
-(§3.3). The design has no header row, and a screen reader announcing *"مقدار, column header"* for
-what is ordinary data is simply wrong.
-
-Rewrite it to a plain `<tbody>` row before substitution. Visually nothing changes — the shell styles
-`th` and `td` identically — so this is purely an accessibility fix.
-
-**Merge into one `<tbody>`, not two.** Two would be valid HTML, but `tr:last-child` (which
-suppresses the final row's border) would then match the last row of *each*, drawing a divider under
-the first row and omitting one mid-table.
-
-### 5.6 The plain-text part (steps 2b and 5)
-
-**Every message must be sent as `multipart/alternative` with a real text/plain part.** HTML-only mail
-trips SpamAssassin's `MIME_HTML_ONLY`, and text-only clients get nothing to show.
-
-Build the text part from the **markdown source**, not by stripping tags from the HTML. The markdown
-the PM already wrote *is* the text version — this is where storing markdown instead of HTML pays off
-directly. Pipe rows become `label: value`, links become `text (url)`, emphasis markers drop.
-
-Two rules carry over from the HTML path:
-
-- **Parse the table before substituting tokens**, for the same reason as step 2 — a value containing
-  `|` would otherwise split into a phantom column. No escaping is needed; it is plain text.
-- **Hold tokens out of the emphasis strip.** `_` is both a markdown emphasis character and a legal
-  token character, so a naive strip turns `{USER_NAME}` into `{USERNAME}`, which matches nothing and
-  reaches the recipient as a literal brace.
-
-Part order is part of the spec: clients render the **last** part they understand, so `text/plain`
-must come first and `text/html` second. Reversed, every HTML-capable client shows the plain text.
+> **Open conflict with the live dispatcher.** The generated `TemplateVariable` docstring says the
+> backend resolves `{name}` with `str.format(**notification.metadata)`. That contradicts this section
+> in four ways: a missing key raises `KeyError` instead of staying visible; a literal `{` in admin copy
+> raises `ValueError`; `{a.b}`, `{a[0]}`, `{a!r}`, `{a:>10}` are live format syntax; and the names are
+> Python kwargs (likely lower snake_case) while the reference `TOKEN_RE` matches only `[A-Z0-9_]+`.
+> Unresolved — see `docs/email/README.md` §8.
 
 ### 5.2 Token syntax — resolved, no decision needed
 
@@ -429,7 +416,7 @@ silently leave `{TOKEN}` as literal text. Reconfiguring Jinja to single braces w
 the shell contains a `<style>` block full of CSS braces that Jinja would try to parse.
 
 **This approach dissolves the problem.** The PM's body never passes through Jinja — it is a plain
-string substitution at step 3. Jinja only ever renders the shell, which the PM cannot edit and
+string substitution at step 2. Jinja only ever renders the shell, which the PM cannot edit and
 which is the only place CSS braces live.
 
 Consequences:
@@ -457,7 +444,7 @@ Per-template, on the existing email notification config:
 | `title` | new, string | hero headline, required |
 | `subtitle` | new, string | nullable — absent in 2FA and OTP |
 | `code` | new, string | nullable — OTP only |
-| `variant` | new, short string | `success` \| `error` \| `info` — exactly these three, lowercase. See §5.4.1 |
+| `variant` | new, short string | three values — landed upper-case (`SUCCESS` \| `ERROR` \| `INFO`). See §5.4.1 |
 | `hero_url` | new, string | short path, e.g. `hero/hero-otp.jpg` (§8a) |
 
 Global, one record (§3.1): `brand_name`, `logo_url`, `nav_links[]`, `dashboard_cta`,
@@ -493,9 +480,9 @@ worth reading twice:
   pixels, not markup.
 - The illustration is chosen by **`hero_url`**, a separate required field — not by `variant`.
 
-In `docs/email/base.html.j2` the field is read exactly once, at lines 131-132, to compute an
-`accent` colour that is then **never referenced again** — verified across all 743 lines of
-the shell. Two templates differing only in `variant` render byte-identical HTML.
+In `docs/email/base.html.j2` the field is read exactly once, where it computes an `accent`
+colour (case-insensitively — `variant | lower`) that is then **never referenced again**. Two
+templates differing only in `variant` render byte-identical HTML.
 
 **So the backend must not:**
 
@@ -522,6 +509,44 @@ faithfully, and change nothing in the output based on it.
 >
 > The DTO also types it **nullable**, where this section calls it required. The panel treats it as
 > required while the channel is enabled — same as `title` — so nothing it writes leaves it unset.
+
+### 5.5 Flatten the GFM header row (step 1b)
+
+GFM has no table syntax without a header row, and the toolbar inserts tables with
+`withHeaderRow: true`, so the PM's first label/value pair always arrives as `<thead><th>`
+(§3.3). The design has no header row, and a screen reader announcing *"مقدار, column header"* for
+what is ordinary data is simply wrong.
+
+Rewrite it to a plain `<tbody>` row before substitution. Visually nothing changes — the shell styles
+`th` and `td` identically — so this is purely an accessibility fix.
+
+**Merge into one `<tbody>`, not two.** Two would be valid HTML, but one plain table keeps any
+`tr:first-child` / `tr:last-child` rule added to the shell later meaning what it says. Match `<th`
+with its attributes, not as a bare `<th>`: a column alignment (`| :--- |`) makes markdown-it emit
+`<th style="text-align:left">`.
+
+### 5.6 The plain-text part (steps 2b and 5)
+
+**Every message must be sent as `multipart/alternative` with a real text/plain part.** HTML-only mail
+trips SpamAssassin's `MIME_HTML_ONLY`, and text-only clients get nothing to show.
+
+Build the text part from the **markdown source**, not by stripping tags from the HTML. The markdown
+the PM already wrote *is* the text version — this is where storing markdown instead of HTML pays off
+directly. Pipe rows become `label: value`, links become `text (url)`, emphasis markers drop.
+
+Two rules carry over from the HTML path:
+
+- **Parse the table before substituting tokens**, for the same reason as step 2 — a value containing
+  `|` would otherwise split into a phantom column. No escaping is needed; it is plain text.
+- **Hold tokens out of the emphasis strip.** `_` is both a markdown emphasis character and a legal
+  token character, so a naive strip turns `{USER_NAME}` into `{USERNAME}`, which matches nothing and
+  reaches the recipient as a literal brace.
+- **Honour the serializer's escapes.** A cell boundary is an *unescaped* `|`; `\|` is a literal pipe
+  inside a cell. Elsewhere `\*`, `\_` etc. keep their character and lose the backslash. Intraword
+  `_` (`my_var`) is not emphasis and stays.
+
+Part order is part of the spec: clients render the **last** part they understand, so `text/plain`
+must come first and `text/html` second. Reversed, every HTML-capable client shows the plain text.
 
 ---
 
@@ -578,8 +603,17 @@ Body:      ┌──────────────────────
 ```
 
 `code` is a plain text input, not the editor — it is a bare value, and running it through markdown
-could only invent formatting nobody asked for. Show it only when the template is the OTP one;
-`hero_url` is not a form field at all in the first pass, since the mapping in §4 is fixed.
+could only invent formatting nobody asked for.
+
+> **As built (2026-10-06) — differs from the plan above in three places.**
+> - `code` is **always shown**. `NotificationType` (118 values) has no flag marking the OTP event,
+>   so gating it would be a guess.
+> - `hero_url` **is** a form field: a clearable select over the 15 published paths, plus an extra
+>   option for any stored value outside them (a versioned re-export).
+> - The editor format **follows the record**: `format="html"` when the stored body is HTML (or the
+>   flag says so, or it is empty), `format="markdown"` when it is stored as markdown with
+>   `is_html: false`. New configs are still HTML. The full `format="markdown"` switch waits on the
+>   backend pipeline (§9 phase 3) and the HTML → markdown migration (§8 item 8).
 
 **Live preview (recommended, not blocking).** An iframe showing the composed email with sample
 values. The preview must call a backend render endpoint rather than reimplementing the pipeline in
@@ -638,7 +672,7 @@ the storage change would be contained to the `body` column.
 | 8 | Migration for existing `message` values from HTML to markdown (§5.4) | Backend Lead | No |
 | 9 | Litmus / Email on Acid account for client testing | PM | No |
 
-#### Asset hosting — current state (checked 2026-08-17)
+#### Asset hosting — current state (checked 2026-10-06)
 
 DevOps published the folder to an ArvanCloud S3 bucket. The **dev** base URL is:
 
@@ -646,36 +680,24 @@ DevOps published the folder to an ArvanCloud S3 bucket. The **dev** base URL is:
 assets_base_url = https://storage.example.com/devnarpublic/media/static/cdn
 ```
 
-**13 of 29 files are live. The 15 heroes and the font are not.**
+**All 29 files are live** and byte-identical to `docs/email/cdn/`. The 15 heroes and the font, which
+404'd from 2026-08-17, were uploaded on 2026-09-28 (`last-modified` 12:06 GMT). They serve the right
+`Content-Type` (`image/png`, `image/jpeg`, `font/woff2`) with no redirect and no `Set-Cookie`.
 
-| Path | Status |
-|---|---|
-| `logo.png` | live |
-| `contact/*.png`, `app/*.png`, `social/*.png` (12) | live |
-| `hero/*.jpg` (15) | **404** |
-| `fonts/IRANYekanXVF.woff2` | **404** |
+Three follow-ups with DevOps, none blocking the render work:
 
-Every `.png` landed and no `.jpg` or `.woff2` did, while the `contact/`, `app/` and `social/`
-subfolders all resolve — so the gap is an extension filter somewhere in the upload path, not the
-directory structure. The 13 live files are byte-identical to the staged copies, serve
-`Content-Type: image/*`, and return no redirect and no `Set-Cookie`.
-
-Two follow-ups with DevOps, neither blocking the render work:
-
-- **No `Cache-Control` header** on the objects. README §4 asks for
+- **No `Cache-Control` header** on the objects. `cdn/README.md` §4 asks for
   `public, max-age=31536000, immutable`; mail clients fetch these long after send.
+- **No `Access-Control-Allow-Origin` on the font.** Apple Mail applies CORS to web fonts, so
+  IRANYekanX does not load there yet — every client falls back to the system stack (harmless).
 - **Production bucket URL is still unknown.** `devnarpublic` is the dev bucket. A delivered email
   points at its asset URL forever, so production mail must not be sent against this base.
 
-Responses also carry `content-encoding: aws-chunked`, a Ceph/RGW artifact. Bytes arrive intact —
-noted only so it is not mistaken for a fault later.
-
-Until the heroes land, every affected image falls back per §8a and the emails still send.
-
 ### 8a. The asset list, exactly
 
-All 28 are exported (29 PNG files — `logo@3x.png` is the bare mark, kept for reference but not used
-by the shell). Every one is also optional at render time — the shell degrades to the fallback
+All 28 images are exported and staged in `cdn/` (15 JPEG heroes + 13 PNGs), plus the optional font —
+29 files. `assets/logo@3x.png` is the bare mark, kept for reference but not used by the shell. Every
+image is also optional at render time — the shell degrades to the fallback
 in the last column rather than showing a broken image, so it can ship before hosting exists.
 
 | Asset | Count | File | Displayed at | Fallback if absent |
@@ -727,7 +749,9 @@ mid-card and shows a white notch against the peach. So the hero keeps two column
 and only rebalances — 42/58 on desktop, 54/46 on mobile, where the text needs the room more.
 
 **The illustration becomes a CSS background below 620px.** This is the fix for a real bug, not a
-refinement. The PNG has a fixed 3:2 ratio; the text column's height does not — it grows with the
+refinement. (The exact rule — `auto 100%` anchored `left center` on the whole hero — is under *Known
+technical constraints* below; the `cover` / `100% 50%` version this subsection first described was
+replaced because it cropped the artwork.) The PNG has a fixed 3:2 ratio; the text column's height does not — it grows with the
 title, the subtitle, and the OTP pill. When text wins, a centred `<img>` leaves the cell's flat
 peach above and below it, and because the PNG carries its own gradient that gap reads as a
 discoloured rectangle floating inside the hero. The illustration renders 105px tall at that width,
@@ -740,23 +764,19 @@ so any template whose text column exceeds 105px was affected — measured:
 | 163px | OTP (before the pill was shrunk) | 58px |
 | ≤105px | deposit-success, 2fa-enabled, email-verified, bank-removed | none |
 
-As a `background-size: cover` background the illustration fills whatever height the text dictates,
-so the gap cannot occur by construction. Desktop is untouched: the `<img>` still renders at its
-natural 300×200 and Outlook, which ignores `background-image` on a `<td>`, never reaches this
+As a background scaled to the hero's height, the illustration fills whatever height the text
+dictates, so the gap cannot occur by construction. Desktop is untouched: the `<img>` still renders
+at its natural 300×200 and Outlook, which ignores `background-image` on a `<td>`, never reaches this
 breakpoint.
-
-**`background-position: 100% 50%` is part of the fix, not a detail.** Once the cell is taller than
-3:2, `cover` scales by height and crops the sides — 42px of them at 375px. The PNG's rightmost
-strip is flat `#FFCFB3`, identical to the text cell's background, and that is what makes the join
-between the two cells invisible. Crop it away from the centre and saturated gradient meets flat
-peach, producing a hard vertical edge. Pinning the right edge puts the whole crop on the left,
-where there is only empty gradient. Confirmed by sampling every illustration on a canvas: all 15
-are 600×400 with a uniformly `#FFCFB3` right edge for at least the last 30 CSS px, so no template
-can seam. The cost is that on the taller heroes the illustration bleeds off the left edge of the
-card — it reads as intentional, and it is strictly better than a colour seam.
 
 The OTP pill also shrinks on mobile (`.sm-code`), which brings that hero from 163px down to 105px —
 exactly the illustration's height.
+
+**The subtitle shrinks on mobile too (`.sm-subtitle`, 11/17px)** — the rule existed from the first
+commit but the element never carried the class until 2026-10-06. With it applied, the four-line
+heroes measured 133px above drop to 97px at 375px (withdraw-success, measured with the live dev
+assets); the background rule keeps them seamless either way. The 133/111px figures in the table are
+from before that change.
 
 **Verified: all 15 templates, individually.** Layout metrics were measured in-browser for every
 template at 375px — no horizontal overflow anywhere (`document.scrollWidth` equals the viewport in
@@ -773,9 +793,12 @@ python3 -m http.server 4173 --directory docs/email
 
 ### Known technical constraints (informational)
 
-- **Fonts.** The design specifies IRANYekanXFaNum. Web fonts do not load in Outlook desktop or the
-  Gmail mobile apps, so the stack is `Tahoma, Arial, sans-serif` — Tahoma being the only broadly
-  available Persian-capable font. Rendering will differ from Figma; this is not fixable.
+- **Fonts.** The design specifies IRANYekanXFaNum. Web fonts do not load in Outlook desktop or any
+  Gmail client, so the stack is
+  `IRANYekanX, -apple-system, BlinkMacSystemFont, Segoe UI, Tahoma, Arial, sans-serif` (every name
+  covers Persian or resolves to a vendor Persian pair; never quoted — see the comment above `FONT` in
+  the shell), and Outlook is pinned to Tahoma by an `mso` style block. Rendering will differ from
+  Figma; this is not fixable.
 - **Row gaps.** The design draws each row as a separate pill with an 8px gap, reproduced with
   `border-spacing: 0 8px`. Outlook ignores it and renders the rows flush. Accepted degradation —
   the rows stay legible, they just lose the gaps.
@@ -805,7 +828,7 @@ python3 -m http.server 4173 --directory docs/email
 
 ---
 
-## 8b. Deliverability and QA
+## 8c. Deliverability and QA
 
 ### What actually decides whether mail lands in spam
 
@@ -861,10 +884,10 @@ Audited across all 15 rendered outputs:
 | Phase | Work | Owner | Status |
 |---|---|---|---|
 | 1a | Export all assets from Figma, stage them for hosting | Frontend | **done** — `docs/email/cdn/` |
-| 1b | Publish the assets to a static host, fill the URLs in | DevOps | **the only blocker left** |
+| 1b | Publish the assets to a static host, fill the URLs in | DevOps | **done on dev** (2026-09-28); `Cache-Control`, font CORS and the production bucket outstanding |
 | 2 | Build the shell — layout, CSS for markdown-generated tables/headings/lists/OTP fence, RTL | Frontend | **done** — `docs/email/base.html.j2` |
 | 3 | Markdown pipeline, CSS inliner, token substitution, `variant` column (§5.1) | Backend | reference impl. supplied |
-| 4 | Admin panel: `format="markdown"` + `variant` select (§6) | Frontend | **select done**; `format="markdown"` waits on phase 3 — the API still carries `is_html` and stores HTML |
+| 4 | Admin panel: `format="markdown"` + `variant` select (§6) | Frontend | **all five fields done**; the editor follows the stored format, new configs stay HTML until phase 3 and the §8 item 8 migration |
 | 5 | Preview endpoint + iframe | Backend + Frontend | not started |
 | 6 | Seed the 15 templates from §4, PM review | Frontend + PM | not started |
 | 7 | Client testing on Outlook 365 and Gmail Android, colours confirmed against Figma | Frontend | not started |
@@ -876,9 +899,10 @@ the structured form needed.
 
 | File | What it is |
 |---|---|
+| `docs/email/README.md` | **Handover.** Current state, how to run everything, contracts, open conflicts, gotchas. |
 | `docs/email/base.html.j2` | **The shell.** The hardcoded template to hand to the backend. Sendable today — every image is behind an `{% if %}` with a text or colour fallback, so nothing breaks before the CDN exists. Grep `TODO(` for the parts still to fill in. |
 | `docs/email/render_reference.py` | Runnable reference implementation of §5.1 — all five steps including the text part — with all 15 templates plus a hostile-input probe as test data. |
-| `docs/email/optimize_assets.py` | Regenerates the hero JPEGs from the PNG sources. `--check` reports sizes without writing. |
+| `docs/email/optimize_assets.py` | Regenerates `cdn/hero/*.jpg` from `assets/masters/hero/*.png`. `--check` reports sizes without writing. |
 | `docs/email/preview-*.txt` | The `text/plain` part of each template, written beside its HTML preview. |
 | `docs/email/index.html` | **Start here.** All 15 side by side with a 375 / 600 / 720 width switcher. Must be served over HTTP — see §8b. |
 | `docs/email/preview-*.html` | Rendered output — all 15 templates, plus `preview-escaping-probe.html`. These open fine from disk on their own. |

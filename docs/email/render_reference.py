@@ -3,11 +3,11 @@ Reference implementation of the email render pipeline (spec §5.1).
 
 Not production code — it is the executable definition of the contract, kept
 short enough to read in one sitting. The backend should reimplement it in the
-real send path; the ORDER of the four steps is the part that matters.
+real send path; the ORDER of the steps is the part that matters.
 
-    ./venv/bin/python render_reference.py        # writes preview-*.html
+    ./.venv/bin/python render_reference.py       # writes preview-*.html + .txt
 
-Dependencies: jinja2, markdown-it-py, premailer
+Dependencies: requirements.txt (jinja2, markdown-it-py, premailer)
 """
 
 from __future__ import annotations
@@ -59,9 +59,15 @@ def markdown_to_html(md_source: str) -> str:
     """
     `html=False` is a security control, not a preference: it makes a <script>
     typed into the editor render as escaped text instead of passing through.
-    `table` is what turns the PM's label/value rows into <table>.
+    `table` is what turns the PM's label/value rows into <table>, and
+    `strikethrough` is the other GFM extension the editor's serializer emits
+    (`~~text~~`) — without it the tildes reach the recipient literally.
+
+    Bare URLs are NOT auto-linked. markdown-it's `linkify` needs the extra
+    `linkify-it-py` package and is off in the commonmark preset; every mail
+    client links a bare URL on its own anyway. Write `[text](url)` for a link.
     """
-    md = MarkdownIt("commonmark", {"html": False, "linkify": True}).enable("table")
+    md = MarkdownIt("commonmark", {"html": False}).enable(["table", "strikethrough"])
     return flatten_table_head(md.render(md_source))
 
 
@@ -79,12 +85,16 @@ def flatten_table_head(body_html: str) -> str:
     identically — so this is an accessibility fix, not a layout one. The `th`
     rules stay in the stylesheet as a defence in case this pass is ever skipped.
 
-    The rows are merged into a SINGLE `<tbody>` rather than left as two. Two
-    would be valid HTML, but `tr:last-child` — which suppresses the final row's
-    border — would then match the last row of each one, drawing a divider under
-    the first row and leaving it off in the middle of the table.
+    The rows are merged into a SINGLE `<tbody>` rather than left as two, so the
+    output is one plain table — any `tr:first-child` / `tr:last-child` rule added
+    to the shell later then means what it says.
 
-    Operating on markdown-it's output by string replacement is safe here because
+    A column alignment (`| :--- |`) makes markdown-it emit
+    `<th style="text-align:left">`, so the tag is matched with its attributes
+    rather than as a bare `<th>` — a literal match would leave `<th ...>` closed
+    by `</td>`.
+
+    Operating on markdown-it's output by pattern replacement is safe here because
     cell content is already HTML-escaped at this point: a literal `</th>` typed
     into the editor arrives as `&lt;/th&gt;` and cannot be hit by these calls.
     """
@@ -93,7 +103,10 @@ def flatten_table_head(body_html: str) -> str:
     # Header-only case: `| label | value |` with no further rows, which is most
     # of the 15 — KYC rejected, 2FA, password changed, email verified.
     body_html = body_html.replace("<thead>", "<tbody>").replace("</thead>", "</tbody>")
-    return body_html.replace("<th>", "<td>").replace("</th>", "</td>")
+    return TH_OPEN_RE.sub(r"<td\1>", body_html).replace("</th>", "</td>")
+
+
+TH_OPEN_RE = re.compile(r"<th(\s[^>]*)?>")
 
 
 # ---------------------------------------------------------------------------
@@ -112,15 +125,34 @@ def substitute_tokens(body_html: str, values: dict[str, str]) -> str:
     Every value is escaped. An unknown token is left visible rather than
     silently blanked — a `{FOO}` in a delivered email is a loud bug report; an
     empty cell is a silent one.
+
+    Tokens resolve in TEXT only. Inside a link target markdown-it percent-encodes
+    the braces (`[x]({URL})` → `href="%7BURL%7D"`), so a token there is never
+    substituted — and must not be, since `quote=False` escaping is not safe
+    inside an attribute.
+    """
+    return resolve_tokens(body_html, values, escape=True)
+
+
+def resolve_tokens(text: str, values: dict[str, str], *, escape: bool) -> str:
+    """
+    Single pass, never recursive: a value that itself contains `{OTHER}` is
+    inserted as-is and not resolved again.
+
+    `escape=True` is for strings that are already HTML (the body after step 1).
+    Plain strings handed to the shell — the hero `code` — take `escape=False`,
+    because Jinja's autoescape escapes them once on the way in. Escaping here
+    too would deliver `&amp;amp;` to the recipient.
     """
 
     def replace(match: re.Match[str]) -> str:
         name = match.group(1)
         if name not in values:
             return match.group(0)
-        return html.escape(str(values[name]), quote=False)
+        value = str(values[name])
+        return html.escape(value, quote=False) if escape else value
 
-    return TOKEN_RE.sub(replace, body_html)
+    return TOKEN_RE.sub(replace, text)
 
 
 # ---------------------------------------------------------------------------
@@ -128,8 +160,19 @@ def substitute_tokens(body_html: str, values: dict[str, str]) -> str:
 # ---------------------------------------------------------------------------
 TABLE_ROW_RE = re.compile(r"^\|(.+)\|\s*$")
 TABLE_DELIM_RE = re.compile(r"^\|[\s:|-]+\|\s*$")
-MD_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
-MD_EMPHASIS_RE = re.compile(r"(\*\*|__|\*|_|`)")
+# A cell boundary is a pipe the serializer did NOT escape — `\|` is a literal
+# pipe inside a cell (spec §5.0).
+TABLE_CELL_SPLIT_RE = re.compile(r"(?<!\\)\|")
+MD_LINK_RE = re.compile(r"!?\[([^\]]*)\]\(([^)]+)\)")
+MD_BLOCK_PREFIX_RE = re.compile(r"^\s{0,3}(#{1,6}\s+|>\s?)")
+# One pass over a line, alternatives tried left to right:
+#   1. a backslash escape — keep the character, drop the backslash
+#   2. an emphasis / strike / code marker — drop it
+#   3. `_` only at a word edge — intraword `my_var` is not emphasis in
+#      CommonMark, so it stays
+MD_INLINE_RE = re.compile(
+    r"\\([!-/:-@\[-`{-~])|(\*\*|\*|~~|`)|(?<!\w)(__?)|(__?)(?!\w)"
+)
 # Splits a line into alternating text / whole-token pieces. Distinct from
 # TOKEN_RE, whose capture group is the bare name — splitting on that would drop
 # the braces and leave the token unrecognisable to the substitution pass.
@@ -167,7 +210,10 @@ def markdown_to_text(md_source: str, values: dict[str, str]) -> str:
 
         row = TABLE_ROW_RE.match(line)
         if row:
-            cells = [c.strip() for c in row.group(1).split("|")]
+            cells = [
+                _strip_markdown(c.strip())
+                for c in TABLE_CELL_SPLIT_RE.split(row.group(1))
+            ]
             if len(cells) == 2:
                 out.append(f"{cells[0]}: {cells[1]}")
             else:
@@ -177,21 +223,28 @@ def markdown_to_text(md_source: str, values: dict[str, str]) -> str:
         out.append(_strip_markdown(line))
 
     text = "\n".join(out)
-    return TOKEN_RE.sub(lambda m: str(values.get(m.group(1), m.group(0))), text)
+    return resolve_tokens(text, values, escape=False)
 
 
 def _strip_markdown(line: str) -> str:
     """
-    Links become `text (url)`; emphasis markers just go.
+    Links become `text (url)`; heading / quote prefixes, emphasis markers and
+    the serializer's backslash escapes just go. A trailing backslash is a hard
+    line break in markdown and is dropped too.
 
     Tokens are held out of the emphasis pass. `_` is a markdown emphasis
     character AND a legal character in a token name, so a naive strip turns
     `{USER_NAME}` into `{USERNAME}`, which then matches nothing and is
     delivered to the recipient as a literal brace.
     """
-    line = MD_LINK_RE.sub(r"\1 (\2)", line)
+    line = MD_BLOCK_PREFIX_RE.sub("", line)
+    if line.endswith("\\") and not line.endswith("\\\\"):
+        line = line[:-1].rstrip()
+    line = MD_LINK_RE.sub(lambda m: f"{m.group(1)} ({m.group(2)})".strip(), line)
     return "".join(
-        part if part.startswith("{") else MD_EMPHASIS_RE.sub("", part)
+        part
+        if TOKEN_SPLIT_RE.fullmatch(part)
+        else MD_INLINE_RE.sub(lambda m: m.group(1) or "", part)
         for part in TOKEN_SPLIT_RE.split(line)
     )
 
@@ -204,8 +257,7 @@ def build_text_part(
     if subtitle:
         blocks.append(subtitle)
     if code:
-        resolved = TOKEN_RE.sub(lambda m: str(values.get(m.group(1), m.group(0))), code)
-        blocks.append(resolved)
+        blocks.append(resolve_tokens(code, values, escape=False))
 
     body = markdown_to_text(body_markdown, values).strip()
     if body:
@@ -314,11 +366,10 @@ def render_email(
     body = substitute_tokens(body, values)
 
     # The OTP code is a hero field, not body content, so it is resolved on its
-    # own — same escaping, but no markdown pass. It is a bare string; running it
-    # through markdown could only invent formatting that is not wanted.
-    resolved_code = (
-        substitute_tokens(html.escape(code, quote=False), values) if code else None
-    )
+    # own with no markdown pass — it is a bare string, and markdown could only
+    # invent formatting nobody wants. It is NOT pre-escaped: the shell's
+    # autoescape escapes it exactly once, same as `title` and `subtitle`.
+    resolved_code = resolve_tokens(code, values, escape=False) if code else None
 
     document = render_shell(
         subject=subject,
@@ -624,9 +675,11 @@ SAMPLES = [
     #   <script>  must not execute      → step 1 runs with raw HTML disabled
     #   |         must not add a column → step 2 runs AFTER the markdown pass
     #   **        must not go bold      → same reason
+    #   &, <      in the hero code pill → escaped ONCE (no `&amp;amp;`)
+    #   \|        in a label            → a literal pipe in both parts
     #
-    # If this preview ever renders bold text, a stray table column, or an
-    # alert, the pipeline order in §5.1 has been broken.
+    # If this preview ever renders bold text, a stray table column, an alert,
+    # or a double-escaped entity, the pipeline order in §5.1 has been broken.
     {
         "name": "escaping-probe",
         "subject": "پروب امنیتی",
@@ -634,16 +687,18 @@ SAMPLES = [
         "subtitle": "Every value below must render as literal text.",
         "variant": "error",
         "hero_url": "hero/hero-kyc-rejected.jpg",
+        "code": "{PROBE_CODE}",
         "body_markdown": (
             "کاربر: {USER_NAME}\n\n"
             "| بانک | {BANK_LABEL} |\n"
             "| --- | --- |\n"
-            "| توضیح | {NOTE} |\n"
+            "| کارت \\| شبا | {NOTE} |\n"
         ),
         "values": {
             "USER_NAME": "<script>alert(1)</script> | ** علی",
             "BANK_LABEL": "سامان | ملت",
             "NOTE": "<img src=x onerror=alert(2)> **bold?**",
+            "PROBE_CODE": "1&2<3",
         },
     },
 ]

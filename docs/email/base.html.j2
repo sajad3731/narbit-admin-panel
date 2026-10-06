@@ -24,7 +24,8 @@
  subtitle          str    optional hero sub-line
  code              str    optional — OTP only. Renders as a tinted pill INSIDE
                           the hero, under the title. Not part of the body.
- variant           str    'success' | 'error' | 'info'  → badge colour only
+ variant           str    SUCCESS | ERROR | INFO (any case) — authoring
+                          metadata; changes nothing in the output (spec §5.4.1)
  hero_url          str    this template's illustration — `hero/hero-otp.jpg`,
                           relative to `assets_base_url` (see ASSET URLS below)
  body              str    finished HTML from the PM's markdown — the rows.
@@ -129,7 +130,9 @@
 {%- set DARK        = '#18181B' -%}
 {%- set DARK_FG     = '#FAFAFA' -%}
 {%- set BADGE = {'success': '#16A34A', 'error': '#DC2626', 'info': BRAND} -%}
-{%- set accent = BADGE.get(variant, BRAND) -%}
+{#- The API sends the enum upper-case (`SUCCESS`); the spec wrote it lower-case.
+    Normalised so `accent` is right under either. Still referenced nowhere. -#}
+{%- set accent = BADGE.get((variant or '') | lower, BRAND) -%}
 {#- The hero's text half is a FLAT colour in the design — sampled from the
     Figma frame, uniform across the whole right side. The gradient and glow
     live entirely inside the illustration PNG. That means no CSS gradient and
@@ -146,9 +149,10 @@
     published `cdn/` folder — `hero/hero-otp.jpg`, `contact/phone.png`,
     `logo.png`. Relative paths are resolved against `assets_base_url`.
 
-    That means the backend configures ONE value. The 25 image fields stay as
-    the short paths in `docs/email/cdn/`, and moving to a different host is a
-    single environment change rather than 25 config edits.
+    That means the backend configures ONE value. Every image field (hero,
+    logo, 4 contact glyphs, 4 app icons, 4 social icons) plus the font stays a
+    short path in `docs/email/cdn/`, and moving to a different host is a
+    single environment change rather than 29 config edits.
 
     A field that already carries `https://` is passed through untouched, so an
     individual asset can still be overridden or pointed at a different host.
@@ -517,7 +521,7 @@
                          style="font-family:{{ FONT }}; font-size:30px; line-height:36px;
                                 font-weight:bold; color:{{ FG }}; letter-spacing:-0.5px; margin:0;">{{ title }}</div>
                     {% if subtitle %}
-                      <div style="font-family:{{ FONT }}; font-size:14px; line-height:22px;
+                      <div class="sm-subtitle" style="font-family:{{ FONT }}; font-size:14px; line-height:22px;
                                   font-weight:500; color:{{ FG }}; margin:10px 0 0 0;">{{ subtitle }}</div>
                     {% endif %}
 

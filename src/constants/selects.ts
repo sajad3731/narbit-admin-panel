@@ -255,8 +255,10 @@ export const MANUAL_TRANSFER_NOTIFICATION_TYPE: { value: NotificationType; label
  * The value is the short path the email shell resolves against the backend's
  * single `assets_base_url` (docs/email/cdn/README.md §1), not a full URL — so
  * moving host later is one backend value rather than fifteen config edits. The
- * set is fixed: the illustrations are exported per template, and a path outside
- * it resolves to nothing, which the shell renders as the flat hero fallback.
+ * set is fixed: the illustrations are exported per template. A path outside it
+ * still resolves against the base URL — a 404 there is a broken image, not the
+ * flat fallback, which only an EMPTY `hero_url` gets. A stored value outside the
+ * set (a versioned re-export) is offered as an extra option by the form.
  */
 export const EMAIL_HERO: { value: string; label: string }[] = [
   { value: 'hero/hero-deposit-success.jpg', label: 'email-hero.deposit-success' },

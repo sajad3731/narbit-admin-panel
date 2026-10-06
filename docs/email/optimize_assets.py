@@ -23,6 +23,12 @@ those edges — most visibly on the status badge.
 
 The small icons stay PNG. They are flat-colour with real transparency, they sit
 on varying backgrounds, and all twelve together come to ~52 KB.
+
+Reads the lossless masters in `assets/masters/hero/` (never published) and
+writes the JPEGs into `cdn/hero/` (the upload folder). The masters are kept —
+they are the only re-export source. A rewritten JPEG is a NEW asset for any
+email already delivered: publish it under a new name, never in place
+(cdn/README.md §4, "The versioning rule").
 """
 
 from __future__ import annotations
@@ -34,7 +40,8 @@ import sys
 from PIL import Image
 
 HERE = pathlib.Path(__file__).parent
-HERO_DIR = HERE / "assets" / "hero"
+MASTER_DIR = HERE / "assets" / "masters" / "hero"
+OUTPUT_DIR = HERE / "cdn" / "hero"
 
 QUALITY = 82
 # The hero's flat field. Only shows through where the source is translucent,
@@ -50,7 +57,7 @@ def convert(src: pathlib.Path, *, dry_run: bool) -> tuple[int, int]:
     flat = Image.new("RGB", im.size, MATTE)
     flat.paste(im, mask=im.split()[-1])
 
-    dst = src.with_suffix(".jpg")
+    dst = OUTPUT_DIR / f"{src.stem}.jpg"
     before = src.stat().st_size
 
     if dry_run:
@@ -72,9 +79,9 @@ def main() -> int:
                     help="report sizes without writing anything")
     args = ap.parse_args()
 
-    sources = sorted(HERO_DIR.glob("*.png"))
+    sources = sorted(MASTER_DIR.glob("*.png"))
     if not sources:
-        print(f"no PNGs in {HERO_DIR}", file=sys.stderr)
+        print(f"no PNGs in {MASTER_DIR}", file=sys.stderr)
         return 1
 
     total_before = total_after = 0
@@ -99,8 +106,8 @@ def main() -> int:
         return 1
 
     if not args.check:
-        print("\nPNG sources kept — delete them once the JPEGs are hosted "
-              "and the previews are checked.")
+        print(f"\nwrote {len(sources)} JPEGs to {OUTPUT_DIR.relative_to(HERE)}/ — "
+              "the masters are kept for the next re-export.")
     return 0
 
 
