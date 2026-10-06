@@ -22,18 +22,7 @@ import { normalizeDigits } from '@/utils/number';
 import { useSearchUsers } from '@/domains/user/hooks/useSearchUsers';
 import { useSearchBankAccounts } from '@/domains/bank-account/hooks/useSearchBankAccounts';
 
-const SourceShebaList = [
-  {
-    label: 'IR384732847',
-    value: 'IR384732847',
-  },
-  {
-    label: 'IR26262',
-    value: 'IR384732847',
-  },
-];
-
-const ManualTransaction = ({ id, ...dialogProps }: DialogProps) => {
+const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
   const { t } = useTranslate('common');
   const [phoneInput, setPhoneInput] = useState('');
   const debouncedPhone = useDebounce(normalizeDigits(phoneInput), 400);

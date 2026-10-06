@@ -114,12 +114,6 @@ export const SearchForm: FC<SearchFormProps> = ({ openManualTransactionModal }) 
       </Grid>
       {/* -------- Modal -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-        {/* <FutureActionButton
-          fullWidth
-          variant="text"
-          size="large"
-          label={t('manual-transaction-registration')}
-        /> */}
         <Button fullWidth variant="text" size="large" onClick={openManualTransactionModal}>
           {t('manual-transaction-registration')}
         </Button>

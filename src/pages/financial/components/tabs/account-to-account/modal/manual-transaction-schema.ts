@@ -1,4 +1,4 @@
-import { MappedSearchUsers } from '@/domains/user/mappers/search-users.mapper';
+import type { MappedSearchUsers } from '@/domains/user/mappers/search-users.mapper';
 import { z } from 'zod';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB

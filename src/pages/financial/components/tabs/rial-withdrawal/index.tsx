@@ -31,11 +31,12 @@ import { SearchForm } from './table/search-form';
 import { RialWithdrawalTableRow } from './table/table-row';
 import { ApproveModal } from './modal/approve';
 import { RejectModal } from './modal/reject';
+import NewFiatWithdrawModal from './modal/new-fiat-withdraw';
 
 export const RialWithdrawal: FC = () => {
   // =============== STATES =============== //
   const [selectedRow, setSelectedRow] = useState<string | null>(null);
-  const [modalType, setModalType] = useState<'ACCEPT' | 'REJECT' | null>(null);
+  const [modalType, setModalType] = useState<'ACCEPT' | 'REJECT' | 'NEW_WITHDRAW' | null>(null);
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -77,10 +78,14 @@ export const RialWithdrawal: FC = () => {
     { label: t('action') },
   ];
 
+  const openNewFiatWithdrawModal = () => {
+    setModalType('NEW_WITHDRAW');
+  };
+
   return (
     <>
       <Form methods={methods}>
-        <SearchForm />
+        <SearchForm openNewFiatWithdrawModal={openNewFiatWithdrawModal} />
       </Form>
 
       <Scrollbar>
@@ -142,6 +147,13 @@ export const RialWithdrawal: FC = () => {
           setSelectedRow(null);
         }}
         id={selectedRow}
+      />
+
+      <NewFiatWithdrawModal
+        open={modalType === 'NEW_WITHDRAW'}
+        onClose={() => {
+          setModalType(null);
+        }}
       />
     </>
   );

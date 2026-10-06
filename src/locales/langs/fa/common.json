@@ -1460,5 +1460,6 @@
   },
   "origin-sheba-number": "شماره شبا مبدا",
   "destination-account": "حساب مقصد",
-  "type-at-least-3-digits": "حداقل 3 کاراکتر وارد کنید"
+  "type-at-least-3-digits": "حداقل 3 کاراکتر وارد کنید",
+  "add-withdraw": "افزودن برداشت"
 }
