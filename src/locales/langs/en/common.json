@@ -752,6 +752,13 @@
     "today-pnl": "Today's P&L",
     "settlement-price": "Settlement price",
     "loss-limit-price": "Stop-loss price",
+    "price-pnl": "Price P&L",
+    "price-pnl-note": "Price difference only, no spread: sold and bought volume matched one-for-one inside each settlement window.",
+    "pick-period": "Pick a period to see the price P&L.",
+    "matched-volume": "Matched volume",
+    "sold-avg-price": "Avg. price sold to users",
+    "bought-avg-price": "Avg. price bought from users",
+    "matched-pnl": "Matched P&L",
     "occurred-at": "Date",
     "occurred-at-hint": "Left empty it is recorded now; user flow is counted from this time on in the settlement remainder and averages"
   },

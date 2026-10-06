@@ -2706,6 +2706,11 @@ export interface InventoryPnlRowOutputDTOV1 {
   realized_avg_unit_price: string | null;
   variance_per_unit: string | null;
   total_variance: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  matched_volume: string;
+  sold_to_user_avg_price: string | null;
+  bought_from_user_avg_price: string | null;
+  matched_price_profit_or_loss: string;
 }
 
 export interface InventoryPnlReportOutputDTOV1 {
