@@ -9,13 +9,15 @@ import { ChartLine } from 'lucide-react';
 import { useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 
-import { Box, LinearProgress, Paper, Stack, Table, TableBody, Typography } from '@mui/material';
+import { Box, LinearProgress, Paper, Stack, Table, TableBody } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 import { paths } from '@/routes/paths';
 
 import { saveBlob, signedAmountSxColor } from '@/utils/ui';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 import { Form } from '@/components/hook-form';
 import { Scrollbar } from '@/components/scrollbar';
@@ -27,13 +29,12 @@ import {
   useTable,
 } from '@/components/table';
 import { useExportInventoryPnlTransactionsCsv } from '@/domains/inventory/hooks/useExportInventoryPnlTransactionsCsv';
-import { useInventoryPnlReport } from '@/domains/inventory/hooks/useInventoryPnlReport';
 import { useInventoryPnlTransactions } from '@/domains/inventory/hooks/useInventoryPnlTransactions';
 import { useResetPageOnChange } from '@/hooks/use-reset-page-on-change';
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
 
 import { Figure, StatPanel, StatRow } from '../components/stat-row';
-import { PnlReportRow } from './components/pnl-report-table';
+import { PnlReportSection } from './components/pnl-report-table';
 import { PnlRow } from './components/pnl-row';
 import { PnlToolbar } from './components/pnl-toolbar';
 import { getPnlHistoryFiltersSchema, pnlHistoryFiltersDefaults } from './schema';
@@ -78,16 +79,6 @@ const InventoryPnlHistoryPage: FC = () => {
   );
   const isRefetching = isFetching && !isLoading;
 
-  // The price P&L covers the picked period as a whole, from the same two dates as the list.
-  const hasPeriod = Boolean(params.period_from && params.period_to);
-  const {
-    data: report,
-    isLoading: reportLoading,
-    isFetching: reportFetching,
-  } = useInventoryPnlReport({ period_from: params.period_from, period_to: params.period_to });
-  const reportRows = report?.rows ?? [];
-  const isReportRefetching = reportFetching && !reportLoading;
-
   // Today, whatever the filters — one day, from midnight to the next.
   const today = useMemo(() => dayjs().startOf('day').toISOString(), []);
   const { data: todays, isLoading: todaysLoading } = useInventoryPnlTransactions({
@@ -120,16 +111,6 @@ const InventoryPnlHistoryPage: FC = () => {
     { label: t('inventory.loss-limit-price') },
     { label: t('inventory.settlement-price') },
     { label: t('inventory.pnl') },
-  ];
-
-  const REPORT_TABLE_HEAD: TableHeadCellProps<string>[] = [
-    { label: t('row') },
-    { label: t('inventory.provider') },
-    { label: t('currency') },
-    { label: t('inventory.matched-volume') },
-    { label: t('inventory.sold-avg-price') },
-    { label: t('inventory.bought-avg-price') },
-    { label: t('inventory.matched-pnl') },
   ];
 
   return (
@@ -177,47 +158,14 @@ const InventoryPnlHistoryPage: FC = () => {
         </StatPanel>
       </Box>
 
-      <Paper>
-        <Stack sx={{ p: 2, rowGap: 0.5 }}>
-          <Typography variant="h6">{t('inventory.price-pnl')}</Typography>
-          <Typography variant="caption" sx={{ color: 'text.secondary' }}>
-            {t('inventory.price-pnl-note')}
-          </Typography>
-        </Stack>
-
-        {hasPeriod ? (
-          <Scrollbar>
-            <Table size={table.dense ? 'small' : 'medium'} sx={{ minWidth: 900 }}>
-              <TableHeadCustom headCells={REPORT_TABLE_HEAD} />
-              <TableBody
-                sx={{
-                  opacity: isReportRefetching ? 0.5 : 1,
-                  transition: 'opacity 150ms ease-in-out',
-                }}
-              >
-                {reportLoading ? (
-                  <TableSkeleton rowCount={3} cellCount={REPORT_TABLE_HEAD.length} />
-                ) : (
-                  <>
-                    {reportRows.map((row, index) => (
-                      <PnlReportRow
-                        key={`${row.provider_name}-${row.currency_type}`}
-                        row={row}
-                        rowNumber={index + 1}
-                      />
-                    ))}
-                    <TableNoData notFound={!reportRows.length} />
-                  </>
-                )}
-              </TableBody>
-            </Table>
-          </Scrollbar>
-        ) : (
-          <Typography variant="body2" sx={{ p: 2, color: 'text.secondary' }}>
-            {t('inventory.pick-period')}
-          </Typography>
-        )}
-      </Paper>
+      {/* Its own endpoint, so a role without it still keeps the list below. */}
+      <Can perm={PERM.otcGetInventoryPnlReport}>
+        <PnlReportSection
+          period_from={params.period_from}
+          period_to={params.period_to}
+          dense={table.dense}
+        />
+      </Can>
 
       <Paper>
         <Form methods={methods}>

@@ -1431,6 +1431,23 @@ export interface CreateManualTradeRestInputDTOV1 {
 }
 
 /**
+ * Admin-panel body for opening a withdraw on behalf of a user (§ACW-1).
+ *
+ * No fee / final_amount / value_in_irr / status / network_type fields by design — those are
+ * server-computed (network_type is always MAINNET). `virtual_machine_type` is required
+ * because the config business key is the triple (currency, vm, network).
+ */
+export interface CreateManualWithdrawRestInputDTOV1 {
+  user_uuid: string;
+  currency_type: CurrencyType;
+  virtual_machine_type: VirtualMachineType;
+  amount: number | string;
+  /** @minLength 1 */
+  destination_address: string;
+  destination_tag?: string | null;
+}
+
+/**
  * Strategy type enumeration (OTC/price).
  */
 export type StrategyType = typeof StrategyType[keyof typeof StrategyType];
@@ -2710,6 +2727,7 @@ export interface InventoryPnlRowOutputDTOV1 {
   matched_volume: string;
   sold_to_user_avg_price: string | null;
   bought_from_user_avg_price: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   matched_price_profit_or_loss: string;
 }
 
@@ -4526,9 +4544,18 @@ export interface WithdrawOutputDTOV1 {
   manual_verified?: boolean;
   manually_completed_by?: string | null;
   manually_completed_at?: string | null;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
   created_at?: string | null;
   updated_at?: string | null;
+  virtual_machine_type?: VirtualMachineType | null;
+  network_type?: NetworkType | null;
   explorer_transaction_url?: string | null;
+  /**
+     * `amount - network_estimated_fee` — response-only, never a column (§ACW-1).
+     * @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+     */
+  readonly final_amount: string;
   readonly currency_type_meta: CurrencyMeta;
 }
 
@@ -31489,6 +31516,147 @@ export type CryptoSearchWithdraws503 = {
 /**
  * Detailed error information
  */
+export type CryptoCreateWithdrawManually400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateWithdrawManually400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateWithdrawManually400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateWithdrawManually401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateWithdrawManually401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateWithdrawManually401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateWithdrawManually404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateWithdrawManually404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateWithdrawManually404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateWithdrawManually409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateWithdrawManually409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateWithdrawManually409Detail;
+};
+
+export type CryptoCreateWithdrawManually422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoCreateWithdrawManually422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoCreateWithdrawManually422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateWithdrawManually500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateWithdrawManually500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateWithdrawManually500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateWithdrawManually503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateWithdrawManually503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateWithdrawManually503Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type CryptoGetWithdraw401Detail = {
   /** Error code identifier */
   code: string;
@@ -54887,6 +55055,80 @@ export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof crypt
 
 
 
+
+/**
+ * Open a withdraw on behalf of a user who never filed a request (§ACW-1).
+ *
+ * The row is born WAITING_FOR_ADMIN_APPROVAL and enters the ordinary approval queue.
+ * Fee / final / value_in_irr / status / network_type are server-computed. The derived
+ * `crypto:post:api-v1-admin-crypto-withdrawals-manual` role is distinct from approve /
+ * manual-complete and can be granted separately.
+ * @summary Create Withdraw Manually
+ */
+export const cryptoCreateWithdrawManually = (
+    createManualWithdrawRestInputDTOV1: CreateManualWithdrawRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<WithdrawOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/withdrawals/manual`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createManualWithdrawRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoCreateWithdrawManuallyMutationKey = () => ['cryptoCreateWithdrawManually'] as const;
+
+export const getCryptoCreateWithdrawManuallyMutationOptions = <TError = CryptoCreateWithdrawManually400 | CryptoCreateWithdrawManually401 | CryptoCreateWithdrawManually404 | CryptoCreateWithdrawManually409 | CryptoCreateWithdrawManually422 | CryptoCreateWithdrawManually500 | CryptoCreateWithdrawManually503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateWithdrawManually>>, TError,CryptoCreateWithdrawManuallyMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateWithdrawManually>>, TError,CryptoCreateWithdrawManuallyMutationVariables, TContext> => {
+
+const mutationKey = getCryptoCreateWithdrawManuallyMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoCreateWithdrawManually>>, CryptoCreateWithdrawManuallyMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  cryptoCreateWithdrawManually(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CryptoCreateWithdrawManuallyMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoCreateWithdrawManually>>>
+    export type CryptoCreateWithdrawManuallyMutationBody = CreateManualWithdrawRestInputDTOV1
+    export type CryptoCreateWithdrawManuallyMutationError = CryptoCreateWithdrawManually400 | CryptoCreateWithdrawManually401 | CryptoCreateWithdrawManually404 | CryptoCreateWithdrawManually409 | CryptoCreateWithdrawManually422 | CryptoCreateWithdrawManually500 | CryptoCreateWithdrawManually503
+    export type CryptoCreateWithdrawManuallyMutationVariables = {data: CreateManualWithdrawRestInputDTOV1}
+
+    /**
+ * @summary Create Withdraw Manually
+ */
+export const useCryptoCreateWithdrawManually = <TError = CryptoCreateWithdrawManually400 | CryptoCreateWithdrawManually401 | CryptoCreateWithdrawManually404 | CryptoCreateWithdrawManually409 | CryptoCreateWithdrawManually422 | CryptoCreateWithdrawManually500 | CryptoCreateWithdrawManually503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateWithdrawManually>>, TError,CryptoCreateWithdrawManuallyMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cryptoCreateWithdrawManually>>,
+        TError,
+        CryptoCreateWithdrawManuallyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCryptoCreateWithdrawManuallyMutationOptions(options), queryClient);
+    }
 
 /**
  * @summary Get Withdraw

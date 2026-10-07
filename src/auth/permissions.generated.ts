@@ -151,6 +151,8 @@ export const PERM = {
   cryptoCompleteWithdrawManually: 'crypto:patch:api-v1-admin-crypto-withdrawals-crypto_withdraw_uuid-manual-complete',
   /** POST /api/v1/admin/crypto/configs */
   cryptoCreateNetworkCurrencyConfig: 'crypto:post:api-v1-admin-crypto-configs',
+  /** POST /api/v1/admin/crypto/withdrawals/manual */
+  cryptoCreateWithdrawManually: 'crypto:post:api-v1-admin-crypto-withdrawals-manual',
   /** GET /api/v1/admin/crypto/aggregations/{crypto_aggregation_uuid} */
   cryptoGetAggregation: 'crypto:get:api-v1-admin-crypto-aggregations-crypto_aggregation_uuid',
   /** GET /api/v1/admin/crypto/deposits/{crypto_deposit_uuid} */
