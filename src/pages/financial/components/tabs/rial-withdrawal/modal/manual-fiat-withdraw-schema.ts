@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import dayjs, { Dayjs } from 'dayjs';
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
 const ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg'];
@@ -6,6 +7,15 @@ const ACCEPTED_IMAGE_TYPES = ['image/png', 'image/jpeg'];
 export const manualFiatWithdrawSchema = z.object({
   // حساب مبدا (select)
   sourceAccount: z.string().min(1, 'حساب مبدا را انتخاب کنید'),
+
+  // تاریخ و زمان شروع
+  depositDate: z
+    .custom<Date | Dayjs | string | null>(
+      (v) => v != null && v !== '' && dayjs(v as Date).isValid(),
+      { message: 'تاریخ و زمان واریز را انتخاب کنید' }
+    )
+    .refine((v) => !dayjs(v as Date).isAfter(dayjs()), 'تاریخ و زمان نمی‌تواند در آینده باشد')
+    .transform((v) => dayjs(v as Date).toISOString()),
 
   // کد رهگیری
   trackingCode: z.string().trim().min(1, 'کد رهگیری را وارد کنید'),
