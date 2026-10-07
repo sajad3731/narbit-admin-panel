@@ -31,7 +31,6 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
-  MenuItem,
   Paper,
   Stack,
   Typography,
@@ -39,7 +38,6 @@ import {
 
 import { Dialog } from '@/components/dialog';
 
-import { CurrencyType } from '@/api/generated/api';
 import { useCreateMembership } from '@/domains/content/categories/memberships/hooks/useCreateMembership';
 import { useDeleteMembership } from '@/domains/content/categories/memberships/hooks/useDeleteMembership';
 import { useReorderMemberships } from '@/domains/content/categories/memberships/hooks/useReorderMemberships';
@@ -52,6 +50,7 @@ import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 
 import { Field, Form } from '@/components/hook-form';
+import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
 import { TChip } from '@/components/translated-chip';
 
 import { ContentFlagChipMapper } from '@/constants/chips';
@@ -185,14 +184,11 @@ const AddMembershipDialog: FC<AddMembershipDialogProps> = ({ open, onClose, cate
               py: 1,
             }}
           >
-            <Field.Select name="currencyType" label={t('content.article.currency-type')}>
-              <MenuItem value="" />
-              {Object.values(CurrencyType).map((c) => (
-                <MenuItem key={c} value={c}>
-                  {c}
-                </MenuItem>
-              ))}
-            </Field.Select>
+            <CurrenciesAutoComplete
+              name="currencyType"
+              label={t('content.article.currency-type')}
+              valueKey="code"
+            />
             <Field.Text
               name="displayOrder"
               type="number"

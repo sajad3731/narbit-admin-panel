@@ -7,7 +7,7 @@ import type { MappedCurrencies } from '@/domains/currencies/mapper/currencies.ma
 import type { SortDirection } from '@mui/material';
 
 import { toMeaningfulAmount } from '@/domains/configs/network-currencies/network-currencies.rules';
-import { formatAmountByCurrency, rialToToman, subtractDecimalStrings } from '@/utils/number';
+import { formatAmountByCurrency, rialToToman } from '@/utils/number';
 import { cleanEmptyParams } from '@/utils/params';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
@@ -78,17 +78,10 @@ export const mapCryptoWithdrawal = (
   // The row now embeds the currency's own meta; the currencies config is only
   // fallen back on when it does not, so the logo and names never go missing.
   currency_meta: withdrawal.currency_type_meta ?? metaByCode?.[withdrawal.currency_type],
-  /**
-   * What the user actually receives: the requested amount minus the service fee
-   * the platform keeps. The API sends both parts and no total, so the detail
-   * modal would otherwise have to do this arithmetic while rendering.
-   *
-   * The subtraction stays on strings — through `Number` a fee of `0.1` off an
-   * amount of `0.3` leaves `0.19999999999999998`, and the precision cut below
-   * would then show it as `0.19999999`.
-   */
+  // What the user actually receives, as the API works it out — only cut to the
+  // currency's precision here.
   final_amount: formatAmountByCurrency(
-    subtractDecimalStrings(withdrawal.amount, withdrawal.service_fee),
+    withdrawal.final_amount,
     withdrawal.currency_type,
     withdrawal.currency_type_meta ?? metaByCode?.[withdrawal.currency_type]
   ),

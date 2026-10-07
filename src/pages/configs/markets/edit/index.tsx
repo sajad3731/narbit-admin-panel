@@ -1,10 +1,9 @@
 import type { MappedUpdateMarketConfigsInput } from '@/domains/configs/markets/mappers/update-market-configs.mapper';
-import type { MappedCreateProvisionInput } from '@/domains/provisions/mappers/create-provision.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { type FC, useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { type FieldErrors, useForm } from 'react-hook-form';
 
 import { Box, Grid } from '@mui/material';
 
@@ -28,6 +27,7 @@ import type { CurrencyType } from '@/api/generated/api';
 import { MarketInformationForm } from '../components/market-information-form';
 import { MarketProvidersForm } from '../components/market-providers-form';
 import { MarketConfigsTopBox } from '../components/top-box';
+import { saveProvisions } from '../save-provisions';
 import {
   detailsConfigDefaultValues,
   type DetailsConfigFormValues,
@@ -68,53 +68,40 @@ const EditMarket: FC = () => {
       return;
     }
 
+    const marketInput = cleanEmptyParams({
+      id,
+      ...rest,
+      // The always-present code, not the nullable meta: without a currency the
+      // order values would be taken for IRR and converted toman → rial.
+      quoteCurrency: marketConfigs?.quoteCurrency,
+    }) as MappedUpdateMarketConfigsInput;
+
+    // An active market needs an active provision already saved, so the provisions
+    // go first. Otherwise the market goes first, so a provision switched off
+    // afterwards never leaves an active market without one.
+    const activatesMarket = rest.status === 'ACTIVE';
+
     try {
-      await updateMarket(
-        cleanEmptyParams({
-          id,
-          ...rest,
-          // The always-present code, not the nullable meta: without a currency the
-          // order values would be taken for IRR and converted toman → rial.
-          quoteCurrency: marketConfigs?.quoteCurrency,
-        }) as MappedUpdateMarketConfigsInput
-      );
+      if (!activatesMarket) await updateMarket(marketInput);
+      await saveProvisions(provisions, { createProvision, updateProvision });
+      if (activatesMarket) await updateMarket(marketInput);
 
-      const noneEmptyList = provisions.filter(
-        (item) =>
-          (item.status === 'ACTIVE' || item.provisionId) &&
-          item.baseCurrency &&
-          item.quoteCurrency &&
-          typeof item.priority === 'number' &&
-          item.strategy &&
-          item.coefficient
-      );
-
-      for (const item of noneEmptyList) {
-        const sharedObject: MappedCreateProvisionInput = {
-          priceProviderId: item.providerId,
-          baseCurrency: item.baseCurrency!,
-          quoteCurrency: item.quoteCurrency!,
-          priority: item.priority!,
-          strategy: item.strategy!,
-          status: item.status ?? 'INACTIVE',
-          coefficient: item.coefficient,
-        };
-
-        if (item.provisionId) {
-          await updateProvision({
-            id: item.provisionId,
-            ...sharedObject,
-          });
-        } else {
-          await createProvision(sharedObject);
-        }
-      }
-    } catch (error) {
-      // The API error toast is shown globally by the axios interceptor.
-      console.error(error);
-    } finally {
       push(paths.configs.markets.root);
+    } catch (error) {
+      // The API error toast is shown globally by the axios interceptor. Stay on the
+      // page, and refetch so the form picks up whatever did save (a created
+      // provision's id above all — resubmitting without it would create it twice).
+      console.error(error);
+      queryClient.invalidateQueries({ queryKey: ['provisions'] });
+      queryClient.invalidateQueries({ queryKey: ['markets', 'market', id] });
     }
+  };
+
+  // Most of this form's fields are carried, not typed: an error on one of them has
+  // no input to show it, so surface it rather than let submit do nothing.
+  const onInvalid = (errors: FieldErrors<DetailsConfigFormValues>) => {
+    console.error(errors);
+    toast.error(m_t('configs.market.form-invalid'));
   };
 
   // =========================== INVALIDATE QUERIES =========================== //
@@ -146,7 +133,7 @@ const EditMarket: FC = () => {
         ]}
         sx={{ my: 3 }}
       />
-      <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
+      <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit, onInvalid)}>
         <Grid container spacing={3}>
           <Grid size={{ xs: 12 }}>
             <MarketConfigsTopBox

@@ -5,10 +5,10 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Button, Grid, IconButton, InputAdornment, MenuItem } from '@mui/material';
 
-import { CurrencyType } from '@/api/generated/api';
 import { useTranslate } from '@/locales';
 
 import { Field } from '@/components/hook-form';
+import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
 
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
@@ -26,7 +26,6 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
 
   const { control, reset, setValue } = useFormContext<FiltersFormValues>();
   const search = useWatch({ control, name: 'search' });
-  const currencyType = useWatch({ control, name: 'currencyType' });
   const isPublished = useWatch({ control, name: 'isPublished' });
 
   return (
@@ -59,14 +58,11 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
         />
       </Grid>
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-        <Field.Select name="currencyType" label={t('content.filters.currency')} clearable>
-          <MenuItem value="" sx={{ display: 'none' }} />
-          {Object.values(CurrencyType).map((c) => (
-            <MenuItem key={c} value={c} disabled={currencyType === c}>
-              {c}
-            </MenuItem>
-          ))}
-        </Field.Select>
+        <CurrenciesAutoComplete
+          name="currencyType"
+          label={t('content.filters.currency')}
+          valueKey="code"
+        />
       </Grid>
       <Grid size={{ xs: 12, sm: 6, md: 3 }}>
         <Field.Select name="isPublished" label={t('content.filters.status')} clearable>

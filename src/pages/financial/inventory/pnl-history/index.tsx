@@ -16,6 +16,8 @@ import { paths } from '@/routes/paths';
 
 import { saveBlob, signedAmountSxColor } from '@/utils/ui';
 
+import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 import { Form } from '@/components/hook-form';
 import { Scrollbar } from '@/components/scrollbar';
@@ -32,6 +34,7 @@ import { useResetPageOnChange } from '@/hooks/use-reset-page-on-change';
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
 
 import { Figure, StatPanel, StatRow } from '../components/stat-row';
+import { PnlReportSection } from './components/pnl-report-table';
 import { PnlRow } from './components/pnl-row';
 import { PnlToolbar } from './components/pnl-toolbar';
 import { getPnlHistoryFiltersSchema, pnlHistoryFiltersDefaults } from './schema';
@@ -154,6 +157,15 @@ const InventoryPnlHistoryPage: FC = () => {
           />
         </StatPanel>
       </Box>
+
+      {/* Its own endpoint, so a role without it still keeps the list below. */}
+      <Can perm={PERM.otcGetInventoryPnlReport}>
+        <PnlReportSection
+          period_from={params.period_from}
+          period_to={params.period_to}
+          dense={table.dense}
+        />
+      </Can>
 
       <Paper>
         <Form methods={methods}>

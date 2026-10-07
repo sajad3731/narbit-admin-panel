@@ -25,6 +25,7 @@ build
 
 # email template preview tooling (docs/email/render_reference.py)
 docs/email/.venv/
+docs/email/__pycache__/
 docs/email/preview-*.html
 docs/email/preview-*.txt
 

@@ -2,7 +2,7 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { CurrencyType, OTCTradeStatusType, StrategyType } from '@/api/generated/api';
+import { OTCTradeStatusType, StrategyType } from '@/api/generated/api';
 import { getSchemaUtils, optionalField } from '@/components/hook-form';
 
 /**
@@ -17,8 +17,8 @@ export const getFormSchema = (t: TranslateFn) => {
     .object({
       status: optionalField(schemaUtils.enum(OTCTradeStatusType)),
       strategy: optionalField(schemaUtils.enum(StrategyType)),
-      receivedCurrency: optionalField(schemaUtils.enum(CurrencyType)),
-      paidCurrency: optionalField(schemaUtils.enum(CurrencyType)),
+      receivedCurrency: optionalField(schemaUtils.currencyCode()),
+      paidCurrency: optionalField(schemaUtils.currencyCode()),
     })
     .extend(schemaUtils.dateRange('from', 'to'))
     .superRefine(schemaUtils.dateRangeRefine('from', 'to'));

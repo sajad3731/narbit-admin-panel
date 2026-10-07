@@ -24,6 +24,12 @@ export const EmailConfigForm: FC<EmailConfigFormProps> = ({ variables = [] }) =>
   const { watch } = useFormContext();
 
   const isActive = watch('status');
+  const isHtml = watch('isHtml');
+  const heroUrl = watch('hero_url');
+  // A stored hero outside the fixed fifteen — a versioned re-export
+  // (`hero-otp.v2.jpg`, cdn/README.md §4) or a full-URL override — would leave
+  // the select blank and unchangeable back to itself, so it gets its own option.
+  const isCustomHero = !!heroUrl && !EMAIL_HERO.some(({ value }) => value === heroUrl);
 
   const editorVariables = useEditorVariables(variables);
 
@@ -56,9 +62,9 @@ export const EmailConfigForm: FC<EmailConfigFormProps> = ({ variables = [] }) =>
               they are their own fields rather than part of the body. */}
           <Field.Text name="title" label={t('hero-title')} helperText={t('hero-title-helper')} />
           <Field.Text name="subtitle" label={t('hero-subtitle')} />
-          {/* Only the OTP template fills this. `NotificationType` carries all
-              104 system events with no flag marking which of them is an OTP, so
-              the field is always offered rather than guessed at. */}
+          {/* Only the OTP template fills this. `NotificationType` has no flag
+              marking which of its events is an OTP, so the field is always
+              offered rather than guessed at. */}
           <Field.Text name="code" label={t('hero-code')} helperText={t('hero-code-helper')} />
           {/* Authoring metadata: it records which badge the chosen illustration
               carries, and drives nothing at render time — the badge is baked into
@@ -87,17 +93,22 @@ export const EmailConfigForm: FC<EmailConfigFormProps> = ({ variables = [] }) =>
             clearable
           >
             <MenuItem value="" sx={{ display: 'none' }} />
+            {isCustomHero && <MenuItem value={heroUrl}>{heroUrl}</MenuItem>}
             {EMAIL_HERO.map(({ value, label }) => (
               <MenuItem key={value} value={value}>
                 {t(label)}
               </MenuItem>
             ))}
           </Field.Select>
-          {/* Email templates are stored as HTML (`is_html`) — every other
-              channel keeps the markdown editor. */}
+          {/* The editor writes in the format the record is stored in, so
+              `is_html` always describes the body it is sent with. New configs
+              are HTML until the backend's markdown pipeline lands
+              (docs/email-notification-templates.md §6, §9 phase 4). Keyed on
+              the format: extensions and parser are fixed when the editor mounts. */}
           <Field.Editor
+            key={isHtml ? 'html' : 'markdown'}
             fullItem
-            format="html"
+            format={isHtml ? 'html' : 'markdown'}
             name="message"
             variables={editorVariables}
             sx={{ maxHeight: 480 }}

@@ -4,3 +4,4 @@
 jinja2
 markdown-it-py
 premailer
+pillow          # optimize_assets.py only

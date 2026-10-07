@@ -22,11 +22,16 @@ export const mapUpdateNotificationConfigsEmailInput = (
   id: input.id,
   message: input.message,
   status_type: convertBooleanToStatus(input.status),
-  subject: input.subject,
+  // The modal strips empty strings before the mutation (`cleanEmptyParams`), so
+  // a field the admin cleared arrives here as `undefined` and would be dropped
+  // from the JSON entirely. `null` says "clear it" under either PUT reading —
+  // full replace or partial update — so a cleared hero or subtitle never
+  // survives on the server.
+  subject: input.subject ?? null,
   is_html: input.isHtml,
-  title: input.title,
-  subtitle: input.subtitle,
-  code: input.code,
-  hero_url: input.hero_url,
-  variant: input.variant,
+  title: input.title ?? null,
+  subtitle: input.subtitle ?? null,
+  code: input.code ?? null,
+  hero_url: input.hero_url ?? null,
+  variant: input.variant ?? null,
 });

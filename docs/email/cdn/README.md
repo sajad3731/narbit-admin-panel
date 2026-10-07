@@ -39,20 +39,19 @@ Moving to a different host later is that one value, not 29 config edits. A field
 containing `//` is treated as a full URL and passed through untouched, so a
 single asset can still be pointed elsewhere without touching the base.
 
-### Status — dev, checked 2026-08-17
+### Status — dev, checked 2026-10-06
 
 ```
 assets_base_url = https://storage.example.com/devnarpublic/media/static/cdn
 ```
 
-**13 of 29 files are live.** `logo.png` and the 12 icons under `contact/`, `app/`
-and `social/` resolve. The 15 `hero/*.jpg` and `fonts/IRANYekanXVF.woff2` return
-404 — every `.png` uploaded and nothing else did, which points at an extension
-filter in the upload path rather than the folder layout.
+**All 29 files are live** and byte-identical to this folder. The heroes and the
+font, missing from 2026-08-17, landed on 2026-09-28.
 
-Still outstanding on the host: the missing 16 files, a `Cache-Control` header
-(§4 — currently absent), and the production bucket URL. `devnarpublic` is dev;
-per §4 a delivered email points at its asset URL forever.
+Still outstanding on the host: a `Cache-Control` header (§4 — currently
+absent), `Access-Control-Allow-Origin: *` on the font (§3 — currently absent, so
+Apple Mail falls back to the system font), and the production bucket URL.
+`devnarpublic` is dev; per §4 a delivered email points at its asset URL forever.
 
 The per-template `hero_url` mapping is in spec §4. Everything else
 (`settings.logo_url`, `settings.icons.*`, `app_links[].icon_url`,

@@ -1,7 +1,6 @@
-import type { MappedCreateProvisionInput } from '@/domains/provisions/mappers/create-provision.mapper';
 import type { MappedCreateMarketConfigsInput } from '@/domains/configs/markets/mappers/create-market-configs.mapper';
 
-import { useForm } from 'react-hook-form';
+import { type FieldErrors, useForm } from 'react-hook-form';
 import { type FC, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
@@ -20,11 +19,13 @@ import { useCreateMarketConfigs } from '@/domains/configs/markets/hooks/useCreat
 
 import { Form } from '@/components/hook-form';
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
+import { toast } from '@/components/snackbar';
 
 import { MarketConfigsTopBox } from '../components/top-box';
 import { useMarketsQuery } from '../components/use-markets-query';
 import { MarketProvidersForm } from '../components/market-providers-form';
 import { MarketInformationForm } from '../components/market-information-form';
+import { saveProvisions } from '../save-provisions';
 import {
   getDetailsFormSchema,
   detailsConfigDefaultValues,
@@ -34,6 +35,7 @@ import {
 const CreateMarket: FC = () => {
   // ===================== HOOKs ===================== //
   const { t } = useTranslate();
+  const { t: m_t } = useTranslate('messages');
   const { push } = useRouter();
   const { baseCurrency, quoteCurrency, strategy } = useMarketsQuery();
   const goMarketsPage = () => push(paths.configs.markets.root);
@@ -55,43 +57,28 @@ const CreateMarket: FC = () => {
   const onSubmit = async ({ provisions, ...rest }: DetailsConfigFormValues) => {
     try {
       await createMarket(cleanEmptyParams(rest) as MappedCreateMarketConfigsInput);
-
-      const noneEmptyList = provisions.filter(
-        (item) =>
-          (item.status === 'ACTIVE' || item.provisionId) &&
-          item.baseCurrency &&
-          item.quoteCurrency &&
-          typeof item.priority === 'number' &&
-          item.strategy &&
-          item.coefficient
-      );
-
-      for (const item of noneEmptyList) {
-        const sharedObject: MappedCreateProvisionInput = {
-          priceProviderId: item.providerId,
-          baseCurrency: item.baseCurrency!,
-          quoteCurrency: item.quoteCurrency!,
-          priority: item.priority!,
-          strategy: item.strategy!,
-          status: item.status ?? 'INACTIVE',
-          coefficient: item.coefficient,
-        };
-
-        if (item.provisionId) {
-          await updateProvision({
-            id: item.provisionId,
-            ...sharedObject,
-          });
-        } else {
-          await createProvision(sharedObject);
-        }
-      }
     } catch (error) {
-      // The API error toast is shown globally by the axios interceptor.
+      // The API error toast is shown globally by the axios interceptor. Nothing was
+      // saved, so stay on the page with the admin's input intact.
+      console.error(error);
+      return;
+    }
+
+    try {
+      await saveProvisions(provisions, { createProvision, updateProvision });
+    } catch (error) {
       console.error(error);
     } finally {
+      // The market exists now; staying would only let a resubmit hit "already exists".
       goMarketsPage();
     }
+  };
+
+  // Most of this form's fields are carried, not typed: an error on one of them has
+  // no input to show it, so surface it rather than let submit do nothing.
+  const onInvalid = (errors: FieldErrors<DetailsConfigFormValues>) => {
+    console.error(errors);
+    toast.error(m_t('configs.market.form-invalid'));
   };
 
   // =========================== INVALIDATE QUERIES =========================== //
@@ -138,7 +125,7 @@ const CreateMarket: FC = () => {
         ]}
         sx={{ my: 3 }}
       />
-      <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
+      <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit, onInvalid)}>
         <Grid container spacing={3}>
           <Grid size={{ xs: 12 }}>
             <MarketConfigsTopBox

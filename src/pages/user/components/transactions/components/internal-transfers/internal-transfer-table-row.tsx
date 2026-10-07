@@ -34,7 +34,7 @@ export const InternalTransferRow: FC<InternalTransferRowProps> = ({
     {/* cryptocurrency */}
     <TableCell align="left">
       <ShowWithLogo
-        url={row.currency_meta?.logo_url ?? row.currency.logo_path}
+        url={row.currency.logo_url}
         name={row.currency.persian_name}
         code={row.currency.code}
       />

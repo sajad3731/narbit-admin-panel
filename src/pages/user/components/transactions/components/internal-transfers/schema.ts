@@ -2,8 +2,6 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { CurrencyType } from '@/api/generated/api';
-
 import { getSchemaUtils } from '@/components/hook-form';
 
 // ----------------------------------------------------------------------
@@ -30,7 +28,7 @@ export const getFormSchema = (t: TranslateFn) => {
 
   return z
     .object({
-      currency_type: schemaUtils.enum(CurrencyType).nullable(),
+      currency_type: schemaUtils.currencyCode().nullable(),
     })
     .extend(schemaUtils.dateRange('created_at_from', 'created_at_to'))
     .superRefine(schemaUtils.dateRangeRefine('created_at_from', 'created_at_to'));

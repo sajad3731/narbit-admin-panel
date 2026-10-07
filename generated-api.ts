@@ -110,6 +110,7 @@ export interface CurrencyMeta {
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   precision: string;
   can_be_quote_currency?: boolean;
+  color_palette?: string | null;
   readonly logo_url: string;
 }
 
@@ -682,6 +683,7 @@ export const NotificationType = {
   ANTI_FRAUD_UNFREEZE: 'ANTI_FRAUD_UNFREEZE',
   RESTRICTION_APPLIED: 'RESTRICTION_APPLIED',
   RESTRICTION_LIFTED: 'RESTRICTION_LIFTED',
+  AUTH_CREDENTIAL_CLONE_DETECTED: 'AUTH_CREDENTIAL_CLONE_DETECTED',
   KYC_LEVEL1_APPROVED: 'KYC_LEVEL1_APPROVED',
   KYC_LEVEL1_REJECTED: 'KYC_LEVEL1_REJECTED',
   KYC_LEVEL2_APPROVED: 'KYC_LEVEL2_APPROVED',
@@ -1148,6 +1150,73 @@ export interface CompleteWithdrawManuallyRestInputDTOV1 {
   manual_sent_at?: string | null;
 }
 
+/**
+ * Handling status of a public contact message.
+ */
+export type ContactMessageStatusType = typeof ContactMessageStatusType[keyof typeof ContactMessageStatusType];
+
+
+export const ContactMessageStatusType = {
+  NEW: 'NEW',
+  IN_PROGRESS: 'IN_PROGRESS',
+  RESOLVED: 'RESOLVED',
+  SPAM: 'SPAM',
+} as const;
+
+/**
+ * Client channel a contact message was submitted from.
+ */
+export type ContactMessageSourceType = typeof ContactMessageSourceType[keyof typeof ContactMessageSourceType];
+
+
+export const ContactMessageSourceType = {
+  WEB: 'WEB',
+  MOBILE_APP: 'MOBILE_APP',
+} as const;
+
+export interface ContactMessageDetailOutputDTOV1 {
+  contact_message_uuid: string;
+  full_name: string;
+  phone_number: string;
+  message: string;
+  status_type: ContactMessageStatusType;
+  source_type: ContactMessageSourceType;
+  ip_address?: string | null;
+  user_agent?: string | null;
+  admin_note?: string | null;
+  handled_by_admin?: string | null;
+  handled_at?: string | null;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ContactMessageListItemOutputDTOV1 {
+  contact_message_uuid: string;
+  full_name: string;
+  phone_number: string;
+  message_preview: string;
+  status_type: ContactMessageStatusType;
+  source_type: ContactMessageSourceType;
+  created_at: string;
+  handled_at?: string | null;
+}
+
+export type ContactMessageSortFieldType = typeof ContactMessageSortFieldType[keyof typeof ContactMessageSortFieldType];
+
+
+export const ContactMessageSortFieldType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  handled_at: 'handled_at',
+} as const;
+
+export interface ContactMessageStatusCountsOutputDTOV1 {
+  counts: Partial<Record<ContactMessageStatusType, number>>;
+  total_count: number;
+}
+
 export interface ContentFileOutputDTOV1 {
   content_file_uuid: string;
   file_name: string;
@@ -1359,6 +1428,23 @@ export interface CreateManualTradeRestInputDTOV1 {
   unit_price: number | string;
   value_in_irr?: number | string | null;
   occurred_at: string;
+}
+
+/**
+ * Admin-panel body for opening a withdraw on behalf of a user (§ACW-1).
+ *
+ * No fee / final_amount / value_in_irr / status / network_type fields by design — those are
+ * server-computed (network_type is always MAINNET). `virtual_machine_type` is required
+ * because the config business key is the triple (currency, vm, network).
+ */
+export interface CreateManualWithdrawRestInputDTOV1 {
+  user_uuid: string;
+  currency_type: CurrencyType;
+  virtual_machine_type: VirtualMachineType;
+  amount: number | string;
+  /** @minLength 1 */
+  destination_address: string;
+  destination_tag?: string | null;
 }
 
 /**
@@ -1848,6 +1934,7 @@ export const EventType = {
   INQUIRY_BANK_INFO: 'INQUIRY_BANK_INFO',
   INQUIRY_IDENTITY_INFO: 'INQUIRY_IDENTITY_INFO',
   INQUIRY_POSTAL_CODE_INFO: 'INQUIRY_POSTAL_CODE_INFO',
+  AUTH_CREDENTIAL_CLONE_DETECTED: 'AUTH_CREDENTIAL_CLONE_DETECTED',
 } as const;
 
 export interface ExecuteManualTransferOutputDTOV1 {
@@ -2488,17 +2575,6 @@ export interface InternalTransferAccountSummaryDTO {
 }
 
 /**
- * Currency display metadata from CurrencyType.meta.
- */
-export interface InternalTransferCurrencyMetaDTO {
-  code: string;
-  english_name: string;
-  persian_name: string;
-  logo_path: string;
-  precision: number;
-}
-
-/**
  * Minimal user projection for internal transfer responses (mirrors fiat UserDTOV1).
  */
 export interface InternalTransferUserSummaryDTO {
@@ -2518,7 +2594,7 @@ export interface InternalTransferDetailOutputDTO {
   receiver: InternalTransferUserSummaryDTO;
   sender_account: InternalTransferAccountSummaryDTO;
   receiver_account: InternalTransferAccountSummaryDTO;
-  currency: InternalTransferCurrencyMetaDTO;
+  currency: CurrencyMeta;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   description: string | null;
@@ -2545,6 +2621,18 @@ export interface InternalTransferOutputDTO {
   created_at: string;
   updated_at: string;
 }
+
+/**
+ * Internal transfer status type enumeration.
+ */
+export type InternalTransferStatusType = typeof InternalTransferStatusType[keyof typeof InternalTransferStatusType];
+
+
+export const InternalTransferStatusType = {
+  INITIAL: 'INITIAL',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+} as const;
 
 /**
  * One row per (provider, currency) on the inventory health dashboard.
@@ -2635,6 +2723,12 @@ export interface InventoryPnlRowOutputDTOV1 {
   realized_avg_unit_price: string | null;
   variance_per_unit: string | null;
   total_variance: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  matched_volume: string;
+  sold_to_user_avg_price: string | null;
+  bought_from_user_avg_price: string | null;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  matched_price_profit_or_loss: string;
 }
 
 export interface InventoryPnlReportOutputDTOV1 {
@@ -3924,6 +4018,11 @@ export interface SearchCoinFaqsOutputDTOV1 {
   page_size: number;
 }
 
+export interface SearchContactMessagesOutputDTOV1 {
+  items: ContactMessageListItemOutputDTOV1[];
+  total_count: number;
+}
+
 export interface SearchContentFilesOutputDTOV1 {
   items: ContentFileOutputDTOV1[];
   total: number;
@@ -4445,9 +4544,18 @@ export interface WithdrawOutputDTOV1 {
   manual_verified?: boolean;
   manually_completed_by?: string | null;
   manually_completed_at?: string | null;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
   created_at?: string | null;
   updated_at?: string | null;
+  virtual_machine_type?: VirtualMachineType | null;
+  network_type?: NetworkType | null;
   explorer_transaction_url?: string | null;
+  /**
+     * `amount - network_estimated_fee` — response-only, never a column (§ACW-1).
+     * @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
+     */
+  readonly final_amount: string;
   readonly currency_type_meta: CurrencyMeta;
 }
 
@@ -4615,6 +4723,14 @@ export interface UpdateCoinFaqRestInputDTOV1 {
   is_published?: boolean | null;
   currency_type?: string | null;
   coin_category_uuid?: string | null;
+}
+
+/**
+ * Handle a message. Omitted fields are left unchanged; an empty ``admin_note`` clears the note.
+ */
+export interface UpdateContactMessageRestInputDTOV1 {
+  status_type?: ContactMessageStatusType | null;
+  admin_note?: string | null;
 }
 
 export interface UpdateContentFileRestInputDTOV1 {
@@ -22824,7 +22940,7 @@ page_size?: number;
 sender_user_uuid?: string | null;
 receiver_user_uuid?: string | null;
 currency_type?: CurrencyType | null;
-status_type?: string | null;
+status_type?: InternalTransferStatusType | null;
 created_at_from?: string | null;
 created_at_to?: string | null;
 sort_column?: SearchInternalTransfersSortColumnsType;
@@ -23276,6 +23392,422 @@ export type AdminAdminUploadStorageOnly503 = {
   error?: string;
   /** Detailed error information */
   detail?: AdminAdminUploadStorageOnly503Detail;
+};
+
+export type ContactSearchContactMessagesParams = {
+/**
+ * Filter by handling status; omit for all.
+ */
+status_types?: ContactMessageStatusType[] | null;
+/**
+ * Filter by submission channel; omit for all.
+ */
+source_types?: ContactMessageSourceType[] | null;
+/**
+ * Substring match on the stored sender phone number (E.164, e.g. +98912...).
+ */
+phone_number?: string | null;
+/**
+ * Case-insensitive substring match on the sender name.
+ */
+full_name?: string | null;
+/**
+ * Exact match on the submitting client IP.
+ */
+ip_address?: string | null;
+/**
+ * Filter by the admin who last handled the message.
+ */
+handled_by_admin?: string | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the handled-at range.
+ */
+handled_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the handled-at range.
+ */
+handled_at_to?: string | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: ContactMessageSortFieldType;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContactSearchContactMessages401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContactSearchContactMessages401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactSearchContactMessages401Detail;
+};
+
+export type ContactSearchContactMessages422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContactSearchContactMessages422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContactSearchContactMessages422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContactSearchContactMessages500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContactSearchContactMessages500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactSearchContactMessages500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContactSearchContactMessages503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContactSearchContactMessages503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactSearchContactMessages503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContactGetContactMessageStatusCounts401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContactGetContactMessageStatusCounts401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactGetContactMessageStatusCounts401Detail;
+};
+
+export type ContactGetContactMessageStatusCounts422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContactGetContactMessageStatusCounts422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContactGetContactMessageStatusCounts422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContactGetContactMessageStatusCounts500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContactGetContactMessageStatusCounts500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactGetContactMessageStatusCounts500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContactGetContactMessageStatusCounts503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContactGetContactMessageStatusCounts503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactGetContactMessageStatusCounts503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContactGetContactMessage401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContactGetContactMessage401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactGetContactMessage401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContactGetContactMessage404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContactGetContactMessage404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactGetContactMessage404Detail;
+};
+
+export type ContactGetContactMessage422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContactGetContactMessage422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContactGetContactMessage422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContactGetContactMessage500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContactGetContactMessage500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactGetContactMessage500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContactGetContactMessage503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContactGetContactMessage503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactGetContactMessage503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContactUpdateContactMessage401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContactUpdateContactMessage401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactUpdateContactMessage401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContactUpdateContactMessage404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContactUpdateContactMessage404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactUpdateContactMessage404Detail;
+};
+
+export type ContactUpdateContactMessage422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContactUpdateContactMessage422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContactUpdateContactMessage422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContactUpdateContactMessage500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContactUpdateContactMessage500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactUpdateContactMessage500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContactUpdateContactMessage503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContactUpdateContactMessage503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactUpdateContactMessage503Detail;
 };
 
 /**
@@ -30979,6 +31511,147 @@ export type CryptoSearchWithdraws503 = {
   error?: string;
   /** Detailed error information */
   detail?: CryptoSearchWithdraws503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateWithdrawManually400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateWithdrawManually400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateWithdrawManually400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateWithdrawManually401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateWithdrawManually401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateWithdrawManually401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateWithdrawManually404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateWithdrawManually404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateWithdrawManually404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateWithdrawManually409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateWithdrawManually409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateWithdrawManually409Detail;
+};
+
+export type CryptoCreateWithdrawManually422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type CryptoCreateWithdrawManually422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CryptoCreateWithdrawManually422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateWithdrawManually500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateWithdrawManually500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateWithdrawManually500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CryptoCreateWithdrawManually503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CryptoCreateWithdrawManually503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoCreateWithdrawManually503Detail;
 };
 
 /**
@@ -49778,6 +50451,355 @@ export const useAdminAdminUploadStorageOnly = <TError = AdminAdminUploadStorageO
     }
 
 /**
+ * @summary Search Contact Messages
+ */
+export const contactSearchContactMessages = (
+    params?: ContactSearchContactMessagesParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchContactMessagesOutputDTOV1>(
+      {url: `/api/v1/admin/contact-messages`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getContactSearchContactMessagesQueryKey = (params?: ContactSearchContactMessagesParams,) => {
+    return [
+    `/api/v1/admin/contact-messages`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getContactSearchContactMessagesQueryOptions = <TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(params?: ContactSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContactSearchContactMessagesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contactSearchContactMessages>>> = ({ signal }) => contactSearchContactMessages(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContactSearchContactMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof contactSearchContactMessages>>>
+export type ContactSearchContactMessagesQueryError = ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503
+
+
+export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
+ params: undefined |  ContactSearchContactMessagesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contactSearchContactMessages>>,
+          TError,
+          Awaited<ReturnType<typeof contactSearchContactMessages>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
+ params?: ContactSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contactSearchContactMessages>>,
+          TError,
+          Awaited<ReturnType<typeof contactSearchContactMessages>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
+ params?: ContactSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Contact Messages
+ */
+
+export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
+ params?: ContactSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContactSearchContactMessagesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Contact Message Status Counts
+ */
+export const contactGetContactMessageStatusCounts = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<ContactMessageStatusCountsOutputDTOV1>(
+      {url: `/api/v1/admin/contact-messages/status-counts`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getContactGetContactMessageStatusCountsQueryKey = () => {
+    return [
+    `/api/v1/admin/contact-messages/status-counts`
+    ] as const;
+    }
+
+
+export const getContactGetContactMessageStatusCountsQueryOptions = <TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContactGetContactMessageStatusCountsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>> = ({ signal }) => contactGetContactMessageStatusCounts(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContactGetContactMessageStatusCountsQueryResult = NonNullable<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>>
+export type ContactGetContactMessageStatusCountsQueryError = ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503
+
+
+export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>,
+          TError,
+          Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>,
+          TError,
+          Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Contact Message Status Counts
+ */
+
+export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContactGetContactMessageStatusCountsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Contact Message
+ */
+export const contactGetContactMessage = (
+    contactMessageUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<ContactMessageDetailOutputDTOV1>(
+      {url: `/api/v1/admin/contact-messages/${contactMessageUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getContactGetContactMessageQueryKey = (contactMessageUuid: string,) => {
+    return [
+    `/api/v1/admin/contact-messages/${contactMessageUuid}`
+    ] as const;
+    }
+
+
+export const getContactGetContactMessageQueryOptions = <TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContactGetContactMessageQueryKey(contactMessageUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contactGetContactMessage>>> = ({ signal }) => contactGetContactMessage(contactMessageUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: contactMessageUuid !== null && contactMessageUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContactGetContactMessageQueryResult = NonNullable<Awaited<ReturnType<typeof contactGetContactMessage>>>
+export type ContactGetContactMessageQueryError = ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503
+
+
+export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
+ contactMessageUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contactGetContactMessage>>,
+          TError,
+          Awaited<ReturnType<typeof contactGetContactMessage>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
+ contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contactGetContactMessage>>,
+          TError,
+          Awaited<ReturnType<typeof contactGetContactMessage>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
+ contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Contact Message
+ */
+
+export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
+ contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContactGetContactMessageQueryOptions(contactMessageUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Update Contact Message
+ */
+export const contactUpdateContactMessage = (
+    contactMessageUuid: string,
+    updateContactMessageRestInputDTOV1: UpdateContactMessageRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/contact-messages/${contactMessageUuid}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateContactMessageRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getContactUpdateContactMessageMutationKey = () => ['contactUpdateContactMessage'] as const;
+
+export const getContactUpdateContactMessageMutationOptions = <TError = ContactUpdateContactMessage401 | ContactUpdateContactMessage404 | ContactUpdateContactMessage422 | ContactUpdateContactMessage500 | ContactUpdateContactMessage503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contactUpdateContactMessage>>, TError,ContactUpdateContactMessageMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contactUpdateContactMessage>>, TError,ContactUpdateContactMessageMutationVariables, TContext> => {
+
+const mutationKey = getContactUpdateContactMessageMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contactUpdateContactMessage>>, ContactUpdateContactMessageMutationVariables> = (props) => {
+          const {contactMessageUuid,data} = props ?? {};
+
+          return  contactUpdateContactMessage(contactMessageUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContactUpdateContactMessageMutationResult = NonNullable<Awaited<ReturnType<typeof contactUpdateContactMessage>>>
+    export type ContactUpdateContactMessageMutationBody = UpdateContactMessageRestInputDTOV1
+    export type ContactUpdateContactMessageMutationError = ContactUpdateContactMessage401 | ContactUpdateContactMessage404 | ContactUpdateContactMessage422 | ContactUpdateContactMessage500 | ContactUpdateContactMessage503
+    export type ContactUpdateContactMessageMutationVariables = {contactMessageUuid: string;data: UpdateContactMessageRestInputDTOV1}
+
+    /**
+ * @summary Update Contact Message
+ */
+export const useContactUpdateContactMessage = <TError = ContactUpdateContactMessage401 | ContactUpdateContactMessage404 | ContactUpdateContactMessage422 | ContactUpdateContactMessage500 | ContactUpdateContactMessage503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contactUpdateContactMessage>>, TError,ContactUpdateContactMessageMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contactUpdateContactMessage>>,
+        TError,
+        ContactUpdateContactMessageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContactUpdateContactMessageMutationOptions(options), queryClient);
+    }
+
+/**
  * @summary Upload Content File
  */
 export const contentUploadContentFile = (
@@ -54033,6 +55055,80 @@ export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof crypt
 
 
 
+
+/**
+ * Open a withdraw on behalf of a user who never filed a request (§ACW-1).
+ *
+ * The row is born WAITING_FOR_ADMIN_APPROVAL and enters the ordinary approval queue.
+ * Fee / final / value_in_irr / status / network_type are server-computed. The derived
+ * `crypto:post:api-v1-admin-crypto-withdrawals-manual` role is distinct from approve /
+ * manual-complete and can be granted separately.
+ * @summary Create Withdraw Manually
+ */
+export const cryptoCreateWithdrawManually = (
+    createManualWithdrawRestInputDTOV1: CreateManualWithdrawRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<WithdrawOutputDTOV1>(
+      {url: `/api/v1/admin/crypto/withdrawals/manual`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createManualWithdrawRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCryptoCreateWithdrawManuallyMutationKey = () => ['cryptoCreateWithdrawManually'] as const;
+
+export const getCryptoCreateWithdrawManuallyMutationOptions = <TError = CryptoCreateWithdrawManually400 | CryptoCreateWithdrawManually401 | CryptoCreateWithdrawManually404 | CryptoCreateWithdrawManually409 | CryptoCreateWithdrawManually422 | CryptoCreateWithdrawManually500 | CryptoCreateWithdrawManually503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateWithdrawManually>>, TError,CryptoCreateWithdrawManuallyMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateWithdrawManually>>, TError,CryptoCreateWithdrawManuallyMutationVariables, TContext> => {
+
+const mutationKey = getCryptoCreateWithdrawManuallyMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cryptoCreateWithdrawManually>>, CryptoCreateWithdrawManuallyMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  cryptoCreateWithdrawManually(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CryptoCreateWithdrawManuallyMutationResult = NonNullable<Awaited<ReturnType<typeof cryptoCreateWithdrawManually>>>
+    export type CryptoCreateWithdrawManuallyMutationBody = CreateManualWithdrawRestInputDTOV1
+    export type CryptoCreateWithdrawManuallyMutationError = CryptoCreateWithdrawManually400 | CryptoCreateWithdrawManually401 | CryptoCreateWithdrawManually404 | CryptoCreateWithdrawManually409 | CryptoCreateWithdrawManually422 | CryptoCreateWithdrawManually500 | CryptoCreateWithdrawManually503
+    export type CryptoCreateWithdrawManuallyMutationVariables = {data: CreateManualWithdrawRestInputDTOV1}
+
+    /**
+ * @summary Create Withdraw Manually
+ */
+export const useCryptoCreateWithdrawManually = <TError = CryptoCreateWithdrawManually400 | CryptoCreateWithdrawManually401 | CryptoCreateWithdrawManually404 | CryptoCreateWithdrawManually409 | CryptoCreateWithdrawManually422 | CryptoCreateWithdrawManually500 | CryptoCreateWithdrawManually503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cryptoCreateWithdrawManually>>, TError,CryptoCreateWithdrawManuallyMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cryptoCreateWithdrawManually>>,
+        TError,
+        CryptoCreateWithdrawManuallyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCryptoCreateWithdrawManuallyMutationOptions(options), queryClient);
+    }
 
 /**
  * @summary Get Withdraw

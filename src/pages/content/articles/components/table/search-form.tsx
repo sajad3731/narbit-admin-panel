@@ -5,11 +5,11 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Button, Grid, IconButton, InputAdornment, MenuItem } from '@mui/material';
 
-import { CurrencyType } from '@/api/generated/api';
 import { useSearchCategories } from '@/domains/content/categories/hooks/useSearchCategories';
 import { useTranslate } from '@/locales';
 
 import { Field } from '@/components/hook-form';
+import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
 
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
@@ -84,14 +84,11 @@ export const SearchForm: FC<Props> = ({ onCreate }) => {
       </Grid>
       {scope === 'coin' && (
         <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-          <Field.Select name="currencyType" label={t('content.filters.currency')} clearable>
-            <MenuItem value="" sx={{ display: 'none' }} />
-            {Object.values(CurrencyType).map((c) => (
-              <MenuItem key={c} value={c}>
-                {c}
-              </MenuItem>
-            ))}
-          </Field.Select>
+          <CurrenciesAutoComplete
+            name="currencyType"
+            label={t('content.filters.currency')}
+            valueKey="code"
+          />
         </Grid>
       )}
       {scope === 'category' && (

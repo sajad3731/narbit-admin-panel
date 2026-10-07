@@ -3,13 +3,12 @@ import type {
   LedgerSearchInternalTransfersParams,
   SearchInternalTransfersSortColumnsType,
 } from '@/api/generated/api';
-import type { MappedCurrencies } from '@/domains/currencies/mapper/currencies.mappers';
 import type { DateInput } from '@/utils/date';
 import type { SortDirection } from '@mui/material';
 
 import { toApiDateTime } from '@/utils/date';
 
-import { normalizeAndTrimDecimal, rialToToman } from '@/utils/number';
+import { formatAmountByCurrency } from '@/utils/number';
 import { cleanEmptyParams } from '@/utils/params';
 import { sortOrderCorrection, tablePageCorrection } from '@/utils/table';
 
@@ -58,19 +57,10 @@ export const mapSearchInternalTransfersInput = ({
 
 export type MappedInternalTransfer = ReturnType<typeof mapInternalTransfer>;
 
-export const mapInternalTransfer = (
-  transfer: InternalTransferDetailOutputDTO,
-  /** Only for the logo: the embedded meta names a path, the config a full URL. */
-  metaByCode?: MappedCurrencies['metaByCode']
-) => ({
+export const mapInternalTransfer = (transfer: InternalTransferDetailOutputDTO) => ({
   ...transfer,
   id: transfer.internal_transfer_uuid,
-  currency_meta: metaByCode?.[transfer.currency.code as keyof typeof metaByCode],
   // The row travels with its own currency meta, precision included, so the cut
   // needs no lookup — and it stays on the string, never through `Number()`.
-  // Rial is a unit conversion rather than a precision cut, so it branches out.
-  amount:
-    transfer.currency.code === 'IRR'
-      ? rialToToman(transfer.amount)
-      : normalizeAndTrimDecimal(transfer.amount, { precision: transfer.currency.precision }),
+  amount: formatAmountByCurrency(transfer.amount, transfer.currency.code, transfer.currency),
 });
