@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { NetworkCurrencyType } from '@/api/generated/api';
 
 import { getSchemaUtils } from '@/components/hook-form';
+import { MappedSearchUsers } from '@/domains/user/mappers/search-users.mapper';
 
 /**
  * A withdrawal the admin enters by hand, for a transfer that never went through
@@ -20,8 +21,13 @@ export const getManualEntrySchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
-    user_uuid: schemaUtils.string(),
-    source_address: schemaUtils.string(),
+    user: z
+      .custom<MappedSearchUsers>(
+        (v) => typeof v === 'object' && v !== null && 'id' in v,
+        'کاربر را انتخاب کنید'
+      )
+      .nullable()
+      .refine((v): v is MappedSearchUsers => v !== null, 'کاربر را انتخاب کنید'),
     currency_type: schemaUtils.string(),
     network_currency_type: schemaUtils.enum(NetworkCurrencyType),
     amount: schemaUtils.string(),
@@ -32,12 +38,3 @@ export const getManualEntrySchema = (t: TranslateFn) => {
 
 export type ManualEntryValues = z.infer<ReturnType<typeof getManualEntrySchema>>;
 
-export const manualEntryDefaultValues: ManualEntryValues = {
-  user_uuid: '',
-  source_address: '',
-  currency_type: '',
-  network_currency_type: '' as any,
-  amount: '',
-  service_fee: '',
-  destination_address: '',
-};
