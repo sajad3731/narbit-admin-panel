@@ -21,6 +21,7 @@ import { useDebounce } from 'minimal-shared/hooks';
 import { normalizeDigits } from '@/utils/number';
 import { useSearchUsers } from '@/domains/user/hooks/useSearchUsers';
 import { useSearchBankAccounts } from '@/domains/bank-account/hooks/useSearchBankAccounts';
+import { useCreateManualFiatDeposit } from '@/domains/fiat/hooks/useCreateManualFiatDeposit';
 
 const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
   const { t } = useTranslate('common');
@@ -39,6 +40,8 @@ const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
       },
     }
   );
+
+  const { mutate } = useCreateManualFiatDeposit();
 
   console.log('usersData');
   console.log(users);
@@ -85,6 +88,15 @@ const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
     // data.amount is a number here
     const formData = new FormData();
     formData.append('file', data.file);
+
+    mutate({
+      user_uuid: data.user.id,
+      amount: data.amount,
+      platform_bank_account_config_uuid: data.destinationAccount,
+      sheba_number: data.sourceSheba,
+      bank_transaction_id: data.trackingCode,
+      receipt: data.file,
+    });
     // ...
   };
 
