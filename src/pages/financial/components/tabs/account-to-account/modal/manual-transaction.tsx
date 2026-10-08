@@ -87,7 +87,7 @@ const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
         user_uuid: data.user.id,
         amount: data.amount,
         platform_bank_account_config_uuid: data.destinationAccount,
-        sheba_number: data.sourceSheba,
+        bank_account_uuid: data.sourceSheba,
         bank_transaction_id: data.trackingCode,
         receipt: data.file,
       },
@@ -162,8 +162,7 @@ const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
             >
               <MenuItem value="" sx={{ display: 'none' }} />
               {userBankAccounts?.rows?.map((item, index) => (
-                //todo-id
-                <MenuItem tabIndex={index} key={item.id} value={item.sheba ?? ''}>
+                <MenuItem tabIndex={index} key={item.id} value={item.id ?? ''}>
                   <Stack direction="row" spacing={1.5}>
                     <img
                       src={item.logoUrl ?? ''}

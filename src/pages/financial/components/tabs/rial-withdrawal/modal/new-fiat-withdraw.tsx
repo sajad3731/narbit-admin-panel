@@ -18,12 +18,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Field, Form } from '@/components/hook-form';
 import { useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
-import { fThousandSeparator, normalizeDigits } from '@/utils/number';
+import { calculateFee, decimalize, fThousandSeparator, normalizeDigits } from '@/utils/number';
 import { useSearchUsers } from '@/domains/user/hooks/useSearchUsers';
 import { useSearchBankAccounts } from '@/domains/bank-account/hooks/useSearchBankAccounts';
+import { useCreateManualFiatWithdraw } from '@/domains/fiat/hooks/useCreateManualFiatWithdraw';
+import { toast } from 'sonner';
+import { useSearchFiatConfigs } from '@/domains/configs/fiat-configs/hooks/useSearchFiatConfigs';
 
 const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
   const { t } = useTranslate('common');
+  const { t: tMessages } = useTranslate('messages');
   const [phoneInput, setPhoneInput] = useState('');
   const debouncedPhone = useDebounce(normalizeDigits(phoneInput), 400);
 
@@ -36,6 +40,11 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
     }
   );
 
+  const { data: fiatConfigs } = useSearchFiatConfigs({ transferMethodType: 'MANUAL' });
+  const fiatConfigManual = fiatConfigs ? fiatConfigs.rows[0] : undefined;
+
+  const { mutate, isPending: isCreateManualFiatWithdrawPending } = useCreateManualFiatWithdraw();
+
   const form = useForm<NewFiatWithdrawInput, unknown, NewFiatWithdrawValues>({
     resolver: zodResolver(newFiatWithdrawSchema),
     defaultValues: {
@@ -46,6 +55,16 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
   });
 
   const amount = useWatch({ control: form.control, name: 'amount' });
+  const fee =
+    fiatConfigManual && fiatConfigs
+      ? calculateFee(
+          amount,
+          fiatConfigManual.withdraw_fee_percent,
+          fiatConfigManual.minimum_withdraw_amount,
+          fiatConfigManual.maximum_withdraw_fee_amount
+        ).toFixed(0)
+      : 0;
+  const fianlAmount = decimalize(amount).minus(fee).toFixed(0);
 
   const selectedUser = useWatch({ control: form.control, name: 'user' });
   console.log('selectedUser');
@@ -66,10 +85,24 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
     console.log(data);
     // data.amount is a number here
     // ...
+    mutate(
+      {
+        amount: data.amount,
+        user_uuid: data.user.id,
+        sheba_number: data.sheba,
+      },
+      {
+        onSuccess() {
+          toast.success(tMessages('content.created'));
+          closeFormHandler();
+        },
+      }
+    );
   };
 
   const closeFormHandler = () => {
     if (!dialogProps.onClose) return;
+    form.reset();
     dialogProps.onClose({}, 'escapeKeyDown');
   };
 
@@ -128,7 +161,8 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
             >
               <MenuItem value="" sx={{ display: 'none' }} />
               {userBankAccounts?.rows?.map((item, index) => (
-                <MenuItem tabIndex={index} key={item.id} value={item.id}>
+                //todo-id
+                <MenuItem tabIndex={index} key={item.id} value={item.sheba ?? ''}>
                   <Stack direction="row" spacing={1.5}>
                     <img
                       src={item.logoUrl ?? ''}
@@ -156,9 +190,9 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
                 }}
               >
                 <Typography variant="subtitle2">{t('fee')}</Typography>
-                {amount ? (
+                {fee ? (
                   <Typography variant="subtitle2">
-                    {fThousandSeparator(amount)} {t('toman')}
+                    {fThousandSeparator(fee)} {t('toman')}
                   </Typography>
                 ) : (
                   <Typography variant="subtitle2">-</Typography>
@@ -182,7 +216,7 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
                 <Typography variant="subtitle2">{t('final-amount')}</Typography>
                 {amount ? (
                   <Typography variant="subtitle2">
-                    {fThousandSeparator(amount)} {t('toman')}
+                    {fThousandSeparator(fianlAmount)} {t('toman')}
                   </Typography>
                 ) : (
                   <Typography variant="subtitle2">-</Typography>
@@ -196,7 +230,12 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
             <Button variant="outlined" onClick={closeFormHandler}>
               لغو
             </Button>
-            <Button variant="contained" type="submit">
+            <Button
+              variant="contained"
+              type="submit"
+              loading={isCreateManualFiatWithdrawPending}
+              disabled={isCreateManualFiatWithdrawPending}
+            >
               تایید
             </Button>
           </Stack>

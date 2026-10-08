@@ -605,7 +605,7 @@ export interface BodyFiatCompleteManualFiatWithdraw {
 
 export interface BodyFiatCreateManualFiatDeposit {
   user_uuid: string;
-  sheba_number: string;
+  bank_account_uuid: string;
   platform_bank_account_config_uuid: string;
   amount: number | string;
   bank_transaction_id: string;
@@ -37282,7 +37282,7 @@ export const fiatCreateManualFiatDeposit = (
 
       const formData = new FormData();
 formData.append(`user_uuid`, bodyFiatCreateManualFiatDeposit.user_uuid);
-formData.append(`sheba_number`, bodyFiatCreateManualFiatDeposit.sheba_number);
+formData.append(`bank_account_uuid`, bodyFiatCreateManualFiatDeposit.bank_account_uuid);
 formData.append(`platform_bank_account_config_uuid`, bodyFiatCreateManualFiatDeposit.platform_bank_account_config_uuid);
 formData.append(`amount`, bodyFiatCreateManualFiatDeposit.amount.toString())
 formData.append(`bank_transaction_id`, bodyFiatCreateManualFiatDeposit.bank_transaction_id);

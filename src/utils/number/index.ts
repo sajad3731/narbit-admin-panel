@@ -6,3 +6,5 @@ export * from './digits';
 export * from './format';
 export * from './raw-decimal';
 export * from './rhf-transform';
+export * from './decimal';
+export * from './clamp';
