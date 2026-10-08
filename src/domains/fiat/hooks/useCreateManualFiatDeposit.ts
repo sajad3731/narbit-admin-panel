@@ -4,9 +4,10 @@ import type { FiatDepositOutputDTOV1 } from '@/api/generated/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { fiatCreateManualFiatDeposit } from '@/api/generated/api';
+import type {
+  MappedCreateManualFiatDepositInput} from '../mappers/fiat.mappers';
 import {
-  mapCreateManualFiatDepositInput,
-  MappedCreateManualFiatDepositInput,
+  mapCreateManualFiatDepositInput
 } from '../mappers/fiat.mappers';
 
 type OnSuccessCallback = (
@@ -34,7 +35,7 @@ export const useCreateManualFiatDeposit = (
     onSuccess: (data, variables, context) => {
       onSuccess?.(data, variables, context);
       // Invalidate all search queries
-      queryClient.invalidateQueries({ queryKey: ['fiat-deposits'] });
+      queryClient.invalidateQueries({ queryKey: ['deposits'] });
     },
     ...options,
   });

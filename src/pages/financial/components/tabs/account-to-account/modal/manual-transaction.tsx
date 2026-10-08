@@ -22,15 +22,15 @@ import { normalizeDigits } from '@/utils/number';
 import { useSearchUsers } from '@/domains/user/hooks/useSearchUsers';
 import { useSearchBankAccounts } from '@/domains/bank-account/hooks/useSearchBankAccounts';
 import { useCreateManualFiatDeposit } from '@/domains/fiat/hooks/useCreateManualFiatDeposit';
+import { toast } from 'sonner';
 
 const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
   const { t } = useTranslate('common');
+  const { t: tMessages } = useTranslate('messages');
   const [phoneInput, setPhoneInput] = useState('');
   const debouncedPhone = useDebounce(normalizeDigits(phoneInput), 400);
 
   const { data: platformBankAccounts } = useSearchPlatformBankAccounts();
-  console.log('platformBankAccounts');
-  console.log(platformBankAccounts);
 
   const { data: users, isFetching } = useSearchUsers(
     { phone: debouncedPhone },
@@ -41,10 +41,7 @@ const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
     }
   );
 
-  const { mutate } = useCreateManualFiatDeposit();
-
-  console.log('usersData');
-  console.log(users);
+  const { mutate, isPending: isCreateManualFiatDepositLoading } = useCreateManualFiatDeposit();
 
   const destinationAccounts = platformBankAccounts?.rows.filter(
     (item) =>
@@ -65,8 +62,6 @@ const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
   });
 
   const selectedUser = useWatch({ control: form.control, name: 'user' });
-  console.log('selectedUser');
-  console.log(selectedUser);
 
   const { data: userBankAccounts } = useSearchBankAccounts(
     {
@@ -84,24 +79,31 @@ const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
   }, [selectedUser?.id, form]);
 
   const onSubmit = (data: ManualTransactionValues) => {
-    console.log(data);
-    // data.amount is a number here
     const formData = new FormData();
     formData.append('file', data.file);
 
-    mutate({
-      user_uuid: data.user.id,
-      amount: data.amount,
-      platform_bank_account_config_uuid: data.destinationAccount,
-      sheba_number: data.sourceSheba,
-      bank_transaction_id: data.trackingCode,
-      receipt: data.file,
-    });
+    mutate(
+      {
+        user_uuid: data.user.id,
+        amount: data.amount,
+        platform_bank_account_config_uuid: data.destinationAccount,
+        sheba_number: data.sourceSheba,
+        bank_transaction_id: data.trackingCode,
+        receipt: data.file,
+      },
+      {
+        onSuccess() {
+          toast.success(tMessages('content.created'));
+          closeFormHandler();
+        },
+      }
+    );
     // ...
   };
 
   const closeFormHandler = () => {
     if (!dialogProps.onClose) return;
+    form.reset();
     dialogProps.onClose({}, 'escapeKeyDown');
   };
 
@@ -160,7 +162,8 @@ const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
             >
               <MenuItem value="" sx={{ display: 'none' }} />
               {userBankAccounts?.rows?.map((item, index) => (
-                <MenuItem tabIndex={index} key={item.id} value={item.id}>
+                //todo-id
+                <MenuItem tabIndex={index} key={item.id} value={item.sheba ?? ''}>
                   <Stack direction="row" spacing={1.5}>
                     <img
                       src={item.logoUrl ?? ''}
@@ -206,10 +209,15 @@ const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
         <DialogActions>
           <Stack direction="row" spacing={1.5}>
             <Button variant="outlined" onClick={closeFormHandler}>
-              لغو
+              {t('cancel')}
             </Button>
-            <Button variant="contained" type="submit">
-              تایید
+            <Button
+              variant="contained"
+              type="submit"
+              loading={isCreateManualFiatDepositLoading}
+              disabled={isCreateManualFiatDepositLoading}
+            >
+              {t('confirm')}
             </Button>
           </Stack>
         </DialogActions>
