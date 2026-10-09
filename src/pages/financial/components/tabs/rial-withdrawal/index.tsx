@@ -166,6 +166,7 @@ export const RialWithdrawal: FC = () => {
 
       <ManualFiatWithdrawModal
         open={modalType === 'MANUAL_WITHDRAW'}
+        id={selectedRow}
         onClose={() => {
           setModalType(null);
         }}

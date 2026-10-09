@@ -30,7 +30,10 @@ const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
   const [phoneInput, setPhoneInput] = useState('');
   const debouncedPhone = useDebounce(normalizeDigits(phoneInput), 400);
 
-  const { data: platformBankAccounts } = useSearchPlatformBankAccounts();
+  const { data: platformBankAccounts } = useSearchPlatformBankAccounts({
+    fiatTransferType: 'DEPOSIT',
+    statusType: 'ACTIVE',
+  });
 
   const { data: users, isFetching } = useSearchUsers(
     { phone: debouncedPhone },
@@ -45,8 +48,8 @@ const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
 
   const destinationAccounts = platformBankAccounts?.rows.filter(
     (item) =>
-      item.transfer_method_type === 'MANUAL' ||
-      (item.transfer_method_type === 'ACCOUNT_TO_ACCOUNT' && item.fiat_transfer_type === 'DEPOSIT')
+      item.fiat_transfer_type === 'DEPOSIT' &&
+      (item.transfer_method_type === 'ACCOUNT_TO_ACCOUNT' || item.transfer_method_type === 'MANUAL')
   );
 
   const form = useForm<ManualTransactionInput, unknown, ManualTransactionValues>({

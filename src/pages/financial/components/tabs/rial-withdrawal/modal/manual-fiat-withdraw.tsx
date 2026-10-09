@@ -2,7 +2,7 @@ import type { DialogProps } from '@/components/dialog';
 import { Field, Form } from '@/components/hook-form';
 import { useCopyToClipboard } from '@/hooks/use-copy-to-clipboard';
 import { useTranslate } from '@/locales';
-import { fThousandSeparator } from '@/utils/number';
+import { decimalize, fThousandSeparator } from '@/utils/number';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   Box,
@@ -26,10 +26,20 @@ import type {
 import { manualFiatWithdrawSchema } from './manual-fiat-withdraw-schema';
 import { useSearchPlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/useSearchPlatformBankAccounts';
 import { ConfirmDialog } from '@/components/confirm-dialog';
+import { useWithdrawal } from '@/domains/withdrawal/hooks/useWithdrawal';
+import { MappedSearchWithdrawals } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
+import { useCompleteManualFiatWithdraw } from '@/domains/fiat/hooks/useCompleteManualFiatWithdraw';
+import { toast } from 'sonner';
 
-const ManualFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
+interface ManualFiatWithdrawModalProps extends Omit<DialogProps, 'id'> {
+  id?: string | null;
+}
+
+const ManualFiatWithdrawModal = ({ id, ...dialogProps }: ManualFiatWithdrawModalProps) => {
   const { t } = useTranslate('common');
   const [step, setStep] = useState<'INFO' | 'FORM'>('INFO');
+
+  const { data: withdrawalData, isFetching } = useWithdrawal(id);
 
   const closeFormHandler = () => {
     if (!dialogProps.onClose) return;
@@ -53,8 +63,14 @@ const ManualFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
       >
         {t('manual-withdraw-submit')}
       </DialogTitle>
-      {step === 'INFO' && <InfoStep closeFormHandler={closeFormHandler} changeStep={changeStep} />}
-      {step === 'FORM' && <FormStep closeFormHandler={closeFormHandler} />}
+      {step === 'INFO' && (
+        <InfoStep
+          closeFormHandler={closeFormHandler}
+          changeStep={changeStep}
+          withdrawalData={withdrawalData}
+        />
+      )}
+      {step === 'FORM' && <FormStep closeFormHandler={closeFormHandler} fiatWithdrawId={id} />}
     </Dialog>
   );
 };
@@ -64,9 +80,11 @@ export default ManualFiatWithdrawModal;
 const InfoStep = ({
   closeFormHandler,
   changeStep,
+  withdrawalData,
 }: {
   closeFormHandler: () => void;
   changeStep: (step: 'INFO' | 'FORM') => void;
+  withdrawalData: MappedSearchWithdrawals | undefined;
 }) => {
   const { t } = useTranslate('common');
   const { copy } = useCopyToClipboard();
@@ -88,7 +106,14 @@ const InfoStep = ({
                 {t('final-amount')}
               </Typography>
               <Typography variant="subtitle2">
-                {fThousandSeparator(100000)} {t('toman')}
+                {fThousandSeparator(
+                  withdrawalData?.serviceFee
+                    ? decimalize(withdrawalData?.amount)
+                        .minus(withdrawalData?.serviceFee)
+                        .toFixed(0)
+                    : withdrawalData?.amount
+                )}{' '}
+                {t('toman')}
               </Typography>
             </Box>
             <Box sx={{ flex: 1 }}>
@@ -96,7 +121,9 @@ const InfoStep = ({
                 {t('destination-bank')}
               </Typography>
               <Stack direction="row" spacing={0.5}>
-                <Typography variant="subtitle2">سامان</Typography>
+                <Typography variant="subtitle2">
+                  {withdrawalData?.userBankAccount.bank_type_meta.persian_name}
+                </Typography>
               </Stack>
             </Box>
           </Stack>
@@ -113,7 +140,9 @@ const InfoStep = ({
               <Typography variant="caption" color="textSecondary">
                 {t('destination-sheba')}
               </Typography>
-              <Typography variant="subtitle2">930550021980006761761001</Typography>
+              <Typography variant="subtitle2">
+                {withdrawalData?.userBankAccount.sheba_number}
+              </Typography>
             </Box>
             <IconButton
               onClick={(e) => {
@@ -138,7 +167,9 @@ const InfoStep = ({
               <Typography variant="caption" color="textSecondary">
                 {t('destination-bank-card')}
               </Typography>
-              <Typography variant="subtitle2">930550021980006761761001</Typography>
+              <Typography variant="subtitle2">
+                {withdrawalData?.userBankAccount.card_number ?? '-'}
+              </Typography>
             </Box>
             <IconButton
               onClick={(e) => {
@@ -172,9 +203,18 @@ const InfoStep = ({
   );
 };
 
-const FormStep = ({ closeFormHandler }: { closeFormHandler: () => void }) => {
+const FormStep = ({
+  closeFormHandler,
+  fiatWithdrawId,
+}: {
+  closeFormHandler: () => void;
+  fiatWithdrawId: string | null | undefined;
+}) => {
   const { t } = useTranslate('common');
+  const { t: tMessages } = useTranslate('messages');
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
+  const [pendingValues, setPendingValues] = useState<ManualFiatWithdrawValues | null>(null);
+
   const form = useForm<ManualFiatWithdrawInput, unknown, ManualFiatWithdrawValues>({
     resolver: zodResolver(manualFiatWithdrawSchema),
     defaultValues: {
@@ -185,27 +225,54 @@ const FormStep = ({ closeFormHandler }: { closeFormHandler: () => void }) => {
     },
   });
 
+  const { mutate, isPending } = useCompleteManualFiatWithdraw();
+
   const date = useWatch({ control: form.control, name: 'depositDate' });
   console.log('date');
   console.log(date);
 
-  const { data: platformBankAccounts } = useSearchPlatformBankAccounts();
+  const { data: platformBankAccounts } = useSearchPlatformBankAccounts({
+    fiatTransferType: 'WITHDRAW',
+    statusType: 'ACTIVE',
+  });
 
   const sourceAccounts = platformBankAccounts?.rows.filter(
     (item) =>
-      item.transfer_method_type === 'MANUAL' ||
-      (item.transfer_method_type === 'ACCOUNT_TO_ACCOUNT' && item.fiat_transfer_type === 'WITHDRAW')
+      item.fiat_transfer_type === 'WITHDRAW' &&
+      (item.transfer_method_type === 'ACCOUNT_TO_ACCOUNT' || item.transfer_method_type === 'MANUAL')
   );
 
   const onSubmit = (data: ManualFiatWithdrawValues) => {
-    console.log(data);
-    // data.amount is a number here
-    // ...
+    setPendingValues(data);
     setIsConfirmDialogOpen(true);
   };
 
   const colseConfirmDialogOpen = () => {
     setIsConfirmDialogOpen(false);
+  };
+
+  const handleConfirm = () => {
+    if (!pendingValues || !fiatWithdrawId) return;
+
+    mutate(
+      {
+        id: fiatWithdrawId,
+        bank_transaction_id: pendingValues.trackingCode,
+        platform_bank_account_config_uuid: pendingValues.sourceAccount,
+        transferred_at: pendingValues.depositDate,
+        receipt: pendingValues.file,
+      },
+      {
+        onSuccess: () => {
+          toast.success(tMessages('content.updated'));
+          colseConfirmDialogOpen();
+          closeFormHandler();
+        },
+        onError: () => {
+          colseConfirmDialogOpen();
+        },
+      }
+    );
   };
 
   return (
@@ -278,8 +345,9 @@ const FormStep = ({ closeFormHandler }: { closeFormHandler: () => void }) => {
         action={
           <Button
             variant="contained"
-            loading={false}
-            // onClick={handleConfirmRestore}
+            loading={isPending}
+            disabled={isPending}
+            onClick={handleConfirm}
           >
             {t('yes-confirm')}
           </Button>
