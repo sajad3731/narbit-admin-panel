@@ -2,10 +2,11 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { NetworkCurrencyType } from '@/api/generated/api';
+import { VirtualMachineType } from '@/api/generated/api';
 
 import { getSchemaUtils } from '@/components/hook-form';
 import { MappedSearchUsers } from '@/domains/user/mappers/search-users.mapper';
+import { normalizeDigits } from '@/utils/number';
 
 /**
  * A withdrawal the admin enters by hand, for a transfer that never went through
@@ -17,7 +18,7 @@ import { MappedSearchUsers } from '@/domains/user/mappers/search-users.mapper';
  * revert. The field names are the ones the rest of the domain uses, so they are
  * the likely shape of that body, but they are not a contract until it exists.
  */
-export const getManualEntrySchema = (t: TranslateFn) => {
+export const getManualEntrySchema = (t: TranslateFn, addressRegex?: string) => {
   const schemaUtils = getSchemaUtils(t);
 
   return z.object({
@@ -29,12 +30,24 @@ export const getManualEntrySchema = (t: TranslateFn) => {
       .nullable()
       .refine((v): v is MappedSearchUsers => v !== null, 'کاربر را انتخاب کنید'),
     currency_type: schemaUtils.string(),
-    network_currency_type: schemaUtils.enum(NetworkCurrencyType),
-    amount: schemaUtils.string(),
-    service_fee: schemaUtils.string(),
-    destination_address: schemaUtils.string(),
+    network_currency_type: schemaUtils.enum(VirtualMachineType),
+    amount: z
+      .string('این فیلد الزامی است')
+      .transform(normalizeDigits)
+      .refine((v) => /^\d+$/.test(v) && Number(v) > 0, 'مقدار برداشت معتبر نیست')
+      .transform((v) => Number(v)),
+    destination_address: schemaUtils.string().refine(
+      (value) => {
+        if (!addressRegex) return true; // no network selected yet
+        try {
+          return new RegExp(addressRegex).test(value.trim());
+        } catch {
+          return true; // malformed regex from the API: don't block the admin
+        }
+      },
+      { message: t('invalid-wallet-address') }
+    ),
   });
 };
 
 export type ManualEntryValues = z.infer<ReturnType<typeof getManualEntrySchema>>;
-

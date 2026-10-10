@@ -1127,5 +1127,6 @@
   "add-withdraw": "add withdraw",
   "destination-bank": "destination bank",
   "destination-sheba": "destination sheba",
-  "destination-bank-card": "destination bank card number"
+  "destination-bank-card": "destination bank card number",
+  "invalid-wallet-address":"invalid wallet address"
 }

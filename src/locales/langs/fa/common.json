@@ -1473,5 +1473,6 @@
   "add-withdraw": "افزودن برداشت",
   "destination-bank": "بانک مقصد",
   "destination-sheba":"شماره شبای مقصد",
-  "destination-bank-card":"شماره کارت مقصد"
+  "destination-bank-card":"شماره کارت مقصد",
+  "invalid-wallet-address":"آدرس کیف پول را به صورت صحیح وارد کنید."
 }

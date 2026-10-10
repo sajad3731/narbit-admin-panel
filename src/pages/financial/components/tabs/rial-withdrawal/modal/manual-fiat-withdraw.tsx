@@ -327,9 +327,6 @@ const FormStep = ({
             <Button
               variant="contained"
               type="submit"
-              // onClick={() => {
-              //   changeStep('FORM');
-              // }}
             >
               {t('submit')}
             </Button>

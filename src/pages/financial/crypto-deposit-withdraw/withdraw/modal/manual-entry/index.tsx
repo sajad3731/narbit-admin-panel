@@ -1,4 +1,4 @@
-import { useState, type FC } from 'react';
+import { useEffect, useMemo, useState, type FC } from 'react';
 import type { ManualEntryValues } from './schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -26,11 +26,13 @@ import { Field, Form } from '@/components/hook-form';
 
 import { getManualEntrySchema } from './schema';
 import { useDebounce } from 'minimal-shared/hooks';
-import { fThousandSeparator, normalizeDigits } from '@/utils/number';
+import { decimalize, fThousandSeparator, normalizeDigits } from '@/utils/number';
 import { useSearchUsers } from '@/domains/user/hooks/useSearchUsers';
 import { useSearchNetworkCurrencyConfigs } from '@/domains/configs/network-currencies/hooks/useSearchNetworkCurrencyConfigs';
 import { CurrencyType } from '@/api/generated/api';
 import { CircleCheck } from 'lucide-react';
+import { useCreateCryptoWithdrawManually } from '@/domains/crypto/hooks/useCreateCryptoWithdrawManually';
+import { toast } from 'sonner';
 
 // ----------------------------------------------------------------------
 
@@ -47,6 +49,7 @@ interface ManualEntryModalProps extends Omit<DialogProps, 'id'> {}
  */
 export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) => {
   const { t } = useTranslate('common');
+  const { t: tMessages } = useTranslate('messages');
   const [phoneInput, setPhoneInput] = useState('');
   const debouncedPhone = useDebounce(normalizeDigits(phoneInput), 400);
 
@@ -59,14 +62,17 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
     }
   );
 
+  const { mutate, isPending } = useCreateCryptoWithdrawManually();
+
+  const [addressRegex, setAddressRegex] = useState<string>();
+  const schema = useMemo(() => getManualEntrySchema(t, addressRegex), [t, addressRegex]);
+
   const methods = useForm<ManualEntryValues>({
-    resolver: zodResolver(getManualEntrySchema(t) as any),
+    resolver: zodResolver(schema as any),
     defaultValues: {
       user: undefined,
       currency_type: '',
       network_currency_type: '' as any,
-      amount: '',
-      service_fee: '',
       destination_address: '',
     },
     mode: 'onBlur',
@@ -86,12 +92,72 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
     }
   );
 
-  const activeNetwotks =
+  const activeNetworks =
     currencyType !== ''
       ? networks?.rows.filter(
           (item) => item.status_type === 'ACTIVE' && item.withdraw_status_type === 'ACTIVE'
         )
       : [];
+
+  const networkType = useWatch({ control: methods.control, name: 'network_currency_type' });
+
+  const selectedNetwork = activeNetworks?.find((n) => n.virtual_machine_type === networkType);
+
+  const withdrawFee = selectedNetwork ? selectedNetwork.withdraw_fee : 0;
+
+  // keep regex in sync with the selected network
+  useEffect(() => {
+    setAddressRegex(selectedNetwork?.address_regex ?? undefined);
+  }, [activeNetworks, networkType]);
+
+  // re-validate the address when the network (regex) changes
+  useEffect(() => {
+    if (methods.getValues('destination_address')) {
+      methods.trigger('destination_address');
+    }
+  }, [addressRegex]);
+
+  // a network belongs to one currency, so clear it when the currency changes
+  useEffect(() => {
+    methods.setValue('network_currency_type', '' as any);
+  }, [currencyType]);
+
+  const destinationAddress = useWatch({ control: methods.control, name: 'destination_address' });
+
+  const isAddressValid = useMemo(() => {
+    if (!addressRegex || !destinationAddress) return false;
+    try {
+      return new RegExp(addressRegex).test(destinationAddress.trim());
+    } catch {
+      return false; // malformed regex from the API: show no green
+    }
+  }, [addressRegex, destinationAddress]);
+
+  console.log('addressRegex');
+  console.log(addressRegex);
+  console.log('isAddressValid');
+  console.log(isAddressValid);
+
+  const onSubmit = (data: ManualEntryValues) => {
+    console.log('data');
+    console.log(data);
+
+    mutate(
+      {
+        amount: data.amount,
+        currency_type: data.currency_type as CurrencyType,
+        destination_address: data.destination_address,
+        user_uuid: data.user.id,
+        virtual_machine_type: data.network_currency_type,
+      },
+      {
+        onSuccess() {
+          toast.success(tMessages('content.created'));
+          closeFormHandler();
+        },
+      }
+    );
+  };
 
   const closeFormHandler = () => {
     if (!dialogProps.onClose) return;
@@ -112,7 +178,7 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
         {t('add-item')}
       </DialogTitle>
 
-      <Form methods={methods}>
+      <Form methods={methods} onSubmit={methods.handleSubmit(onSubmit)}>
         <DialogContent className="ss02">
           <Stack direction="column" sx={{ gap: 2.5, py: 1 }}>
             <Field.Autocomplete
@@ -156,9 +222,9 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
                   disabled={currencyType === ''}
                 >
                   <MenuItem value="" sx={{ display: 'none' }} />
-                  {activeNetwotks?.map((item) => (
-                    <MenuItem key={item.network_currency_type} value={item.network_currency_type}>
-                      {item.network_currency_type}
+                  {activeNetworks?.map((item) => (
+                    <MenuItem key={item.virtual_machine_type} value={item.virtual_machine_type}>
+                      {item.virtual_machine_type} ({item.network_currency_type})
                     </MenuItem>
                   ))}
                 </Field.Select>
@@ -170,9 +236,38 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
               name="amount"
               type="number"
               label={t('withdraw-amount')}
-              dir="ltr"
+              dir="rtl"
+              helperText={
+                selectedNetwork ? (
+                  <Typography variant="subtitle2" sx={{ width: '100%', direction: 'rtl' }}>
+                    حداقل میزان برداشت {selectedNetwork?.minimum_withdraw_amount}{' '}
+                    {selectedNetwork?.currency_type_meta.persian_name} است
+                  </Typography>
+                ) : undefined
+              }
             />
-            <Field.Text fullWidth name="service_fee" type="number" label={t('fee')} dir="ltr" />
+            <Box
+              sx={(theme) => ({
+                backgroundColor: theme.vars.palette.background.default,
+                padding: '16px',
+                borderRadius: '8px',
+              })}
+            >
+              <Stack
+                direction="row"
+                sx={{
+                  width: '100%',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <Typography variant="subtitle2">{t('fee')}</Typography>
+                {withdrawFee ? (
+                  <Typography variant="subtitle2">{fThousandSeparator(withdrawFee)}</Typography>
+                ) : (
+                  <Typography variant="subtitle2">-</Typography>
+                )}
+              </Stack>
+            </Box>
             <Box
               sx={(theme) => ({
                 backgroundColor: theme.vars.palette.background.default,
@@ -190,7 +285,9 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
                 <Typography variant="subtitle2">{t('final-amount')}</Typography>
                 {amount ? (
                   <Typography variant="subtitle2">
-                    {fThousandSeparator(amount)} {t('toman')}
+                    {fThousandSeparator(
+                      withdrawFee ? decimalize(amount).minus(withdrawFee).toFixed() : amount
+                    )}
                   </Typography>
                 ) : (
                   <Typography variant="subtitle2">-</Typography>
@@ -201,14 +298,16 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
               fullWidth
               name="destination_address"
               label={t('destination-wallet-address')}
-              dir="ltr"
+              dir="rtl"
+              color={isAddressValid ? 'success' : 'primary'}
+              focused={isAddressValid || undefined}
               slotProps={{
                 input: {
-                  startAdornment: (
+                  startAdornment: isAddressValid ? (
                     <InputAdornment position="start">
                       <CircleCheck style={{ width: 24, height: 24, color: '#16A34A' }} />
                     </InputAdornment>
-                  ),
+                  ) : null,
                 },
               }}
             />
@@ -221,7 +320,7 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
               {t('cancel')}
             </Button>
             {/* Enabled the day a create endpoint exists to send this to. */}
-            <Button type="button" variant="contained" disabled>
+            <Button type="submit" variant="contained" loading={isPending} disabled={isPending}>
               {t('submit')}
             </Button>
           </Stack>

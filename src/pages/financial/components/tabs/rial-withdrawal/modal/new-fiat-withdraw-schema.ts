@@ -21,12 +21,12 @@ export const newFiatWithdrawSchema = z.object({
   // شماره شبا مبدا (select)
   sheba: z.string().min(1, 'شماره شبا را انتخاب کنید'),
 
-  // مقدار واریز
+  // مقدار برداشت
   amount: z
     .string()
-    .min(1, 'مقدار واریز را وارد کنید')
+    .min(1, 'مقدار برداشت را وارد کنید')
     .transform(normalizeDigits)
-    .refine((v) => /^\d+$/.test(v) && Number(v) > 0, 'مقدار واریز معتبر نیست')
+    .refine((v) => /^\d+$/.test(v) && Number(v) > 0, 'مقدار برداشت معتبر نیست')
     .transform((v) => Number(v)),
 });
 
