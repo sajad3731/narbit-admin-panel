@@ -55,6 +55,13 @@ export const toOptionalContractAddress = (
 export const toOptionalUrlTemplate = (template?: string | null): string | null =>
   template?.trim() || null;
 
+/**
+ * The address pattern is cleared the same way: a blank input travels as `null`,
+ * so a pattern that was set can be removed instead of silently kept.
+ */
+export const toOptionalAddressRegex = (pattern?: string | null): string | null =>
+  pattern?.trim() || null;
+
 // The explorer link used to be filled in here from the network config's
 // template; the API now sends the finished `explorer_transaction_url` on the
 // deposit and the withdrawal themselves, so nothing builds it by hand anymore.

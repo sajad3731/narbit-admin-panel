@@ -596,6 +596,22 @@ export interface BodyContentUploadContentFile {
   alt_text?: string | null;
 }
 
+export interface BodyFiatCompleteManualFiatWithdraw {
+  platform_bank_account_config_uuid: string;
+  bank_transaction_id: string;
+  transferred_at: string;
+  receipt: Blob;
+}
+
+export interface BodyFiatCreateManualFiatDeposit {
+  user_uuid: string;
+  bank_account_uuid: string;
+  platform_bank_account_config_uuid: string;
+  amount: number | string;
+  bank_transaction_id: string;
+  receipt: Blob;
+}
+
 export interface BodyMarketingAppendCampaignAudience {
   /** CSV with columns user_uuid and/or phone_number. */
   audience_file: Blob;
@@ -1393,6 +1409,12 @@ export interface CreateInternalTransferRestInputDTOV1 {
   description?: string | null;
 }
 
+export interface CreateManualFiatWithdrawRestInputDTOV1 {
+  user_uuid: string;
+  bank_account_uuid: string;
+  amount: number | string;
+}
+
 /**
  * Trade side type enumeration.
  */
@@ -1502,6 +1524,7 @@ export interface CreateNetworkCurrencyConfigRestInputDTOV1 {
   network_type: NetworkType;
   network_currency_type: NetworkCurrencyType;
   contract_address?: string | null;
+  address_regex?: string | null;
   token_unit: string;
   precision: number;
   gas_usage?: number | string | null;
@@ -2051,6 +2074,17 @@ export interface FiatDepositOutputDTOV1 {
 }
 
 /**
+ * Why a MANUAL fiat withdraw went through the admin path.
+ */
+export type FiatWithdrawPendingReasonType = typeof FiatWithdrawPendingReasonType[keyof typeof FiatWithdrawPendingReasonType];
+
+
+export const FiatWithdrawPendingReasonType = {
+  KYC_LIMITATION_REACHED: 'KYC_LIMITATION_REACHED',
+  PROVIDER_ISSUE: 'PROVIDER_ISSUE',
+} as const;
+
+/**
  * Fiat withdraw lifecycle status.
  */
 export type FiatWithdrawStatusType = typeof FiatWithdrawStatusType[keyof typeof FiatWithdrawStatusType];
@@ -2089,12 +2123,16 @@ export interface FiatWithdrawOutputDTOV1 {
   user_bank_account_uuid: string;
   user_bank_account: BankAccountDTOV1;
   platform_bank_account_config_uuid: string;
+  receipt_file_uuid?: string | null;
+  receipt_file_url?: string | null;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   service_fee?: string | null;
   payment_service_fee: string | null;
   bank_transaction_id: string | null;
   payment_service_transaction_id: string | null;
+  transferred_at?: string | null;
+  pending_reason?: FiatWithdrawPendingReasonType | null;
   withdraw_status_type: FiatWithdrawStatusType;
   withdraw_type: WithdrawType;
   is_deleted: boolean;
@@ -3253,6 +3291,7 @@ export interface NetworkCurrencyConfigOutputDTOV1 {
   network_type: NetworkType;
   network_currency_type: NetworkCurrencyType;
   contract_address?: string | null;
+  address_regex?: string | null;
   token_unit: string;
   precision: number;
   gas_usage?: string | null;
@@ -4837,6 +4876,7 @@ export interface UpdateMattermostConfigRestInputDTOV1 {
 
 export interface UpdateNetworkCurrencyConfigRestInputDTOV1 {
   contract_address?: string | null;
+  address_regex?: string | null;
   token_unit: string;
   precision: number;
   gas_usage?: number | string | null;
@@ -5175,6 +5215,147 @@ export type FiatSearchFiatDeposits503 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatSearchFiatDeposits503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCreateManualFiatDeposit400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCreateManualFiatDeposit400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCreateManualFiatDeposit400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCreateManualFiatDeposit401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCreateManualFiatDeposit401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCreateManualFiatDeposit401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCreateManualFiatDeposit404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCreateManualFiatDeposit404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCreateManualFiatDeposit404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCreateManualFiatDeposit409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCreateManualFiatDeposit409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCreateManualFiatDeposit409Detail;
+};
+
+export type FiatCreateManualFiatDeposit422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type FiatCreateManualFiatDeposit422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: FiatCreateManualFiatDeposit422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCreateManualFiatDeposit500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCreateManualFiatDeposit500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCreateManualFiatDeposit500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCreateManualFiatDeposit503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCreateManualFiatDeposit503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCreateManualFiatDeposit503Detail;
 };
 
 /**
@@ -5773,6 +5954,292 @@ export type FiatSearchFiatWithdrawals503 = {
   error?: string;
   /** Detailed error information */
   detail?: FiatSearchFiatWithdrawals503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCreateManualFiatWithdraw400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type FiatCreateManualFiatWithdraw400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCreateManualFiatWithdraw400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCreateManualFiatWithdraw401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCreateManualFiatWithdraw401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCreateManualFiatWithdraw401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCreateManualFiatWithdraw404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCreateManualFiatWithdraw404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCreateManualFiatWithdraw404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCreateManualFiatWithdraw409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCreateManualFiatWithdraw409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCreateManualFiatWithdraw409Detail;
+};
+
+export type FiatCreateManualFiatWithdraw422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type FiatCreateManualFiatWithdraw422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: FiatCreateManualFiatWithdraw422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCreateManualFiatWithdraw500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCreateManualFiatWithdraw500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCreateManualFiatWithdraw500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCreateManualFiatWithdraw503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCreateManualFiatWithdraw503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCreateManualFiatWithdraw503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCompleteManualFiatWithdraw400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type FiatCompleteManualFiatWithdraw400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCompleteManualFiatWithdraw400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCompleteManualFiatWithdraw401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCompleteManualFiatWithdraw401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCompleteManualFiatWithdraw401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCompleteManualFiatWithdraw404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCompleteManualFiatWithdraw404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCompleteManualFiatWithdraw404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCompleteManualFiatWithdraw409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCompleteManualFiatWithdraw409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCompleteManualFiatWithdraw409Detail;
+};
+
+export type FiatCompleteManualFiatWithdraw422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type FiatCompleteManualFiatWithdraw422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: FiatCompleteManualFiatWithdraw422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCompleteManualFiatWithdraw500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCompleteManualFiatWithdraw500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCompleteManualFiatWithdraw500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type FiatCompleteManualFiatWithdraw503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type FiatCompleteManualFiatWithdraw503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: FiatCompleteManualFiatWithdraw503Detail;
 };
 
 /**
@@ -36806,6 +37273,81 @@ export function useFiatSearchFiatDeposits<TData = Awaited<ReturnType<typeof fiat
 
 
 /**
+ * @summary Create Manual Fiat Deposit
+ */
+export const fiatCreateManualFiatDeposit = (
+    bodyFiatCreateManualFiatDeposit: BodyFiatCreateManualFiatDeposit,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`user_uuid`, bodyFiatCreateManualFiatDeposit.user_uuid);
+formData.append(`bank_account_uuid`, bodyFiatCreateManualFiatDeposit.bank_account_uuid);
+formData.append(`platform_bank_account_config_uuid`, bodyFiatCreateManualFiatDeposit.platform_bank_account_config_uuid);
+formData.append(`amount`, bodyFiatCreateManualFiatDeposit.amount.toString())
+formData.append(`bank_transaction_id`, bodyFiatCreateManualFiatDeposit.bank_transaction_id);
+formData.append(`receipt`, bodyFiatCreateManualFiatDeposit.receipt);
+
+      return axiosInstance<FiatDepositOutputDTOV1>(
+      {url: `/api/v1/admin/fiat/deposits/manual`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getFiatCreateManualFiatDepositMutationKey = () => ['fiatCreateManualFiatDeposit'] as const;
+
+export const getFiatCreateManualFiatDepositMutationOptions = <TError = FiatCreateManualFiatDeposit400 | FiatCreateManualFiatDeposit401 | FiatCreateManualFiatDeposit404 | FiatCreateManualFiatDeposit409 | FiatCreateManualFiatDeposit422 | FiatCreateManualFiatDeposit500 | FiatCreateManualFiatDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreateManualFiatDeposit>>, TError,FiatCreateManualFiatDepositMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatCreateManualFiatDeposit>>, TError,FiatCreateManualFiatDepositMutationVariables, TContext> => {
+
+const mutationKey = getFiatCreateManualFiatDepositMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCreateManualFiatDeposit>>, FiatCreateManualFiatDepositMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  fiatCreateManualFiatDeposit(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FiatCreateManualFiatDepositMutationResult = NonNullable<Awaited<ReturnType<typeof fiatCreateManualFiatDeposit>>>
+    export type FiatCreateManualFiatDepositMutationBody = BodyFiatCreateManualFiatDeposit
+    export type FiatCreateManualFiatDepositMutationError = FiatCreateManualFiatDeposit400 | FiatCreateManualFiatDeposit401 | FiatCreateManualFiatDeposit404 | FiatCreateManualFiatDeposit409 | FiatCreateManualFiatDeposit422 | FiatCreateManualFiatDeposit500 | FiatCreateManualFiatDeposit503
+    export type FiatCreateManualFiatDepositMutationVariables = {data: BodyFiatCreateManualFiatDeposit}
+
+    /**
+ * @summary Create Manual Fiat Deposit
+ */
+export const useFiatCreateManualFiatDeposit = <TError = FiatCreateManualFiatDeposit400 | FiatCreateManualFiatDeposit401 | FiatCreateManualFiatDeposit404 | FiatCreateManualFiatDeposit409 | FiatCreateManualFiatDeposit422 | FiatCreateManualFiatDeposit500 | FiatCreateManualFiatDeposit503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreateManualFiatDeposit>>, TError,FiatCreateManualFiatDepositMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof fiatCreateManualFiatDeposit>>,
+        TError,
+        FiatCreateManualFiatDepositMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFiatCreateManualFiatDepositMutationOptions(options), queryClient);
+    }
+
+/**
  * @summary Get Fiat Deposit
  */
 export const fiatGetFiatDeposit = (
@@ -37129,6 +37671,148 @@ export function useFiatSearchFiatWithdrawals<TData = Awaited<ReturnType<typeof f
 
 
 
+
+/**
+ * @summary Create Manual Fiat Withdraw
+ */
+export const fiatCreateManualFiatWithdraw = (
+    createManualFiatWithdrawRestInputDTOV1: CreateManualFiatWithdrawRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<FiatWithdrawOutputDTOV1>(
+      {url: `/api/v1/admin/fiat/withdrawals/manual`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createManualFiatWithdrawRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getFiatCreateManualFiatWithdrawMutationKey = () => ['fiatCreateManualFiatWithdraw'] as const;
+
+export const getFiatCreateManualFiatWithdrawMutationOptions = <TError = FiatCreateManualFiatWithdraw400 | FiatCreateManualFiatWithdraw401 | FiatCreateManualFiatWithdraw404 | FiatCreateManualFiatWithdraw409 | FiatCreateManualFiatWithdraw422 | FiatCreateManualFiatWithdraw500 | FiatCreateManualFiatWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreateManualFiatWithdraw>>, TError,FiatCreateManualFiatWithdrawMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatCreateManualFiatWithdraw>>, TError,FiatCreateManualFiatWithdrawMutationVariables, TContext> => {
+
+const mutationKey = getFiatCreateManualFiatWithdrawMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCreateManualFiatWithdraw>>, FiatCreateManualFiatWithdrawMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  fiatCreateManualFiatWithdraw(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FiatCreateManualFiatWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof fiatCreateManualFiatWithdraw>>>
+    export type FiatCreateManualFiatWithdrawMutationBody = CreateManualFiatWithdrawRestInputDTOV1
+    export type FiatCreateManualFiatWithdrawMutationError = FiatCreateManualFiatWithdraw400 | FiatCreateManualFiatWithdraw401 | FiatCreateManualFiatWithdraw404 | FiatCreateManualFiatWithdraw409 | FiatCreateManualFiatWithdraw422 | FiatCreateManualFiatWithdraw500 | FiatCreateManualFiatWithdraw503
+    export type FiatCreateManualFiatWithdrawMutationVariables = {data: CreateManualFiatWithdrawRestInputDTOV1}
+
+    /**
+ * @summary Create Manual Fiat Withdraw
+ */
+export const useFiatCreateManualFiatWithdraw = <TError = FiatCreateManualFiatWithdraw400 | FiatCreateManualFiatWithdraw401 | FiatCreateManualFiatWithdraw404 | FiatCreateManualFiatWithdraw409 | FiatCreateManualFiatWithdraw422 | FiatCreateManualFiatWithdraw500 | FiatCreateManualFiatWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCreateManualFiatWithdraw>>, TError,FiatCreateManualFiatWithdrawMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof fiatCreateManualFiatWithdraw>>,
+        TError,
+        FiatCreateManualFiatWithdrawMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFiatCreateManualFiatWithdrawMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Complete Manual Fiat Withdraw
+ */
+export const fiatCompleteManualFiatWithdraw = (
+    fiatWithdrawUuid: string,
+    bodyFiatCompleteManualFiatWithdraw: BodyFiatCompleteManualFiatWithdraw,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`platform_bank_account_config_uuid`, bodyFiatCompleteManualFiatWithdraw.platform_bank_account_config_uuid);
+formData.append(`bank_transaction_id`, bodyFiatCompleteManualFiatWithdraw.bank_transaction_id);
+formData.append(`transferred_at`, bodyFiatCompleteManualFiatWithdraw.transferred_at);
+formData.append(`receipt`, bodyFiatCompleteManualFiatWithdraw.receipt);
+
+      return axiosInstance<FiatWithdrawOutputDTOV1>(
+      {url: `/api/v1/admin/fiat/withdrawals/${fiatWithdrawUuid}/complete-manual`, method: 'PATCH',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getFiatCompleteManualFiatWithdrawMutationKey = () => ['fiatCompleteManualFiatWithdraw'] as const;
+
+export const getFiatCompleteManualFiatWithdrawMutationOptions = <TError = FiatCompleteManualFiatWithdraw400 | FiatCompleteManualFiatWithdraw401 | FiatCompleteManualFiatWithdraw404 | FiatCompleteManualFiatWithdraw409 | FiatCompleteManualFiatWithdraw422 | FiatCompleteManualFiatWithdraw500 | FiatCompleteManualFiatWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCompleteManualFiatWithdraw>>, TError,FiatCompleteManualFiatWithdrawMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatCompleteManualFiatWithdraw>>, TError,FiatCompleteManualFiatWithdrawMutationVariables, TContext> => {
+
+const mutationKey = getFiatCompleteManualFiatWithdrawMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatCompleteManualFiatWithdraw>>, FiatCompleteManualFiatWithdrawMutationVariables> = (props) => {
+          const {fiatWithdrawUuid,data} = props ?? {};
+
+          return  fiatCompleteManualFiatWithdraw(fiatWithdrawUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FiatCompleteManualFiatWithdrawMutationResult = NonNullable<Awaited<ReturnType<typeof fiatCompleteManualFiatWithdraw>>>
+    export type FiatCompleteManualFiatWithdrawMutationBody = BodyFiatCompleteManualFiatWithdraw
+    export type FiatCompleteManualFiatWithdrawMutationError = FiatCompleteManualFiatWithdraw400 | FiatCompleteManualFiatWithdraw401 | FiatCompleteManualFiatWithdraw404 | FiatCompleteManualFiatWithdraw409 | FiatCompleteManualFiatWithdraw422 | FiatCompleteManualFiatWithdraw500 | FiatCompleteManualFiatWithdraw503
+    export type FiatCompleteManualFiatWithdrawMutationVariables = {fiatWithdrawUuid: string;data: BodyFiatCompleteManualFiatWithdraw}
+
+    /**
+ * @summary Complete Manual Fiat Withdraw
+ */
+export const useFiatCompleteManualFiatWithdraw = <TError = FiatCompleteManualFiatWithdraw400 | FiatCompleteManualFiatWithdraw401 | FiatCompleteManualFiatWithdraw404 | FiatCompleteManualFiatWithdraw409 | FiatCompleteManualFiatWithdraw422 | FiatCompleteManualFiatWithdraw500 | FiatCompleteManualFiatWithdraw503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatCompleteManualFiatWithdraw>>, TError,FiatCompleteManualFiatWithdrawMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof fiatCompleteManualFiatWithdraw>>,
+        TError,
+        FiatCompleteManualFiatWithdrawMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFiatCompleteManualFiatWithdrawMutationOptions(options), queryClient);
+    }
 
 /**
  * @summary Get Fiat Withdraw

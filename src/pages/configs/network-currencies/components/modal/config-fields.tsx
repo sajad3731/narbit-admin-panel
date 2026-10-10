@@ -163,6 +163,16 @@ export const ConfigFields: FC<ConfigFieldsProps> = ({
             />
           </Grid>
         )}
+        {/* ================== ADDRESS REGEX ================== */}
+        <Grid size={12}>
+          <Field.Text
+            name="address_regex"
+            label={t('network-currencies.address-regex')}
+            helperText={t('network-currencies.address-regex-hint')}
+            disabled={disabled}
+            dir="ltr"
+          />
+        </Grid>
       </Grid>
 
       <Divider />

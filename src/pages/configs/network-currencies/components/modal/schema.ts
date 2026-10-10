@@ -43,6 +43,25 @@ const urlTemplate = (t: TranslateFn) =>
       .regex(/\{[^{}]+\}/, { error: t('network-currencies.url-template-needs-placeholder') }),
   ]);
 
+/**
+ * The pattern a withdraw destination address is checked against, or the empty
+ * input that means the config has none. It is only accepted once it compiles,
+ * so a typo cannot reach the backend and reject every address on the network.
+ */
+const addressRegex = (t: TranslateFn) =>
+  z.string().refine(
+    (value) => {
+      if (!value.trim()) return true;
+      try {
+        new RegExp(value);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    { error: t('network-currencies.invalid-address-regex') }
+  );
+
 // ============================= SHARED FIELDS ============================= //
 
 /**
@@ -62,6 +81,7 @@ const getEditableFields = (t: TranslateFn) => {
       error: t('field-required'),
     }),
     contract_address: z.string().optional().nullable(),
+    address_regex: addressRegex(t),
     gas_usage: decimalString(t, { required: false }),
     minimum_deposit_amount: decimalString(t, { required: true }),
     minimum_withdraw_amount: decimalString(t, { required: false }),
@@ -96,6 +116,7 @@ const editableDefaultValues = {
   precision: 0,
   required_confirmations: 0,
   contract_address: '',
+  address_regex: '',
   gas_usage: '',
   minimum_deposit_amount: '',
   minimum_withdraw_amount: '',

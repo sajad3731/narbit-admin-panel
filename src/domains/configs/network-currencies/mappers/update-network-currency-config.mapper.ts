@@ -8,6 +8,7 @@ import { cleanEmptyParams } from '@/utils/params';
 
 import {
   toMeaningfulAmount,
+  toOptionalAddressRegex,
   toOptionalContractAddress,
   toOptionalUrlTemplate,
 } from '../network-currencies.rules';
@@ -48,6 +49,7 @@ export const mapUpdateNetworkCurrencyConfigInput = ({
   id,
   network_currency_type,
   contract_address,
+  address_regex,
   explorer_transaction_url_template,
   explorer_address_url_template,
   ...input
@@ -61,6 +63,7 @@ export const mapUpdateNetworkCurrencyConfigInput = ({
     // Kept outside the cleaning — here `null` is the only way to clear a contract
     // address that was set, and a dropped key would leave the old one in place.
     contract_address: toOptionalContractAddress(contract_address, network_currency_type),
+    address_regex: toOptionalAddressRegex(address_regex),
     // Likewise, an emptied explorer template has to travel as `null` to be
     // cleared rather than silently keep the URL it had.
     explorer_transaction_url_template: toOptionalUrlTemplate(explorer_transaction_url_template),
@@ -84,6 +87,7 @@ export const mapNetworkCurrencyConfigToFormValues = (config: NetworkCurrencyConf
   precision: config.precision,
   required_confirmations: config.required_confirmations,
   contract_address: config.contract_address ?? '',
+  address_regex: config.address_regex ?? '',
   gas_usage: toMeaningfulAmount(config.gas_usage) ?? '',
   minimum_deposit_amount: toMeaningfulAmount(config.minimum_deposit_amount) ?? '',
   minimum_withdraw_amount: toMeaningfulAmount(config.minimum_withdraw_amount) ?? '',

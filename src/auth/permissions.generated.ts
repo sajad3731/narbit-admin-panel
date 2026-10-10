@@ -185,8 +185,14 @@ export const PERM = {
   fiatApproveFiatWithdraw: 'fiat:patch:api-v1-admin-fiat-withdrawals-fiat_withdraw_uuid-approve',
   /** PATCH /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/assign */
   fiatAssignIdentifiedDeposit: 'fiat:patch:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid-assign',
+  /** PATCH /api/v1/admin/fiat/withdrawals/{fiat_withdraw_uuid}/complete-manual */
+  fiatCompleteManualFiatWithdraw: 'fiat:patch:api-v1-admin-fiat-withdrawals-fiat_withdraw_uuid-complete-manual',
   /** POST /api/v1/admin/fiat/configs */
   fiatCreateFiatConfig: 'fiat:post:api-v1-admin-fiat-configs',
+  /** POST /api/v1/admin/fiat/deposits/manual */
+  fiatCreateManualFiatDeposit: 'fiat:post:api-v1-admin-fiat-deposits-manual',
+  /** POST /api/v1/admin/fiat/withdrawals/manual */
+  fiatCreateManualFiatWithdraw: 'fiat:post:api-v1-admin-fiat-withdrawals-manual',
   /** POST /api/v1/admin/fiat/payment-service-configs */
   fiatCreatePaymentServiceConfig: 'fiat:post:api-v1-admin-fiat-payment-service-configs',
   /** POST /api/v1/admin/fiat/platform-bank-account-configs */
