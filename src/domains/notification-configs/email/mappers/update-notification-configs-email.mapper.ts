@@ -1,5 +1,6 @@
 import type { EmailVariantType, UpdateEmailConfigRestInputDTOV1 } from '@/api/generated/api';
 
+import { isEditorContentEmpty } from '@/components/editor';
 import { convertBooleanToStatus } from '@/utils/table';
 
 export interface MappedUpdateNotificationConfigsEmailInput {
@@ -20,7 +21,10 @@ export const mapUpdateNotificationConfigsEmailInput = (
   input: MappedUpdateNotificationConfigsEmailInput
 ): UpdateEmailConfigRestInputDTOV1 & { id: string } => ({
   id: input.id,
-  message: input.message,
+  // An empty HTML-mode editor serializes to `<p></p>` — markup, not content. Sent
+  // as-is it reached Gmail as the literal text "<p></p>" in a body row, so an
+  // empty body goes out as the empty string the DTO still requires.
+  message: isEditorContentEmpty(input.message) ? '' : input.message,
   status_type: convertBooleanToStatus(input.status),
   // The modal strips empty strings before the mutation (`cleanEmptyParams`), so
   // a field the admin cleared arrives here as `undefined` and would be dropped

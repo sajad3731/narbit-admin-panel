@@ -336,9 +336,9 @@
       .sm-hide   { display:none !important; }
 
       /* hero — rebalance towards the text, which needs the room more */
-      .hero-text   { width:54% !important; padding:16px 14px 16px 0 !important; }
-      .hero-img    { width:46% !important; }
-      .sm-title    { font-size:19px !important; line-height:25px !important; letter-spacing:0 !important; }
+      .hero-text   { width:60% !important; padding:14px 12px 14px 0 !important; }
+      .hero-img    { width:40% !important; }
+      .sm-title    { font-size:16px !important; line-height:22px !important; letter-spacing:0 !important; }
       .sm-subtitle { font-size:11px !important; line-height:17px !important; margin-top:6px !important; }
 
       /* header — drop the three nav links; the logo and the pill stay and
@@ -423,8 +423,8 @@
       /* OTP pill — at full size it forces the hero ~58px taller than the
          illustration. Shrinking it keeps the text column within the
          illustration's height for a single-line title. */
-      .code-pill { margin-top:8px !important; }
-      .sm-code   { height:auto !important; padding:9px 10px !important; border-radius:10px !important; }
+      .code-pill { margin-top:12px !important; }
+      .sm-code   { height:auto !important; padding:5px 16px !important; border-radius:10px !important; }
       .sm-code span { font-size:15px !important; line-height:22px !important; }
 
       .email-body th, .email-body td { padding:11px 12px !important; font-size:12px !important; }
@@ -513,15 +513,15 @@
                   {# Text half — FIRST, so RTL puts it on the right, as designed.
                      Flat background; the 16px radius applies to its two right
                      corners only. Outlook squares them; accepted. #}
-                  <td class="hero-text" width="42%" align="right"
+                  <td class="hero-text" width="56%" align="right"
                       bgcolor="{{ HERO_BG }}"
-                      style="width:42%; background-color:{{ HERO_BG }}; border-radius:0 16px 16px 0;
-                             padding:32px 24px 32px 0; vertical-align:middle; text-align:right;">
+                      style="width:56%; background-color:{{ HERO_BG }}; border-radius:0 16px 16px 0;
+                             padding:20px 24px 20px 0; vertical-align:middle; text-align:right;">
                     <div class="sm-title"
-                         style="font-family:{{ FONT }}; font-size:30px; line-height:36px;
+                         style="font-family:{{ FONT }}; font-size:22px; line-height:28px;
                                 font-weight:bold; color:{{ FG }}; letter-spacing:-0.5px; margin:0;">{{ title }}</div>
                     {% if subtitle %}
-                      <div class="sm-subtitle" style="font-family:{{ FONT }}; font-size:14px; line-height:22px;
+                      <div class="sm-subtitle" style="font-family:{{ FONT }}; font-size:13px; line-height:20px;
                                   font-weight:500; color:{{ FG }}; margin:10px 0 0 0;">{{ subtitle }}</div>
                     {% endif %}
 
@@ -531,14 +531,19 @@
 
                        CODE_BG is the flat composite of black 5% over the hero,
                        not an rgba() — Outlook does not support alpha colours,
-                       and a flat value needs no fallback. #}
+                       and a flat value needs no fallback.
+
+                       No `width`: the pill shrinks to the code plus its side
+                       padding instead of spanning the text column, and
+                       `align="right"` pins it to the reading start (RTL) in
+                       clients that drop the document's `dir`. #}
                     {% if code %}
-                      <table role="presentation" class="code-pill" width="100%" cellpadding="0" cellspacing="0" border="0"
-                             style="margin:14px 0 0 0;">
+                      <table role="presentation" class="code-pill" align="right" cellpadding="0" cellspacing="0" border="0"
+                             style="margin:16px 0 0 0;">
                         <tr>
-                          <td class="sm-code" align="center" height="60" bgcolor="{{ CODE_BG }}"
-                              style="height:60px; background-color:{{ CODE_BG }}; border-radius:12px;
-                                     padding:16px 12px; text-align:center; vertical-align:middle;">
+                          <td class="sm-code" align="center" height="28" bgcolor="{{ CODE_BG }}"
+                              style="height:28px; background-color:{{ CODE_BG }}; border-radius:12px;
+                                     padding:8px 24px; text-align:center; vertical-align:middle; white-space:nowrap;">
                             <span dir="ltr"
                                   style="font-family:{{ FONT }}; font-size:20px; line-height:28px;
                                          font-weight:bold; color:{{ FG }}; letter-spacing:-0.6px;">{{ code }}</span>
@@ -552,11 +557,11 @@
                      The PNG carries the gradient, the glow, the glass shapes and
                      the status badge, with its own two left corners already
                      rounded against white. Nothing else needs to know about it. #}
-                  <td class="hero-img" width="58%" align="center"
+                  <td class="hero-img" width="44%" align="center"
                       bgcolor="{{ HERO_BG }}"
-                      style="width:58%; background-color:{{ HERO_BG }}; padding:0; vertical-align:middle; font-size:0; line-height:0; border-radius:16px 0 0 16px;">
+                      style="width:44%; background-color:{{ HERO_BG }}; padding:0; vertical-align:middle; font-size:0; line-height:0; border-radius:16px 0 0 16px;">
                     {% if HERO_SRC %}
-                      {# TODO(assets): 300×200 logical, exported @2x (600×400).
+                      {# TODO(assets): shown at 228×152 (source 600×400, ~2.6x).
                          Must be an absolute https:// URL — relative paths do not
                          resolve in mail clients and data: URIs are blocked by
                          Gmail and stripped by Outlook.
@@ -565,21 +570,21 @@
                          the style. The style is what makes it fluid everywhere
                          else: `height:auto` is the load-bearing part — without it
                          a narrow viewport stretches the width while the height
-                         stays pinned at 200px and the illustration distorts. #}
-                      <img src="{{ HERO_SRC }}" width="300" height="200" alt=""
-                           style="display:block; width:100%; max-width:300px; height:auto;
+                         stays pinned at 152px and the illustration distorts. #}
+                      <img src="{{ HERO_SRC }}" width="228" height="152" alt=""
+                           style="display:block; width:100%; max-width:228px; height:auto;
                                   border-radius:16px 0 0 16px;" />
                     {% else %}
                       {# Placeholder disc, so the hero still reads as designed
                          before the illustrations are hosted. #}
-                      <table role="presentation" width="100%" height="200" cellpadding="0" cellspacing="0" border="0"
-                             style="width:100%; max-width:300px; height:200px; border-radius:16px 0 0 16px;">
+                      <table role="presentation" width="100%" height="152" cellpadding="0" cellspacing="0" border="0"
+                             style="width:100%; max-width:228px; height:152px; border-radius:16px 0 0 16px;">
                         <tr>
-                          <td align="center" height="200" style="height:200px; vertical-align:middle;">
+                          <td align="center" height="152" style="height:152px; vertical-align:middle;">
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
                               <tr>
-                                <td width="100" height="100" align="center" bgcolor="#FFFFFF"
-                                    style="width:100px; height:100px; background-color:#FFFFFF; border-radius:50%;">&nbsp;</td>
+                                <td width="76" height="76" align="center" bgcolor="#FFFFFF"
+                                    style="width:76px; height:76px; background-color:#FFFFFF; border-radius:50%;">&nbsp;</td>
                               </tr>
                             </table>
                           </td>
@@ -609,9 +614,10 @@
             </tr>
           {% endif %}
 
-          {# ========================================================== #}
+          {# Divider between the content and the footer. Its breathing room is
+             the padding here (above) and on the footer logo row (below). #}
           <tr>
-            <td class="sm-px" style="padding:32px 40px 0 40px;">
+            <td class="sm-px" style="padding:44px 40px 0 40px;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr><td height="1" style="height:1px; background-color:#E4E4E7; font-size:0; line-height:0;">&nbsp;</td></tr>
               </table>
@@ -622,7 +628,7 @@
              FOOTER — identical in all 15
              ========================================================== #}
           <tr>
-            <td class="sm-px" style="padding:24px 40px 0 40px;" align="right">
+            <td class="sm-px" style="padding:36px 40px 0 40px;" align="right">
               {% if LOGO_SRC %}
                 <img src="{{ LOGO_SRC }}" width="93" height="32" alt="{{ settings.brand_name }}"
                      style="display:inline-block; width:93px; height:32px;" />

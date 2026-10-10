@@ -23,11 +23,11 @@ build
 *.zip
 .idea/
 
-# email template preview tooling (docs/email/render_reference.py)
-docs/email/.venv/
-docs/email/__pycache__/
-docs/email/preview-*.html
-docs/email/preview-*.txt
+# docs stay local; only the email shell is tracked
+docs/*
+!docs/email/
+docs/email/*
+!docs/email/base.html.j2
 
 
 # environment variables

@@ -1,5 +1,6 @@
 import type { CreateEmailConfigRestInputDTOV1, EmailVariantType } from '@/api/generated/api';
 
+import { isEditorContentEmpty } from '@/components/editor';
 import { convertBooleanToStatus } from '@/utils/table';
 
 export interface MappedCreateNotificationConfigsEmailInput {
@@ -18,7 +19,8 @@ export interface MappedCreateNotificationConfigsEmailInput {
 export const mapCreateNotificationConfigsEmailInput = (
   input: MappedCreateNotificationConfigsEmailInput
 ): CreateEmailConfigRestInputDTOV1 => ({
-  message: input.message,
+  // `<p></p>` is the empty HTML-mode editor, not content — see the update mapper.
+  message: isEditorContentEmpty(input.message) ? '' : input.message,
   status_type: convertBooleanToStatus(input.status),
   subject: input.subject,
   is_html: input.isHtml,
