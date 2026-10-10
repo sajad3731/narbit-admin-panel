@@ -228,8 +228,6 @@ const FormStep = ({
   const { mutate, isPending } = useCompleteManualFiatWithdraw();
 
   const date = useWatch({ control: form.control, name: 'depositDate' });
-  console.log('date');
-  console.log(date);
 
   const { data: platformBankAccounts } = useSearchPlatformBankAccounts({
     fiatTransferType: 'WITHDRAW',

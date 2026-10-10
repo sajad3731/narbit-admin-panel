@@ -40,7 +40,10 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
     }
   );
 
-  const { data: fiatConfigs } = useSearchFiatConfigs({ transferMethodType: 'MANUAL' });
+  const { data: fiatConfigs } = useSearchFiatConfigs({
+    transferMethodType: 'MANUAL',
+    withdrawStatusType: 'ACTIVE',
+  });
   const fiatConfigManual = fiatConfigs ? fiatConfigs.rows[0] : undefined;
 
   const { mutate, isPending: isCreateManualFiatWithdrawPending } = useCreateManualFiatWithdraw();
@@ -67,8 +70,6 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
   const fianlAmount = decimalize(amount).minus(fee).toFixed(0);
 
   const selectedUser = useWatch({ control: form.control, name: 'user' });
-  console.log('selectedUser');
-  console.log(selectedUser);
 
   const { data: userBankAccounts } = useSearchBankAccounts(
     {
@@ -82,14 +83,11 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
   );
 
   const onSubmit = (data: NewFiatWithdrawValues) => {
-    console.log(data);
-    // data.amount is a number here
-    // ...
     mutate(
       {
         amount: data.amount,
         user_uuid: data.user.id,
-        sheba_number: data.sheba,
+        bank_account_uuid: data.sheba,
       },
       {
         onSuccess() {
@@ -161,8 +159,7 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
             >
               <MenuItem value="" sx={{ display: 'none' }} />
               {userBankAccounts?.rows?.map((item, index) => (
-                //todo-id
-                <MenuItem tabIndex={index} key={item.id} value={item.sheba ?? ''}>
+                <MenuItem tabIndex={index} key={item.id} value={item.id}>
                   <Stack direction="row" spacing={1.5}>
                     <img
                       src={item.logoUrl ?? ''}

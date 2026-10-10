@@ -1411,7 +1411,7 @@ export interface CreateInternalTransferRestInputDTOV1 {
 
 export interface CreateManualFiatWithdrawRestInputDTOV1 {
   user_uuid: string;
-  sheba_number: string;
+  bank_account_uuid: string;
   amount: number | string;
 }
 
