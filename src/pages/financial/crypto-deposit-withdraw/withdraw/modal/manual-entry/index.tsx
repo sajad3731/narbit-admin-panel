@@ -133,15 +133,7 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
     }
   }, [addressRegex, destinationAddress]);
 
-  console.log('addressRegex');
-  console.log(addressRegex);
-  console.log('isAddressValid');
-  console.log(isAddressValid);
-
   const onSubmit = (data: ManualEntryValues) => {
-    console.log('data');
-    console.log(data);
-
     mutate(
       {
         amount: data.amount,
@@ -164,6 +156,13 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
     dialogProps.onClose({}, 'escapeKeyDown');
     methods.reset(getManualEntrySchema(t) as any);
   };
+
+  const isMinimumWithdrawAmountError =
+    selectedNetwork && amount
+      ? decimalize(amount).lessThan(selectedNetwork?.minimum_withdraw_amount)
+      : false;
+
+  const { errors } = methods.formState;
 
   return (
     <Dialog fullWidth maxWidth="sm" {...dialogProps} onClose={closeFormHandler}>
@@ -237,6 +236,7 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
               type="number"
               label={t('withdraw-amount')}
               dir="rtl"
+              error={!!errors.amount || isMinimumWithdrawAmountError}
               helperText={
                 selectedNetwork ? (
                   <Typography variant="subtitle2" sx={{ width: '100%', direction: 'rtl' }}>
