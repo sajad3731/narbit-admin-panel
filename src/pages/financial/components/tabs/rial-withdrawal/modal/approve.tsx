@@ -110,17 +110,19 @@ export const ApproveModal: FC<ApproveModalProps> = ({
             width: '100%',
           }}
         >
-          <Grid size={{ xs: 4 }}>
-            <Button
-              variant="outlined"
-              fullWidth
-              onClick={openManualFiatWithdrawModal}
-              size="large"
-              disabled={isFetching}
-            >
-              {t('manual-submit')}
-            </Button>
-          </Grid>
+          <Can perm={PERM.fiatCompleteManualFiatWithdraw}>
+            <Grid size={{ xs: 4 }}>
+              <Button
+                variant="outlined"
+                fullWidth
+                onClick={openManualFiatWithdrawModal}
+                size="large"
+                disabled={isFetching}
+              >
+                {t('manual-submit')}
+              </Button>
+            </Grid>
+          </Can>
           <Can perm={PERM.fiatRejectFiatWithdraw}>
             <Grid size={{ xs: 4 }}>
               <Button

@@ -14,6 +14,7 @@ import { useTranslate } from '@/locales';
 import { Field } from '@/components/hook-form';
 
 import { defaultValues } from '../schema';
+import { Can } from '@/auth/guard';
 
 // ----------------------------------------------------------------------
 
@@ -114,9 +115,11 @@ export const SearchForm: FC<SearchFormProps> = ({ openManualTransactionModal }) 
       </Grid>
       {/* -------- Modal -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-        <Button fullWidth variant="text" size="large" onClick={openManualTransactionModal}>
-          {t('manual-transaction-registration')}
-        </Button>
+        <Can perm="fiat:post:api-v1-admin-fiat-deposits-manual">
+          <Button fullWidth variant="text" size="large" onClick={openManualTransactionModal}>
+            {t('manual-transaction-registration')}
+          </Button>
+        </Can>
       </Grid>
     </Grid>
   );
