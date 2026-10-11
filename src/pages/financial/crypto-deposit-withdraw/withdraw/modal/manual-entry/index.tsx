@@ -29,7 +29,7 @@ import { useDebounce } from 'minimal-shared/hooks';
 import { decimalize, fThousandSeparator, normalizeDigits } from '@/utils/number';
 import { useSearchUsers } from '@/domains/user/hooks/useSearchUsers';
 import { useSearchNetworkCurrencyConfigs } from '@/domains/configs/network-currencies/hooks/useSearchNetworkCurrencyConfigs';
-import { CurrencyType } from '@/api/generated/api';
+import type { CurrencyType } from '@/api/generated/api';
 import { CircleCheck } from 'lucide-react';
 import { useCreateCryptoWithdrawManually } from '@/domains/crypto/hooks/useCreateCryptoWithdrawManually';
 import { toast } from 'sonner';
@@ -50,6 +50,7 @@ interface ManualEntryModalProps extends Omit<DialogProps, 'id'> {}
 export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) => {
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
+  const { t: tValidation } = useTranslate('validation');
   const [phoneInput, setPhoneInput] = useState('');
   const debouncedPhone = useDebounce(normalizeDigits(phoneInput), 400);
 
@@ -65,7 +66,10 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
   const { mutate, isPending } = useCreateCryptoWithdrawManually();
 
   const [addressRegex, setAddressRegex] = useState<string>();
-  const schema = useMemo(() => getManualEntrySchema(t, addressRegex), [t, addressRegex]);
+  const schema = useMemo(
+    () => getManualEntrySchema(tValidation, addressRegex),
+    [tValidation, addressRegex]
+  );
 
   const methods = useForm<ManualEntryValues>({
     resolver: zodResolver(schema as any),

@@ -12,5 +12,21 @@
     "scope-conflict": "Only one of currency or category may be selected",
     "file-too-large": "File is larger than 5MB",
     "file-type-not-allowed": "Unsupported file type"
-  }
+  },
+  "validation.select-user": "select user",
+  "validation.select-source-sheba": "select source sheba",
+  "select-destination-account": "select destination account",
+  "enter-deposit-amount": "enter deposit amount",
+  "invalid-deposit-amount": "invalid deposit amount",
+  "invalid-withdraw-amount": "invalid withdraw amount",
+  "enter-tracking-code": "enter tracking code",
+  "upload-receipt": "upload receipt",
+  "file-type-png-jpg": "invalid file type",
+  "file-size": "File size must not exceed {{size}} MB",
+  "select-source-account": "Please select the source account",
+  "select-deposit-datetime": "Please select the deposit date and time",
+  "datetime-cannot-be-future": "Date and time cannot be in the future",
+  "select-sheba": "Please select the IBAN",
+  "enter-withdraw-amount": "Please enter the withdrawal amount",
+  "invalid-wallet-address": "invalid wallet address"
 }

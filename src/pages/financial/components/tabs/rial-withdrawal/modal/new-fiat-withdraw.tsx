@@ -13,10 +13,10 @@ import {
 } from '@mui/material';
 import { useForm, useWatch } from 'react-hook-form';
 import type { NewFiatWithdrawInput, NewFiatWithdrawValues } from './new-fiat-withdraw-schema';
-import { newFiatWithdrawSchema } from './new-fiat-withdraw-schema';
+import { createNewFiatWithdrawSchema } from './new-fiat-withdraw-schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Field, Form } from '@/components/hook-form';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { calculateFee, decimalize, fThousandSeparator, normalizeDigits } from '@/utils/number';
 import { useSearchUsers } from '@/domains/user/hooks/useSearchUsers';
@@ -28,6 +28,7 @@ import { useSearchFiatConfigs } from '@/domains/configs/fiat-configs/hooks/useSe
 const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
+  const { t: tValidation } = useTranslate('validation');
   const [phoneInput, setPhoneInput] = useState('');
   const debouncedPhone = useDebounce(normalizeDigits(phoneInput), 400);
 
@@ -48,8 +49,10 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
 
   const { mutate, isPending: isCreateManualFiatWithdrawPending } = useCreateManualFiatWithdraw();
 
+  const schema = useMemo(() => createNewFiatWithdrawSchema(t), [t]);
+
   const form = useForm<NewFiatWithdrawInput, unknown, NewFiatWithdrawValues>({
-    resolver: zodResolver(newFiatWithdrawSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       user: null,
       sheba: '',

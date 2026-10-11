@@ -25,16 +25,16 @@ export const getManualEntrySchema = (t: TranslateFn, addressRegex?: string) => {
     user: z
       .custom<MappedSearchUsers>(
         (v) => typeof v === 'object' && v !== null && 'id' in v,
-        'کاربر را انتخاب کنید'
+        t('select-user')
       )
       .nullable()
-      .refine((v): v is MappedSearchUsers => v !== null, 'کاربر را انتخاب کنید'),
+      .refine((v): v is MappedSearchUsers => v !== null, t('select-user')),
     currency_type: schemaUtils.string(),
     network_currency_type: schemaUtils.enum(VirtualMachineType),
     amount: z
-      .string('این فیلد الزامی است')
+      .string(t('enter-withdraw-amount'))
       .transform(normalizeDigits)
-      .refine((v) => /^\d+$/.test(v) && Number(v) > 0, 'مقدار برداشت معتبر نیست')
+      .refine((v) => /^\d+$/.test(v) && Number(v) > 0, t('invalid-withdraw-amount'))
       .transform((v) => Number(v)),
     destination_address: schemaUtils.string().refine(
       (value) => {

@@ -14,9 +14,9 @@ import {
 } from '@mui/material';
 import { useForm, useWatch } from 'react-hook-form';
 import type { ManualTransactionInput, ManualTransactionValues } from './manual-transaction-schema';
-import { manualTransactionSchema } from './manual-transaction-schema';
+import { createManualTransactionSchema } from './manual-transaction-schema';
 import { useSearchPlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/useSearchPlatformBankAccounts';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useDebounce } from 'minimal-shared/hooks';
 import { normalizeDigits } from '@/utils/number';
 import { useSearchUsers } from '@/domains/user/hooks/useSearchUsers';
@@ -27,6 +27,8 @@ import { toast } from 'sonner';
 const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
+  const { t: tValidation } = useTranslate('validation');
+
   const [phoneInput, setPhoneInput] = useState('');
   const debouncedPhone = useDebounce(normalizeDigits(phoneInput), 400);
 
@@ -51,9 +53,10 @@ const ManualTransaction = ({ ...dialogProps }: DialogProps) => {
       item.fiat_transfer_type === 'DEPOSIT' &&
       (item.transfer_method_type === 'ACCOUNT_TO_ACCOUNT' || item.transfer_method_type === 'MANUAL')
   );
+  const schema = useMemo(() => createManualTransactionSchema(tValidation), [tValidation]);
 
   const form = useForm<ManualTransactionInput, unknown, ManualTransactionValues>({
-    resolver: zodResolver(manualTransactionSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       user: null,
       sourceSheba: '',

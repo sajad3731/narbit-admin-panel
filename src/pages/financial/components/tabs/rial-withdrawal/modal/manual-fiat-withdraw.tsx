@@ -17,17 +17,17 @@ import {
   Typography,
 } from '@mui/material';
 import { Copy } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import type {
   ManualFiatWithdrawInput,
   ManualFiatWithdrawValues,
 } from './manual-fiat-withdraw-schema';
-import { manualFiatWithdrawSchema } from './manual-fiat-withdraw-schema';
+import { createManualFiatWithdrawSchema } from './manual-fiat-withdraw-schema';
 import { useSearchPlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/useSearchPlatformBankAccounts';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { useWithdrawal } from '@/domains/withdrawal/hooks/useWithdrawal';
-import { MappedSearchWithdrawals } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
+import type { MappedSearchWithdrawals } from '@/domains/withdrawal/mappers/search-withdrawals.mapper';
 import { useCompleteManualFiatWithdraw } from '@/domains/fiat/hooks/useCompleteManualFiatWithdraw';
 import { toast } from 'sonner';
 
@@ -212,11 +212,14 @@ const FormStep = ({
 }) => {
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
+  const { t: tValidation } = useTranslate('validation');
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
   const [pendingValues, setPendingValues] = useState<ManualFiatWithdrawValues | null>(null);
 
+  const schema = useMemo(() => createManualFiatWithdrawSchema(tValidation), [tValidation]);
+
   const form = useForm<ManualFiatWithdrawInput, unknown, ManualFiatWithdrawValues>({
-    resolver: zodResolver(manualFiatWithdrawSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       trackingCode: '',
       file: undefined,
@@ -324,10 +327,7 @@ const FormStep = ({
             <Button variant="outlined" onClick={closeFormHandler}>
               {t('cancel')}
             </Button>
-            <Button
-              variant="contained"
-              type="submit"
-            >
+            <Button variant="contained" type="submit">
               {t('submit')}
             </Button>
           </Stack>
