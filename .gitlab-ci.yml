@@ -1,32 +1,30 @@
 # =============================================================================
-# CI/CD CONFIGURATION VARIABLES
+# CI/CD CONFIGURATION — environments: dev, beta (staging VM), production (Arvan k8s)
 # -----------------------------------------------------------------------------
-# All VITE_* build config is supplied via GitLab CI/CD variables
-# (Settings → CI/CD → Variables), NOT hardcoded in this file. They are baked
-# into the Vite bundle at build time (passed as Docker build-args).
+# Tags:  *-dev  -> build:dev  + deploy:dev   (staging VM, over SSH)
+#        *-beta -> build:beta + deploy:beta  (staging VM, over SSH)
+#        *-prod -> build:prod + deploy:prod  (Arvan namespace `prod`)
 #
-# Create the following variables. "Scope" = the GitLab variable Environment
-# scope. Environment names used by the jobs below are `beta` and `production`.
+# VITE_* values are baked into the Vite bundle at build time. dev, beta and prod have them in the YAML below.
+# GitLab UI variables OUTRANK values defined in this file, so any VITE_* variable still scoped to `dev`/`beta`
+# (old: *.devnar.surf) or unscoped (old: realm `narbit`) must be updated or deleted, or it silently wins.
 #
-#   Variable                  Scope         Value
-#   ------------------------  ------------  -------------------------------------
-#   VITE_SERVER_URL           beta          https://beta-backoffice.devnar.surf  (host-only!)
-#   VITE_SERVER_URL           production    https://example.com   (host-only!)
-#   VITE_REDIRECT_URI         beta          https://beta-admin.devnar.surf
-#   VITE_REDIRECT_URI         production    https://example.com/   (trailing slash must match Keycloak client config)
-#   VITE_KEYCLOAK_URL         beta          https://beta-sso.devnar.surf
-#   VITE_KEYCLOAK_URL         production    https://example.com/
-#   VITE_KEYCLOAK_REALM       All (unscoped)  narbit
-#   VITE_KEYCLOAK_CLIENT_ID   All (unscoped)  admin-panel
+#   Variable                   dev                                    beta                                    production
+#   -------------------------  -------------------------------------  --------------------------------------  ---------------------------------
+#   VITE_SERVER_URL            https://example.com  https://example.com  https://example.com
+#   VITE_KEYCLOAK_URL          https://example.com              https://example.com               https://example.com
+#   VITE_KEYCLOAK_REALM        narbit-dev                             narbit-beta                             narbit
+#   VITE_KEYCLOAK_CLIENT_ID    admin-panel                            admin-panel                             admin-panel
+#   VITE_REDIRECT_URI          https://example.com     https://example.com     https://example.com
 #
-# RULES (enforce when creating the variables):
+# RULES:
 #   • VITE_SERVER_URL  -> HOST ONLY. No `/api/v1`, no trailing slash.
-#                         (`/api/v1` lives in the request paths; the axios
-#                          mutator appends nothing.)
 #   • VITE_REDIRECT_URI -> the REAL deployed app URL for that env. NEVER localhost.
+#   • The SPA uses the public `admin-panel` Keycloak client (PKCE); `backoffice` is the confidential API client.
 #
-# Infra variables (already configured, not VITE_*): CI_REGISTRY_USER,
-# CI_REGISTRY_PASSWORD, CI_REGISTRY, ARVAN_API_TOKEN.
+# Staging deploys need group variables STAGING_SSH_HOST, STAGING_SSH_KEY (File, protected), STAGING_SSH_KNOWN_HOSTS;
+# -dev / -beta tags must be protected tags.
+# Production: CI_REGISTRY_USER, CI_REGISTRY_PASSWORD, CI_REGISTRY, ARVAN_API_TOKEN.
 # =============================================================================
 
 stages:
@@ -58,6 +56,7 @@ typecheck:
     - yarn install --frozen-lockfile --network-timeout 600000 --cache-folder .yarn-cache
     - yarn typecheck
   only:
+    - /^.*-dev$/
     - /^.*-beta$/
     - /^.*-prod$/
 
@@ -84,9 +83,29 @@ typecheck:
       -t $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG .
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
 
+build:dev:
+  <<: *build_template
+  environment: dev
+  variables:
+    VITE_SERVER_URL: https://example.com
+    VITE_KEYCLOAK_URL: https://example.com
+    VITE_KEYCLOAK_REALM: narbit-dev
+    VITE_KEYCLOAK_CLIENT_ID: admin-panel
+    VITE_REDIRECT_URI: https://example.com
+  needs:
+    - typecheck
+  only:
+    - /^.*-dev$/
+
 build:beta:
   <<: *build_template
   environment: beta
+  variables:
+    VITE_SERVER_URL: https://example.com
+    VITE_KEYCLOAK_URL: https://example.com
+    VITE_KEYCLOAK_REALM: narbit-beta
+    VITE_KEYCLOAK_CLIENT_ID: admin-panel
+    VITE_REDIRECT_URI: https://example.com
   needs:
     - typecheck
   only:
@@ -106,6 +125,23 @@ build:prod:
   only:
     - /^.*-prod$/
 
+# Staging (dev, beta): deploy to the shared staging VM over SSH. A forced command on the VM validates the request,
+# pulls the image, waits for the healthcheck and restores the previous tag if it does not become healthy.
+.deploy_staging_template: &deploy_staging_template
+  stage: deploy
+  image: docker.io/alpine:3.20
+  tags:
+    - buildlib
+  before_script:
+    - apk add --no-cache openssh-client
+    - install -m 700 -d ~/.ssh
+    - install -m 600 "$STAGING_SSH_KEY" ~/.ssh/id_ed25519
+    - echo "$STAGING_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+  script:
+    - ssh -o BatchMode=yes -o StrictHostKeyChecking=yes "ci@${STAGING_SSH_HOST}" "deploy narbit ${STAGING_ENV} admin ${CI_COMMIT_TAG}"
+    - echo "Deployed ${CI_COMMIT_TAG} to staging ${STAGING_ENV} (admin)"
+
+# Production: patches the Arvan k8s deployment (unchanged).
 .deploy_template: &deploy_template
   stage: deploy
   image: docker.io/curlimages/curl:latest
@@ -123,10 +159,20 @@ build:prod:
         -d "{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"${DEPLOYMENT}\",\"image\":\"${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}\"}]}}}}"
     - echo "Deployed ${CI_COMMIT_TAG} to ${ARVAN_NAMESPACE} (${CI_PROJECT_NAME})"
 
-deploy:beta:
-  <<: *deploy_template
+deploy:dev:
+  <<: *deploy_staging_template
   variables:
-    ARVAN_NAMESPACE: beta
+    STAGING_ENV: dev
+  environment: dev
+  needs:
+    - build:dev
+  only:
+    - /^.*-dev$/
+
+deploy:beta:
+  <<: *deploy_staging_template
+  variables:
+    STAGING_ENV: beta
   environment: beta
   needs:
     - build:beta
