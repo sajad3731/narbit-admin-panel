@@ -87,6 +87,9 @@ build:dev:
   <<: *build_template
   environment: dev
   variables:
+    # a job-level `variables:` replaces the template's block, so the Docker settings are repeated here
+    DOCKER_HOST: unix:///var/run/docker.sock
+    DOCKER_BUILDKIT: '0'
     VITE_SERVER_URL: https://example.com
     VITE_KEYCLOAK_URL: https://example.com
     VITE_KEYCLOAK_REALM: narbit-dev
@@ -101,6 +104,9 @@ build:beta:
   <<: *build_template
   environment: beta
   variables:
+    # a job-level `variables:` replaces the template's block, so the Docker settings are repeated here
+    DOCKER_HOST: unix:///var/run/docker.sock
+    DOCKER_BUILDKIT: '0'
     VITE_SERVER_URL: https://example.com
     VITE_KEYCLOAK_URL: https://example.com
     VITE_KEYCLOAK_REALM: narbit-beta
