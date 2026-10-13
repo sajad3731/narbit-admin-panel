@@ -39,10 +39,12 @@
  settings.*               the global settings record (spec §3.1)
    brand_name      str
    logo_url        str    optional — `logo.png`; falls back to a text wordmark
-   logo_mark_url   str    optional — `logo-mark.png`, the grey mark alone,
-                          20×20 (exported @3x). Footer brand row: mark +
-                          brand_name as text. Without it the footer shows
-                          logo_url at 70×24.
+   logo_mark_url   str    optional — defaults to `logo-mark.png`, the grey
+                          mark alone, 20×20 (exported @3x). Footer brand
+                          row: mark + brand_name as text. Point it at
+                          another file to override. If the mark resolves
+                          empty (no assets_base_url), the footer falls back
+                          to logo_url at 70×24, then the text wordmark.
    nav_links       [{label, url}]   ORDER IS RIGHT-TO-LEFT — index 0 renders
                                     rightmost, matching Persian reading order.
                                     Same for app_links and social_links.
@@ -131,6 +133,9 @@
 {%- set FG          = '#09090B' -%}
 {%- set MUTED_FG    = '#71717A' -%}
 {%- set MUTED_BG    = '#F4F4F5' -%}
+{#- Footer app cards: the design's rgba(0,0,0,0.04) flattened on white. The
+    app icon PNGs carry this exact colour baked in, so the card must match. -#}
+{%- set APP_CARD_BG = '#F5F5F5' -%}
 {%- set DARK        = '#18181B' -%}
 {%- set DARK_FG     = '#FAFAFA' -%}
 {%- set BADGE = {'success': '#16A34A', 'error': '#DC2626', 'info': BRAND} -%}
@@ -176,7 +181,7 @@
 {#- Resolved once, then used everywhere below. `| trim` turns the macro's
     Markup into a plain string so `{% if %}` reads false when it is empty. -#}
 {%- set LOGO_SRC = asset(settings.logo_url) | trim -%}
-{%- set FOOTER_MARK_SRC = asset(settings.logo_mark_url) | trim -%}
+{%- set FOOTER_MARK_SRC = asset(settings.logo_mark_url or 'logo-mark.png') | trim -%}
 {%- set HERO_SRC = asset(hero_url) | trim -%}
 {%- set FONT_SRC = asset(font_url) | trim -%}
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
@@ -352,7 +357,7 @@
 
       /* footer app cards stay four across once the type shrinks */
       .app-card    { padding:10px 2px !important; }
-      .app-label   { font-size:9px !important; }
+      .app-label   { font-size:10px !important; line-height:14px !important; }
       .app-icon    { margin-bottom:5px !important; }
 
       {% if HERO_SRC %}
@@ -633,7 +638,7 @@
              FOOTER — identical in all 15
              ========================================================== #}
           <tr>
-            <td class="sm-px" style="padding:36px 40px 0 40px;" align="right">
+            <td class="sm-px" style="padding:40px 40px 0 40px;" align="right">
               {% if FOOTER_MARK_SRC %}
                 {# The design's brand row: grey 20px mark, 8px gap, then the
                    name as live text (16px/24px bold). Mark first, so in RTL
@@ -660,7 +665,7 @@
 
           {# --- contact lines. Icon sits at the right (start) in RTL. --- #}
           <tr>
-            <td class="sm-px" style="padding:12px 40px 0 40px;">
+            <td class="sm-px" style="padding:10px 40px 0 40px;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl">
                 {% set icons = settings.icons | default({}, true) %}
                 {% set contact_lines = [
@@ -676,15 +681,17 @@
                          right — where the design puts it. With no icon the
                          column still holds its width, so the lines stay aligned.
                          The design's 8px icon-to-text gap is the text cell's
-                         padding. TODO(assets): 20×20, exported @3x. #}
-                      <td width="20" align="center" style="width:20px; padding:4px 0;">
+                         padding. Rows are 20px with a 12px gap, as in the
+                         design: 6px above and below each.
+                         TODO(assets): 20×20, exported @3x. #}
+                      <td width="20" align="center" style="width:20px; padding:6px 0;">
                         {% set icon_src = asset(icon) | trim %}{% if icon_src %}
                           <img src="{{ icon_src }}" width="20" height="20" alt=""
                                style="display:block; width:20px; height:20px;" />
                         {% else %}&nbsp;{% endif %}
                       </td>
                       <td align="right" dir="{{ direction }}"
-                          style="padding:4px 8px 4px 0; font-family:{{ FONT }}; font-size:12px; line-height:20px; color:{{ MUTED_FG }}; text-align:right;">
+                          style="padding:6px 8px 6px 0; font-family:{{ FONT }}; font-size:12px; line-height:20px; font-weight:500; color:{{ MUTED_FG }}; text-align:right;">
                         {% if href %}<a href="{{ href }}" style="color:{{ MUTED_FG }}; text-decoration:none;">{{ text }}</a>{% else %}{{ text }}{% endif %}
                       </td>
                     </tr>
@@ -697,7 +704,7 @@
           {# --- app links: four cards --- #}
           {% if settings.app_links %}
             <tr>
-              <td class="sm-px" style="padding:20px 40px 0 40px;">
+              <td class="sm-px" style="padding:10px 40px 0 40px;">
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl">
                   <tr>
                     {% for link in settings.app_links %}
@@ -705,15 +712,15 @@
                           style="width:25%; padding:0 4px;">
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                           <tr>
-                            <td align="center" bgcolor="{{ MUTED_BG }}"
-                                style="background-color:{{ MUTED_BG }}; border-radius:8px; padding:14px 6px;">
+                            <td class="app-card" align="center" bgcolor="{{ APP_CARD_BG }}"
+                                style="background-color:{{ APP_CARD_BG }}; border-radius:8px; padding:16px 6px;">
                               <a href="{{ link.url }}" style="text-decoration:none;">
                                 {% set icon_src = asset(link.icon_url) | trim %}
                                 {% if icon_src %}
-                                  <img src="{{ icon_src }}" width="20" height="20" alt=""
+                                  <img class="app-icon" src="{{ icon_src }}" width="20" height="20" alt=""
                                        style="display:block; width:20px; height:20px; margin:0 auto 8px auto;" />
                                 {% endif %}
-                                <span style="font-family:{{ FONT }}; font-size:11px; font-weight:500; color:{{ MUTED_FG }}; white-space:nowrap;">{{ link.label }}</span>
+                                <span class="app-label" style="font-family:{{ FONT }}; font-size:12px; line-height:16px; font-weight:500; color:{{ MUTED_FG }}; white-space:nowrap;">{{ link.label }}</span>
                               </a>
                             </td>
                           </tr>
@@ -729,18 +736,18 @@
           {# --- social icons --- #}
           {% if settings.social_links %}
             <tr>
-              <td class="sm-px" align="center" style="padding:20px 40px 0 40px;">
+              <td class="sm-px" align="center" style="padding:16px 40px 0 40px;">
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
                   <tr>
                     {% for link in settings.social_links %}
-                      <td align="center" style="padding:0 6px;">
+                      <td align="center" style="padding:0 21px;">
                         <a href="{{ link.url }}" style="text-decoration:none;">
                           {% set icon_src = asset(link.icon_url) | trim %}
                           {% if icon_src %}
                             <img src="{{ icon_src }}" width="36" height="36" alt="{{ link.label }}"
                                  style="display:block; width:36px; height:36px;" />
                           {% else %}
-                            <span style="font-family:{{ FONT }}; font-size:11px; color:{{ MUTED_FG }};">{{ link.label }}</span>
+                            <span style="font-family:{{ FONT }}; font-size:12px; font-weight:500; color:{{ MUTED_FG }};">{{ link.label }}</span>
                           {% endif %}
                         </a>
                       </td>
@@ -755,8 +762,8 @@
           {% if settings.security_note %}
             <tr>
               <td class="sm-px" align="center"
-                  style="padding:24px 40px 32px 40px; font-family:{{ FONT }};
-                         font-size:11px; line-height:20px; color:{{ MUTED_FG }}; text-align:center;">
+                  style="padding:40px 40px 40px 40px; font-family:{{ FONT }};
+                         font-size:12px; line-height:16px; font-weight:500; color:{{ MUTED_FG }}; text-align:center;">
                 {{ settings.security_note }}
               </td>
             </tr>
