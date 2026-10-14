@@ -96,7 +96,13 @@ export const SearchForm: FC<SearchFormProps> = ({ openNewFiatWithdrawModal }) =>
       </Grid>
       {/* -------- Modal -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-        <Can perm="fiat:post:api-v1-admin-fiat-withdrawals-manual">
+        <Can
+          allOf={[
+            'fiat:post:api-v1-admin-fiat-withdrawals-manual',
+            'user:get:api-v1-admin-bank-accounts',
+            'user:get:api-v1-admin-users',
+          ]}
+        >
           <Button fullWidth variant="text" size="large" onClick={openNewFiatWithdrawModal}>
             {t('register-new-withdrawal')}
           </Button>
