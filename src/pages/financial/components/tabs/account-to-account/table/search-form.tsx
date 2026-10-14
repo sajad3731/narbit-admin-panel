@@ -115,7 +115,13 @@ export const SearchForm: FC<SearchFormProps> = ({ openManualTransactionModal }) 
       </Grid>
       {/* -------- Modal -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2 }}>
-        <Can perm="fiat:post:api-v1-admin-fiat-deposits-manual">
+        <Can
+          allOf={[
+            'fiat:post:api-v1-admin-fiat-deposits-manual',
+            'user:get:api-v1-admin-bank-accounts',
+            'user:get:api-v1-admin-users',
+          ]}
+        >
           <Button fullWidth variant="text" size="large" onClick={openManualTransactionModal}>
             {t('manual-transaction-registration')}
           </Button>
