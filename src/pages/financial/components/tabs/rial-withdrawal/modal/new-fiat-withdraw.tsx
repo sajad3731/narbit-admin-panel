@@ -65,8 +65,8 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
     fiatConfigManual && fiatConfigs
       ? calculateFee(
           amount,
-          fiatConfigManual.withdraw_fee_percent,
-          fiatConfigManual.minimum_withdraw_amount,
+          decimalize(fiatConfigManual.withdraw_fee_percent).dividedBy(100).toNumber(),
+          fiatConfigManual.minimum_withdraw_fee_amount,
           fiatConfigManual.maximum_withdraw_fee_amount
         ).toFixed(0)
       : 0;
