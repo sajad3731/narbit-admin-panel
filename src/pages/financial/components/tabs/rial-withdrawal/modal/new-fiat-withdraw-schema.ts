@@ -20,7 +20,6 @@ export const createNewFiatWithdrawSchema = (t: TFunction) =>
       .min(1, t('enter-withdraw-amount'))
       .transform(normalizeDigits)
       .refine((v) => /^\d+$/.test(v) && Number(v) > 0, t('invalid-withdraw-amount'))
-      .transform((v) => Number(v)),
   });
 
 export type NewFiatWithdrawSchema = ReturnType<typeof createNewFiatWithdrawSchema>;
