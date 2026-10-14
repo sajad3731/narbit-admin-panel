@@ -12,7 +12,7 @@ export interface MappedCreateManualFiatDepositInput extends Omit<
   'amount'
 > {
   /** What the admin typed, in toman. */
-  amount: number;
+  amount: string;
 }
 
 export const mapCreateManualFiatDepositInput = ({
@@ -29,7 +29,7 @@ export interface MappedCreateManualFiatWithdrawInput extends Omit<
   'amount'
 > {
   /** What the admin typed, in toman. */
-  amount: number;
+  amount: string;
 }
 
 export const mapCreateManualFiatWithdrawInput = ({
