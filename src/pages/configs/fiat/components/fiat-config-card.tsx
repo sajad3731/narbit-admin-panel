@@ -31,6 +31,7 @@ const FIELD_KEYS = {
     feePercent: 'withdraw_fee_percent',
     minFee: 'minimum_withdraw_fee_amount',
     maxFee: 'maximum_withdraw_fee_amount',
+    payaLimit: 'paya_transfer_limit',
   },
 } as const;
 
@@ -145,6 +146,17 @@ export const FiatConfigCard: FC<FiatConfigCardProps> = ({ title, index, type, ed
             slotProps={tomanAdornment}
           />
         </Stack>
+
+        {/* ================== PAYA TRANSFER LIMIT ================== */}
+        {'payaLimit' in keys && (
+          <Field.Text
+            name={`${prefix}.${keys.payaLimit}`}
+            label={t('paya-transfer-limit')}
+            type="number"
+            disabled={disabled}
+            slotProps={tomanAdornment}
+          />
+        )}
       </Stack>
     </Paper>
   );

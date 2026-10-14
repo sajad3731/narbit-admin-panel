@@ -50,6 +50,7 @@ export const mapSearchFiatConfigs = ({
   minimum_withdraw_amount,
   minimum_withdraw_fee_amount,
   maximum_withdraw_fee_amount,
+  paya_transfer_limit,
   deposit_fee_percent,
   withdraw_fee_percent,
   ...config
@@ -63,6 +64,7 @@ export const mapSearchFiatConfigs = ({
   minimum_withdraw_amount: rialToToman(minimum_withdraw_amount),
   minimum_withdraw_fee_amount: rialToToman(minimum_withdraw_fee_amount),
   maximum_withdraw_fee_amount: rialToToman(maximum_withdraw_fee_amount),
+  paya_transfer_limit: rialToToman(paya_transfer_limit),
   // Backend stores percents as a fraction (e.g. 0.01); show as 1 (with a % adornment).
   deposit_fee_percent: percent(deposit_fee_percent, undefined, true),
   withdraw_fee_percent: percent(withdraw_fee_percent, undefined, true),

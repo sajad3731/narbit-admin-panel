@@ -21,6 +21,8 @@ export const getFormSchema = (t: TranslateFn, arrayLength: number) => {
     withdraw_fee_percent: z.string().min(1, t('field-required')),
     minimum_withdraw_fee_amount: z.string().min(1, t('field-required')),
     maximum_withdraw_fee_amount: z.string().min(1, t('field-required')),
+    // Optional on the API; kept in the form so an edit sends it back unchanged.
+    paya_transfer_limit: z.string().nullish(),
 
     deposit_status_type: schemaUtils
       .enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)

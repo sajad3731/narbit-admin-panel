@@ -63,6 +63,7 @@ export const PlatformBankAccountConfigs: FC = () => {
     { label: t('fiat-provider-type') },
     { label: t('status') },
     { label: t('automated') },
+    { label: t('default') },
     { label: t('by') },
     { label: t('date') },
   ];

@@ -2,7 +2,7 @@ import type { UseMutationOptions } from '@tanstack/react-query';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import type { PlatformBankAccountConfigOutputDTOV1 } from '@/api/generated/api';
+import type { CreatePlatformBankAccountConfigOutputDTOV1 } from '@/api/generated/api';
 import { fiatCreatePlatformBankAccountConfig } from '@/api/generated/api';
 
 import {
@@ -11,14 +11,14 @@ import {
 } from '../mappers/create-platform-bank-accounts.mapper';
 
 type OnSuccessCallback = (
-  data: PlatformBankAccountConfigOutputDTOV1,
+  data: CreatePlatformBankAccountConfigOutputDTOV1,
   variables: MappedCreatePlatformBankAccountsInput,
   context: unknown
 ) => void;
 
 type UseCreatePlatformBankAccountsOptions = Omit<
   UseMutationOptions<
-    PlatformBankAccountConfigOutputDTOV1,
+    CreatePlatformBankAccountConfigOutputDTOV1,
     any,
     MappedCreatePlatformBankAccountsInput,
     unknown
@@ -33,7 +33,7 @@ export const useCreatePlatformBankAccounts = (
 ) => {
   const queryClient = useQueryClient();
   return useMutation<
-    PlatformBankAccountConfigOutputDTOV1,
+    CreatePlatformBankAccountConfigOutputDTOV1,
     any,
     MappedCreatePlatformBankAccountsInput,
     unknown

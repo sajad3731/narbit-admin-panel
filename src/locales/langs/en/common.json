@@ -5,6 +5,8 @@
   "transfer-method": "Transfer method",
   "automated": "Automated",
   "is-automated": "Automated",
+  "is-default": "Default account",
+  "default": "Default",
   "yes": "Yes",
   "no": "No",
   "new-account": "New account",
@@ -29,6 +31,7 @@
   "fee-percent": "Fee percent",
   "minimum-fee": "Minimum fee",
   "maximum-fee": "Maximum fee",
+  "paya-transfer-limit": "Paya transfer limit",
   "fiat-config-titles": {
     "INSTANT": "Paya withdrawal",
     "ACCOUNT_TO_ACCOUNT": "Automatic account-to-account deposit",

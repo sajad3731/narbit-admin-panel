@@ -28,6 +28,7 @@ export const getFormSchema = (t: TranslateFn) => {
     fiat_transfer_type: schemaUtils.enum(FiatTransferType),
     transfer_method_type: schemaUtils.enum(TransferMethodType),
     is_automated: schemaUtils.boolean().default(false),
+    is_default: schemaUtils.boolean().default(false),
     // ── Derived from the sheba inquiry endpoint (no visible input) ───────────
     bank_type: schemaUtils.enum(BankType),
     provider_type: optionalField(schemaUtils.enum(FiatProviderType)).optional(),
@@ -47,6 +48,7 @@ export const defaultValues: FormValues = {
   fiat_transfer_type: '' as FiatTransferType,
   transfer_method_type: '' as TransferMethodType,
   is_automated: false,
+  is_default: false,
   bank_type: '' as BankType,
   provider_type: '' as FiatProviderType,
   account_name: '',

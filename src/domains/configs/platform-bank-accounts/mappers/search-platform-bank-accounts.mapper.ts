@@ -3,6 +3,7 @@ import type {
   FiatTransferType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
   PlatformBankAccountConfigOutputDTOV1,
+  PlatformBankAccountConfigOutputItemDTOV1,
   FiatSearchPlatformBankAccountConfigsParams,
   TransferMethodType,
 } from '@/api/generated/api';
@@ -36,7 +37,10 @@ export const mapSearchPlatformBankAccountsInput = (
 
 export type MappedSearchPlatformBankAccounts = ReturnType<typeof mapSearchPlatformBankAccounts>;
 
-export const mapSearchPlatformBankAccounts = (config: PlatformBankAccountConfigOutputDTOV1) => ({
+// Shared by the single GET and the search items; both DTOs carry the same fields.
+export const mapSearchPlatformBankAccounts = (
+  config: PlatformBankAccountConfigOutputDTOV1 | PlatformBankAccountConfigOutputItemDTOV1
+) => ({
   ...config,
   sheba_number: config.sheba_number,
   id: config.platform_bank_account_config_uuid,

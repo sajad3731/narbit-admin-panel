@@ -13,6 +13,7 @@ export const mapCreateFiatConfigsInput = ({
   minimum_withdraw_amount,
   minimum_withdraw_fee_amount,
   maximum_withdraw_fee_amount,
+  paya_transfer_limit,
   deposit_fee_percent,
   withdraw_fee_percent,
   ...rest
@@ -25,6 +26,8 @@ export const mapCreateFiatConfigsInput = ({
   minimum_withdraw_amount: tomanToRial(minimum_withdraw_amount),
   minimum_withdraw_fee_amount: tomanToRial(minimum_withdraw_fee_amount),
   maximum_withdraw_fee_amount: tomanToRial(maximum_withdraw_fee_amount),
+  // Optional: an empty input clears the limit.
+  paya_transfer_limit: paya_transfer_limit ? tomanToRial(paya_transfer_limit) : null,
   // The form holds the percent (e.g. 1); convert back to a fraction (0.01).
   deposit_fee_percent: percent(deposit_fee_percent),
   withdraw_fee_percent: percent(withdraw_fee_percent),

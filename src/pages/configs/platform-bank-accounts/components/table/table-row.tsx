@@ -84,6 +84,15 @@ export const PlatformBankAccountsTableRow: FC<PlatformBankAccountsTableRowProps>
           label={row.is_automated ? t('yes') : t('no')}
         />
       </TableCell>
+      {/* default */}
+      <TableCell align="center">
+        <TChip
+          size="small"
+          variant="soft"
+          color={row.is_default ? 'success' : 'default'}
+          label={row.is_default ? t('yes') : t('no')}
+        />
+      </TableCell>
       {/* by */}
       <TableCell align="center">
         <Typography variant="body2" noWrap>

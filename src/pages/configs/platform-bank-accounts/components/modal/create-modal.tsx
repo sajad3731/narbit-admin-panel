@@ -102,6 +102,7 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
         card_number: values.card_number,
         provider_type: (values.provider_type as FiatProviderType) || undefined,
         is_automated: values.is_automated,
+        is_default: values.is_default,
         sheba_number: toApiShebaNumber(values.sheba_number),
       });
       return;
@@ -239,6 +240,29 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
                 </Typography>
                 {/* ================== IS AUTOMATED ================== */}
                 <Field.Switch name="is_automated" label="" />
+              </Stack>
+              <Stack
+                direction="row"
+                sx={{
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  border: 0.5,
+                  borderColor: 'divider',
+                  borderRadius: 1,
+                  px: 2,
+                  py: 1,
+                }}
+              >
+                <Typography
+                  variant="body2"
+                  sx={{
+                    color: 'text.secondary',
+                  }}
+                >
+                  {t('is-default')}
+                </Typography>
+                {/* ================== IS DEFAULT ================== */}
+                <Field.Switch name="is_default" label="" />
               </Stack>
               {/*
               `bank_type` is derived locally from the sheba number (see the

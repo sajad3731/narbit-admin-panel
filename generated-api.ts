@@ -1385,6 +1385,7 @@ export interface CreateFiatConfigRestInputDTOV1 {
   minimum_deposit_fee_amount: number | string;
   maximum_deposit_fee_amount: number | string;
   minimum_withdraw_amount: number | string;
+  paya_transfer_limit?: number | string | null;
   withdraw_fee_percent: number | string;
   minimum_withdraw_fee_amount: number | string;
   maximum_withdraw_fee_amount: number | string;
@@ -1650,6 +1651,28 @@ export const FiatTransferType = {
   DEPOSIT: 'DEPOSIT',
 } as const;
 
+export interface CreatePlatformBankAccountConfigOutputDTOV1 {
+  platform_bank_account_config_uuid: string;
+  account_name: string;
+  account_number: string;
+  card_number: string | null;
+  sheba_number: string;
+  bank_type: BankType;
+  provider_type: FiatProviderType;
+  is_automated: boolean;
+  is_default: boolean;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  fiat_transfer_type: FiatTransferType;
+  transfer_method_type: TransferMethodType;
+  is_archived: boolean;
+  origin_uuid: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+  readonly bank_type_meta: BankMeta;
+}
+
 export interface CreatePlatformBankAccountConfigRestInputDTOV1 {
   account_name: string;
   account_number: string;
@@ -1658,6 +1681,7 @@ export interface CreatePlatformBankAccountConfigRestInputDTOV1 {
   bank_type: BankType;
   provider_type?: FiatProviderType;
   is_automated?: boolean;
+  is_default?: boolean;
   status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   fiat_transfer_type: FiatTransferType;
   transfer_method_type: TransferMethodType;
@@ -2009,6 +2033,7 @@ export interface FiatConfigOutputDTOV1 {
   maximum_deposit_fee_amount: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_withdraw_amount: string;
+  paya_transfer_limit: string | null;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   withdraw_fee_percent: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
@@ -3767,6 +3792,29 @@ export interface PlatformBankAccountConfigOutputDTOV1 {
   bank_type: BankType;
   provider_type: FiatProviderType;
   is_automated: boolean;
+  is_default: boolean;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  fiat_transfer_type: FiatTransferType;
+  transfer_method_type: TransferMethodType;
+  is_archived: boolean;
+  origin_uuid: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+  readonly bank_type_meta: BankMeta;
+}
+
+export interface PlatformBankAccountConfigOutputItemDTOV1 {
+  platform_bank_account_config_uuid: string;
+  account_name: string;
+  account_number: string;
+  card_number: string | null;
+  sheba_number: string;
+  bank_type: BankType;
+  provider_type: FiatProviderType;
+  is_automated: boolean;
+  is_default: boolean;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   fiat_transfer_type: FiatTransferType;
   transfer_method_type: TransferMethodType;
@@ -4359,7 +4407,7 @@ export const SearchPlatformAccountsSortColumnsType = {
 } as const;
 
 export interface SearchPlatformBankAccountConfigsOutputDTOV1 {
-  items: PlatformBankAccountConfigOutputDTOV1[];
+  items: PlatformBankAccountConfigOutputItemDTOV1[];
   total: number;
 }
 
@@ -4803,6 +4851,7 @@ export interface UpdateFiatConfigRestInputDTOV1 {
   minimum_deposit_fee_amount: number | string;
   maximum_deposit_fee_amount: number | string;
   minimum_withdraw_amount: number | string;
+  paya_transfer_limit?: number | string | null;
   withdraw_fee_percent: number | string;
   minimum_withdraw_fee_amount: number | string;
   maximum_withdraw_fee_amount: number | string;
@@ -4951,6 +5000,7 @@ export interface UpdatePlatformBankAccountConfigRestInputDTOV1 {
   sheba_number: string;
   is_automated: boolean;
   provider_type: FiatProviderType;
+  is_default?: boolean;
 }
 
 export interface UpdatePriceProviderRestInputDTOV1 {
@@ -5048,27 +5098,71 @@ export interface WebPushConfigOutputDTOV1 {
 
 export type FiatSearchFiatDepositsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchFiatDepositsSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
+/**
+ * Filter by user UUID; omit for all.
+ */
 user_uuid?: string | null;
+/**
+ * Filter by full name (partial match); omit for all.
+ */
 full_name?: string | null;
+/**
+ * Filter by phone number; omit for all.
+ */
 phone_number?: string | null;
+/**
+ * Filter by national code; omit for all.
+ */
 national_code?: string | null;
+/**
+ * Filter by bank type; omit for all.
+ */
 bank_type?: BankType | null;
+/**
+ * Filter by card number; omit for all.
+ */
 card_number?: string | null;
+/**
+ * Filter by SHEBA number; omit for all.
+ */
 sheba_number?: string | null;
+/**
+ * Filter by account number; omit for all.
+ */
 account_number?: string | null;
+/**
+ * Filter by deposit status; omit for all.
+ */
 deposit_status_type?: FiatDepositStatusType | null;
+/**
+ * Filter by deposit type; omit for all.
+ */
 deposit_type?: DepositType | null;
+/**
+ * Lower bound (inclusive) of the deposit date range.
+ */
 date_from?: string | null;
+/**
+ * Upper bound (inclusive) of the deposit date range.
+ */
 date_to?: string | null;
 };
 
@@ -5785,29 +5879,79 @@ export type FiatRejectFiatDeposit503 = {
 
 export type FiatSearchFiatWithdrawalsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchFiatWithdrawalsSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
+/**
+ * Filter by user UUID; omit for all.
+ */
 user_uuid?: string | null;
+/**
+ * Filter by full name (partial match); omit for all.
+ */
 full_name?: string | null;
+/**
+ * Filter by phone number; omit for all.
+ */
 phone_number?: string | null;
+/**
+ * Filter by national code; omit for all.
+ */
 national_code?: string | null;
+/**
+ * Filter by bank type; omit for all.
+ */
 bank_type?: BankType | null;
+/**
+ * Filter by card number; omit for all.
+ */
 card_number?: string | null;
+/**
+ * Filter by SHEBA number; omit for all.
+ */
 sheba_number?: string | null;
+/**
+ * Filter by account number; omit for all.
+ */
 account_number?: string | null;
+/**
+ * Filter by bank transaction ID; omit for all.
+ */
 bank_transaction_id?: string | null;
+/**
+ * Filter by payment service transaction ID; omit for all.
+ */
 payment_service_transaction_id?: string | null;
+/**
+ * Filter by withdrawal status; omit for all.
+ */
 withdraw_status_type?: FiatWithdrawStatusType | null;
+/**
+ * Filter by withdrawal type; omit for all.
+ */
 withdraw_type?: WithdrawType | null;
+/**
+ * Lower bound (inclusive) of the withdrawal date range.
+ */
 date_from?: string | null;
+/**
+ * Upper bound (inclusive) of the withdrawal date range.
+ */
 date_to?: string | null;
 };
 
@@ -6669,20 +6813,43 @@ export type FiatRejectFiatWithdraw503 = {
 
 export type FiatSearchFiatConfigsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by currency type; omit for all.
+ */
 currency_type?: CurrencyType | null;
+/**
+ * Filter by transfer method; omit for all.
+ */
 transfer_method_type?: TransferMethodType | null;
+/**
+ * Filter by deposit status; omit for all.
+ */
 deposit_status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
+/**
+ * Filter by withdrawal status; omit for all.
+ */
 withdraw_status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
+/**
+ * Whether to include archived configs.
+ */
 include_archived?: boolean;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchFiatConfigsSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
 };
 
@@ -7268,20 +7435,44 @@ export type FiatUpdateFiatConfig503 = {
 
 export type FiatSearchPlatformBankAccountConfigsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by bank type; omit for all.
+ */
 bank_type?: BankType | null;
+/**
+ * Filter by status type; omit for all.
+ */
 status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
+/**
+ * Filter by fiat transfer type; omit for all.
+ */
 fiat_transfer_type?: FiatTransferType | null;
+/**
+ * Filter by transfer method; omit for all.
+ */
 transfer_method_type?: TransferMethodType | null;
+/**
+ * Filter by provider type; omit for all.
+ */
 provider_type?: FiatProviderType | null;
+/**
+ * Whether to include archived configs.
+ */
 include_archived?: boolean;
+/**
+ * Filter by default status; omit for all.
+ */
+is_default?: boolean | null;
 };
 
 /**
@@ -8446,16 +8637,27 @@ export type FiatTogglePlatformBankAccountConfigStatus503 = {
 
 export type FiatSearchPaymentServiceConfigsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by payment service type; omit for all.
+ */
 payment_service_type?: string | null;
+/**
+ * Filter by status type; omit for all.
+ */
 status_type?: string | null;
+/**
+ * Whether to include archived configs.
+ */
 include_archived?: boolean;
 };
 
@@ -9331,17 +9533,31 @@ export type FiatDeactivateBankAccount503 = {
 
 export type FiatSearchKycLimitationConfigsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by KYC level type; omit for all.
+ */
 kyc_level_type?: KYCLevelType | null;
+/**
+ * Whether to include archived configs.
+ */
 include_archived?: boolean;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchKYCLimitationConfigsSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
 };
 
@@ -9637,21 +9853,47 @@ export type FiatUpdateKycLimitationConfig503 = {
 
 export type FiatSearchIdentifiedDepositsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by status type; omit for all.
+ */
 status_type?: IdentifiedDepositStatusType | null;
+/**
+ * Filter by user UUID; omit for all.
+ */
 user_uuid?: string | null;
+/**
+ * Filter by source IBAN; omit for all.
+ */
 source_iban?: string | null;
+/**
+ * Filter by destination IBAN; omit for all.
+ */
 destination_iban?: string | null;
+/**
+ * Lower bound (inclusive) of the transaction date range.
+ */
 transaction_date_from?: string | null;
+/**
+ * Upper bound (inclusive) of the transaction date range.
+ */
 transaction_date_to?: string | null;
+/**
+ * Minimum amount (inclusive); omit for no lower bound.
+ */
 amount_min?: number | string | null;
+/**
+ * Maximum amount (inclusive); omit for no upper bound.
+ */
 amount_max?: number | string | null;
 };
 
@@ -10672,16 +10914,27 @@ export type FiatRefundIdentifiedDeposit503 = {
 
 export type AdminSearchAppConfigsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Column to sort by.
+ */
 sort_column?: CommonSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
+/**
+ * Whether to include archived configs.
+ */
 include_archived?: boolean;
 };
 
@@ -11068,15 +11321,23 @@ export type AdminUpdateAppConfig503 = {
 
 export type AdminSearchUiComponentConfigsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by UI component type; omit for all.
+ */
 ui_component_type?: UIComponentType | null;
+/**
+ * Filter by active status; omit for all.
+ */
 is_active?: boolean | null;
 };
 
@@ -11495,18 +11756,35 @@ export type AdminToggleUiComponentConfig503 = {
 
 export type AdminSearchUiElementsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Column to sort by.
+ */
 sort_column?: CommonSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
+/**
+ * Whether to include soft-deleted elements.
+ */
 include_deleted?: boolean;
+/**
+ * Filter by device type; omit for all.
+ */
 device_type?: DeviceType | null;
+/**
+ * Filter by color type; omit for all.
+ */
 color_type?: ColorType | null;
 };
 
@@ -11824,25 +12102,63 @@ export type AdminDeleteUiElement503 = {
 
 export type UserSearchUsersParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchUsersSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
+/**
+ * Filter by full name (partial match); omit for all.
+ */
 full_name?: string | null;
+/**
+ * Filter by phone number; omit for all.
+ */
 phone_number?: string | null;
+/**
+ * Filter by email; omit for all.
+ */
 email?: string | null;
+/**
+ * Filter by national code; omit for all.
+ */
 national_code?: string | null;
+/**
+ * Filter by user UUID; omit for all.
+ */
 user_uuid?: string | null;
+/**
+ * Filter by user type; omit for all.
+ */
 user_type?: UserType[] | null;
+/**
+ * Filter by status type; omit for all.
+ */
 status_type?: UserActivationStatusType[] | null;
+/**
+ * Filter by KYC level; omit for all.
+ */
 kyc_level_type?: KYCLevelType[] | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
 created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
 created_at_to?: string | null;
 };
 
@@ -12520,25 +12836,63 @@ export type UserGetKycRequestsStats503 = {
 
 export type UserSearchKycRequestsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchKYCRequestsSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
+/**
+ * Filter by user UUID; omit for all.
+ */
 user_uuid?: string | null;
+/**
+ * Filter by full name (partial match); omit for all.
+ */
 full_name?: string | null;
+/**
+ * Filter by phone number; omit for all.
+ */
 phone_number?: string | null;
+/**
+ * Filter by national code; omit for all.
+ */
 national_code?: string | null;
+/**
+ * Filter by national card serial number; omit for all.
+ */
 national_card_serial_number?: string | null;
+/**
+ * Filter by KYC flow type; omit for all.
+ */
 kyc_flow_type?: KYCFlowType | null;
+/**
+ * Filter by KYC video status; omit for all.
+ */
 kyc_video_status_type?: KYCVideoStatusType | null;
+/**
+ * Filter by national card assess status; omit for all.
+ */
 national_card_assess_type?: KYCAssessStatusType | null;
+/**
+ * Filter by consent document assess status; omit for all.
+ */
 consent_document_assess_type?: KYCAssessStatusType | null;
+/**
+ * Filter by request status; omit for all.
+ */
 request_status_type?: KYCRequestStatusType | null;
 };
 
@@ -13039,20 +13393,43 @@ export type UserDeactivateRestriction503 = {
 
 export type UserSearchFeaturesParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchFeaturesSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
+/**
+ * Filter by feature name (partial match); omit for all.
+ */
 name?: string | null;
+/**
+ * Filter by feature identifier; omit for all.
+ */
 identifier?: string | null;
+/**
+ * Filter by display type; omit for all.
+ */
 display_types?: FeatureDisplayType[] | null;
+/**
+ * Filter by badge variant; omit for all.
+ */
 badge_variants?: FeatureBadgeVariantType[] | null;
+/**
+ * Filter by parent feature UUID; omit for all.
+ */
 parent_uuid?: string | null;
 };
 
@@ -14048,10 +14425,12 @@ export type UserRemoveFeatureFlag503 = {
 
 export type UserSearchUserReferralsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
@@ -14138,10 +14517,12 @@ export type UserSearchUserReferrals503 = {
 
 export type UserSearchUserReferralConfigsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
@@ -14228,19 +14609,39 @@ export type UserSearchUserReferralConfigs503 = {
 
 export type UserSearchBankAccountsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by user UUID; omit for all.
+ */
 user_uuid?: string | null;
+/**
+ * Filter by SHEBA number; omit for all.
+ */
 sheba_number?: string | null;
+/**
+ * Filter by card number; omit for all.
+ */
 card_number?: string | null;
+/**
+ * Filter by account number; omit for all.
+ */
 account_number?: string | null;
+/**
+ * Filter by bank type; omit for all.
+ */
 bank_type?: BankType | null;
+/**
+ * Whether to include soft-deleted bank accounts.
+ */
 include_deleted?: boolean;
 };
 
@@ -14402,17 +14803,31 @@ export type UserCreateBankAccount503 = {
 
 export type UserSearchUserEventsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by event type; omit for all.
+ */
 event_type?: EventType | null;
+/**
+ * Filter by event reason type; omit for all.
+ */
 event_reason_type?: EventReasonType | null;
+/**
+ * Lower bound (inclusive) of the event date range.
+ */
 date_from?: string | null;
+/**
+ * Upper bound (inclusive) of the event date range.
+ */
 date_to?: string | null;
 };
 
@@ -15602,18 +16017,35 @@ export type UserActivateLegalIdentity503 = {
 
 export type NotificationSearchNotificationsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by user UUID; omit for all.
+ */
 user_uuid?: string | null;
+/**
+ * Filter by notification type; omit for all.
+ */
 notification_type?: NotificationType | null;
+/**
+ * Filter by status type; omit for all.
+ */
 status_type?: NotificationStatusType | null;
+/**
+ * Filter by category type; omit for all.
+ */
 category_type?: CategoryType | null;
+/**
+ * Filter by read status; omit for all.
+ */
 is_read?: boolean | null;
 };
 
@@ -15697,17 +16129,31 @@ export type NotificationSearchNotifications503 = {
 
 export type NotificationSearchNotificationConfigsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Column to sort by.
+ */
 sort_column?: CommonSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
+/**
+ * Filter by notification type; omit for all.
+ */
 notification_type?: NotificationType[] | null;
+/**
+ * Filter by status type; omit for all.
+ */
 status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType[] | null;
 };
 
@@ -18460,21 +18906,47 @@ export type PriceDeletePriceProvider503 = {
 
 export type PriceSearchMarketProvisionsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by base currency type; omit for all.
+ */
 base_currency_type?: CurrencyType | null;
+/**
+ * Filter by quote currency type; omit for all.
+ */
 quote_currency_type?: CurrencyType | null;
+/**
+ * Filter by price provider UUID; omit for all.
+ */
 price_provider_uuid?: string | null;
+/**
+ * Filter by strategy type; omit for all.
+ */
 strategy_type?: StrategyType | null;
+/**
+ * Filter by status type; omit for all.
+ */
 status_type?: ProvisionStatusType | null;
+/**
+ * Whether to include archived provisions.
+ */
 include_archived?: boolean;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchOTCMarketProvisionsSortColumnsType | null;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType | null;
 };
 
@@ -18918,20 +19390,43 @@ export type PriceUpdateMarketProvision503 = {
 
 export type OtcSearchOtcMarketConfigsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchOTCMarketConfigsSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
+/**
+ * Filter by base currency; omit for all.
+ */
 base_currency?: string | null;
+/**
+ * Filter by quote currency type; omit for all.
+ */
 quote_currency?: CurrencyType | null;
+/**
+ * Filter by strategy type; omit for all.
+ */
 strategy_type?: StrategyType | null;
+/**
+ * Filter by market status; omit for all.
+ */
 status_type?: OTCMarketStatusType | null;
+/**
+ * Whether to include archived configs.
+ */
 include_archived?: boolean;
 };
 
@@ -19354,19 +19849,39 @@ export type OtcUpdateOtcMarketConfig503 = {
 
 export type OtcSearchOtcFeeConfigsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchOTCFeeConfigsSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
+/**
+ * Filter by base currency type; omit for all.
+ */
 base_currency?: CurrencyType | null;
+/**
+ * Filter by quote currency type; omit for all.
+ */
 quote_currency?: CurrencyType | null;
+/**
+ * Filter by active status; omit for all.
+ */
 is_active?: boolean | null;
+/**
+ * Whether to include archived configs.
+ */
 include_archived?: boolean;
 };
 
@@ -19747,24 +20262,59 @@ export type OtcUpdateOtcFeeConfig503 = {
 
 export type OtcSearchOtcTradesParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchOTCTradesSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
+/**
+ * Filter by user UUID; omit for all.
+ */
 user_uuid?: string | null;
+/**
+ * Filter by base currency type; omit for all.
+ */
 base_currency?: CurrencyType | null;
+/**
+ * Filter by quote currency type; omit for all.
+ */
 quote_currency?: CurrencyType | null;
+/**
+ * Filter by trade side (buy/sell); omit for all.
+ */
 side_type?: TradeSideType | null;
+/**
+ * Filter by strategy type; omit for all.
+ */
 strategy_type?: StrategyType | null;
+/**
+ * Filter by trade status; omit for all.
+ */
 status_type?: OTCTradeStatusType | null;
+/**
+ * Filter by parent trade flag; omit for all.
+ */
 is_parent?: boolean | null;
+/**
+ * Lower bound (inclusive) of the trade date range.
+ */
 date_from?: string | null;
+/**
+ * Upper bound (inclusive) of the trade date range.
+ */
 date_to?: string | null;
 };
 
@@ -20229,16 +20779,27 @@ export type OtcIncompleteOtcTrade503 = {
 
 export type OtcSearchOtcProviderInventoryConfigsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by provider name; omit for all.
+ */
 provider_name?: string | null;
+/**
+ * Filter by currency type; omit for all.
+ */
 currency_type?: string | null;
+/**
+ * Whether to include archived configs.
+ */
 include_archived?: boolean;
 };
 
@@ -20499,21 +21060,47 @@ export type OtcUpdateOtcProviderInventoryConfig503 = {
 
 export type OtcSearchOtcProviderInventoryMovementsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 500).
  * @minimum 1
  * @maximum 500
  */
 page_size?: number;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchOTCProviderInventoryMovementsSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
+/**
+ * Filter by provider name; omit for all.
+ */
 provider_name?: string | null;
+/**
+ * Filter by currency type; omit for all.
+ */
 currency_type?: CurrencyType | null;
+/**
+ * Filter by movement type; omit for all.
+ */
 movement_type?: OTCProviderInventoryMovementType | null;
+/**
+ * Filter by reference UUID; omit for all.
+ */
 reference_uuid?: string | null;
+/**
+ * Lower bound (inclusive) of the movement date range.
+ */
 date_from?: string | null;
+/**
+ * Upper bound (inclusive) of the movement date range.
+ */
 date_to?: string | null;
 /**
  * Filter by خرید/فروش; omit for both.
@@ -20600,7 +21187,13 @@ export type OtcSearchOtcProviderInventoryMovements503 = {
 };
 
 export type OtcGetOtcProviderInventoryBalanceParams = {
+/**
+ * Provider name to get balance for.
+ */
 provider_name: string;
+/**
+ * Currency type to get balance for.
+ */
 currency_type: string;
 };
 
@@ -21463,6 +22056,7 @@ export type OtcGetCurrencyInventoryBalanceComparison503 = {
 
 export type OtcGetInventoryAlertsParams = {
 /**
+ * Maximum number of alerts to return.
  * @minimum 1
  * @maximum 500
  */
@@ -21827,10 +22421,25 @@ export type OtcGetInventoryPnlTransactions503 = {
 };
 
 export type OtcExportInventoryPnlTransactionsCsvParams = {
+/**
+ * UTC start (inclusive). Omit together with period_to for all-time.
+ */
 period_from?: string | null;
+/**
+ * UTC end (exclusive). Omit together with period_from for all-time.
+ */
 period_to?: string | null;
+/**
+ * Filter by provider; omit for all.
+ */
 provider_name?: string | null;
+/**
+ * Filter by currency; omit for all.
+ */
 currency_type?: CurrencyType | null;
+/**
+ * Filter by خرید/فروش; omit for both.
+ */
 side_types?: TradeSideType[] | null;
 };
 
@@ -21913,10 +22522,25 @@ export type OtcExportInventoryPnlTransactionsCsv503 = {
 };
 
 export type OtcExportInventoryMovementsCsvParams = {
+/**
+ * Filter by provider name; omit for all.
+ */
 provider_name?: string | null;
+/**
+ * Filter by currency type; omit for all.
+ */
 currency_type?: string | null;
+/**
+ * Filter by movement type; omit for all.
+ */
 movement_type?: string | null;
+/**
+ * Lower bound (inclusive) of the movement date range.
+ */
 date_from?: string | null;
+/**
+ * Upper bound (inclusive) of the movement date range.
+ */
 date_to?: string | null;
 /**
  * Filter by خرید/فروش; omit for both.
@@ -22004,16 +22628,24 @@ export type OtcExportInventoryMovementsCsv503 = {
 
 export type LedgerSearchPlatformAccountsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchPlatformAccountsSortColumnsType;
 sort_order?: SortOrderType;
+/**
+ * Whether to include soft-deleted accounts.
+ */
 include_deleted?: boolean;
 };
 
@@ -22521,17 +23153,25 @@ export type LedgerDebitPlatformAccount503 = {
 
 export type LedgerSearchUserAccountsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
 sort_column?: SearchUsersSortColumnsType;
 sort_order?: SortOrderType;
+/**
+ * Filter by account type; omit for all.
+ */
 account_type?: AccountType | null;
+/**
+ * Whether to include soft-deleted accounts.
+ */
 include_deleted?: boolean;
 };
 
@@ -22715,6 +23355,9 @@ export type LedgerCreateUserAccount503 = {
 export type LedgerGetOrCreateUserAccountParams = {
 currency_type: CurrencyType;
 account_type: AccountType;
+/**
+ * Filter by parent account UUID; omit for all.
+ */
 parent_account_uuid?: string | null;
 };
 
@@ -23059,20 +23702,43 @@ export type LedgerDebitUserAccount503 = {
 
 export type LedgerSearchJournalEntriesParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by account UUID; omit for all.
+ */
 account_uuid?: string | null;
+/**
+ * Filter by reference type; omit for all.
+ */
 reference_type?: string | null;
+/**
+ * Filter by journal entry status; omit for all.
+ */
 status?: string | null;
+/**
+ * Lower bound (inclusive) of the entry date range.
+ */
 date_from?: string | null;
+/**
+ * Upper bound (inclusive) of the entry date range.
+ */
 date_to?: string | null;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchJournalEntriesSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
 };
 
@@ -23396,21 +24062,47 @@ export type LedgerCreateInternalTransfer503 = {
 
 export type LedgerSearchInternalTransfersParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by sender user UUID; omit for all.
+ */
 sender_user_uuid?: string | null;
+/**
+ * Filter by receiver user UUID; omit for all.
+ */
 receiver_user_uuid?: string | null;
+/**
+ * Filter by currency type; omit for all.
+ */
 currency_type?: CurrencyType | null;
+/**
+ * Filter by transfer status; omit for all.
+ */
 status_type?: InternalTransferStatusType | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
 created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
 created_at_to?: string | null;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchInternalTransfersSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
 };
 
@@ -23593,14 +24285,19 @@ export type LedgerGetInternalTransfer503 = {
 
 export type AdminAdminSearchFilesParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by user UUID; omit for all.
+ */
 user_uuid?: string | null;
 };
 
@@ -24426,15 +25123,23 @@ export type ContentUploadContentFile503 = {
 
 export type ContentSearchContentFilesParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by MIME type; omit for all.
+ */
 mime_type?: string | null;
+/**
+ * Whether to include soft-deleted files.
+ */
 include_deleted?: boolean;
 };
 
@@ -25322,10 +26027,12 @@ export type ContentCreateCoinCategory503 = {
 
 export type ContentSearchCoinCategoriesParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
@@ -25334,8 +26041,17 @@ page_size?: number;
  * Free-text search over name_fa/name_en/slug
  */
 q?: string | null;
+/**
+ * Filter by published status; omit for all.
+ */
 is_published?: boolean | null;
+/**
+ * Filter by featured status; omit for all.
+ */
 is_featured?: boolean | null;
+/**
+ * Whether to include soft-deleted categories.
+ */
 include_deleted?: boolean;
 };
 
@@ -27399,22 +28115,39 @@ export type ContentCreateCoinArticle503 = {
 
 export type ContentSearchCoinArticlesParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Free-text search over title/content.
+ */
 q?: string | null;
 /**
  * 'global' | 'coin' | 'category'
  */
 scope_type?: string | null;
+/**
+ * Filter by currency type; omit for all.
+ */
 currency_type?: string | null;
+/**
+ * Filter by coin category UUID; omit for all.
+ */
 coin_category_uuid?: string | null;
+/**
+ * Filter by published status; omit for all.
+ */
 is_published?: boolean | null;
+/**
+ * Whether to include soft-deleted articles.
+ */
 include_deleted?: boolean;
 };
 
@@ -28302,19 +29035,39 @@ export type ContentCreateCoinFaq503 = {
 
 export type ContentSearchCoinFaqsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Free-text search over question/answer.
+ */
 q?: string | null;
+/**
+ * Filter by scope type; omit for all.
+ */
 scope_type?: string | null;
+/**
+ * Filter by currency type; omit for all.
+ */
 currency_type?: string | null;
+/**
+ * Filter by coin category UUID; omit for all.
+ */
 coin_category_uuid?: string | null;
+/**
+ * Filter by published status; omit for all.
+ */
 is_published?: boolean | null;
+/**
+ * Whether to include soft-deleted FAQs.
+ */
 include_deleted?: boolean;
 };
 
@@ -29202,17 +29955,31 @@ export type ContentCreateCoinDescription503 = {
 
 export type ContentSearchCoinDescriptionsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Free-text search over description content.
+ */
 q?: string | null;
+/**
+ * Filter by currency type; omit for all.
+ */
 currency_type?: string | null;
+/**
+ * Filter by published status; omit for all.
+ */
 is_published?: boolean | null;
+/**
+ * Whether to include soft-deleted descriptions.
+ */
 include_deleted?: boolean;
 };
 
@@ -30247,16 +31014,27 @@ export type ContentCreateSiteContent503 = {
 
 export type ContentSearchSiteContentsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Free-text search over content key/value.
+ */
 q?: string | null;
+/**
+ * Filter by published status; omit for all.
+ */
 is_published?: boolean | null;
+/**
+ * Whether to include soft-deleted site contents.
+ */
 include_deleted?: boolean;
 };
 
@@ -31669,21 +32447,47 @@ export type ReportSearchUserPayouts503 = {
 
 export type WalletSearchAddressesParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by user UUID; omit for all.
+ */
 user_uuid?: string | null;
+/**
+ * Filter by virtual machine type; omit for all.
+ */
 virtual_machine_type?: VirtualMachineType | null;
+/**
+ * Filter by network type; omit for all.
+ */
 network_type?: NetworkType | null;
+/**
+ * Filter by currency type; omit for all.
+ */
 currency_type?: CurrencyType | null;
+/**
+ * Filter by wallet type; omit for all.
+ */
 wallet_type?: WalletType | null;
+/**
+ * Filter by wallet address; omit for all.
+ */
 address?: string | null;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchAddressesSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
 };
 
@@ -33174,19 +33978,39 @@ export type CryptoRejectDeposit503 = {
 
 export type CryptoSearchNetworkCurrencyConfigsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by currency type; omit for all.
+ */
 currency_type?: CurrencyType | null;
+/**
+ * Filter by virtual machine type; omit for all.
+ */
 virtual_machine_type?: VirtualMachineType | null;
+/**
+ * Filter by network type; omit for all.
+ */
 network_type?: NetworkType | null;
+/**
+ * Whether to include archived configs.
+ */
 include_archived?: boolean;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchNetworkCurrencyConfigsSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
 };
 
@@ -33609,16 +34433,27 @@ export type CryptoUpdateNetworkCurrencyConfig503 = {
 
 export type CryptoSearchAggregationsParams = {
 /**
+ * 1-based page number.
  * @minimum 1
  */
 page?: number;
 /**
+ * Rows per page (max 100).
  * @minimum 1
  * @maximum 100
  */
 page_size?: number;
+/**
+ * Filter by aggregation status; omit for all.
+ */
 status_type?: CryptoAggregationStatusType | null;
+/**
+ * Column to sort by.
+ */
 sort_column?: SearchAggregationsSortColumnsType;
+/**
+ * Sort direction.
+ */
 sort_order?: SortOrderType;
 };
 
@@ -38472,7 +39307,7 @@ export const fiatCreatePlatformBankAccountConfig = (
 ) => {
 
 
-      return axiosInstance<PlatformBankAccountConfigOutputDTOV1>(
+      return axiosInstance<CreatePlatformBankAccountConfigOutputDTOV1>(
       {url: `/api/v1/admin/fiat/platform-bank-account-configs`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
       data: createPlatformBankAccountConfigRestInputDTOV1, signal
