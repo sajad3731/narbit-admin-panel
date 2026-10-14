@@ -49,7 +49,7 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
 
   const { mutate, isPending: isCreateManualFiatWithdrawPending } = useCreateManualFiatWithdraw();
 
-  const schema = useMemo(() => createNewFiatWithdrawSchema(t), [t]);
+  const schema = useMemo(() => createNewFiatWithdrawSchema(tValidation), [tValidation]);
 
   const form = useForm<NewFiatWithdrawInput, unknown, NewFiatWithdrawValues>({
     resolver: zodResolver(schema),
