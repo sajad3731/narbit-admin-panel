@@ -324,7 +324,12 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
               {t('cancel')}
             </Button>
             {/* Enabled the day a create endpoint exists to send this to. */}
-            <Button type="submit" variant="contained" loading={isPending} disabled={isPending}>
+            <Button
+              type="submit"
+              variant="contained"
+              loading={isPending}
+              disabled={isPending || isMinimumWithdrawAmountError}
+            >
               {t('submit')}
             </Button>
           </Stack>
