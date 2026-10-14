@@ -228,7 +228,7 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
         <DialogActions>
           <Stack direction="row" spacing={1.5}>
             <Button variant="outlined" onClick={closeFormHandler}>
-              لغو
+              {t('cancel')}
             </Button>
             <Button
               variant="contained"
@@ -236,7 +236,7 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
               loading={isCreateManualFiatWithdrawPending}
               disabled={isCreateManualFiatWithdrawPending}
             >
-              تایید
+              {t('confirm')}
             </Button>
           </Stack>
         </DialogActions>
