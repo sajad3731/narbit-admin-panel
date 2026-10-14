@@ -158,7 +158,7 @@ export const ManualEntryModal: FC<ManualEntryModalProps> = ({ ...dialogProps }) 
   const closeFormHandler = () => {
     if (!dialogProps.onClose) return;
     dialogProps.onClose({}, 'escapeKeyDown');
-    methods.reset(getManualEntrySchema(t) as any);
+    methods.reset();
   };
 
   const isMinimumWithdrawAmountError =

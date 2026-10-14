@@ -7,6 +7,7 @@ import { VirtualMachineType } from '@/api/generated/api';
 import { getSchemaUtils } from '@/components/hook-form';
 import { MappedSearchUsers } from '@/domains/user/mappers/search-users.mapper';
 import { normalizeDigits } from '@/utils/number';
+import Decimal from 'decimal.js';
 
 /**
  * A withdrawal the admin enters by hand, for a transfer that never went through
@@ -34,8 +35,7 @@ export const getManualEntrySchema = (t: TranslateFn, addressRegex?: string) => {
     amount: z
       .string(t('enter-withdraw-amount'))
       .transform(normalizeDigits)
-      .refine((v) => /^\d+$/.test(v) && Number(v) > 0, t('invalid-withdraw-amount'))
-      .transform((v) => Number(v)),
+      .refine((v) => /^\d+(\.\d+)?$/.test(v) && new Decimal(v).gt(0), t('invalid-withdraw-amount')),
     destination_address: schemaUtils.string().refine(
       (value) => {
         if (!addressRegex) return true; // no network selected yet
