@@ -148,7 +148,7 @@ const InfoStep = ({
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                void copy('test');
+                void copy(withdrawalData?.userBankAccount.sheba_number);
               }}
             >
               <Copy size={24} />
@@ -175,7 +175,7 @@ const InfoStep = ({
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                void copy('test');
+                void copy(withdrawalData?.userBankAccount.card_number);
               }}
             >
               <Copy size={24} />
