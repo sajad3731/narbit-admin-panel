@@ -233,6 +233,13 @@
   "hero-code-helper": "فقط در قالب رمز یکبار مصرف؛ داخل هدر و زیر عنوان نمایش داده می‌شود. می‌توانید یک متغیر مانند {OTP_CODE} وارد کنید.",
   "hero-image": "تصویر هدر ایمیل",
   "hero-image-helper": "یکی از ۱۵ تصویر منتشر شده؛ در صورت خالی بودن، هدر با رنگ ساده نمایش داده می‌شود.",
+  "email-variant": "نوع پیام",
+  "email-variant-helper": "نشان روی تصویر هدر را ثبت می‌کند و در ظاهر ایمیل تغییری ایجاد نمی‌کند.",
+  "email-variants": {
+    "SUCCESS": "موفق",
+    "ERROR": "خطا",
+    "INFO": "اطلاع‌رسانی"
+  },
   "email-hero": {
     "deposit-success": "واریز موفق",
     "deposit-failed": "خطا در واریز",
@@ -610,7 +617,8 @@
     "DISABLE_TWO_FACTOR": "غیرفعال‌سازی احراز هویت دو مرحله‌ای",
     "INQUIRY_BANK_INFO": "استعلام اطلاعات بانکی",
     "INQUIRY_IDENTITY_INFO": "استعلام اطلاعات هویتی",
-    "INQUIRY_POSTAL_CODE_INFO": "استعلام اطلاعات کد پستی"
+    "INQUIRY_POSTAL_CODE_INFO": "استعلام اطلاعات کد پستی",
+    "AUTH_CREDENTIAL_CLONE_DETECTED": "استفاده از اطلاعات ورود کپی‌شده شناسایی شد"
   },
   "notification-types": {
     "REGISTER": "ثبت‌نام",
@@ -631,6 +639,7 @@
     "ANTI_FRAUD_UNFREEZE": "مسدودسازی ضدتقلب لغو شد",
     "RESTRICTION_APPLIED": "محدودیت اعمال شد",
     "RESTRICTION_LIFTED": "محدودیت برداشته شد",
+    "AUTH_CREDENTIAL_CLONE_DETECTED": "استفاده از اطلاعات ورود کپی‌شده شناسایی شد",
     "KYC_LEVEL1_APPROVED": "احراز هویت سطح ۱ تأیید شد",
     "KYC_LEVEL1_REJECTED": "احراز هویت سطح ۱ رد شد",
     "KYC_LEVEL2_APPROVED": "احراز هویت سطح ۲ تأیید شد",
@@ -1018,6 +1027,11 @@
       "INITIAL_SEED": "موجودی اولیه",
       "CORRECTION": "اصلاح"
     },
+    "flow-type": "نوع جریان",
+    "flow-types": {
+      "USER_TRADE": "معامله کاربر",
+      "PASS_THROUGH": "پوشش ریسک"
+    },
     "comparison-status": {
       "NEEDS_TOPUP": "نیاز به تامین",
       "NEEDS_SELL": "نیاز به فروش",
@@ -1039,6 +1053,13 @@
     "today-pnl": "سود و زیان امروز",
     "settlement-price": "قیمت تسویه",
     "loss-limit-price": "حد ضرر",
+    "price-pnl": "سود و زیان قیمتی",
+    "price-pnl-note": "فقط تفاوت قیمت، بدون اسپرد: فروش و خرید هم‌حجم در هر بازهٔ تسویه با هم تطبیق می‌شوند.",
+    "pick-period": "برای دیدن سود و زیان قیمتی یک بازه انتخاب کنید.",
+    "matched-volume": "حجم تطبیق‌شده",
+    "sold-avg-price": "میانگین قیمت فروش به کاربر",
+    "bought-avg-price": "میانگین قیمت خرید از کاربر",
+    "matched-pnl": "سود و زیان تطبیق‌شده",
     "occurred-at": "تاریخ",
     "occurred-at-hint": "اگر خالی بماند، همین لحظه ثبت می‌شود؛ جریان کاربران از این زمان به بعد در محاسبه مانده تسویه و میانگین‌ها می‌آید"
   },
@@ -1207,6 +1228,9 @@
     "token-unit": "واحد توکن",
     "precision": "تعداد اعشار",
     "contract-address": "آدرس قرارداد",
+    "address-regex": "الگوی آدرس (Regex)",
+    "address-regex-hint": "آدرس‌های برداشت باید با آن مطابقت داشته باشند، مانند ^0x[a-fA-F0-9]{40}$",
+    "invalid-address-regex": "الگوی وارد شده یک عبارت باقاعده معتبر نیست",
     "gas-usage": "مصرف گس",
     "gas-topup-amount": "مقدار شارژ گس",
     "native-reserve-amount": "ذخیره ارز نیتیو",

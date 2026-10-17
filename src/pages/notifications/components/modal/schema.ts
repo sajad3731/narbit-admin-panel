@@ -2,7 +2,7 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { NotificationType, SMSType } from '@/api/generated/api';
+import { EmailVariantType, NotificationType, SMSType } from '@/api/generated/api';
 
 import { isEditorContentEmpty } from '@/components/editor';
 import { getSchemaUtils } from '@/components/hook-form';
@@ -75,6 +75,10 @@ export const getEmailFormSchema = (t: TranslateFn) =>
       subtitle: z.string().optional(),
       code: z.string().optional(),
       hero_url: z.string().optional(),
+      // Which badge the hero illustration carries. Authoring metadata only — it
+      // picks neither the illustration nor a colour (§5.4.1). The empty string is
+      // the select's unset state; `cleanEmptyParams` drops it before the request.
+      variant: z.nativeEnum(EmailVariantType).or(z.literal('')).optional(),
     })
     .superRefine((values, ctx) => {
       if (!values.status) return;
@@ -91,6 +95,12 @@ export const getEmailFormSchema = (t: TranslateFn) =>
       if (!values.title) {
         ctx.addIssue({ code: 'custom', path: ['title'], message: t('field-required') });
       }
+
+      // Required on every template by the spec (§5.4.1) even though the DTO types
+      // it nullable — an unset variant leaves no record of the template's intent.
+      if (!values.variant) {
+        ctx.addIssue({ code: 'custom', path: ['variant'], message: t('field-required') });
+      }
     });
 
 export type EmailFormValues = z.infer<ReturnType<typeof getEmailFormSchema>>;
@@ -105,6 +115,7 @@ export const emailDefaultValues: EmailFormValues = {
   subtitle: '',
   code: '',
   hero_url: '',
+  variant: '',
 };
 
 // -------------------- SMS -------------------- //

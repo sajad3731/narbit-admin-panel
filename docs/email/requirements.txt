@@ -1,6 +1,0 @@
-# Preview-only dependencies for render_reference.py.
-# Nothing in the app imports these — they exist so the .j2 can be rendered
-# locally after editing. The backend picks its own equivalents (spec §8).
-jinja2
-markdown-it-py
-premailer

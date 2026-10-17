@@ -4,6 +4,7 @@ import {
   CryptoDepositStatusType,
   CryptoWithdrawStatusType,
   DepositType,
+  EmailVariantType,
   FeatureBadgeVariantType,
   FeatureDisplayType,
   FiatDepositStatusType,
@@ -254,8 +255,10 @@ export const MANUAL_TRANSFER_NOTIFICATION_TYPE: { value: NotificationType; label
  * The value is the short path the email shell resolves against the backend's
  * single `assets_base_url` (docs/email/cdn/README.md §1), not a full URL — so
  * moving host later is one backend value rather than fifteen config edits. The
- * set is fixed: the illustrations are exported per template, and a path outside
- * it resolves to nothing, which the shell renders as the flat hero fallback.
+ * set is fixed: the illustrations are exported per template. A path outside it
+ * still resolves against the base URL — a 404 there is a broken image, not the
+ * flat fallback, which only an EMPTY `hero_url` gets. A stored value outside the
+ * set (a versioned re-export) is offered as an extra option by the form.
  */
 export const EMAIL_HERO: { value: string; label: string }[] = [
   { value: 'hero/hero-deposit-success.jpg', label: 'email-hero.deposit-success' },
@@ -274,3 +277,13 @@ export const EMAIL_HERO: { value: string; label: string }[] = [
   { value: 'hero/hero-bank-removed.jpg', label: 'email-hero.bank-removed' },
   { value: 'hero/hero-otp.jpg', label: 'email-hero.otp' },
 ];
+
+/**
+ * The badge an email's hero illustration carries — authoring metadata, nothing
+ * more (docs/email-notification-templates.md §5.4.1).
+ *
+ * It picks no illustration and no colour: the badge is baked into the hero JPG
+ * and the gradient is brand orange in every variant, so two templates differing
+ * only here render byte-identical HTML. `hero_url` above chooses the artwork.
+ */
+export const EMAIL_VARIANT = enumToOptions(EmailVariantType, 'email-variants');

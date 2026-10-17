@@ -71,8 +71,9 @@ export const mapSearchMarketConfigs = (config: OTCMarketConfigOutputDTOV1) => {
     minOrderValue: formatQuoteAmount(config.min_order_value),
     maxOrderValue: formatQuoteAmount(config.max_order_value),
     spreadRate: percent(config.spread_rate, undefined, true),
-    priceValidity: config.price_validity_seconds ? config.price_validity_seconds.toString() : '',
-    displayPosition: config.display_position ? config.display_position.toString() : '',
+    // Both are required numbers; a 0 must load as '0', not as an empty required field.
+    priceValidity: config.price_validity_seconds?.toString() ?? '',
+    displayPosition: config.display_position?.toString() ?? '',
     isArchived: config.is_archived,
     originId: config.origin_uuid,
     createdAt: config.created_at,

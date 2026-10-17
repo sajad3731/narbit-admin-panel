@@ -3,7 +3,7 @@ import type { HeaderSectionProps, LayoutSectionProps, MainSectionProps } from '.
 import type { NavMainProps } from './nav/types';
 
 import { merge } from 'es-toolkit';
-import { Moon, Sun } from 'lucide-react';
+import { Moon, RefreshCwIcon, Sun } from 'lucide-react';
 import { useBoolean } from 'minimal-shared/hooks';
 
 import Alert from '@mui/material/Alert';
@@ -24,6 +24,9 @@ import { UseNavData } from '../nav-config-main';
 import { dashboardLayoutVars, dashboardNavColorVars } from './css-vars';
 import { NavDesktop } from './nav/desktop';
 import { NavMobile } from './nav/mobile/index';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import './refresh-data-button.css';
 
 // ----------------------------------------------------------------------
 
@@ -50,6 +53,8 @@ export function DashboardLayout({
   layoutQuery = 'xl',
 }: DashboardLayoutProps) {
   const theme = useTheme();
+  const queryClient = useQueryClient();
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const settings = useSettingsContext();
 
@@ -64,6 +69,18 @@ export function DashboardLayout({
 
   const isNavHorizontal = settings.state.navLayout === 'horizontal';
   const isNavVertical = settings.state.navLayout === 'vertical';
+
+  const handleRefresh = async () => {
+    if (isRefreshing) return;
+
+    setIsRefreshing(true);
+
+    try {
+      await queryClient.invalidateQueries();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
 
   const renderHeader = () => {
     const headerSlotProps: HeaderSectionProps['slotProps'] = {
@@ -130,6 +147,10 @@ export function DashboardLayout({
             }}
           >
             {colorScheme === 'light' ? <Moon /> : <Sun />}
+          </IconButton>
+
+          <IconButton onClick={handleRefresh} disabled={isRefreshing} title="Refresh all data">
+            <RefreshCwIcon className={`refresh-icon ${isRefreshing ? 'spinning' : ''}`} />
           </IconButton>
 
           {/** @slot Notifications popover */}

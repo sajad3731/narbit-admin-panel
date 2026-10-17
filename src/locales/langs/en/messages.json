@@ -28,7 +28,8 @@
     "market": {
       "this-market-config-is-already-exist": "This market config already exists. Please choose a non-duplicate configuration.",
       "activation-requires-active-provision": "To activate the market, enable at least one active provider.",
-      "deactivated-due-to-no-active-provision": "The market was set to inactive because it has no active provider."
+      "deactivated-due-to-no-active-provision": "The market was set to inactive because it has no active provider.",
+      "form-invalid": "The market form has invalid data and was not saved. Reload the page and try again."
     }
   },
   "content": {

@@ -2,8 +2,6 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { CurrencyType } from '@/api/generated/api';
-
 import { getSchemaUtils } from '@/components/hook-form';
 
 // ============================= LIST FILTER ============================= //
@@ -79,7 +77,7 @@ export const detailsDefaultValues: DetailsFormValues = {
 export const getMembershipSchema = (t: TranslateFn) => {
   const utils = getSchemaUtils(t);
   return z.object({
-    currencyType: utils.enum(CurrencyType),
+    currencyType: utils.currencyCode(),
     displayOrder: utils.numberInput({ int: true, min: 0 }),
   });
 };

@@ -43,6 +43,14 @@ export const PERM = {
   apiRouterTypeOTCGetCurrencies: 'otc:get:api-v1-admin-configs-currencies',
   /** GET /api/v1/admin/configs/kyc-rejection-types */
   apiRouterTypeUSERGetKycRejectionTypes: 'user:get:api-v1-admin-configs-kyc-rejection-types',
+  /** GET /api/v1/admin/contact-messages/{contact_message_uuid} */
+  contactGetContactMessage: 'contact:get:api-v1-admin-contact-messages-contact_message_uuid',
+  /** GET /api/v1/admin/contact-messages/status-counts */
+  contactGetContactMessageStatusCounts: 'contact:get:api-v1-admin-contact-messages-status-counts',
+  /** GET /api/v1/admin/contact-messages */
+  contactSearchContactMessages: 'contact:get:api-v1-admin-contact-messages',
+  /** PATCH /api/v1/admin/contact-messages/{contact_message_uuid} */
+  contactUpdateContactMessage: 'contact:patch:api-v1-admin-contact-messages-contact_message_uuid',
   /** POST /api/v1/admin/content/articles */
   contentCreateCoinArticle: 'content:post:api-v1-admin-content-articles',
   /** POST /api/v1/admin/content/categories */
@@ -143,6 +151,8 @@ export const PERM = {
   cryptoCompleteWithdrawManually: 'crypto:patch:api-v1-admin-crypto-withdrawals-crypto_withdraw_uuid-manual-complete',
   /** POST /api/v1/admin/crypto/configs */
   cryptoCreateNetworkCurrencyConfig: 'crypto:post:api-v1-admin-crypto-configs',
+  /** POST /api/v1/admin/crypto/withdrawals/manual */
+  cryptoCreateWithdrawManually: 'crypto:post:api-v1-admin-crypto-withdrawals-manual',
   /** GET /api/v1/admin/crypto/aggregations/{crypto_aggregation_uuid} */
   cryptoGetAggregation: 'crypto:get:api-v1-admin-crypto-aggregations-crypto_aggregation_uuid',
   /** GET /api/v1/admin/crypto/deposits/{crypto_deposit_uuid} */
@@ -175,8 +185,14 @@ export const PERM = {
   fiatApproveFiatWithdraw: 'fiat:patch:api-v1-admin-fiat-withdrawals-fiat_withdraw_uuid-approve',
   /** PATCH /api/v1/admin/fiat/identified-deposits/{identified_deposit_uuid}/assign */
   fiatAssignIdentifiedDeposit: 'fiat:patch:api-v1-admin-fiat-identified-deposits-identified_deposit_uuid-assign',
+  /** PATCH /api/v1/admin/fiat/withdrawals/{fiat_withdraw_uuid}/complete-manual */
+  fiatCompleteManualFiatWithdraw: 'fiat:patch:api-v1-admin-fiat-withdrawals-fiat_withdraw_uuid-complete-manual',
   /** POST /api/v1/admin/fiat/configs */
   fiatCreateFiatConfig: 'fiat:post:api-v1-admin-fiat-configs',
+  /** POST /api/v1/admin/fiat/deposits/manual */
+  fiatCreateManualFiatDeposit: 'fiat:post:api-v1-admin-fiat-deposits-manual',
+  /** POST /api/v1/admin/fiat/withdrawals/manual */
+  fiatCreateManualFiatWithdraw: 'fiat:post:api-v1-admin-fiat-withdrawals-manual',
   /** POST /api/v1/admin/fiat/payment-service-configs */
   fiatCreatePaymentServiceConfig: 'fiat:post:api-v1-admin-fiat-payment-service-configs',
   /** POST /api/v1/admin/fiat/platform-bank-account-configs */

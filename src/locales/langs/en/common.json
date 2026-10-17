@@ -238,6 +238,13 @@
   "hero-code-helper": "OTP template only; renders in a pill inside the hero, under the title. Accepts a variable such as {OTP_CODE}.",
   "hero-image": "Hero illustration",
   "hero-image-helper": "One of the 15 published illustrations; left empty, the hero falls back to a flat colour.",
+  "email-variant": "Message type",
+  "email-variant-helper": "Records the badge the hero illustration carries; changes nothing in the rendered email.",
+  "email-variants": {
+    "SUCCESS": "Success",
+    "ERROR": "Error",
+    "INFO": "Info"
+  },
   "email-hero": {
     "deposit-success": "Deposit — success",
     "deposit-failed": "Deposit — failed",
@@ -352,6 +359,7 @@
     "ANTI_FRAUD_UNFREEZE": "Anti-fraud unfreeze",
     "RESTRICTION_APPLIED": "Restriction applied",
     "RESTRICTION_LIFTED": "Restriction lifted",
+    "AUTH_CREDENTIAL_CLONE_DETECTED": "Cloned credentials detected",
     "KYC_LEVEL1_APPROVED": "KYC level 1 approved",
     "KYC_LEVEL1_REJECTED": "KYC level 1 rejected",
     "KYC_LEVEL2_APPROVED": "KYC level 2 approved",
@@ -491,6 +499,7 @@
     "INQUIRY_BANK_INFO": "Bank info inquiry",
     "INQUIRY_IDENTITY_INFO": "Identity inquiry",
     "INQUIRY_POSTAL_CODE_INFO": "Postal code inquiry",
+    "AUTH_CREDENTIAL_CLONE_DETECTED": "Cloned credentials detected",
     "ASSESS_CONSENT_DOCUMENT": "Assess consent document",
     "ASSESS_NATIONAL_CARD_IMAGE": "Assess national card image"
   },
@@ -717,6 +726,11 @@
       "INITIAL_SEED": "Initial balance",
       "CORRECTION": "Correction"
     },
+    "flow-type": "Flow",
+    "flow-types": {
+      "USER_TRADE": "User trade",
+      "PASS_THROUGH": "Pass-through"
+    },
     "comparison-status": {
       "NEEDS_TOPUP": "Needs supply",
       "NEEDS_SELL": "Needs sale",
@@ -738,6 +752,13 @@
     "today-pnl": "Today's P&L",
     "settlement-price": "Settlement price",
     "loss-limit-price": "Stop-loss price",
+    "price-pnl": "Price P&L",
+    "price-pnl-note": "Price difference only, no spread: sold and bought volume matched one-for-one inside each settlement window.",
+    "pick-period": "Pick a period to see the price P&L.",
+    "matched-volume": "Matched volume",
+    "sold-avg-price": "Avg. price sold to users",
+    "bought-avg-price": "Avg. price bought from users",
+    "matched-pnl": "Matched P&L",
     "occurred-at": "Date",
     "occurred-at-hint": "Left empty it is recorded now; user flow is counted from this time on in the settlement remainder and averages"
   },
@@ -851,6 +872,9 @@
     "token-unit": "Token unit",
     "precision": "Precision",
     "contract-address": "Contract address",
+    "address-regex": "Address pattern (regex)",
+    "address-regex-hint": "Withdraw addresses must match it, e.g. ^0x[a-fA-F0-9]{40}$",
+    "invalid-address-regex": "The entered pattern is not a valid regular expression",
     "gas-usage": "Gas usage",
     "gas-topup-amount": "Gas top-up amount",
     "native-reserve-amount": "Native reserve amount",

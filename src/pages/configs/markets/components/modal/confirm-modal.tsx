@@ -1,16 +1,16 @@
-import type { FC } from 'react';
 import type { DialogProps } from '@/components/dialog';
+import type { FC } from 'react';
 import type { FormValues } from '../../schema';
 
-import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
 
-import { Stack, Button, DialogTitle, DialogContent, DialogActions } from '@mui/material';
+import { Button, DialogActions, DialogContent, DialogTitle, Stack } from '@mui/material';
 
 import { useTranslate } from '@/locales';
 
 import { Dialog } from '@/components/dialog';
-import { Form, Field } from '@/components/hook-form';
+import { Field, Form } from '@/components/hook-form';
 
 import { defaultValues, getFormSchema } from '../../schema';
 

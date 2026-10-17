@@ -1,4 +1,5 @@
 import type { TranslateFn } from '@/types/schema.types';
+import type { CurrencyType } from '@/api/generated/api';
 
 import dayjs from 'dayjs';
 import * as z from 'zod';
@@ -247,6 +248,16 @@ export function getSchemaUtils(t: TranslateFn) {
       const values = Object.values(enumObj) as [T[keyof T], ...T[keyof T][]];
       return z.enum(values, { error: t('invalid-option') });
     },
+
+    /**
+     * Currency code
+     * Deliberately not checked against the generated `CurrencyType` enum: the
+     * pickers offer the currencies the config API returns at runtime, so a
+     * currency added after this build would be offered yet rejected here. The
+     * backend stays the judge of which codes exist.
+     */
+    currencyCode: () =>
+      z.custom<CurrencyType>((val) => typeof val === 'string' && val !== '', t('field-required')),
 
     /**
      * Card Number (Iranian bank cards - 16 digits)
