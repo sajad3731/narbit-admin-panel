@@ -92,7 +92,8 @@
   "notifications": {
     "save-success": "تنظیمات اعلان با موفقیت ذخیره شد",
     "partial-save-warning": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
-    "mattermost-test-success": "پیام آزمایشی به متترموست ارسال شد"
+    "mattermost-test-success": "پیام آزمایشی به متترموست ارسال شد",
+    "form-invalid": "برخی فیلدها نامعتبر هستند. فیلدهای مشخص‌شده را اصلاح کرده و دوباره تلاش کنید."
   },
   "manual-transfer": {
     "executed": "انتقال با موفقیت انجام شد. {{count}} گیرنده.",

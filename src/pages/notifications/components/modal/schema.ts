@@ -2,19 +2,20 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { EmailVariantType, NotificationType, SMSType } from '@/api/generated/api';
+import type { NotificationType } from '@/api/generated/api';
+
+import { EmailVariantType, SMSType } from '@/api/generated/api';
 
 import { isEditorContentEmpty } from '@/components/editor';
-import { getSchemaUtils } from '@/components/hook-form';
 
 // -------------------- NOTIFICATION_CONFIG -------------------- //
 
-export const getNotificationConfigFormSchema = (t: TranslateFn) => {
-  const schemaUtils = getSchemaUtils(t);
-
-  return z
+export const getNotificationConfigFormSchema = (t: TranslateFn) =>
+  z
     .object({
-      type: schemaUtils.enum(NotificationType),
+      // Read-only: never rendered and never sent back. A strict enum check here
+      // would block submit silently on a type this build's enum does not know.
+      type: z.custom<NotificationType>(),
       title: z.string().optional().nullable(),
       category: z.string().optional().nullable(),
       message: z.string().optional().nullable(),
@@ -36,7 +37,6 @@ export const getNotificationConfigFormSchema = (t: TranslateFn) => {
         });
       }
     });
-};
 
 export type NotificationConfigFormValues = z.infer<
   ReturnType<typeof getNotificationConfigFormSchema>

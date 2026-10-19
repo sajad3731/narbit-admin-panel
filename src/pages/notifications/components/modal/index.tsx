@@ -134,11 +134,21 @@ export const NotificationConfigsModal: FC<NotificationConfigsModalProps> = ({
   const handleSubmit = async () => {
     if (!notificationConfig?.id || submitLoading) return;
 
-    // Validate the main form before doing anything. trigger() runs the zod
-    // schema and surfaces inline errors (e.g. a missing required message when
-    // "display in panel" is on); bail out so we never submit an invalid config.
-    const isMainConfigValid = await notifConfigForm.trigger();
-    if (!isMainConfigValid) return;
+    // Validate the main form and every channel about to be sent before doing
+    // anything. trigger() runs the zod schema and surfaces inline errors; the
+    // channel forms validate onChange only, so untouched required fields (e.g.
+    // an email variant) would otherwise slip through. On failure, open the first
+    // invalid channel's tab and say so — the error may sit off-screen.
+    const [isMainConfigValid, ...channelsValid] = await Promise.all([
+      notifConfigForm.trigger(),
+      ...dirtyChannels.map((channel) => channel.form.trigger()),
+    ]);
+    const invalidChannel = dirtyChannels.find((_, index) => !channelsValid[index]);
+    if (!isMainConfigValid || invalidChannel) {
+      if (invalidChannel) setSelectedTab(invalidChannel.key);
+      toast.error(m('notifications.form-invalid'));
+      return;
+    }
 
     const notifConfigFormValues = notifConfigForm.getValues();
 

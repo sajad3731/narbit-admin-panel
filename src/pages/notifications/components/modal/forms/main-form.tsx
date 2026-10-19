@@ -56,7 +56,7 @@ export const MainNotificationForm: FC<MainNotificationFormProps> = ({ variables 
         placeholder={t('notification-message')}
         variables={editorVariables}
       />
-      <Field.Text name="navigation-ink" label={t('navigation-link')} />
+      <Field.Text name="navigation_link" label={t('navigation-link')} />
       <Field.Text name="image_url" label={t('image-url')} />
     </Stack>
   );
