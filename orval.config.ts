@@ -2,7 +2,7 @@ import { defineConfig } from 'orval';
 
 export default defineConfig({
   backofficeApi: {
-    input: 'https://beta-backoffice.devnar.surf/openapi.json',
+    input: 'https://example.com/openapi.json',
     output: {
       mode: 'single',
       target: './generated-api.ts',

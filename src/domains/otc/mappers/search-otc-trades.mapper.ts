@@ -2,6 +2,7 @@ import type { SortDirection } from '@mui/material';
 import type {
   CurrencyMeta,
   CurrencyType,
+  OTCOrderType,
   OTCTradeOutputDTOV1,
   OTCTradeStatusType,
   OtcSearchOtcTradesParams,
@@ -37,6 +38,7 @@ export interface MappedSearchOtcTradesInput {
   side?: TradeSideType | null;
   strategy?: StrategyType | null;
   status?: OTCTradeStatusType | null;
+  orderType?: OTCOrderType | null;
   isParent?: boolean | null;
   /** Whatever the range picker holds — a dayjs, a Date, or nothing at all. */
   from?: DateInput;
@@ -69,6 +71,7 @@ export const mapSearchOtcTradesInput = (
   side_type: input.side,
   strategy_type: input.strategy,
   status_type: input.status,
+  order_types: input.orderType ? [input.orderType] : undefined,
   is_parent: input.isParent,
   // Both ends are inclusive and the picker only offers whole days, so the range
   // runs from midnight of the first day to the last moment of the last.
@@ -88,6 +91,8 @@ export interface MappedSearchOtcTrades {
   side: TradeSideType;
   unitPrice: string;
   status: OTCTradeStatusType;
+  order_type: OTCOrderType;
+  limit_price: string | null;
   date: string;
   // Raw trade fields, consumed by the global OTC settlements page (the user-page
   // table ignores them). Additive — does not change existing column behavior.
@@ -166,6 +171,8 @@ export const mapSearchOtcTrades = (trade: OTCTradeOutputDTOV1): MappedSearchOtcT
     side: trade.side_type,
     unitPrice,
     status: trade.status_type,
+    order_type: trade.order_type,
+    limit_price: trade.limit_price ? formatQuoteAmount(trade.limit_price) : null,
     date: trade.created_at,
     userUuid: trade.user_uuid,
     baseCurrency: trade.base_currency,

@@ -4,7 +4,7 @@ import { useFormContext, useWatch } from 'react-hook-form';
 
 import { Button, Grid, MenuItem } from '@mui/material';
 
-import { TRADE_SIDE, TRADE_STATUS, TRADE_STRATEGY } from '@/constants/selects';
+import { OTC_ORDER_TYPE, TRADE_SIDE, TRADE_STATUS, TRADE_STRATEGY } from '@/constants/selects';
 import { useTranslate } from '@/locales';
 
 import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
@@ -18,6 +18,7 @@ export const SettlementsSearchForm: FC = () => {
   const statusValue = useWatch({ control, name: 'status' });
   const strategyValue = useWatch({ control, name: 'strategy' });
   const sideValue = useWatch({ control, name: 'side' });
+  const orderTypeValue = useWatch({ control, name: 'orderType' });
 
   return (
     <Grid
@@ -72,6 +73,21 @@ export const SettlementsSearchForm: FC = () => {
               disabled={statusValue === value}
               tabIndex={index}
               key={`status id select - ${value + index}`}
+              value={value}
+            >
+              {t(label)}
+            </MenuItem>
+          ))}
+        </Field.Select>
+      </Grid>
+      <Grid size={{ xs: 6, sm: 4, md: 3 }}>
+        <Field.Select name="orderType" label={t('otc-order-type')} clearable>
+          <MenuItem value="" sx={{ display: 'none' }} />
+          {OTC_ORDER_TYPE.map(({ label, value }, index) => (
+            <MenuItem
+              disabled={orderTypeValue === value}
+              tabIndex={index}
+              key={`order type id select - ${value + index}`}
               value={value}
             >
               {t(label)}

@@ -61,6 +61,46 @@ export const SummarySection: FC<SummarySectionProps> = ({ trade, onOpenTrade }) 
       />
       <DetailRow label={t('date')} value={toJalali(trade.createdAt, 'YYYY/MM/DD HH:mm') ?? '—'} />
       <DetailRow
+        label={t('otc-order-type')}
+        value={
+          <Chip size="small" variant="outlined" label={t(`otc-order-types.${trade.order_type}`)} />
+        }
+      />
+      {trade.order_type === 'LIMIT' ? (
+        <>
+          <DetailRow
+            label={t('otc-limit-price')}
+            value={
+              <ShowCurrency
+                value={trade.limit_price}
+                currencyType={trade.quoteCurrency}
+                typographyProps={{ variant: 'caption' }}
+              />
+            }
+          />
+          <DetailRow
+            label={t('otc-expires-at')}
+            value={toJalali(trade.expires_at, 'YYYY/MM/DD HH:mm') ?? '—'}
+          />
+          <DetailRow
+            label={t('otc-triggered-at')}
+            value={toJalali(trade.triggered_at, 'YYYY/MM/DD HH:mm') ?? '—'}
+          />
+        </>
+      ) : null}
+      {trade.canceled_at ? (
+        <DetailRow
+          label={t('otc-canceled-at')}
+          value={toJalali(trade.canceled_at, 'YYYY/MM/DD HH:mm') ?? '—'}
+        />
+      ) : null}
+      {trade.cancel_reason_type ? (
+        <DetailRow
+          label={t('otc-cancel-reason')}
+          value={t(`otc-cancel-reason-types.${trade.cancel_reason_type}`)}
+        />
+      ) : null}
+      <DetailRow
         label={t('input-amount')}
         value={
           <ShowCurrency

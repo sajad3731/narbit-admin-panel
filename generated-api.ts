@@ -685,6 +685,7 @@ export const NotificationType = {
   ALREADY_REGISTERED_REDIRECT_TO_LOGIN: 'ALREADY_REGISTERED_REDIRECT_TO_LOGIN',
   USER_NOT_REGISTERED: 'USER_NOT_REGISTERED',
   LOGIN_SUCCESS: 'LOGIN_SUCCESS',
+  LOGIN_FAILED: 'LOGIN_FAILED',
   LOGIN_FROM_NEW_DEVICE: 'LOGIN_FROM_NEW_DEVICE',
   LOGIN_2FA_REQUIRED: 'LOGIN_2FA_REQUIRED',
   FORGET_PASSWORD: 'FORGET_PASSWORD',
@@ -717,6 +718,9 @@ export const NotificationType = {
   OTC_TRADE_COMPLETED: 'OTC_TRADE_COMPLETED',
   OTC_TRADE_AWAITING_FULFILLMENT: 'OTC_TRADE_AWAITING_FULFILLMENT',
   OTC_TRADE_INCOMPLETE: 'OTC_TRADE_INCOMPLETE',
+  OTC_LIMIT_ORDER_PLACED: 'OTC_LIMIT_ORDER_PLACED',
+  OTC_LIMIT_ORDER_CANCELED: 'OTC_LIMIT_ORDER_CANCELED',
+  OTC_LIMIT_ORDER_EXPIRED: 'OTC_LIMIT_ORDER_EXPIRED',
   FIAT_DEPOSIT_SUBMITTED: 'FIAT_DEPOSIT_SUBMITTED',
   FIAT_DEPOSIT_CONFIRMED: 'FIAT_DEPOSIT_CONFIRMED',
   FIAT_DEPOSIT_REJECTED: 'FIAT_DEPOSIT_REJECTED',
@@ -1042,6 +1046,10 @@ export const CampaignSortFieldType = {
   ended_at: 'ended_at',
   name: 'name',
 } as const;
+
+export interface CancelOTCLimitOrderRestInputDTOV1 {
+  reason?: string | null;
+}
 
 /**
  * High-level grouping users / admins use to filter their notification feed.
@@ -1594,6 +1602,15 @@ export interface CreateOTCMarketConfigRestInputDTOV1 {
   spread_rate: number | string;
   price_validity_seconds: number;
   display_position: number;
+  is_limit_order_enabled?: boolean;
+  /** @exclusiveMinimum 0 */
+  limit_order_max_lifetime_days?: number;
+  /**
+     * @minimum 1
+     * @maximum 10
+     */
+  limit_trigger_confirm_ticks?: number;
+  limit_price_max_distance_pct?: number | string | null;
 }
 
 /**
@@ -3502,6 +3519,20 @@ export interface OTCFeeConfigOutputDTOV1 {
   readonly quote_currency_meta: CurrencyMeta | null;
 }
 
+/**
+ * Reason an OTC limit order was canceled before firing.
+ */
+export type OTCLimitOrderCancelReasonType = typeof OTCLimitOrderCancelReasonType[keyof typeof OTCLimitOrderCancelReasonType];
+
+
+export const OTCLimitOrderCancelReasonType = {
+  USER: 'USER',
+  ADMIN: 'ADMIN',
+  MARKET_INACTIVE: 'MARKET_INACTIVE',
+  LIMIT_ORDER_DISABLED: 'LIMIT_ORDER_DISABLED',
+  USER_INACTIVE: 'USER_INACTIVE',
+} as const;
+
 export interface OTCMarketConfigOutputDTOV1 {
   otc_market_config_uuid: string;
   base_currency_type: CurrencyType;
@@ -3523,6 +3554,10 @@ export interface OTCMarketConfigOutputDTOV1 {
   spread_rate: string;
   price_validity_seconds: number;
   display_position: number;
+  is_limit_order_enabled: boolean;
+  limit_order_max_lifetime_days: number;
+  limit_trigger_confirm_ticks: number;
+  limit_price_max_distance_pct: string | null;
   is_archived: boolean;
   origin_uuid: string | null;
   created_at: string;
@@ -3564,6 +3599,17 @@ export interface OTCOrderAttemptOutputDTOV1 {
   created_at: string;
   updated_at: string;
 }
+
+/**
+ * OTC order type enumeration.
+ */
+export type OTCOrderType = typeof OTCOrderType[keyof typeof OTCOrderType];
+
+
+export const OTCOrderType = {
+  LIMIT: 'LIMIT',
+  MARKET: 'MARKET',
+} as const;
 
 export interface OTCProviderInventoryConfigOutputDTOV1 {
   otc_provider_inventory_config_uuid: string;
@@ -3651,6 +3697,8 @@ export const OTCTradeStatusType = {
   COMPLETED: 'COMPLETED',
   INCOMPLETE: 'INCOMPLETE',
   EXPIRED: 'EXPIRED',
+  OPEN: 'OPEN',
+  CANCELED: 'CANCELED',
 } as const;
 
 export interface OTCTradeSettlementOutputDTOV1 {
@@ -3700,7 +3748,14 @@ export interface OTCTradeOutputDTOV1 {
   value_in_irr: string | null;
   is_parent: boolean;
   external_trace_id: string | null;
+  order_type: OTCOrderType;
+  limit_price: string | null;
+  expires_at: string | null;
+  triggered_at: string | null;
+  canceled_at: string | null;
+  cancel_reason_type: OTCLimitOrderCancelReasonType | null;
   created_by_admin: string | null;
+  updated_by_admin: string | null;
   created_at: string;
   updated_at: string;
   attempts?: OTCOrderAttemptOutputDTOV1[];
@@ -3708,6 +3763,25 @@ export interface OTCTradeOutputDTOV1 {
   children?: OTCTradeOutputDTOV1[];
   readonly base_currency_meta: CurrencyMeta | null;
   readonly quote_currency_meta: CurrencyMeta | null;
+}
+
+export interface OpenLimitOrderExposureItemOutputDTOV1 {
+  base_currency_type: CurrencyType;
+  quote_currency_type: CurrencyType;
+  side_type: TradeSideType;
+  order_count: number;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  sum_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  sum_input_amount: string;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  best_limit_price: string;
+  current_applied_price: string | null;
+  best_limit_distance_pct: string | null;
+}
+
+export interface OpenLimitOrderExposureOutputDTOV1 {
+  items: OpenLimitOrderExposureItemOutputDTOV1[];
 }
 
 /**
@@ -4384,6 +4458,9 @@ export type SearchOTCTradesSortColumnsType = typeof SearchOTCTradesSortColumnsTy
 export const SearchOTCTradesSortColumnsType = {
   created_at: 'created_at',
   updated_at: 'updated_at',
+  limit_price: 'limit_price',
+  expires_at: 'expires_at',
+  triggered_at: 'triggered_at',
 } as const;
 
 export interface SearchPaymentServiceConfigsOutputDTOV1 {
@@ -4976,6 +5053,11 @@ export interface UpdateOTCMarketConfigRestInputDTOV1 {
   spread_rate?: number | string | null;
   price_validity_seconds?: number | null;
   display_position?: number | null;
+  is_limit_order_enabled?: boolean | null;
+  limit_order_max_lifetime_days?: number | null;
+  limit_trigger_confirm_ticks?: number | null;
+  limit_price_max_distance_pct?: number | string | null;
+  clear_limit_price_max_distance_pct?: boolean;
 }
 
 export interface UpdateOTCProviderInventoryConfigRestInputDTOV1 {
@@ -20305,6 +20387,14 @@ strategy_type?: StrategyType | null;
  */
 status_type?: OTCTradeStatusType | null;
 /**
+ * Filter by any of these trade statuses (includes OPEN and CANCELED); omit for all.
+ */
+status_types?: OTCTradeStatusType[] | null;
+/**
+ * Filter by order type (MARKET, LIMIT); omit for all.
+ */
+order_types?: OTCOrderType[] | null;
+/**
  * Filter by parent trade flag; omit for all.
  */
 is_parent?: boolean | null;
@@ -20316,6 +20406,30 @@ date_from?: string | null;
  * Upper bound (inclusive) of the trade date range.
  */
 date_to?: string | null;
+/**
+ * Lower bound (inclusive) of the limit price.
+ */
+limit_price_from?: number | string | null;
+/**
+ * Upper bound (inclusive) of the limit price.
+ */
+limit_price_to?: number | string | null;
+/**
+ * Lower bound (inclusive) of the limit order expiry time.
+ */
+expires_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the limit order expiry time.
+ */
+expires_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the time the limit order fired.
+ */
+triggered_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the time the limit order fired.
+ */
+triggered_at_to?: string | null;
 };
 
 /**
@@ -20775,6 +20889,219 @@ export type OtcIncompleteOtcTrade503 = {
   error?: string;
   /** Detailed error information */
   detail?: OtcIncompleteOtcTrade503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcCancelOtcLimitOrder401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcCancelOtcLimitOrder401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcCancelOtcLimitOrder401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcCancelOtcLimitOrder404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcCancelOtcLimitOrder404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcCancelOtcLimitOrder404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcCancelOtcLimitOrder409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcCancelOtcLimitOrder409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcCancelOtcLimitOrder409Detail;
+};
+
+export type OtcCancelOtcLimitOrder422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type OtcCancelOtcLimitOrder422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: OtcCancelOtcLimitOrder422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcCancelOtcLimitOrder500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcCancelOtcLimitOrder500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcCancelOtcLimitOrder500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcCancelOtcLimitOrder503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcCancelOtcLimitOrder503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcCancelOtcLimitOrder503Detail;
+};
+
+export type OtcGetOpenLimitOrderExposureParams = {
+/**
+ * Filter by base currency; omit for all.
+ */
+base_currency_type?: CurrencyType | null;
+/**
+ * Filter by quote currency; omit for all.
+ */
+quote_currency_type?: CurrencyType | null;
+/**
+ * Filter by trade side (buy/sell); omit for all.
+ */
+side_type?: TradeSideType | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetOpenLimitOrderExposure401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetOpenLimitOrderExposure401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetOpenLimitOrderExposure401Detail;
+};
+
+export type OtcGetOpenLimitOrderExposure422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type OtcGetOpenLimitOrderExposure422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: OtcGetOpenLimitOrderExposure422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetOpenLimitOrderExposure500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetOpenLimitOrderExposure500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetOpenLimitOrderExposure500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcGetOpenLimitOrderExposure503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type OtcGetOpenLimitOrderExposure503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetOpenLimitOrderExposure503Detail;
 };
 
 export type OtcSearchOtcProviderInventoryConfigsParams = {
@@ -48712,6 +49039,169 @@ export const useOtcIncompleteOtcTrade = <TError = OtcIncompleteOtcTrade400 | Otc
       > => {
       return useMutation(getOtcIncompleteOtcTradeMutationOptions(options), queryClient);
     }
+
+/**
+ * @summary Cancel Otc Limit Order
+ */
+export const otcCancelOtcLimitOrder = (
+    otcTradeUuid: string,
+    cancelOTCLimitOrderRestInputDTOV1Null?: CancelOTCLimitOrderRestInputDTOV1 | null,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<OTCTradeOutputDTOV1>(
+      {url: `/api/v1/admin/otc/trades/${otcTradeUuid}/cancel`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: cancelOTCLimitOrderRestInputDTOV1Null, signal
+    },
+      );
+    }
+
+
+
+
+export const getOtcCancelOtcLimitOrderMutationKey = () => ['otcCancelOtcLimitOrder'] as const;
+
+export const getOtcCancelOtcLimitOrderMutationOptions = <TError = OtcCancelOtcLimitOrder401 | OtcCancelOtcLimitOrder404 | OtcCancelOtcLimitOrder409 | OtcCancelOtcLimitOrder422 | OtcCancelOtcLimitOrder500 | OtcCancelOtcLimitOrder503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCancelOtcLimitOrder>>, TError,OtcCancelOtcLimitOrderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof otcCancelOtcLimitOrder>>, TError,OtcCancelOtcLimitOrderMutationVariables, TContext> => {
+
+const mutationKey = getOtcCancelOtcLimitOrderMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof otcCancelOtcLimitOrder>>, OtcCancelOtcLimitOrderMutationVariables> = (props) => {
+          const {otcTradeUuid,data} = props ?? {};
+
+          return  otcCancelOtcLimitOrder(otcTradeUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type OtcCancelOtcLimitOrderMutationResult = NonNullable<Awaited<ReturnType<typeof otcCancelOtcLimitOrder>>>
+    export type OtcCancelOtcLimitOrderMutationBody = CancelOTCLimitOrderRestInputDTOV1 | null | undefined
+    export type OtcCancelOtcLimitOrderMutationError = OtcCancelOtcLimitOrder401 | OtcCancelOtcLimitOrder404 | OtcCancelOtcLimitOrder409 | OtcCancelOtcLimitOrder422 | OtcCancelOtcLimitOrder500 | OtcCancelOtcLimitOrder503
+    export type OtcCancelOtcLimitOrderMutationVariables = {otcTradeUuid: string;data?: CancelOTCLimitOrderRestInputDTOV1 | null}
+
+    /**
+ * @summary Cancel Otc Limit Order
+ */
+export const useOtcCancelOtcLimitOrder = <TError = OtcCancelOtcLimitOrder401 | OtcCancelOtcLimitOrder404 | OtcCancelOtcLimitOrder409 | OtcCancelOtcLimitOrder422 | OtcCancelOtcLimitOrder500 | OtcCancelOtcLimitOrder503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCancelOtcLimitOrder>>, TError,OtcCancelOtcLimitOrderMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof otcCancelOtcLimitOrder>>,
+        TError,
+        OtcCancelOtcLimitOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getOtcCancelOtcLimitOrderMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Open Limit Order Exposure
+ */
+export const otcGetOpenLimitOrderExposure = (
+    params?: OtcGetOpenLimitOrderExposureParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<OpenLimitOrderExposureOutputDTOV1>(
+      {url: `/api/v1/admin/otc/limit-orders/exposure`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getOtcGetOpenLimitOrderExposureQueryKey = (params?: OtcGetOpenLimitOrderExposureParams,) => {
+    return [
+    `/api/v1/admin/otc/limit-orders/exposure`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getOtcGetOpenLimitOrderExposureQueryOptions = <TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(params?: OtcGetOpenLimitOrderExposureParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getOtcGetOpenLimitOrderExposureQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>> = ({ signal }) => otcGetOpenLimitOrderExposure(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type OtcGetOpenLimitOrderExposureQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>>
+export type OtcGetOpenLimitOrderExposureQueryError = OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503
+
+
+export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(
+ params: undefined |  OtcGetOpenLimitOrderExposureParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>,
+          TError,
+          Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(
+ params?: OtcGetOpenLimitOrderExposureParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>,
+          TError,
+          Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(
+ params?: OtcGetOpenLimitOrderExposureParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Open Limit Order Exposure
+ */
+
+export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(
+ params?: OtcGetOpenLimitOrderExposureParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getOtcGetOpenLimitOrderExposureQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 /**
  * @summary Search Otc Provider Inventory Configs

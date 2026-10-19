@@ -74,6 +74,11 @@ export const mapSearchMarketConfigs = (config: OTCMarketConfigOutputDTOV1) => {
     // Both are required numbers; a 0 must load as '0', not as an empty required field.
     priceValidity: config.price_validity_seconds?.toString() ?? '',
     displayPosition: config.display_position?.toString() ?? '',
+    is_limit_order_enabled: config.is_limit_order_enabled,
+    limit_order_max_lifetime_days: config.limit_order_max_lifetime_days?.toString() ?? '',
+    limit_trigger_confirm_ticks: config.limit_trigger_confirm_ticks?.toString() ?? '',
+    limit_price_max_distance_pct:
+      normalizeAndTrimDecimal(config.limit_price_max_distance_pct) ?? '',
     isArchived: config.is_archived,
     originId: config.origin_uuid,
     createdAt: config.created_at,

@@ -1,6 +1,8 @@
 import type {
   CurrencyMeta,
+  OTCLimitOrderCancelReasonType,
   OTCOrderAttemptOutputDTOV1,
+  OTCOrderType,
   OTCOrderAttemptStatusType,
   OTCTradeOutputDTOV1,
   OTCTradeSettlementOutputDTOV1,
@@ -65,6 +67,13 @@ export interface MappedOtcTradeDetail {
   valueInIrr: string | null;
   externalTraceId: string | null;
   createdAt: string;
+
+  order_type: OTCOrderType;
+  limit_price: string | null;
+  expires_at: string | null;
+  triggered_at: string | null;
+  canceled_at: string | null;
+  cancel_reason_type: OTCLimitOrderCancelReasonType | null;
 
   // Derived (computed here, not in the component)
   /** Currency the mismatch is denominated in: BUY → base, SELL → quote (the user's receive currency). */
@@ -202,6 +211,13 @@ export const mapOtcTradeDetail = (trade: OTCTradeOutputDTOV1, depth = 0): Mapped
     valueInIrr: formatAmountByCurrency(trade.value_in_irr, 'IRR'),
     externalTraceId: trade.external_trace_id,
     createdAt: trade.created_at,
+
+    order_type: trade.order_type,
+    limit_price: formatAmountByCurrency(trade.limit_price, ctx.quote, ctx.quoteMeta),
+    expires_at: trade.expires_at,
+    triggered_at: trade.triggered_at,
+    canceled_at: trade.canceled_at,
+    cancel_reason_type: trade.cancel_reason_type,
 
     mismatchCurrency: ctx.output,
     mismatchSignedNumber: Number(settlement?.mismatchAmount ?? 0) || 0,

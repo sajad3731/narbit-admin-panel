@@ -2,7 +2,7 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import { OTCTradeStatusType, StrategyType } from '@/api/generated/api';
+import { OTCOrderType, OTCTradeStatusType, StrategyType } from '@/api/generated/api';
 import { getSchemaUtils, optionalField } from '@/components/hook-form';
 
 /**
@@ -17,6 +17,7 @@ export const getFormSchema = (t: TranslateFn) => {
     .object({
       status: optionalField(schemaUtils.enum(OTCTradeStatusType)),
       strategy: optionalField(schemaUtils.enum(StrategyType)),
+      orderType: optionalField(schemaUtils.enum(OTCOrderType)),
       receivedCurrency: optionalField(schemaUtils.currencyCode()),
       paidCurrency: optionalField(schemaUtils.currencyCode()),
     })
@@ -29,6 +30,7 @@ export type FormValues = z.infer<ReturnType<typeof getFormSchema>>;
 export const defaultValues: FormValues = {
   status: null,
   strategy: null,
+  orderType: null,
   receivedCurrency: null,
   paidCurrency: null,
   from: null,

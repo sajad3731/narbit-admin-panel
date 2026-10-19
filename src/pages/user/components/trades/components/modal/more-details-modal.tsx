@@ -28,6 +28,7 @@ import { SummarySection } from '../detail/summary-section';
 import { AttemptsSection } from '../detail/attempts-section';
 import { SettlementSection } from '../detail/settlement-section';
 import { CompleteTradeForm } from '../detail/complete-trade-form';
+import { CancelLimitOrderDialog } from '../detail/cancel-limit-order-dialog';
 
 // ----------------------------------------------------------------------
 
@@ -61,6 +62,7 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({
   const { can } = useRoles();
 
   const [completeFormOpen, setCompleteFormOpen] = useState(false);
+  const [cancelOpen, setCancelOpen] = useState(false);
 
   const { data, isLoading, isError, error } = useOtcTradeDetail(otcTradeUuid, {
     query: { enabled: !!otcTradeUuid },
@@ -77,6 +79,8 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({
 
   const showCompleteAction =
     data?.status === 'AWAITING_FULFILLMENT' && can(PERM.otcCompleteOtcTrade);
+
+  const showCancelAction = data?.status === 'OPEN' && can(PERM.otcCancelOtcLimitOrder);
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
@@ -157,6 +161,20 @@ export const TradeDetailsModal: FC<TradeDetailsModalProps> = ({
                     {t('otc-complete-title')}
                   </Button>
                 )}
+              </Box>
+            ) : null}
+
+            {/* Limit order cancel (write-role, OPEN only) */}
+            {showCancelAction ? (
+              <Box>
+                <Button variant="contained" color="error" onClick={() => setCancelOpen(true)}>
+                  {t('otc-cancel-title')}
+                </Button>
+                <CancelLimitOrderDialog
+                  open={cancelOpen}
+                  otcTradeUuid={data.id}
+                  onClose={() => setCancelOpen(false)}
+                />
               </Box>
             ) : null}
           </Stack>

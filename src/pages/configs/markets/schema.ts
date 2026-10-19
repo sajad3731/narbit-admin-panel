@@ -4,7 +4,7 @@ import { StrategyType, OTCMarketStatusType, ProvisionStatusType } from '@/api/ge
 
 import { optionalField, getSchemaUtils } from '@/components/hook-form';
 
-type TranslateFn = (key: string) => string;
+type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
 
 // ============================= MARKET CONFIGS TABLE ============================= //
 
@@ -53,6 +53,18 @@ export const getDetailsFormSchema = (t: TranslateFn) => {
     spreadRate: z.string().min(1, t('field-required')),
     priceValidity: z.string().min(1, t('field-required')),
     displayPosition: z.string().min(1, t('field-required')),
+    // Limit orders: left empty on create, the backend applies its own defaults.
+    is_limit_order_enabled: z.boolean(),
+    limit_order_max_lifetime_days: z
+      .string()
+      .refine((val) => val === '' || Number(val) > 0, t('must-be-positive-number')),
+    limit_trigger_confirm_ticks: z
+      .string()
+      .refine(
+        (val) => val === '' || (Number.isInteger(Number(val)) && +val >= 1 && +val <= 10),
+        t('range-between', { min: 1, max: 10 })
+      ),
+    limit_price_max_distance_pct: z.string(),
     provisions: z
       .array(
         z.object({
@@ -87,6 +99,10 @@ export const detailsConfigDefaultValues: DetailsConfigFormValues = {
   spreadRate: '',
   priceValidity: '',
   displayPosition: '',
+  is_limit_order_enabled: false,
+  limit_order_max_lifetime_days: '',
+  limit_trigger_confirm_ticks: '',
+  limit_price_max_distance_pct: '',
   provisions: [],
 };
 

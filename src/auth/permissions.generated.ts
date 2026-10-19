@@ -383,6 +383,8 @@ export const PERM = {
   notificationUpdateSmsConfig: 'notification:put:api-v1-admin-notification-configs-sms-sms_config_uuid',
   /** PUT /api/v1/admin/notification-configs/web-push/{web_push_config_uuid} */
   notificationUpdateWebPushConfig: 'notification:put:api-v1-admin-notification-configs-web-push-web_push_config_uuid',
+  /** POST /api/v1/admin/otc/trades/{otc_trade_uuid}/cancel */
+  otcCancelOtcLimitOrder: 'otc:post:api-v1-admin-otc-trades-otc_trade_uuid-cancel',
   /** POST /api/v1/admin/otc/trades/{otc_trade_uuid}/complete */
   otcCompleteOtcTrade: 'otc:post:api-v1-admin-otc-trades-otc_trade_uuid-complete',
   /** POST /api/v1/admin/otc/fee-configs */
@@ -407,6 +409,8 @@ export const PERM = {
   otcGetInventoryPnlReport: 'otc:get:api-v1-admin-otc-inventory-pnl-report',
   /** GET /api/v1/admin/otc/inventory-pnl-transactions */
   otcGetInventoryPnlTransactions: 'otc:get:api-v1-admin-otc-inventory-pnl-transactions',
+  /** GET /api/v1/admin/otc/limit-orders/exposure */
+  otcGetOpenLimitOrderExposure: 'otc:get:api-v1-admin-otc-limit-orders-exposure',
   /** GET /api/v1/admin/otc/fee-configs/{otc_fee_config_uuid} */
   otcGetOtcFeeConfig: 'otc:get:api-v1-admin-otc-fee-configs-otc_fee_config_uuid',
   /** GET /api/v1/admin/otc/market-configs/{otc_market_config_uuid} */

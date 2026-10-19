@@ -90,6 +90,7 @@ export const useOtcSettlements = () => {
     control: methods.control,
     filterFields: [
       'status',
+      'orderType',
       'side',
       'strategy',
       'isParent',

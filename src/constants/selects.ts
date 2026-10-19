@@ -21,6 +21,7 @@ import {
   NetworkType,
   NotificationType,
   OTCMarketStatusType,
+  OTCOrderType,
   OTCTradeStatusType,
   StrategyType,
   TradeSideType,
@@ -122,6 +123,8 @@ export const CRYPTO_WITHDRAW_STATUS = enumToOptions(
 export const DEPOSIT_TYPE = enumToOptions(DepositType, 'deposit-types');
 
 export const TRADE_STATUS = enumToOptions(OTCTradeStatusType, 'trade-status');
+
+export const OTC_ORDER_TYPE = enumToOptions(OTCOrderType, 'otc-order-types');
 
 export const MARKET_CONFIGS_STATUS = enumToOptions(OTCMarketStatusType, 'market-status');
 

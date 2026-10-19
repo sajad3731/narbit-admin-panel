@@ -39,6 +39,8 @@ export const TradeStatusChipMapper: Record<OTCTradeStatusType, TChipType> = {
   COMPLETED: { label: 'trade-status.COMPLETED', color: 'success' },
   INCOMPLETE: { label: 'trade-status.INCOMPLETE', color: 'error' },
   EXPIRED: { label: 'trade-status.EXPIRED', color: 'default' },
+  OPEN: { label: 'trade-status.OPEN', color: 'info' },
+  CANCELED: { label: 'trade-status.CANCELED', color: 'default' },
 };
 
 export const NotificationStatusChipMapper: Record<

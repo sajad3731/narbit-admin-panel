@@ -337,6 +337,10 @@
   "number-of-retries": "تعداد تلاش مجدد",
   "display-position": "جایگاه نمایش",
   "price-validity-time-seconds": "زمان اعتبار قیمت (ثانیه)",
+  "limit-order-enabled": "فعال‌سازی سفارش محدود",
+  "limit-order-max-lifetime-days": "حداکثر عمر سفارش محدود (روز)",
+  "limit-trigger-confirm-ticks": "تعداد تیک تأیید اجرا",
+  "limit-price-max-distance": "حداکثر فاصله قیمت محدود",
   "providers": "تامین کننده‌ها",
   "price-coefficient": "ضریب قیمت",
   "save-changes": "ذخیره تغییرات",
@@ -425,6 +429,27 @@
   "otc-load-error": "خطا در بارگذاری معامله",
   "otc-complete-title": "تکمیل دستی",
   "otc-complete-success": "معامله تکمیل شد",
+  "otc-order-type": "نوع سفارش",
+  "otc-order-types": {
+    "LIMIT": "محدود",
+    "MARKET": "بازار"
+  },
+  "otc-limit-price": "قیمت محدود",
+  "otc-expires-at": "زمان انقضا",
+  "otc-triggered-at": "زمان اجرا",
+  "otc-canceled-at": "زمان لغو",
+  "otc-cancel-reason": "دلیل لغو",
+  "otc-cancel-reason-types": {
+    "USER": "کاربر",
+    "ADMIN": "ادمین",
+    "MARKET_INACTIVE": "غیرفعال شدن بازار",
+    "LIMIT_ORDER_DISABLED": "غیرفعال شدن سفارش محدود",
+    "USER_INACTIVE": "غیرفعال شدن کاربر"
+  },
+  "otc-cancel-title": "لغو سفارش محدود",
+  "otc-cancel-confirm": "آیا از لغو این سفارش محدود مطمئن هستید؟",
+  "otc-cancel-reason-optional": "دلیل (اختیاری)",
+  "otc-cancel-success": "سفارش محدود لغو شد",
   "otc-kpi-trades-on-page": "معاملات این صفحه",
   "otc-kpi-with-mismatch": "({{count}} با مغایرت)",
   "otc-kpi-positive-mismatch": "مغایرت مثبت (کاربر بیشتر گرفت)",
@@ -542,7 +567,9 @@
     "COMPLETED": "موفق",
     "AWAITING_FULFILLMENT": "در انتظار تکمیل",
     "INCOMPLETE": "ناموفق",
-    "EXPIRED": "منقضی شده"
+    "EXPIRED": "منقضی شده",
+    "OPEN": "باز",
+    "CANCELED": "لغو شده"
   },
   "modal": {
     "title": {
@@ -627,6 +654,7 @@
     "ALREADY_REGISTERED_REDIRECT_TO_LOGIN": "کاربر از قبل ثبت‌نام کرده (انتقال به ورود)",
     "USER_NOT_REGISTERED": "کاربر ثبت‌نام نشده است",
     "LOGIN_SUCCESS": "ورود موفق",
+    "LOGIN_FAILED": "ورود ناموفق",
     "LOGIN_FROM_NEW_DEVICE": "ورود از دستگاه جدید",
     "LOGIN_2FA_REQUIRED": "نیاز به ورود با احراز هویت دو مرحله‌ای",
     "FORGET_PASSWORD": "فراموشی رمز عبور",
@@ -659,6 +687,9 @@
     "OTC_TRADE_COMPLETED": "معامله OTC تکمیل شد",
     "OTC_TRADE_AWAITING_FULFILLMENT": "معامله OTC در انتظار انجام سفارش است",
     "OTC_TRADE_INCOMPLETE": "معامله OTC ناتمام است",
+    "OTC_LIMIT_ORDER_PLACED": "سفارش محدود OTC ثبت شد",
+    "OTC_LIMIT_ORDER_CANCELED": "سفارش محدود OTC لغو شد",
+    "OTC_LIMIT_ORDER_EXPIRED": "سفارش محدود OTC منقضی شد",
     "FIAT_DEPOSIT_SUBMITTED": "درخواست واریز فیات ثبت شد",
     "FIAT_DEPOSIT_CONFIRMED": "واریز فیات تأیید شد",
     "FIAT_DEPOSIT_REJECTED": "واریز فیات رد شد",

@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import { OTCTradeStatusType, StrategyType, TradeSideType } from '@/api/generated/api';
+import { OTCOrderType, OTCTradeStatusType, StrategyType, TradeSideType } from '@/api/generated/api';
 import { getSchemaUtils, optionalField } from '@/components/hook-form';
 import type { TranslateFn } from '@/types/schema.types';
 
@@ -13,6 +13,7 @@ export const getFormSchema = (t: TranslateFn) => {
       side: optionalField(schemaUtils.enum(TradeSideType)),
       strategy: optionalField(schemaUtils.enum(StrategyType)),
       status: optionalField(schemaUtils.enum(OTCTradeStatusType)),
+      orderType: optionalField(schemaUtils.enum(OTCOrderType)),
       isParent: optionalField(schemaUtils.boolean()).optional(),
       id: z.string().nullable().optional(),
       baseCurrency: z.string().nullable().optional(),
@@ -33,6 +34,7 @@ export const defaultValues: FormValues = {
   side: '' as any,
   strategy: '' as any,
   status: '' as any,
+  orderType: '' as any,
   isParent: true,
   id: '',
   baseCurrency: '',

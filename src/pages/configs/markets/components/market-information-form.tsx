@@ -121,6 +121,43 @@ export const MarketInformationForm: FC<MarketInformationFormProps> = ({
             disabled={!isEditMode}
           />
         </Grid>
+        {/* ================ LIMIT ORDER ================ */}
+        <Grid size={{ xs: 12 }}>
+          <Field.Switch
+            name="is_limit_order_enabled"
+            label={t('limit-order-enabled')}
+            disabled={!isEditMode}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 4 }}>
+          <Field.Text
+            type="number"
+            name="limit_order_max_lifetime_days"
+            label={t('limit-order-max-lifetime-days')}
+            disabled={!isEditMode}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 4 }}>
+          <Field.Text
+            type="number"
+            name="limit_trigger_confirm_ticks"
+            label={t('limit-trigger-confirm-ticks')}
+            disabled={!isEditMode}
+          />
+        </Grid>
+        <Grid size={{ xs: 12, sm: 4 }}>
+          <Field.Text
+            type="number"
+            name="limit_price_max_distance_pct"
+            label={t('limit-price-max-distance')}
+            disabled={!isEditMode}
+            slotProps={{
+              input: {
+                endAdornment: <InputAdornment position="end">%</InputAdornment>,
+              },
+            }}
+          />
+        </Grid>
       </Grid>
     </Paper>
   );

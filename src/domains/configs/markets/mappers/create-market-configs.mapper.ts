@@ -6,6 +6,8 @@ import type {
 } from '@/api/generated/api';
 import { percent, toRialByCurrency } from '@/utils/number';
 
+import { toOptionalNumber } from './update-market-configs.mapper';
+
 // ================================================================= //
 
 export interface MappedCreateMarketConfigsInput {
@@ -22,6 +24,10 @@ export interface MappedCreateMarketConfigsInput {
   spreadRate: number | string;
   priceValidity: number;
   displayPosition: number;
+  is_limit_order_enabled?: boolean;
+  limit_order_max_lifetime_days?: string;
+  limit_trigger_confirm_ticks?: string;
+  limit_price_max_distance_pct?: string;
 }
 
 export const mapCreateMarketConfigsInput = (
@@ -41,4 +47,8 @@ export const mapCreateMarketConfigsInput = (
   spread_rate: percent(input.spreadRate),
   price_validity_seconds: input.priceValidity,
   display_position: input.displayPosition,
+  is_limit_order_enabled: input.is_limit_order_enabled,
+  limit_order_max_lifetime_days: toOptionalNumber(input.limit_order_max_lifetime_days),
+  limit_trigger_confirm_ticks: toOptionalNumber(input.limit_trigger_confirm_ticks),
+  limit_price_max_distance_pct: input.limit_price_max_distance_pct,
 });

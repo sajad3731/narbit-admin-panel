@@ -63,7 +63,15 @@ export const OtcTrades: FC<OtcTradesProps> = ({ id, side }) => {
   // =============== API CALL =============== //
   const params = useTableSearchParams<MappedSearchOtcTradesInput, FormValues>({
     control: methods.control,
-    filterFields: ['status', 'strategy', 'receivedCurrency', 'paidCurrency', 'from', 'to'],
+    filterFields: [
+      'status',
+      'strategy',
+      'orderType',
+      'receivedCurrency',
+      'paidCurrency',
+      'from',
+      'to',
+    ],
     table,
   });
 
