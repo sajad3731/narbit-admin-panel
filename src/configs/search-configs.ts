@@ -42,6 +42,13 @@ const NATIONAL_CODE_FULL = /^\d{10}$/;
 const NATIONAL_CODE_CANDIDATE = /^\d{1,10}$/;
 // Drops out of the fan-out once the input exceeds 10 digits.
 
+// ── Phone vs national code, split by prefix ──────────────────────────────────
+// For endpoints that AND their filters, a digit run fanned out over both phone
+// and national code matches neither, so the two must never share an input.
+// A mobile always starts with 09; anything else is a national code.
+const IR_MOBILE_PREFIXED_CANDIDATE = /^09\d{0,9}$/;
+const NATIONAL_CODE_UNPREFIXED_CANDIDATE = /^(?!09)\d{1,10}$/;
+
 // ── UUID ──────────────────────────────────────────────────────────────────────
 const UUID_FULL = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // No candidate — a UUID is only meaningful complete, and its dashes/hex keep it
@@ -88,14 +95,19 @@ export const usersSearchConfig: SearchConfig<keyof MappedSearchUsersInput> = {
     // UUID — complete only; its dashes/hex never join the numeric fan-out
     { apiKey: 'userId', regex: UUID_FULL, priority: 0 },
 
-    // Phone
-    { apiKey: 'phone', regex: IR_MOBILE_FULL, partialRegex: IR_MOBILE_CANDIDATE, priority: 10 },
+    // Phone — 09-prefixed digit runs only
+    {
+      apiKey: 'phone',
+      regex: IR_MOBILE_FULL,
+      partialRegex: IR_MOBILE_PREFIXED_CANDIDATE,
+      priority: 10,
+    },
 
-    // National code
+    // National code — every other digit run up to 10
     {
       apiKey: 'nationalCode',
       regex: NATIONAL_CODE_FULL,
-      partialRegex: NATIONAL_CODE_CANDIDATE,
+      partialRegex: NATIONAL_CODE_UNPREFIXED_CANDIDATE,
       priority: 20,
     },
 
