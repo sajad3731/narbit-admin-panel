@@ -2483,6 +2483,30 @@ export interface GetUserOutputDTOV1 {
 }
 
 /**
+ * Identity of the user who invited the queried user.
+ */
+export interface ReferrerInfoOutputDTOV1 {
+  first_name?: string | null;
+  last_name?: string | null;
+  phone_number?: string | null;
+}
+
+/**
+ * Aggregate referral card for one user.
+ *
+ * `total_bonus_received` mirrors the user-panel `GET /users/{uuid}/referral/total-bonus`
+ * invariant: sum of COMPLETED referral-campaign payouts credited to this user.
+ */
+export interface GetUserReferralSummaryOutputDTOV1 {
+  total_referees: number;
+  total_referees_authed: number;
+  total_referees_not_authed: number;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  total_bonus_received: string;
+  referrer?: ReferrerInfoOutputDTOV1 | null;
+}
+
+/**
  * Gift code issuance mode.
  */
 export type GiftCodeType = typeof GiftCodeType[keyof typeof GiftCodeType];
@@ -4009,8 +4033,22 @@ export interface RecordManualTradeFillRestInputDTOV1 {
   notes?: string | null;
 }
 
+/**
+ * Sortable columns for referral config listing.
+ */
+export type ReferralConfigSortFieldType = typeof ReferralConfigSortFieldType[keyof typeof ReferralConfigSortFieldType];
+
+
+export const ReferralConfigSortFieldType = {
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+  referer_bonus_percent: 'referer_bonus_percent',
+  maximum_referral_fee: 'maximum_referral_fee',
+} as const;
+
 export interface ReferralConfigWithCountOutputDTOV1 {
   refer_bonus_config_uuid: string;
+  referer_uuid: string;
   refer_code: string;
   /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   referer_bonus_percent: string;
@@ -4019,7 +4057,18 @@ export interface ReferralConfigWithCountOutputDTOV1 {
   is_active: boolean | null;
   referral_count: number;
   created_at: string;
+  updated_at: string;
 }
+
+/**
+ * Sortable columns for referee listing.
+ */
+export type ReferralSortFieldType = typeof ReferralSortFieldType[keyof typeof ReferralSortFieldType];
+
+
+export const ReferralSortFieldType = {
+  created_at: 'created_at',
+} as const;
 
 /**
  * Amount=None means full refund; otherwise partial.
@@ -4664,13 +4713,18 @@ export interface UserReferralItemOutputDTOV1 {
   user_referral_uuid: string;
   referee_uuid: string;
   referee_phone_number: string;
+  referee_first_name?: string | null;
+  referee_last_name?: string | null;
   refer_code: string;
   referred_at: string;
+  is_authed: boolean;
+  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
+  bonus_received?: string;
 }
 
 export interface SearchUserReferralsOutputDTOV1 {
   items: UserReferralItemOutputDTOV1[];
-  total: number;
+  total_count: number;
 }
 
 export type SearchUsersSortColumnsType = typeof SearchUsersSortColumnsType[keyof typeof SearchUsersSortColumnsType];
@@ -14507,6 +14561,26 @@ export type UserRemoveFeatureFlag503 = {
 
 export type UserSearchUserReferralsParams = {
 /**
+ * Filter by referee KYC state: true = above basic, false = basic only; omit for all.
+ */
+is_authed?: boolean | null;
+/**
+ * Lower bound (inclusive) of the referral created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the referral created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: ReferralSortFieldType;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
  * 1-based page number.
  * @minimum 1
  */
@@ -14599,6 +14673,14 @@ export type UserSearchUserReferrals503 = {
 
 export type UserSearchUserReferralConfigsParams = {
 /**
+ * Column to sort by.
+ */
+sort_field?: ReferralConfigSortFieldType;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
  * 1-based page number.
  * @minimum 1
  */
@@ -14687,6 +14769,84 @@ export type UserSearchUserReferralConfigs503 = {
   error?: string;
   /** Detailed error information */
   detail?: UserSearchUserReferralConfigs503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UserGetUserReferralSummary401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UserGetUserReferralSummary401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserGetUserReferralSummary401Detail;
+};
+
+export type UserGetUserReferralSummary422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type UserGetUserReferralSummary422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: UserGetUserReferralSummary422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type UserGetUserReferralSummary500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UserGetUserReferralSummary500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserGetUserReferralSummary500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UserGetUserReferralSummary503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type UserGetUserReferralSummary503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserGetUserReferralSummary503Detail;
 };
 
 export type UserSearchBankAccountsParams = {
@@ -44213,6 +44373,7 @@ export const useUserRemoveFeatureFlag = <TError = UserRemoveFeatureFlag401 | Use
     }
 
 /**
+ * Search the users this account invited, with per-referee bonus earned by the referrer.
  * @summary Search User Referrals
  */
 export const userSearchUserReferrals = (
@@ -44402,6 +44563,102 @@ export function useUserSearchUserReferralConfigs<TData = Awaited<ReturnType<type
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getUserSearchUserReferralConfigsQueryOptions(userUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Aggregate referral card: referee counts, inviter identity and total bonus received.
+ *
+ * `total_bonus_received` follows the user-panel `referral/total-bonus` money invariant.
+ * @summary Get User Referral Summary
+ */
+export const userGetUserReferralSummary = (
+    userUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GetUserReferralSummaryOutputDTOV1>(
+      {url: `/api/v1/admin/users/${userUuid}/referral-summary`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getUserGetUserReferralSummaryQueryKey = (userUuid: string,) => {
+    return [
+    `/api/v1/admin/users/${userUuid}/referral-summary`
+    ] as const;
+    }
+
+
+export const getUserGetUserReferralSummaryQueryOptions = <TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getUserGetUserReferralSummaryQueryKey(userUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof userGetUserReferralSummary>>> = ({ signal }) => userGetUserReferralSummary(userUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: userUuid !== null && userUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type UserGetUserReferralSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof userGetUserReferralSummary>>>
+export type UserGetUserReferralSummaryQueryError = UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503
+
+
+export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(
+ userUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userGetUserReferralSummary>>,
+          TError,
+          Awaited<ReturnType<typeof userGetUserReferralSummary>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(
+ userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof userGetUserReferralSummary>>,
+          TError,
+          Awaited<ReturnType<typeof userGetUserReferralSummary>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(
+ userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get User Referral Summary
+ */
+
+export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(
+ userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getUserGetUserReferralSummaryQueryOptions(userUuid,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

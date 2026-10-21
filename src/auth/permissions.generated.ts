@@ -517,6 +517,8 @@ export const PERM = {
   userGetUserFeatureFlags: 'user:get:api-v1-admin-users-user_uuid-feature-flags',
   /** GET /api/v1/admin/users/{user_uuid}/kyc */
   userGetUserKyc: 'user:get:api-v1-admin-users-user_uuid-kyc',
+  /** GET /api/v1/admin/users/{user_uuid}/referral-summary */
+  userGetUserReferralSummary: 'user:get:api-v1-admin-users-user_uuid-referral-summary',
   /** GET /api/v1/admin/users/{user_uuid}/restrictions */
   userGetUserRestrictions: 'user:get:api-v1-admin-users-user_uuid-restrictions',
   /** POST /api/v1/admin/kyb/requests/{legal_identity_uuid}/national-id-lookup */
