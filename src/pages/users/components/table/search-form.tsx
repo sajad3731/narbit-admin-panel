@@ -36,7 +36,15 @@ export const SearchForm: FC<SearchFormProps> = () => {
     >
       {/* -------- Search -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
-        <Field.Text name="search" label={t('search')} clearable />
+        {/* In the RTL page a bare `+98…` has no strong character, so the bidi
+            algorithm flips the `+` to its end; `plaintext` lays it out LTR while
+            Persian names still run RTL. */}
+        <Field.Text
+          name="search"
+          label={t('search')}
+          clearable
+          sx={{ '& input': { unicodeBidi: 'plaintext' } }}
+        />
       </Grid>
       {/* -------- Account Status -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 4, lg: 2.4 }}>
