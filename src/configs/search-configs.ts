@@ -49,6 +49,34 @@ const NATIONAL_CODE_CANDIDATE = /^\d{1,10}$/;
 const IR_MOBILE_PREFIXED_CANDIDATE = /^09\d{0,9}$/;
 const NATIONAL_CODE_UNPREFIXED_CANDIDATE = /^(?!09)\d{1,10}$/;
 
+// ── Phone written any other way ──────────────────────────────────────────────
+// A pasted mobile often comes as `+98 912 345 6789`, `(0912) 345-6789`,
+// `00989123456789` or `989123456789`. Grouping marks are dropped from an input
+// that is nothing but digits and those marks, then the country code is folded
+// into the local `09…` form the phone candidates above expect (the mapper adds
+// `+98` back on send).
+//   • `+98…`  — the plus makes it a phone at any length, so partials fold too.
+//   • `0098…` / `98…` — only once complete (14 / 12 digits): shorter runs are
+//     still valid national-code fragments, and a bare digit run stays one.
+// A 10-digit `9…` without its zero is left alone — it is a national code here.
+const PHONE_GROUPED = /^\+?[\d\s()\-\u2010-\u2015\u2212]*\d[\d\s()\-\u2010-\u2015\u2212]*$/;
+const PHONE_GROUPING_MARKS = /[\s()\-\u2010-\u2015\u2212]/g;
+
+const normalizePhoneSearch = (value: string): string => {
+  if (!PHONE_GROUPED.test(value)) return value;
+
+  const digits = value.replace(PHONE_GROUPING_MARKS, '');
+
+  if (digits.startsWith('+98')) {
+    const rest = digits.slice(3);
+    return rest.startsWith('0') ? rest : `0${rest}`;
+  }
+  if (/^00989\d{9}$/.test(digits)) return `0${digits.slice(4)}`;
+  if (/^989\d{9}$/.test(digits)) return `0${digits.slice(2)}`;
+
+  return digits;
+};
+
 // ── UUID ──────────────────────────────────────────────────────────────────────
 const UUID_FULL = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // No candidate — a UUID is only meaningful complete, and its dashes/hex keep it
@@ -91,6 +119,7 @@ const IDENTIFIER_CANDIDATE = /^[a-zA-Z0-9]{1,64}$/;
 
 // ── USERS ─────────────────────────────────────────────────────────────────────
 export const usersSearchConfig: SearchConfig<keyof MappedSearchUsersInput> = {
+  normalize: normalizePhoneSearch,
   fields: [
     // UUID — complete only; its dashes/hex never join the numeric fan-out
     { apiKey: 'userId', regex: UUID_FULL, priority: 0 },
@@ -124,6 +153,7 @@ export const usersSearchConfig: SearchConfig<keyof MappedSearchUsersInput> = {
 // number, a name or the uuid itself. With no national code competing for digit
 // runs, every one of them is a phone fragment — three digits are enough to start.
 export const userPickerSearchConfig: SearchConfig<keyof MappedSearchUsersInput> = {
+  normalize: normalizePhoneSearch,
   fields: [
     { apiKey: 'userId', regex: UUID_FULL, priority: 0 },
     { apiKey: 'phone', regex: IR_MOBILE_FULL, partialRegex: IR_MOBILE_CANDIDATE, priority: 10 },

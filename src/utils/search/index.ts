@@ -1,3 +1,5 @@
+import { toEnglishDigits } from '@/utils/number';
+
 export interface SearchFieldConfig<TApiKey extends string = string> {
   type?: string;
 
@@ -31,6 +33,13 @@ export interface SearchFieldConfig<TApiKey extends string = string> {
 export interface SearchConfig<TApiKey extends string = string> {
   fields: SearchFieldConfig<TApiKey>[];
 
+  /**
+   * Optional input-level normalizer, run after `normalizeSearchInput` and
+   * before detection. Unlike the per-field `normalize`, its output IS the
+   * `value` returned in the result — i.e. what reaches the backend.
+   */
+  normalize?: (value: string) => string;
+
   /** Fallback when nothing matches */
   defaultField?: TApiKey;
 
@@ -58,6 +67,25 @@ export type DetectSearchResult<TApiKey extends string> =
 
 // ---------------------------------------------------------------------------
 
+// Characters a copy from a chat app, a PDF or a styled web page drags along
+// without showing them: bidi marks/embeddings/isolates, zero-width space, BOM,
+// soft hyphen. ZWNJ/ZWJ are left alone — they are part of Persian spelling.
+const INVISIBLE_CHARS = /[\u00AD\u061C\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
+
+/**
+ * Brings pasted search text to one plain form before detection: NFKC folds
+ * "styled" characters (fullwidth `０９`, mathematical bold `𝟎𝟗`, Arabic
+ * presentation forms) to their plain letters/digits, Persian/Arabic digits
+ * become English, invisible characters are dropped and any Unicode space
+ * collapses to a single regular one.
+ */
+export function normalizeSearchInput(value: string): string {
+  return toEnglishDigits(value.normalize('NFKC'))
+    .replace(INVISIBLE_CHARS, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function countWords(input: string): number {
   return input.trim().split(/\s+/).filter(Boolean).length;
 }
@@ -75,7 +103,8 @@ export function detectSearchType<TApiKey extends string>(
   value: string,
   config: SearchConfig<TApiKey>
 ): DetectSearchResult<TApiKey> {
-  const trimmed = value?.trim() ?? '';
+  const cleaned = normalizeSearchInput(value ?? '');
+  const trimmed = config.normalize ? config.normalize(cleaned) : cleaned;
 
   if (!trimmed) {
     return config.defaultField
