@@ -21,14 +21,13 @@ import {
 import { useRoles } from '@/auth/context/use-roles';
 import { PERM } from '@/auth/permissions.generated';
 
-import { AssignModal } from './modal/assign';
 import { RefundModal } from './modal/refund';
 import { ReviewModal } from './modal/review';
 import { UnassignedPaymentsTableRow } from './table/table-row';
 
 // ------------------------------------------------------------ //
 
-type ModalType = 'REVIEW' | 'ASSIGN' | 'REFUND';
+type ModalType = 'REVIEW' | 'REFUND';
 
 export const UnassignedPayments: FC = () => {
   // =============== STATES =============== //
@@ -40,9 +39,11 @@ export const UnassignedPayments: FC = () => {
   const { can } = useRoles();
   const table = useTable({ defaultRowsPerPage: 10 });
 
-  // Picking the user goes through the user search, so without it the
-  // assignment can never be submitted.
-  const canAssign = can(PERM.fiatAssignIdentifiedDeposit) && can(PERM.userSearchUsers);
+  // The deposit goes to whoever owns the sender's bank account, so without
+  // that lookup the assignment can never be submitted. The owner's profile only
+  // supplies their name.
+  const canAssign = can(PERM.fiatAssignIdentifiedDeposit) && can(PERM.userSearchBankAccounts);
+  const canReadOwner = can(PERM.userGetUser);
   const canRefund = can(PERM.fiatRefundIdentifiedDeposit);
 
   // =============== TABLE DATA =============== //
@@ -120,12 +121,8 @@ export const UnassignedPayments: FC = () => {
         row={modalType === 'REVIEW' ? selectedRow : null}
         onClose={closeModal}
         onRefund={canRefund ? () => setModalType('REFUND') : undefined}
-        onAssign={canAssign ? () => setModalType('ASSIGN') : undefined}
-      />
-      <AssignModal
-        row={modalType === 'ASSIGN' ? selectedRow : null}
-        onClose={closeModal}
-        onBack={backToReview}
+        canAssign={canAssign}
+        canReadOwner={canReadOwner}
       />
       <RefundModal
         row={modalType === 'REFUND' ? selectedRow : null}

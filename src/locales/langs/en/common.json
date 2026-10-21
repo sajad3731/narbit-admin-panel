@@ -540,8 +540,8 @@
     "refund-reason": "Refund reason",
     "confirm-refund": "Confirm refund",
     "connect-to-account": "Connect to account",
-    "connect-title": "Connect to user account",
-    "user-account": "User account (phone number, name or UUID)"
+    "account-found": "This account exists in the system.",
+    "account-not-found": "This account does not exist in the system!"
   },
   "deposit-statuses": {
     "PENDING": "Pending",

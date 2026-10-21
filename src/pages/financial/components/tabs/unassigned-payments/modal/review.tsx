@@ -1,25 +1,33 @@
-import type { MappedIdentifiedDeposit } from '@/domains/identified-deposits/mappers/search-identified-deposits.mapper';
 import type { FC } from 'react';
+import type { BankAccountOwnerLookup } from '@/domains/bank-account/hooks/useBankAccountOwner';
+import type { MappedIdentifiedDeposit } from '@/domains/identified-deposits/mappers/search-identified-deposits.mapper';
 
 import { CircleUserRound, RotateCcw } from 'lucide-react';
 
 import {
-  Button,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Divider,
   Grid,
+  Alert,
   Stack,
-  useMediaQuery,
+  Button,
+  Divider,
+  Skeleton,
   useTheme,
+  DialogTitle,
+  useMediaQuery,
+  DialogContent,
+  DialogActions,
 } from '@mui/material';
 
+import { toApiShebaNumber } from '@/utils/bank';
 import { fThousandSeparator } from '@/utils/number';
 
 import { useTranslate } from '@/locales';
+import { useUser } from '@/domains/user/hooks/useUser';
+import { useBankAccountOwner } from '@/domains/bank-account/hooks/useBankAccountOwner';
+import { useAssignIdentifiedDeposit } from '@/domains/identified-deposits/hooks/useAssignIdentifiedDeposit';
 
 import { Dialog } from '@/components/dialog';
+import { toast } from '@/components/snackbar';
 import { VerticalItem } from '@/components/vertical-item';
 
 // ----------------------------------------------------------------------
@@ -29,14 +37,78 @@ interface ReviewModalProps {
   onClose: () => void;
   /** Absent when the role cannot complete a refund. */
   onRefund?: () => void;
-  /** Absent when the role cannot complete an assignment. */
-  onAssign?: () => void;
+  /** The role can find the account's owner and assign the deposit to them. */
+  canAssign: boolean;
+  /** The role can read the owner's profile — only their name depends on it. */
+  canReadOwner: boolean;
 }
 
-export const ReviewModal: FC<ReviewModalProps> = ({ row, onClose, onRefund, onAssign }) => {
+/**
+ * The sender's sheba (or card, when the bank gave none) is looked up among the
+ * users' saved bank accounts. Its owner is who the deposit is assigned to; with
+ * no owner there is nobody to assign it to, and only the refund is left.
+ */
+const getOwnerLookup = (row: MappedIdentifiedDeposit | null): BankAccountOwnerLookup | null => {
+  if (!row) return null;
+  const sheba = toApiShebaNumber(row.source_iban);
+  if (sheba) return { sheba_number: sheba };
+  if (row.source_card_number) return { card_number: row.source_card_number };
+  return null;
+};
+
+export const ReviewModal: FC<ReviewModalProps> = ({
+  row,
+  onClose,
+  onRefund,
+  canAssign,
+  canReadOwner,
+}) => {
   const { t } = useTranslate('common');
+  const { t: m } = useTranslate('messages');
   const theme = useTheme();
   const isMobile = useMediaQuery((tm) => tm.breakpoints.down('sm'));
+
+  // ==================== OWNER LOOKUP ==================== //
+  const { data: ownerUuid, isLoading: isOwnerLoading } = useBankAccountOwner(
+    canAssign ? getOwnerLookup(row) : null
+  );
+  const { data: owner, isLoading: isUserLoading } = useUser(canReadOwner ? ownerUuid : null);
+
+  const isLookingUp = isOwnerLoading || isUserLoading;
+
+  // ==================== API CALL ==================== //
+  // `mutate`, not an un-awaited `mutateAsync`: the axios interceptor already
+  // toasts a failure, which would otherwise also surface as an unhandled rejection.
+  const { mutate: assign, isPending: isAssigning } = useAssignIdentifiedDeposit();
+
+  const onAssign = () => {
+    if (!row || !ownerUuid) return;
+    assign(
+      { id: row.id, user_uuid: ownerUuid },
+      {
+        onSuccess: () => {
+          toast.success(m('financial-management.unassigned-payment.successful-assign'));
+          onClose();
+        },
+      }
+    );
+  };
+
+  const renderOwner = () => {
+    if (isLookingUp) return <Skeleton variant="rounded" height={48} />;
+    if (!ownerUuid) return null;
+    // Without the profile the uuid still says who the deposit goes to.
+    return <VerticalItem title={t('user')} text={owner?.fullName || ownerUuid} />;
+  };
+
+  const renderOwnerAlert = () => {
+    if (isLookingUp) return <Skeleton variant="rounded" height={48} />;
+    return ownerUuid ? (
+      <Alert severity="success">{t('unassigned-payment.account-found')}</Alert>
+    ) : (
+      <Alert severity="warning">{t('unassigned-payment.account-not-found')}</Alert>
+    );
+  };
 
   return (
     <Dialog
@@ -49,11 +121,11 @@ export const ReviewModal: FC<ReviewModalProps> = ({ row, onClose, onRefund, onAs
       <DialogTitle>{t('deposit-slip-confirmation')}</DialogTitle>
       <DialogContent className="ss02">
         <Stack direction="column" divider={<Divider flexItem />} sx={{ gap: 3, py: 2 }}>
-          <VerticalItem
-            title={t('full-name')}
-            text={row?.source_account_holder_name || t('unassigned-payment.no-name')}
-          />
-          <VerticalItem title={t('sheba-number')} text={row?.source_iban || '-'} />
+          {canAssign && renderOwner()}
+          <Stack direction="column" sx={{ gap: 3 }}>
+            <VerticalItem title={t('sheba-number')} text={row?.source_iban || '-'} />
+            {canAssign && renderOwnerAlert()}
+          </Stack>
           <VerticalItem
             title={t('amount')}
             text={`${fThousandSeparator(row?.amount || 0)} ${t('toman')}`}
@@ -64,7 +136,7 @@ export const ReviewModal: FC<ReviewModalProps> = ({ row, onClose, onRefund, onAs
       <DialogActions>
         <Grid container spacing={1.5} sx={{ alignItems: 'center', width: '100%' }}>
           {onRefund && (
-            <Grid size={{ xs: onAssign ? 6 : 12 }}>
+            <Grid size={{ xs: canAssign ? 6 : 12 }}>
               <Button
                 variant="soft"
                 color="error"
@@ -72,12 +144,13 @@ export const ReviewModal: FC<ReviewModalProps> = ({ row, onClose, onRefund, onAs
                 size="large"
                 startIcon={isMobile ? undefined : <RotateCcw color={theme.palette.error.main} />}
                 onClick={onRefund}
+                disabled={isAssigning}
               >
                 {t('unassigned-payment.refund')}
               </Button>
             </Grid>
           )}
-          {onAssign && (
+          {canAssign && (
             <Grid size={{ xs: onRefund ? 6 : 12 }}>
               <Button
                 variant="soft"
@@ -85,9 +158,14 @@ export const ReviewModal: FC<ReviewModalProps> = ({ row, onClose, onRefund, onAs
                 fullWidth
                 size="large"
                 startIcon={
-                  isMobile ? undefined : <CircleUserRound color={theme.palette.success.main} />
+                  isMobile || isAssigning ? undefined : (
+                    <CircleUserRound color={theme.palette.success.main} />
+                  )
                 }
                 onClick={onAssign}
+                loading={isAssigning}
+                // Nobody to assign to until the account's owner is known.
+                disabled={isLookingUp || !ownerUuid}
               >
                 {t('unassigned-payment.connect-to-account')}
               </Button>

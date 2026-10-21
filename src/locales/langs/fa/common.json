@@ -845,8 +845,8 @@
     "refund-reason": "دلیل بازگردانی",
     "confirm-refund": "تایید بازگردانی",
     "connect-to-account": "اتصال به حساب",
-    "connect-title": "اتصال به حساب کاربر",
-    "user-account": "حساب کاربر (شماره تماس، نام یا UUID)"
+    "account-found": "حساب مورد نظر در سیستم وجود دارد.",
+    "account-not-found": "حساب مورد نظر در سیستم وجود ندارد!"
   },
   "deposit-statuses": {
     "PENDING": "در انتظار",
