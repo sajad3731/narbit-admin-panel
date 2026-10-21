@@ -29,6 +29,8 @@
   "email": "ایمیل",
   "action": "عملیات",
   "copy-uuid": "کپی UUID",
+  "copy-phone-number": "کپی شماره موبایل",
+  "copy-national-code": "کپی کدملی",
   "uuid": "UUID",
   "tabs": "تب‌ها",
   "clear": "پاک کردن",

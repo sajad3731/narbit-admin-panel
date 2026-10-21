@@ -146,6 +146,19 @@ const User: FC = () => {
 
   const { tabs, activeTab } = useGuardedTabs(allTabs, tab);
 
+  // A chip only for a value the user actually has — a missing national code
+  // has nothing to copy.
+  const copyChips = [
+    { key: 'phone', tooltip: t('copy-phone-number'), label: user?.phone, value: user?.phone },
+    {
+      key: 'national-code',
+      tooltip: t('copy-national-code'),
+      label: user?.nationalCode,
+      value: user?.nationalCode,
+    },
+    { key: 'uuid', tooltip: t('copy-uuid'), label: t('uuid'), value: user?.id },
+  ].filter(({ value }) => value && value !== '-');
+
   // A URL may name a tab this role cannot read, or none at all; `useGuardedTabs`
   // then falls back to the first tab that survived. Write that resolution back
   // so the address bar never claims a tab other than the one on screen, and a
@@ -169,34 +182,30 @@ const User: FC = () => {
       >
         <Paper sx={{ p: 3 }}>
           <Stack
-            direction="row"
+            direction={{ xs: 'column', sm: 'row' }}
             sx={{
-              alignItems: 'center',
+              alignItems: { xs: 'start', sm: 'center' },
               justifyContent: 'space-between',
+              gap: 2,
             }}
           >
-            <Stack
-              direction="column"
-              sx={{
-                gap: 0.5,
-              }}
-            >
-              <Typography variant="h5">{user?.fullName}</Typography>
-              <Typography variant="caption" sx={{ direction: 'rtl', textAlign: 'left' }}>
-                {user?.phone}
-              </Typography>
+            <Typography variant="h5">{user?.fullName}</Typography>
+            <Stack direction="row" className="ss02" sx={{ flexWrap: 'wrap', gap: 1 }}>
+              {copyChips.map(({ key, tooltip, label, value }) => (
+                <Tooltip key={key} title={tooltip}>
+                  <Chip
+                    variant="soft"
+                    color="info"
+                    label={label}
+                    clickable
+                    component="div"
+                    onClick={() => void copy(value)}
+                    icon={<Copy size={15} color={theme.palette.info.main} />}
+                    sx={{ direction: 'ltr' }}
+                  />
+                </Tooltip>
+              ))}
             </Stack>
-            <Tooltip title={t('copy-uuid')}>
-              <Chip
-                variant="soft"
-                color="info"
-                label={t('uuid')}
-                clickable
-                component="div"
-                onClick={() => void copy(user?.id)}
-                icon={<Copy size={15} color={theme.palette.info.main} />}
-              />
-            </Tooltip>
           </Stack>
         </Paper>
         <Box sx={{ width: '100%' }}>

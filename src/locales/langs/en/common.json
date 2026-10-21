@@ -52,6 +52,8 @@
   "email": "Email",
   "action": "Action",
   "copy-uuid": "Copy UUID",
+  "copy-phone-number": "Copy phone number",
+  "copy-national-code": "Copy national code",
   "uuid": "UUID",
   "tabs": "Tabs",
   "clear": "Clear",
