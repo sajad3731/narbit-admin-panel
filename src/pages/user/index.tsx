@@ -122,7 +122,11 @@ const User: FC = () => {
       label: t('referrals'),
       content: <Referral id={user?.id} />,
       icon: <Users />,
-      perm: PERM.userSearchUserReferrals,
+      anyOf: [
+        PERM.userGetUserReferralSummary,
+        PERM.userSearchUserReferrals,
+        PERM.userSearchUserReferralConfigs,
+      ],
     },
     {
       value: USER_TAB.BANK_ACCOUNTS,

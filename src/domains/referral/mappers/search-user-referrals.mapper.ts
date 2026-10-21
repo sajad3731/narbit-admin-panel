@@ -3,37 +3,37 @@ import type {
   UserReferralItemOutputDTOV1,
 } from '@/api/generated/api';
 
-import { removePhoneCountryPrefix } from '@/utils/number';
+import { removePhoneCountryPrefix, rialToToman } from '@/utils/number';
 import { tablePageCorrection } from '@/utils/table';
 
-export interface MappedSearchUserReferralsInput {
+export type MappedSearchUserReferralsInput = Omit<
+  UserSearchUserReferralsParams,
+  'page' | 'page_size'
+> & {
   page?: number;
   rowsPerPage?: number;
-}
+};
 
-export const mapSearchUserReferralsInput = (
-  input: MappedSearchUserReferralsInput
-): UserSearchUserReferralsParams => ({
-  page: tablePageCorrection(input.page),
-  page_size: input.rowsPerPage,
+export const mapSearchUserReferralsInput = ({
+  page,
+  rowsPerPage,
+  ...params
+}: MappedSearchUserReferralsInput): UserSearchUserReferralsParams => ({
+  ...params,
+  page: tablePageCorrection(page),
+  page_size: rowsPerPage,
 });
 
 // ----------------------------------------------------------------------------- //
 
-export interface MappedSearchUserReferrals {
-  referralId: string;
-  refereeId: string;
-  refereePhone: string;
-  code: string;
-  date: string;
-}
-
+/**
+ * The bonus names no currency, so it is the platform default: rial on the wire,
+ * shown as toman — `bonus_received` keeps its name and carries toman from here.
+ */
 export const mapSearchUserReferrals = (
   referee: UserReferralItemOutputDTOV1
-): MappedSearchUserReferrals => ({
-  referralId: referee.user_referral_uuid,
-  refereeId: referee.referee_uuid,
-  refereePhone: removePhoneCountryPrefix(referee.referee_phone_number),
-  code: referee.refer_code,
-  date: referee.referred_at,
+): UserReferralItemOutputDTOV1 => ({
+  ...referee,
+  referee_phone_number: removePhoneCountryPrefix(referee.referee_phone_number),
+  bonus_received: rialToToman(referee.bonus_received),
 });

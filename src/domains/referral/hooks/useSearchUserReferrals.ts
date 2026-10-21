@@ -18,7 +18,7 @@ export const useUserReferrals = (
       ...options?.query,
       select: ({ items, ...data }) => ({
         ...data,
-        rows: items?.map(mapSearchUserReferrals) ?? [],
+        items: items?.map(mapSearchUserReferrals) ?? [],
       }),
       enabled: !!id,
     },

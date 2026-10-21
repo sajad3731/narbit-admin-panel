@@ -507,6 +507,8 @@
   "gift-code-explanation": "توضیحات کدهدیه",
   "filter-not-supported": "این فیلتر هنوز از سمت سرویس پشتیبانی نمی‌شود",
   "kyc-verified": "احراز شده",
+  "kyc-not-verified": "احراز نشده",
+  "invited-by": "معرف",
   "users-search": "جستجوی کاربران",
   "search-for-a-name-or-contact-number": "جستجوی نام یا شماره تماس...",
   "banner-group-partial-remove-error": "{{count}} کانال با خطا مواجه شد، اما ذخیره ادامه یافت",
