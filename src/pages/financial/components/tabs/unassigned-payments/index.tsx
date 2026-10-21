@@ -5,17 +5,17 @@ import { type FC, useState } from 'react';
 
 import { Table, TableBody } from '@mui/material';
 
-import { useTranslate } from '@/locales';
 import { useBankAccountsConfigs } from '@/domains/bank-account/hooks/useBankAccountsConfigs';
 import { useSearchIdentifiedDeposits } from '@/domains/identified-deposits/hooks/useSearchIdentifiedDeposits';
+import { useTranslate } from '@/locales';
 
 import { Scrollbar } from '@/components/scrollbar';
 import {
-  useTable,
-  TableNoData,
-  TableSkeleton,
   TableHeadCustom,
+  TableNoData,
   TablePaginationCustom,
+  TableSkeleton,
+  useTable,
 } from '@/components/table';
 
 import { useRoles } from '@/auth/context/use-roles';
@@ -58,7 +58,6 @@ export const UnassignedPayments: FC = () => {
 
   const TABLE_HEAD: TableHeadCellProps<keyof MappedIdentifiedDeposit>[] = [
     { label: t('row') },
-    { label: t('name') },
     { label: t('bank') },
     { label: t('sheba') },
     { label: t('status') },

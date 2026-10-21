@@ -1,11 +1,11 @@
-import type { FC } from 'react';
 import type { MappedBankAccountsConfigs } from '@/domains/bank-account/mappers/bank-accounts-configs.mapper';
 import type { MappedIdentifiedDeposit } from '@/domains/identified-deposits/mappers/search-identified-deposits.mapper';
+import type { FC } from 'react';
 
 import { Button, TableCell, TableRow, Typography } from '@mui/material';
 
-import { toJalali } from '@/utils/date';
 import { getShebaBank } from '@/utils/bank/sheba';
+import { toJalali } from '@/utils/date';
 
 import { IdentifiedDepositStatusChipMapper } from '@/constants/chips';
 import { useTranslate } from '@/locales';
@@ -42,12 +42,6 @@ export const UnassignedPaymentsTableRow: FC<UnassignedPaymentsTableRowProps> = (
       {/* row */}
       <TableCell align="left">
         <Typography variant="body2">{rowNumber}</Typography>
-      </TableCell>
-      {/* name */}
-      <TableCell align="left">
-        <Typography variant="body2" noWrap>
-          {row.source_account_holder_name || t('unassigned-payment.no-name')}
-        </Typography>
       </TableCell>
       {/* bank */}
       <TableCell align="left">
