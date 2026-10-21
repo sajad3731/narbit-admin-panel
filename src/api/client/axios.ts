@@ -1,4 +1,4 @@
-import type { AxiosRequestConfig } from 'axios';
+import type { AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
 
 import i18n from 'i18next';
 import axios from 'axios';
@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import keycloak from '@/lib/keycloak';
 import { expireSession } from '@/auth/utils/keycloak-redirect';
 import { CONFIG } from '@/global-config';
+import { toEnglishDigits, deepToEnglishDigits } from '@/utils/number/digits';
 
 // ----------------------------------------------------------------------
 
@@ -54,6 +55,41 @@ const isEnglish = (): boolean => (i18n.resolvedLanguage || i18n.language || 'fa'
 const showErrorToast = (message: string) => toast.error(message, { id: message });
 
 // ----------------------------------------------------------------------
+// The backend only understands English digits, while Persian/Arabic ones come
+// in from the keyboard and from pasted text. Every string the request carries —
+// URL (path params), query params and body — is converted here, so no field can
+// leak them. Only digits change: separators (٫ ٬) and keys are left alone.
+// Payloads are rebuilt, never mutated, so form state and query keys keep their
+// own values. Safe to run twice (the 401 retry sends the config through again).
+const normalizeRequestDigits = (config: InternalAxiosRequestConfig) => {
+  if (config.url) config.url = toEnglishDigits(config.url);
+
+  if (config.params instanceof URLSearchParams) {
+    config.params = new URLSearchParams(
+      [...config.params].map(([key, value]) => [key, toEnglishDigits(value)])
+    );
+  } else {
+    config.params = deepToEnglishDigits(config.params);
+  }
+
+  if (config.data instanceof FormData) {
+    const formData = new FormData();
+    // `append` (not `set`) keeps repeated keys; a File keeps its own name.
+    config.data.forEach((value, key) => {
+      formData.append(key, typeof value === 'string' ? toEnglishDigits(value) : value);
+    });
+    config.data = formData;
+  } else if (config.data instanceof URLSearchParams) {
+    config.data = new URLSearchParams(
+      [...config.data].map(([key, value]) => [key, toEnglishDigits(value)])
+    );
+  } else {
+    // Plain objects, arrays and strings; Blob/ArrayBuffer pass through untouched.
+    config.data = deepToEnglishDigits(config.data);
+  }
+};
+
+// ----------------------------------------------------------------------
 // Request interceptor: read the token from keycloak (not localStorage)
 _axios.interceptors.request.use(async (config) => {
   if (keycloak.isTokenExpired(30)) {
@@ -68,6 +104,8 @@ _axios.interceptors.request.use(async (config) => {
   if (keycloak.token) {
     config.headers.Authorization = `Bearer ${keycloak.token}`;
   }
+
+  normalizeRequestDigits(config);
 
   // Only set JSON content-type for non-FormData requests; axios sets the
   // correct multipart boundary itself for FormData.

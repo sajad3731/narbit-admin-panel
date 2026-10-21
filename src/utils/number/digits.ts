@@ -10,6 +10,29 @@ export function toEnglishDigits(input: string): string {
     .replace(/[٠-٩]/g, (d) => String(AR_DIGITS.indexOf(d as (typeof AR_DIGITS)[number])));
 }
 
+const isPlainObject = (value: unknown): value is Record<string, unknown> => {
+  if (value === null || typeof value !== 'object') return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+};
+
+/**
+ * `toEnglishDigits` applied to every string inside a request payload.
+ * Walks arrays and plain objects; keys are left as-is, and anything else
+ * (numbers, booleans, Date, File, Blob, class instances) is returned untouched.
+ * Builds new containers — the input is never mutated.
+ */
+export function deepToEnglishDigits<T>(value: T): T {
+  if (typeof value === 'string') return toEnglishDigits(value) as T;
+  if (Array.isArray(value)) return value.map(deepToEnglishDigits) as T;
+  if (isPlainObject(value)) {
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, deepToEnglishDigits(item)])
+    ) as T;
+  }
+  return value;
+}
+
 /** Convert English (0-9) digits within a string to Persian digits (display only). */
 export function toPersianDigits(input: string): string {
   return input.replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
