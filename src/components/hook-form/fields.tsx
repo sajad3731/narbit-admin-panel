@@ -16,6 +16,7 @@ import { RHFSlider } from './rhf-slider';
 import { RHFMultiSwitch, RHFSwitch } from './rhf-switch';
 import { RHFTextField } from './rhf-text-field';
 import { RHFUpload, RHFUploadAvatar, RHFUploadBox } from './rhf-upload';
+import { RHFUserAutocomplete } from './rhf-user-autocomplete';
 
 // ----------------------------------------------------------------------
 
@@ -41,6 +42,7 @@ export const Field = {
   CardNumber: RHFCardNumber,
   ShebaNumber: RHFShebaNumber,
   PhoneUser: RHFPhoneUser,
+  UserAutocomplete: RHFUserAutocomplete,
   // Pickers
   DatePicker: RHFDatePicker,
   DateRangePicker: RHFDateRangePicker,

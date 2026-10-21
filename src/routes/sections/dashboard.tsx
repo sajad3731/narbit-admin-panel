@@ -146,6 +146,13 @@ export const dashboardRoutes: RouteObject[] = [
         ),
       },
       {
+        path: paths.financial.unassignedPayments,
+        element: guard(
+          PERM.fiatSearchIdentifiedDeposits,
+          <FinancialPage selectedTab="UNASSIGNED_PAYMENTS" />
+        ),
+      },
+      {
         path: paths.financial.cryptoDepositWithdraw,
         element: guard(PERM.cryptoSearchWithdraws, <CryptoDepositWithdraw />),
       },

@@ -825,6 +825,29 @@
     "OPS": "OPS",
     "MARKETING": "بازاریابی"
   },
+  "user-autocomplete": {
+    "placeholder": "شماره تماس، نام یا UUID",
+    "min-chars": "حداقل ۳ کاراکتر وارد کنید",
+    "no-user-found": "کاربری یافت نشد"
+  },
+  "unassigned-payments": "تخصیص‌داده نشده",
+  "identified-deposit-statuses": {
+    "UNASSIGNED": "نیاز به بررسی",
+    "ASSIGNED": "تخصیص‌داده شده",
+    "IGNORED": "نادیده گرفته شده",
+    "DUPLICATE": "تکراری"
+  },
+  "unassigned-payment": {
+    "no-name": "بدون نام",
+    "review": "بررسی واریز",
+    "refund": "بازگردانی وجه",
+    "refund-confirm-text": "آیا از بازگردانی وجه به حساب مبدا مطمئن هستید؟",
+    "refund-reason": "دلیل بازگردانی",
+    "confirm-refund": "تایید بازگردانی",
+    "connect-to-account": "اتصال به حساب",
+    "connect-title": "اتصال به حساب کاربر",
+    "user-account": "حساب کاربر (شماره تماس، نام یا UUID)"
+  },
   "deposit-statuses": {
     "PENDING": "در انتظار",
     "SUCCESSFUL": "موفق",

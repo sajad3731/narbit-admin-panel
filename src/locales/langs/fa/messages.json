@@ -20,6 +20,10 @@
       "successful-approve": "فیش واریز با موفقیت تایید شد.",
       "successful-reject": "فیش واریز با موفقیت رد شد."
     },
+    "unassigned-payment": {
+      "successful-assign": "واریز با موفقیت به حساب کاربر متصل شد.",
+      "successful-refund": "وجه با موفقیت به حساب مبدا بازگردانده شد."
+    },
     "withdrawal": {
       "successful-approve": "فیش برداشت با موفقیت تایید شد.",
       "successful-reject": "فیش برداشت با موفقیت رد شد."

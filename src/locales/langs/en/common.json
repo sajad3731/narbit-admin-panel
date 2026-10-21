@@ -520,6 +520,29 @@
     "NEW": "New",
     "COMING_SOON": "Coming soon"
   },
+  "user-autocomplete": {
+    "placeholder": "Phone number, name or UUID",
+    "min-chars": "Type at least 3 characters",
+    "no-user-found": "No user found"
+  },
+  "unassigned-payments": "Unassigned payments",
+  "identified-deposit-statuses": {
+    "UNASSIGNED": "Needs review",
+    "ASSIGNED": "Assigned",
+    "IGNORED": "Ignored",
+    "DUPLICATE": "Duplicate"
+  },
+  "unassigned-payment": {
+    "no-name": "No name",
+    "review": "Review deposit",
+    "refund": "Refund",
+    "refund-confirm-text": "Are you sure you want to refund this deposit to the source account?",
+    "refund-reason": "Refund reason",
+    "confirm-refund": "Confirm refund",
+    "connect-to-account": "Connect to account",
+    "connect-title": "Connect to user account",
+    "user-account": "User account (phone number, name or UUID)"
+  },
   "deposit-statuses": {
     "PENDING": "Pending",
     "SUCCESSFUL": "Successful",

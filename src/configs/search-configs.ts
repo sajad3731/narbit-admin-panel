@@ -119,6 +119,18 @@ export const usersSearchConfig: SearchConfig<keyof MappedSearchUsersInput> = {
   ],
 };
 
+// ── User picker ───────────────────────────────────────────────────────────────
+// The box that picks one account (`Field.UserAutocomplete`) takes only a phone
+// number, a name or the uuid itself. With no national code competing for digit
+// runs, every one of them is a phone fragment — three digits are enough to start.
+export const userPickerSearchConfig: SearchConfig<keyof MappedSearchUsersInput> = {
+  fields: [
+    { apiKey: 'userId', regex: UUID_FULL, priority: 0 },
+    { apiKey: 'phone', regex: IR_MOBILE_FULL, partialRegex: IR_MOBILE_CANDIDATE, priority: 10 },
+    { apiKey: 'fullName', regex: FA_NAME, partialRegex: FA_NAME, priority: 20 },
+  ],
+};
+
 // ── KYC ───────────────────────────────────────────────────────────────────────
 export const kycSearchConfig: SearchConfig<keyof MappedSearchKycInput> = {
   fields: [

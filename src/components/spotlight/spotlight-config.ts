@@ -114,6 +114,13 @@ export const SPOTLIGHT_ITEMS: SpotlightItem[] = [
     group: 'financial',
   },
   {
+    title: 'Unassigned payments',
+    titleKey: 'layout:header.items.financial-management.unassigned-payments',
+    path: paths.financial.unassignedPayments,
+    permission: PERM.fiatSearchIdentifiedDeposits,
+    group: 'financial',
+  },
+  {
     title: 'Crypto deposit & withdraw',
     titleKey: 'layout:header.items.financial-management.crypto-deposit-withdraw',
     path: paths.financial.cryptoDepositWithdraw,

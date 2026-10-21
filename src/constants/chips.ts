@@ -6,6 +6,7 @@ import type {
   FeatureDisplayType,
   FiatDepositStatusType,
   FiatWithdrawStatusType,
+  IdentifiedDepositStatusType,
   KYCAssessStatusType,
   KYCFlowType,
   KYCRequestStatusType,
@@ -115,6 +116,13 @@ export const DepositStatusChipMapper: Record<FiatDepositStatusType, TChipType> =
   },
   ADMIN_APPROVED: { label: 'deposit-statuses.ADMIN_APPROVED', color: 'success' },
   ADMIN_REJECTED: { label: 'deposit-statuses.ADMIN_REJECTED', color: 'error' },
+};
+
+export const IdentifiedDepositStatusChipMapper: Record<IdentifiedDepositStatusType, TChipType> = {
+  UNASSIGNED: { label: 'identified-deposit-statuses.UNASSIGNED', color: 'default' },
+  ASSIGNED: { label: 'identified-deposit-statuses.ASSIGNED', color: 'success' },
+  IGNORED: { label: 'identified-deposit-statuses.IGNORED', color: 'error' },
+  DUPLICATE: { label: 'identified-deposit-statuses.DUPLICATE', color: 'warning' },
 };
 
 export const CryptoDepositStatusChipMapper: Record<CryptoDepositStatusType, TChipType> = {

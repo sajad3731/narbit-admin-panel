@@ -9,6 +9,10 @@
       "successful-approve": "Deposit slip approved successfully.",
       "successful-reject": "Deposit slip rejected successfully."
     },
+    "unassigned-payment": {
+      "successful-assign": "The deposit was connected to the user's account.",
+      "successful-refund": "The deposit was refunded to the source account."
+    },
     "crypto-withdrawal": {
       "successful-approve": "Crypto withdrawal approved successfully.",
       "successful-reject": "Crypto withdrawal rejected successfully.",
