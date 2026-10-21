@@ -1,17 +1,18 @@
-import type { FC } from 'react';
 import type { MappedIdentifiedDeposit } from '@/domains/identified-deposits/mappers/search-identified-deposits.mapper';
+import type { FC } from 'react';
 
 import { CircleUserRound, RotateCcw } from 'lucide-react';
 
 import {
+  Button,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
   Grid,
   Stack,
-  Button,
-  Divider,
+  useMediaQuery,
   useTheme,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
 } from '@mui/material';
 
 import { fThousandSeparator } from '@/utils/number';
@@ -35,6 +36,7 @@ interface ReviewModalProps {
 export const ReviewModal: FC<ReviewModalProps> = ({ row, onClose, onRefund, onAssign }) => {
   const { t } = useTranslate('common');
   const theme = useTheme();
+  const isMobile = useMediaQuery((tm) => tm.breakpoints.down('sm'));
 
   return (
     <Dialog
@@ -68,7 +70,7 @@ export const ReviewModal: FC<ReviewModalProps> = ({ row, onClose, onRefund, onAs
                 color="error"
                 fullWidth
                 size="large"
-                startIcon={<RotateCcw color={theme.palette.error.main} />}
+                startIcon={isMobile ? undefined : <RotateCcw color={theme.palette.error.main} />}
                 onClick={onRefund}
               >
                 {t('unassigned-payment.refund')}
@@ -82,7 +84,9 @@ export const ReviewModal: FC<ReviewModalProps> = ({ row, onClose, onRefund, onAs
                 color="success"
                 fullWidth
                 size="large"
-                startIcon={<CircleUserRound color={theme.palette.success.main} />}
+                startIcon={
+                  isMobile ? undefined : <CircleUserRound color={theme.palette.success.main} />
+                }
                 onClick={onAssign}
               >
                 {t('unassigned-payment.connect-to-account')}
