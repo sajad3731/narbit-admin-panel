@@ -1,5 +1,5 @@
 import type { HighlightedText } from './result-item';
-import type { SpotlightItem, SpotlightGroup } from './spotlight-config';
+import type { SpotlightGroup, SpotlightItem } from './spotlight-config';
 
 import match from 'autosuggest-highlight/match';
 import parse from 'autosuggest-highlight/parse';
@@ -42,7 +42,7 @@ export function getShortcutLabel(): string {
     (navigator as Navigator & { userAgentData?: { platform?: string } }).userAgentData?.platform ??
     navigator.userAgent;
 
-  return /mac|iphone|ipad|ipod/i.test(platform) ? '⌘K' : 'Ctrl K';
+  return /mac|iphone|ipad|ipod/i.test(platform) ? 'K⌘' : 'K Ctrl';
 }
 
 // ----------------------------------------------------------------------

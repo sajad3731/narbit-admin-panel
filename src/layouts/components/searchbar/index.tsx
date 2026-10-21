@@ -1,25 +1,25 @@
+import type { NavSectionProps } from '@/components/nav-section';
 import type { BoxProps } from '@mui/material/Box';
 import type { Breakpoint } from '@mui/material/styles';
-import type { NavSectionProps } from '@/components/nav-section';
 
-import parse from 'autosuggest-highlight/parse';
 import match from 'autosuggest-highlight/match';
-import { varAlpha } from 'minimal-shared/utils';
+import parse from 'autosuggest-highlight/parse';
 import { useBoolean } from 'minimal-shared/hooks';
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { varAlpha } from 'minimal-shared/utils';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
+import Dialog, { dialogClasses } from '@mui/material/Dialog';
+import IconButton from '@mui/material/IconButton';
+import InputAdornment from '@mui/material/InputAdornment';
+import InputBase, { inputBaseClasses } from '@mui/material/InputBase';
+import MenuItem, { menuItemClasses } from '@mui/material/MenuItem';
 import MenuList from '@mui/material/MenuList';
 import { useTheme } from '@mui/material/styles';
-import IconButton from '@mui/material/IconButton';
 import useMediaQuery from '@mui/material/useMediaQuery';
-import InputAdornment from '@mui/material/InputAdornment';
-import Dialog, { dialogClasses } from '@mui/material/Dialog';
-import MenuItem, { menuItemClasses } from '@mui/material/MenuItem';
-import InputBase, { inputBaseClasses } from '@mui/material/InputBase';
 
-import { Label } from '@/components/label';
 import { Iconify } from '@/components/iconify';
+import { Label } from '@/components/label';
 import { Scrollbar } from '@/components/scrollbar';
 import { SearchNotFound } from '@/components/search-not-found';
 
@@ -130,7 +130,7 @@ export function Searchbar({ data: navItems = [], sx, ...other }: SearchbarProps)
           display: { xs: 'none', [breakpoint]: 'inline-flex' },
         }}
       >
-        ⌘K
+        K⌘
       </Label>
     </Box>
   );
