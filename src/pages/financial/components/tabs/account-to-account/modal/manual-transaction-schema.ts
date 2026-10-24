@@ -25,8 +25,7 @@ export const createManualTransactionSchema = (t: TFunction) =>
       .string()
       .min(1, t('enter-deposit-amount'))
       .transform(normalizeDigits)
-      .refine((v) => /^\d+$/.test(v) && Number(v) > 0, t('invalid-deposit-amount'))
-      .transform((v) => Number(v)),
+      .refine((v) => /^\d+$/.test(v) && Number(v) > 0, t('invalid-deposit-amount')),
 
     trackingCode: z.string().trim().min(1, t('enter-tracking-code')),
 
