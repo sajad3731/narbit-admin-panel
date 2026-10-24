@@ -70,7 +70,7 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
           fiatConfigManual.maximum_withdraw_fee_amount
         ).toFixed(0)
       : 0;
-  const fianlAmount = decimalize(amount).minus(fee).toFixed(0);
+  const finalAmount = decimalize(amount).minus(fee).toFixed(0);
 
   const selectedUser = useWatch({ control: form.control, name: 'user' });
 
@@ -216,7 +216,7 @@ const NewFiatWithdrawModal = ({ ...dialogProps }: DialogProps) => {
                 <Typography variant="subtitle2">{t('final-amount')}</Typography>
                 {amount ? (
                   <Typography variant="subtitle2">
-                    {fThousandSeparator(fianlAmount)} {t('toman')}
+                    {fThousandSeparator(finalAmount)} {t('toman')}
                   </Typography>
                 ) : (
                   <Typography variant="subtitle2">-</Typography>

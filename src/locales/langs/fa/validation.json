@@ -45,7 +45,7 @@
   "select-destination-account": "حساب مقصد را انتخاب کنید",
   "enter-deposit-amount": "مقدار واریز را وارد کنید",
   "invalid-deposit-amount": "مقدار واریز معتبر نیست",
-  "invalid-withdraw-amount": "مقدار واریز معتبر نیست",
+  "invalid-withdraw-amount": "مقدار برداشت معتبر نیست",
   "enter-tracking-code": "کد رهگیری را وارد کنید",
   "upload-receipt": "فایل رسید را آپلود کنید",
   "file-type-png-jpg": "فرمت فایل باید PNG یا JPG باشد",
