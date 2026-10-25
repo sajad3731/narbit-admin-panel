@@ -38,7 +38,12 @@
 
  settings.*               the global settings record (spec §3.1)
    brand_name      str
-   logo_url        str    optional — `logo.png`; falls back to a text wordmark
+   header_mark_url str    optional — defaults to `header-mark.png`, the black
+                          N mark alone, 32×32 (exported @3x). Header brand
+                          row: mark + brand_name as text, like the footer.
+   logo_url        str    optional — `logo.png`; the full lockup, used only
+                          when the header mark resolves empty, then a text
+                          wordmark
    logo_mark_url   str    optional — defaults to `logo-mark.png`, the grey
                           mark alone, 20×20 (exported @3x). Footer brand
                           row: mark + brand_name as text. Point it at
@@ -57,6 +62,10 @@
    social_links    [{label, url, icon_url?}]   icon 36×36
    icons           {phone, mail, address, hours}  the four contact glyphs, 20×20
    security_note   str
+   dark_assets_dir str    optional — defaults to `dark`. Folder in `cdn/`
+                          holding the dark-mode twin of every footer/header
+                          image, same relative paths. Empty turns the dark
+                          image swap off. See DARK MODE in the stylesheet.
 
  DESIGN NOTES — read before changing anything
  --------------------------------------------
@@ -133,9 +142,12 @@
 {%- set FG          = '#09090B' -%}
 {%- set MUTED_FG    = '#71717A' -%}
 {%- set MUTED_BG    = '#F4F4F5' -%}
-{#- Footer app cards: the design's rgba(0,0,0,0.04) flattened on white. The
-    app icon PNGs carry this exact colour baked in, so the card must match. -#}
+{#- Footer app cards: the design's rgba(0,0,0,0.04) flattened on white. -#}
 {%- set APP_CARD_BG = '#F5F5F5' -%}
+{#- Footer social circles. Drawn in CSS, not baked into the icon PNGs, so that
+    Gmail's dark mode — which recolours CSS but never images — darkens them
+    with the rest of the page. -#}
+{%- set CIRCLE_BG   = '#FAFAFA' -%}
 {%- set DARK        = '#18181B' -%}
 {%- set DARK_FG     = '#FAFAFA' -%}
 {%- set BADGE = {'success': '#16A34A', 'error': '#DC2626', 'info': BRAND} -%}
@@ -144,13 +156,59 @@
 {%- set accent = BADGE.get((variant or '') | lower, BRAND) -%}
 {#- The hero's text half is a FLAT colour in the design — sampled from the
     Figma frame, uniform across the whole right side. The gradient and glow
-    live entirely inside the illustration PNG. That means no CSS gradient and
-    no VML fallback anywhere in this template, and Outlook renders the hero
-    correctly with no special handling. -#}
+    live entirely inside the illustration PNG. That means no real CSS
+    gradient and no VML fallback anywhere in this template, and Outlook
+    renders the hero correctly with no special handling. -#}
 {%- set HERO_BG     = '#FFCFB3' -%}
 {#- The OTP code pill: black at 5% over HERO_BG, pre-composited to a flat
     value. Outlook has no alpha support, and a flat colour needs no fallback. -#}
 {%- set CODE_BG     = '#F2C5AA' -%}
+{#- ---------------------------------------------------------------------------
+    Dark palette — applied only under `prefers-color-scheme: dark` (Apple Mail,
+    iOS Mail, Outlook for Mac/iOS, Samsung Mail, Thunderbird) and Outlook.com's
+    `[data-ogsc]` / `[data-ogsb]` hooks. Every other client keeps the light
+    values that are inlined into the tags.
+
+    The hero is NOT re-themed: its gradient lives inside the illustration, so
+    HERO_BG, CODE_BG and the hero's dark text stay as they are in both modes.
+
+    Every icon PNG, light and dark, has a TRANSPARENT background — only the
+    glyph is drawn. The colours here are free to change; no image depends on
+    them.
+
+    GMAIL. No Gmail client reads the media query, so none of this reaches it.
+    Gmail for Android darkens the email itself with Chromium's force-dark
+    engine (the WebView's algorithmic darkening): light backgrounds AND
+    gradients go dark with their hue kept, dark text goes light, small
+    icon-like images are inverted, photo-like images are left alone. The
+    template is built to survive that rather than fight it:
+      * transparent icons. An opaque one is inverted into a black square.
+        Whether a transparent one is inverted depends on how much of it is
+        opaque: Google Play's disc is drawn at 85% so it stays grey like the
+        rest instead of flipping to white;
+      * social circles in CSS, so they darken with the page;
+      * the header lockup split into mark image + live text, so the name
+        follows the dark mode like any text;
+      * the hero held peach: images are never darkened, so HERO_BG and
+        CODE_BG are also painted as flat 8×8 images (hero/hero-bg.jpg,
+        hero/code-bg.jpg) over the colour. A gradient does not work — it is
+        darkened like a colour;
+      * the hero text held dark with a blend-mode trick, Gmail-only — see
+        `.gm-on-hero` at the end of the stylesheet.
+    Measured, not guessed: headless Chrome with WebContentsForceDark renders
+    the served template exactly as a Galaxy S24 Ultra's Gmail does.
+    Gmail iOS works differently (it inverts instead) and is untested.
+--------------------------------------------------------------------------- -#}
+{%- set D_BG        = '#09090B' -%}
+{%- set D_FG        = '#FAFAFA' -%}
+{%- set D_MUTED_FG  = '#A1A1AA' -%}
+{%- set D_MUTED_BG  = '#1C1C1F' -%}
+{%- set D_CARD_BG   = '#18181B' -%}
+{%- set D_CIRCLE_BG = '#18181B' -%}
+{%- set D_BORDER    = '#27272A' -%}
+{#- The dashboard pill flips: light pill, dark label. -#}
+{%- set D_DARK      = '#FAFAFA' -%}
+{%- set D_DARK_FG   = '#18181B' -%}
 {#- ---------------------------------------------------------------------------
     Asset URL resolution.
 
@@ -180,9 +238,38 @@
 {%- endmacro -%}
 {#- Resolved once, then used everywhere below. `| trim` turns the macro's
     Markup into a plain string so `{% if %}` reads false when it is empty. -#}
+{#- Dark twin of an asset: the same relative path under `dark/` in the cdn
+    folder — `contact/phone.png` → `dark/contact/phone.png`. A full URL has no
+    twin and keeps its light image in dark mode. `settings.dark_assets_dir`
+    renames the folder; set it empty to turn the image swap off entirely. -#}
+{%- set DARK_DIR = (settings.dark_assets_dir if settings.dark_assets_dir is defined else 'dark') | default('', true) | trim('/') -%}
+{%- macro dark_asset(path) -%}
+  {%- if path and DARK_DIR and CDN and '//' not in path -%}{{ CDN }}/{{ DARK_DIR }}/{{ path | trim('/') }}{%- endif -%}
+{%- endmacro -%}
+{#- An <img> plus, when a dark twin exists, the twin — hidden by inline style
+    and revealed by the dark-mode rules, which also hide the light one. The
+    twin sits in a `!mso` block because Outlook on Windows ignores
+    `display:none` on images and would show both. -#}
+{%- macro themed_img(path, width, height, alt='', style='', cls='') -%}
+  {%- set src = asset(path) | trim -%}
+  {%- set dark_src = dark_asset(path) | trim -%}
+  <img{% if cls or dark_src %} class="{{ (cls ~ (' dm-light-img' if dark_src else '')) | trim }}"{% endif %} src="{{ src }}" width="{{ width }}" height="{{ height }}" alt="{{ alt }}" style="{{ style }}" />
+  {%- if dark_src -%}
+  <!--[if !mso]><!--><div class="dm-dark-img" style="display:none; max-height:0; overflow:hidden; mso-hide:all;"><img{% if cls %} class="{{ cls }}"{% endif %} src="{{ dark_src }}" width="{{ width }}" height="{{ height }}" alt="{{ alt }}" style="{{ style }}" /></div><!--<![endif]-->
+  {%- endif -%}
+{%- endmacro -%}
 {%- set LOGO_SRC = asset(settings.logo_url) | trim -%}
-{%- set FOOTER_MARK_SRC = asset(settings.logo_mark_url or 'logo-mark.png') | trim -%}
+{%- set HEADER_MARK_PATH = settings.header_mark_url or 'header-mark.png' -%}
+{%- set HEADER_MARK_SRC = asset(HEADER_MARK_PATH) | trim -%}
+{%- set FOOTER_MARK_PATH = settings.logo_mark_url or 'logo-mark.png' -%}
+{%- set FOOTER_MARK_SRC = asset(FOOTER_MARK_PATH) | trim -%}
 {%- set HERO_SRC = asset(hero_url) | trim -%}
+{#- Gmail dark mode: HERO_BG and CODE_BG again, as flat 8×8 images painted
+    over the background-color. See GMAIL in the dark palette notes. -#}
+{%- set HERO_BG_SRC = asset('hero/hero-bg.jpg') | trim -%}
+{%- set CODE_BG_SRC = asset('hero/code-bg.jpg') | trim -%}
+{%- set HERO_BG_IMG = "background-image:url('" ~ HERO_BG_SRC ~ "');" if HERO_BG_SRC else '' -%}
+{%- set CODE_BG_IMG = "background-image:url('" ~ CODE_BG_SRC ~ "');" if CODE_BG_SRC else '' -%}
 {%- set FONT_SRC = asset(font_url) | trim -%}
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml"
@@ -194,8 +281,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="x-apple-disable-message-reformatting" />
-  <meta name="color-scheme" content="light" />
-  <meta name="supported-color-schemes" content="light" />
+  {# `light dark` tells Apple Mail and iOS Mail the email ships its own dark
+     theme, so they apply the rules below instead of auto-inverting it. #}
+  <meta name="color-scheme" content="light dark" />
+  <meta name="supported-color-schemes" content="light dark" />
   <title>{{ subject }}</title>
 
   <!--[if mso]>
@@ -244,6 +333,8 @@
       font-display: swap;
     }
     {% endif %}
+
+    :root { color-scheme:light dark; supported-color-schemes:light dark; }
 
     /* --- client resets ------------------------------------------------ */
     body { margin:0; padding:0; width:100% !important; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%; }
@@ -426,7 +517,19 @@
         background-position:left center !important;
         background-repeat:no-repeat !important;
       }
-      .hero-text, .hero-img { background-color:transparent !important; }
+      {% if HERO_BG_SRC %}
+      /* Gmail dark mode: the flat hero-bg image under the illustration, so
+         the hero's colour around it is an image too and stays peach. A
+         SEPARATE rule, so a client that rejects multiple backgrounds drops
+         only this one and keeps the illustration from the rule above. */
+      .hero-box {
+        background-image:url('{{ HERO_SRC }}'), url('{{ HERO_BG_SRC }}') !important;
+        background-size:auto 100%, auto !important;
+        background-position:left center, 0 0 !important;
+        background-repeat:no-repeat, repeat !important;
+      }
+      {% endif %}
+      .hero-text, .hero-img { background-color:transparent !important; background-image:none !important; }
       .hero-img img { display:none !important; }
       {% endif %}
 
@@ -441,10 +544,79 @@
       .email-body th:first-child, .email-body td:first-child { width:38% !important; }
       .email-body pre code { font-size:18px !important; }
     }
+
+    /* ==================================================================
+       DARK MODE
+
+       Every colour in this file is inlined onto the tags, so each rule
+       here needs !important to win. The `dm-*` classes mark what flips;
+       anything without one — the hero above all — keeps its light colour.
+
+       Images: each themed <img> has a hidden twin from cdn/dark/ with a
+       lighter glyph. Light hides, twin shows.
+
+       Gmail supports none of this — see GMAIL at the top of the file for how
+       the template holds up under its forced recolouring instead.
+       ================================================================== */
+    @media (prefers-color-scheme: dark) {
+      .dm-bg      { background-color:{{ D_BG }} !important; }
+      .dm-fg      { color:{{ D_FG }} !important; }
+      .dm-muted   { color:{{ D_MUTED_FG }} !important; }
+      .dm-card    { background-color:{{ D_CARD_BG }} !important; }
+      .dm-circle  { background-color:{{ D_CIRCLE_BG }} !important; }
+      .dm-divider { background-color:{{ D_BORDER }} !important; }
+      .dm-pill    { background-color:{{ D_DARK }} !important; }
+      .dm-pill-fg { color:{{ D_DARK_FG }} !important; }
+
+      .dm-light-img { display:none !important; }
+      .dm-dark-img  { display:block !important; max-height:none !important; overflow:visible !important; }
+
+      .email-body { color:{{ D_FG }} !important; }
+      .email-body p, .email-body ul, .email-body ol { color:{{ D_MUTED_FG }} !important; }
+      .email-body strong, .email-body b,
+      .email-body h1, .email-body h2, .email-body h3 { color:{{ D_FG }} !important; }
+      .email-body hr { border-top-color:{{ D_BORDER }} !important; }
+      .email-body th, .email-body td,
+      .email-body pre, .email-body code { background-color:{{ D_MUTED_BG }} !important; }
+      .email-body th:first-child, .email-body td:first-child,
+      .email-body pre code { color:{{ D_FG }} !important; }
+      .email-body th:last-child, .email-body td:last-child { color:{{ D_MUTED_FG }} !important; }
+      .email-body pre code { background-color:transparent !important; }
+    }
+
+    /* Outlook.com dark mode — it rewrites colours itself and tags the
+       document with data-ogsc (text) / data-ogsb (backgrounds). It does not
+       read the media query above, and it cannot swap images. The hero text
+       is pinned dark, or Outlook.com lightens it onto the peach. */
+    [data-ogsb] .dm-bg      { background-color:{{ D_BG }} !important; }
+    [data-ogsb] .dm-card    { background-color:{{ D_CARD_BG }} !important; }
+    [data-ogsb] .dm-circle  { background-color:{{ D_CIRCLE_BG }} !important; }
+    [data-ogsb] .dm-divider { background-color:{{ D_BORDER }} !important; }
+    [data-ogsb] .dm-pill    { background-color:{{ D_DARK }} !important; }
+    [data-ogsc] .dm-fg      { color:{{ D_FG }} !important; }
+    [data-ogsc] .dm-muted   { color:{{ D_MUTED_FG }} !important; }
+    [data-ogsc] .dm-pill-fg { color:{{ D_DARK_FG }} !important; }
+    [data-ogsc] .hero-fg    { color:{{ FG }} !important; }
+
+    /* Gmail only (`u + .body`, see <body>) — the hero text, held dark in
+       Gmail's dark mode. The engine lightens every dark text colour, so FG
+       cannot survive as a colour. Instead the text is painted in a LIGHT
+       colour, which the engine leaves alone, and `difference` against the
+       peach behind it gives back FG: |HERO_BG − #F6C6A8| = #09090B, and
+       |CODE_BG − #E9BC9F| = #09090B. Same pixels in light and dark mode.
+       Requires the backdrop to stay peach — the hero-bg / code-bg images. */
+    {% if HERO_BG_SRC %}
+    u + .body .gm-on-hero { color:#F6C6A8 !important; mix-blend-mode:difference !important; }
+    {% endif %}
+    {% if CODE_BG_SRC %}
+    u + .body .gm-on-code { color:#E9BC9F !important; mix-blend-mode:difference !important; }
+    {% endif %}
   </style>
 </head>
 
-<body style="margin:0; padding:0; background-color:#FFFFFF;">
+{# `body` is load-bearing: Gmail turns <body> into <div class="body"> preceded
+   by <u></u>, and `u + .body` is how the stylesheet targets Gmail alone. #}
+<body class="body dm-bg" style="margin:0; padding:0; background-color:#FFFFFF;">
 
   {# Inbox preview line — hidden in the email, shown next to the subject. #}
   <div style="display:none; font-size:1px; color:#FFFFFF; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden;">
@@ -452,12 +624,12 @@
     &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
   </div>
 
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="background-color:#FFFFFF;">
+  <table role="presentation" class="dm-bg" width="100%" cellpadding="0" cellspacing="0" border="0" dir="rtl" style="background-color:#FFFFFF;">
     <tr>
       <td align="center" style="padding:0;">
 
         <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-        <table role="presentation" class="sm-full" width="600" cellpadding="0" cellspacing="0" border="0"
+        <table role="presentation" class="sm-full dm-bg" width="600" cellpadding="0" cellspacing="0" border="0"
                style="width:600px; max-width:600px; background-color:#FFFFFF;">
 
           {# ==========================================================
@@ -469,15 +641,26 @@
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                 <tr>
                   <td align="right" style="vertical-align:middle; white-space:nowrap;">
-                    {% if LOGO_SRC %}
-                      {# TODO(assets): needs an absolute https:// URL. Source is
-                         the header lockup in Figma — see docs/email/assets/. #}
-                      <img src="{{ LOGO_SRC }}" width="93" height="32"
-                           alt="{{ settings.brand_name }}"
-                           style="display:inline-block; width:93px; height:32px;" />
+                    {% if HEADER_MARK_SRC %}
+                      {# The lockup is split: the N mark as an image, the name as
+                         live text — mark first, so in RTL it sits at the right,
+                         as in the Figma lockup. A wordmark baked into an image
+                         cannot follow Gmail's dark mode; text can. #}
+                      <table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="rtl" align="right">
+                        <tr>
+                          <td width="32" style="width:32px; vertical-align:middle;">
+                            {{ themed_img(HEADER_MARK_PATH, 32, 32, alt='',
+                                          style='display:block; width:32px; height:32px;') }}
+                          </td>
+                          <td class="dm-fg" style="padding-right:10px; vertical-align:middle; font-family:{{ FONT }}; font-size:20px; line-height:32px; font-weight:bold; color:{{ FG }}; white-space:nowrap;">{{ settings.brand_name }}</td>
+                        </tr>
+                      </table>
+                    {% elif LOGO_SRC %}
+                      {{ themed_img(settings.logo_url, 93, 32, alt=settings.brand_name,
+                                    style='display:inline-block; width:93px; height:32px;') }}
                     {% else %}
                       {# Fallback until the logo is hosted — a text wordmark. #}
-                      <span style="font-family:{{ FONT }}; font-size:18px; font-weight:bold; color:{{ FG }};">{{ settings.brand_name }}</span>
+                      <span class="dm-fg" style="font-family:{{ FONT }}; font-size:18px; font-weight:bold; color:{{ FG }};">{{ settings.brand_name }}</span>
                     {% endif %}
                   </td>
                   <td align="left" style="vertical-align:middle;">
@@ -485,7 +668,7 @@
                       <tr>
                         {% for link in settings.nav_links %}
                           <td class="sm-nav" style="padding:0 8px; vertical-align:middle; white-space:nowrap;">
-                            <a href="{{ link.url }}"
+                            <a href="{{ link.url }}" class="dm-fg"
                                style="font-family:{{ FONT }}; font-size:12px; font-weight:500; color:{{ FG }}; text-decoration:none;">{{ link.label }}</a>
                           </td>
                         {% endfor %}
@@ -494,8 +677,8 @@
                             {# Dark pill. Outlook squares the corners; accepted. #}
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                               <tr>
-                                <td bgcolor="{{ DARK }}" style="background-color:{{ DARK }}; border-radius:8px; padding:8px 14px;">
-                                  <a href="{{ settings.dashboard_cta.url }}"
+                                <td class="dm-pill" bgcolor="{{ DARK }}" style="background-color:{{ DARK }}; border-radius:8px; padding:8px 14px;">
+                                  <a href="{{ settings.dashboard_cta.url }}" class="dm-pill-fg"
                                      style="font-family:{{ FONT }}; font-size:12px; font-weight:500; color:{{ DARK_FG }}; text-decoration:none; white-space:nowrap;">{{ settings.dashboard_cta.label }}</a>
                                 </td>
                               </tr>
@@ -518,20 +701,20 @@
             <td class="sm-px" style="padding:0 40px;">
               <table role="presentation" width="520" cellpadding="0" cellspacing="0" border="0"
                      class="sm-full hero-box" bgcolor="{{ HERO_BG }}"
-                     style="width:520px; max-width:520px; background-color:{{ HERO_BG }}; border-radius:16px;">
+                     style="width:520px; max-width:520px; background-color:{{ HERO_BG }}; {{ HERO_BG_IMG }} border-radius:16px;">
                 <tr>
                   {# Text half — FIRST, so RTL puts it on the right, as designed.
                      Flat background; the 16px radius applies to its two right
                      corners only. Outlook squares them; accepted. #}
                   <td class="hero-text" width="56%" align="right"
                       bgcolor="{{ HERO_BG }}"
-                      style="width:56%; background-color:{{ HERO_BG }}; border-radius:0 16px 16px 0;
+                      style="width:56%; background-color:{{ HERO_BG }}; {{ HERO_BG_IMG }} border-radius:0 16px 16px 0;
                              padding:20px 24px 20px 0; vertical-align:middle; text-align:right;">
-                    <div class="sm-title"
+                    <div class="sm-title hero-fg gm-on-hero"
                          style="font-family:{{ FONT }}; font-size:22px; line-height:28px;
                                 font-weight:bold; color:{{ FG }}; letter-spacing:-0.5px; margin:0;">{{ title }}</div>
                     {% if subtitle %}
-                      <div class="sm-subtitle" style="font-family:{{ FONT }}; font-size:13px; line-height:20px;
+                      <div class="sm-subtitle hero-fg gm-on-hero" style="font-family:{{ FONT }}; font-size:13px; line-height:20px;
                                   font-weight:500; color:{{ FG }}; margin:10px 0 0 0;">{{ subtitle }}</div>
                     {% endif %}
 
@@ -552,9 +735,9 @@
                              style="margin:16px 0 0 0;">
                         <tr>
                           <td class="sm-code" align="center" height="28" bgcolor="{{ CODE_BG }}"
-                              style="height:28px; background-color:{{ CODE_BG }}; border-radius:12px;
+                              style="height:28px; background-color:{{ CODE_BG }}; {{ CODE_BG_IMG }} border-radius:12px;
                                      padding:8px 24px; text-align:center; vertical-align:middle; white-space:nowrap;">
-                            <span dir="ltr"
+                            <span dir="ltr" class="hero-fg gm-on-code"
                                   style="font-family:{{ FONT }}; font-size:20px; line-height:28px;
                                          font-weight:bold; color:{{ FG }}; letter-spacing:-0.6px;">{{ code }}</span>
                           </td>
@@ -569,7 +752,7 @@
                      rounded against white. Nothing else needs to know about it. #}
                   <td class="hero-img" width="44%" align="center"
                       bgcolor="{{ HERO_BG }}"
-                      style="width:44%; background-color:{{ HERO_BG }}; padding:0; vertical-align:middle; font-size:0; line-height:0; border-radius:16px 0 0 16px;">
+                      style="width:44%; background-color:{{ HERO_BG }}; {{ HERO_BG_IMG }} padding:0; vertical-align:middle; font-size:0; line-height:0; border-radius:16px 0 0 16px;">
                     {% if HERO_SRC %}
                       {# TODO(assets): shown at 228×152 (source 600×400, ~2.6x).
                          Must be an absolute https:// URL — relative paths do not
@@ -629,7 +812,7 @@
           <tr>
             <td class="sm-px" style="padding:44px 40px 0 40px;">
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr><td height="1" style="height:1px; background-color:#E4E4E7; font-size:0; line-height:0;">&nbsp;</td></tr>
+                <tr><td class="dm-divider" height="1" style="height:1px; background-color:#E4E4E7; font-size:0; line-height:0;">&nbsp;</td></tr>
               </table>
             </td>
           </tr>
@@ -646,19 +829,19 @@
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="rtl" align="right">
                   <tr>
                     <td width="20" style="width:20px; vertical-align:middle;">
-                      <img src="{{ FOOTER_MARK_SRC }}" width="20" height="20" alt=""
-                           style="display:block; width:20px; height:20px;" />
+                      {{ themed_img(FOOTER_MARK_PATH, 20, 20,
+                                    style='display:block; width:20px; height:20px;') }}
                     </td>
-                    <td style="padding-right:8px; vertical-align:middle; font-family:{{ FONT }}; font-size:16px; line-height:24px; font-weight:bold; color:{{ MUTED_FG }}; white-space:nowrap;">{{ settings.brand_name }}</td>
+                    <td class="dm-muted" style="padding-right:8px; vertical-align:middle; font-family:{{ FONT }}; font-size:16px; line-height:24px; font-weight:bold; color:{{ MUTED_FG }}; white-space:nowrap;">{{ settings.brand_name }}</td>
                   </tr>
                 </table>
               {% elif LOGO_SRC %}
                 {# No mark configured — the header logo, shrunk to the same
                    24px row height. #}
-                <img src="{{ LOGO_SRC }}" width="70" height="24" alt="{{ settings.brand_name }}"
-                     style="display:inline-block; width:70px; height:24px;" />
+                {{ themed_img(settings.logo_url, 70, 24, alt=settings.brand_name,
+                              style='display:inline-block; width:70px; height:24px;') }}
               {% else %}
-                <span style="font-family:{{ FONT }}; font-size:16px; line-height:24px; font-weight:bold; color:{{ MUTED_FG }};">{{ settings.brand_name }}</span>
+                <span class="dm-muted" style="font-family:{{ FONT }}; font-size:16px; line-height:24px; font-weight:bold; color:{{ MUTED_FG }};">{{ settings.brand_name }}</span>
               {% endif %}
             </td>
           </tr>
@@ -685,14 +868,13 @@
                          design: 6px above and below each.
                          TODO(assets): 20×20, exported @3x. #}
                       <td width="20" align="center" style="width:20px; padding:6px 0;">
-                        {% set icon_src = asset(icon) | trim %}{% if icon_src %}
-                          <img src="{{ icon_src }}" width="20" height="20" alt=""
-                               style="display:block; width:20px; height:20px;" />
+                        {% if asset(icon) | trim %}
+                          {{ themed_img(icon, 20, 20, style='display:block; width:20px; height:20px;') }}
                         {% else %}&nbsp;{% endif %}
                       </td>
-                      <td align="right" dir="{{ direction }}"
+                      <td class="dm-muted" align="right" dir="{{ direction }}"
                           style="padding:6px 8px 6px 0; font-family:{{ FONT }}; font-size:12px; line-height:20px; font-weight:500; color:{{ MUTED_FG }}; text-align:right;">
-                        {% if href %}<a href="{{ href }}" style="color:{{ MUTED_FG }}; text-decoration:none;">{{ text }}</a>{% else %}{{ text }}{% endif %}
+                        {% if href %}<a href="{{ href }}" class="dm-muted" style="color:{{ MUTED_FG }}; text-decoration:none;">{{ text }}</a>{% else %}{{ text }}{% endif %}
                       </td>
                     </tr>
                   {% endif %}
@@ -712,15 +894,14 @@
                           style="width:25%; padding:0 4px;">
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                           <tr>
-                            <td class="app-card" align="center" bgcolor="{{ APP_CARD_BG }}"
+                            <td class="app-card dm-card" align="center" bgcolor="{{ APP_CARD_BG }}"
                                 style="background-color:{{ APP_CARD_BG }}; border-radius:8px; padding:16px 6px;">
                               <a href="{{ link.url }}" style="text-decoration:none;">
-                                {% set icon_src = asset(link.icon_url) | trim %}
-                                {% if icon_src %}
-                                  <img class="app-icon" src="{{ icon_src }}" width="20" height="20" alt=""
-                                       style="display:block; width:20px; height:20px; margin:0 auto 8px auto;" />
+                                {% if asset(link.icon_url) | trim %}
+                                  {{ themed_img(link.icon_url, 20, 20, cls='app-icon',
+                                                style='display:block; width:20px; height:20px; margin:0 auto 8px auto;') }}
                                 {% endif %}
-                                <span class="app-label" style="font-family:{{ FONT }}; font-size:12px; line-height:16px; font-weight:500; color:{{ MUTED_FG }}; white-space:nowrap;">{{ link.label }}</span>
+                                <span class="app-label dm-muted" style="font-family:{{ FONT }}; font-size:12px; line-height:16px; font-weight:500; color:{{ MUTED_FG }}; white-space:nowrap;">{{ link.label }}</span>
                               </a>
                             </td>
                           </tr>
@@ -741,15 +922,25 @@
                   <tr>
                     {% for link in settings.social_links %}
                       <td align="center" style="padding:0 21px;">
-                        <a href="{{ link.url }}" style="text-decoration:none;">
-                          {% set icon_src = asset(link.icon_url) | trim %}
-                          {% if icon_src %}
-                            <img src="{{ icon_src }}" width="36" height="36" alt="{{ link.label }}"
-                                 style="display:block; width:36px; height:36px;" />
-                          {% else %}
-                            <span style="font-family:{{ FONT }}; font-size:12px; font-weight:500; color:{{ MUTED_FG }};">{{ link.label }}</span>
-                          {% endif %}
-                        </a>
+                        {% if asset(link.icon_url) | trim %}
+                          {# The circle is this cell, the PNG is only the glyph.
+                             Outlook squares it; on white that is barely seen. #}
+                          <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                            <tr>
+                              <td class="dm-circle" width="36" height="36" align="center" bgcolor="{{ CIRCLE_BG }}"
+                                  style="width:36px; height:36px; background-color:{{ CIRCLE_BG }}; border-radius:18px; padding:0; font-size:0; line-height:0;">
+                                <a href="{{ link.url }}" style="text-decoration:none;">
+                                  {{ themed_img(link.icon_url, 36, 36, alt=link.label,
+                                                style='display:block; width:36px; height:36px;') }}
+                                </a>
+                              </td>
+                            </tr>
+                          </table>
+                        {% else %}
+                          <a href="{{ link.url }}" style="text-decoration:none;">
+                            <span class="dm-muted" style="font-family:{{ FONT }}; font-size:12px; font-weight:500; color:{{ MUTED_FG }};">{{ link.label }}</span>
+                          </a>
+                        {% endif %}
                       </td>
                     {% endfor %}
                   </tr>
@@ -761,7 +952,7 @@
           {# --- security note --- #}
           {% if settings.security_note %}
             <tr>
-              <td class="sm-px" align="center"
+              <td class="sm-px dm-muted" align="center"
                   style="padding:40px 40px 40px 40px; font-family:{{ FONT }};
                          font-size:12px; line-height:16px; font-weight:500; color:{{ MUTED_FG }}; text-align:center;">
                 {{ settings.security_note }}
