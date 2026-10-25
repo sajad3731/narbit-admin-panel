@@ -4866,8 +4866,7 @@ export interface TreasuryPositionOutputDTOV1 {
 }
 
 /**
- * Returned by the manual sync trigger. In the current backoffice build this surface
- * raises NotImplemented and never produces a real payload — kept for forward-compat.
+ * Summary of one manual sync sweep.
  */
 export interface TriggerSyncOutputDTOV1 {
   rows_inserted: number;
@@ -4875,6 +4874,16 @@ export interface TriggerSyncOutputDTOV1 {
   ibans_polled: number;
   failures: string[];
   elapsed_ms: number;
+}
+
+/**
+ * Optional provider-side window for the manual sync; omit a bound to use the provider default.
+ */
+export interface TriggerSyncRestInputDTOV1 {
+  /** Lower bound (inclusive) of the sync window. */
+  from_datetime?: string | null;
+  /** Upper bound (inclusive) of the sync window. */
+  to_datetime?: string | null;
 }
 
 export interface UpdateAppPushConfigRestInputDTOV1 {
@@ -41158,13 +41167,15 @@ export function useFiatGetIdentifiedDeposit<TData = Awaited<ReturnType<typeof fi
  * @summary Trigger Identified Deposit Sync
  */
 export const fiatTriggerIdentifiedDepositSync = (
-
+    triggerSyncRestInputDTOV1Null?: TriggerSyncRestInputDTOV1 | null,
  signal?: AbortSignal
 ) => {
 
 
       return axiosInstance<TriggerSyncOutputDTOV1>(
-      {url: `/api/v1/admin/fiat/identified-deposits/sync-now`, method: 'POST', signal
+      {url: `/api/v1/admin/fiat/identified-deposits/sync-now`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: triggerSyncRestInputDTOV1Null, signal
     },
       );
     }
@@ -41175,8 +41186,8 @@ export const fiatTriggerIdentifiedDepositSync = (
 export const getFiatTriggerIdentifiedDepositSyncMutationKey = () => ['fiatTriggerIdentifiedDepositSync'] as const;
 
 export const getFiatTriggerIdentifiedDepositSyncMutationOptions = <TError = FiatTriggerIdentifiedDepositSync400 | FiatTriggerIdentifiedDepositSync401 | FiatTriggerIdentifiedDepositSync404 | FiatTriggerIdentifiedDepositSync409 | FiatTriggerIdentifiedDepositSync422 | FiatTriggerIdentifiedDepositSync500 | FiatTriggerIdentifiedDepositSync503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, TError,void, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, TError,void, TContext> => {
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, TError,FiatTriggerIdentifiedDepositSyncMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, TError,FiatTriggerIdentifiedDepositSyncMutationVariables, TContext> => {
 
 const mutationKey = getFiatTriggerIdentifiedDepositSyncMutationKey();
 const {mutation: mutationOptions} = options ?
@@ -41188,10 +41199,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, void> = () => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, FiatTriggerIdentifiedDepositSyncMutationVariables> = (props) => {
+          const {data} = props ?? {};
 
-
-          return  fiatTriggerIdentifiedDepositSync()
+          return  fiatTriggerIdentifiedDepositSync(data,)
         }
 
 
@@ -41202,19 +41213,19 @@ const {mutation: mutationOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type FiatTriggerIdentifiedDepositSyncMutationResult = NonNullable<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>>
-
+    export type FiatTriggerIdentifiedDepositSyncMutationBody = TriggerSyncRestInputDTOV1 | null | undefined
     export type FiatTriggerIdentifiedDepositSyncMutationError = FiatTriggerIdentifiedDepositSync400 | FiatTriggerIdentifiedDepositSync401 | FiatTriggerIdentifiedDepositSync404 | FiatTriggerIdentifiedDepositSync409 | FiatTriggerIdentifiedDepositSync422 | FiatTriggerIdentifiedDepositSync500 | FiatTriggerIdentifiedDepositSync503
-
+    export type FiatTriggerIdentifiedDepositSyncMutationVariables = {data?: TriggerSyncRestInputDTOV1 | null}
 
     /**
  * @summary Trigger Identified Deposit Sync
  */
 export const useFiatTriggerIdentifiedDepositSync = <TError = FiatTriggerIdentifiedDepositSync400 | FiatTriggerIdentifiedDepositSync401 | FiatTriggerIdentifiedDepositSync404 | FiatTriggerIdentifiedDepositSync409 | FiatTriggerIdentifiedDepositSync422 | FiatTriggerIdentifiedDepositSync500 | FiatTriggerIdentifiedDepositSync503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, TError,void, TContext>, }
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>, TError,FiatTriggerIdentifiedDepositSyncMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof fiatTriggerIdentifiedDepositSync>>,
         TError,
-        void,
+        FiatTriggerIdentifiedDepositSyncMutationVariables,
         TContext
       > => {
       return useMutation(getFiatTriggerIdentifiedDepositSyncMutationOptions(options), queryClient);
