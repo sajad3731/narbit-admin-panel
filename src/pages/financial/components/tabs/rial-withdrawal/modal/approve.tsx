@@ -33,9 +33,15 @@ import { useApproveWithdrawal } from '@/domains/withdrawal/hooks/useApproveWithd
 interface ApproveModalProps extends Omit<DialogProps, 'id'> {
   id?: string | null;
   onReject: () => void;
+  openManualFiatWithdrawModal: () => void;
 }
 
-export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogProps }) => {
+export const ApproveModal: FC<ApproveModalProps> = ({
+  onReject,
+  openManualFiatWithdrawModal,
+  id,
+  ...dialogProps
+}) => {
   const { t } = useTranslate('common');
   const { t: m } = useTranslate('messages');
   const theme = useTheme();
@@ -104,8 +110,21 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
             width: '100%',
           }}
         >
+          <Can perm={PERM.fiatCompleteManualFiatWithdraw}>
+            <Grid size={{ xs: 4 }}>
+              <Button
+                variant="outlined"
+                fullWidth
+                onClick={openManualFiatWithdrawModal}
+                size="large"
+                disabled={isFetching}
+              >
+                {t('manual-submit')}
+              </Button>
+            </Grid>
+          </Can>
           <Can perm={PERM.fiatRejectFiatWithdraw}>
-            <Grid size={{ xs: 6 }}>
+            <Grid size={{ xs: 4 }}>
               <Button
                 variant="soft"
                 color="error"
@@ -120,7 +139,7 @@ export const ApproveModal: FC<ApproveModalProps> = ({ onReject, id, ...dialogPro
             </Grid>
           </Can>
           <Can perm={PERM.fiatApproveFiatWithdraw}>
-            <Grid size={{ xs: 6 }}>
+            <Grid size={{ xs: 4 }}>
               <Button
                 variant="soft"
                 color="success"

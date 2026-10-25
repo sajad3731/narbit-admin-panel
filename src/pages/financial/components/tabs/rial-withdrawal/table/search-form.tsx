@@ -13,16 +13,18 @@ import { useTranslate } from '@/locales';
 
 import { Field } from '@/components/hook-form';
 
-import { FutureActionButton } from '@/components/future-action-button';
 import { defaultValues } from '../schema';
+import { Can } from '@/auth/guard';
 
 // ----------------------------------------------------------------------
 
-interface SearchFormProps {}
+interface SearchFormProps {
+  openNewFiatWithdrawModal: () => void;
+}
 
 // ----------------------------------------------------------------------
 
-export const SearchForm: FC<SearchFormProps> = () => {
+export const SearchForm: FC<SearchFormProps> = ({ openNewFiatWithdrawModal }) => {
   const { t } = useTranslate('common');
 
   const { data: bankList, isFetching: bankListLoading } = useBankAccountsConfigs();
@@ -94,12 +96,17 @@ export const SearchForm: FC<SearchFormProps> = () => {
       </Grid>
       {/* -------- Modal -------- */}
       <Grid size={{ xs: 12, sm: 6, md: 2.4 }}>
-        <FutureActionButton
-          fullWidth
-          variant="text"
-          size="large"
-          label={t('register-new-withdrawal')}
-        />
+        <Can
+          allOf={[
+            'fiat:post:api-v1-admin-fiat-withdrawals-manual',
+            'user:get:api-v1-admin-bank-accounts',
+            'user:get:api-v1-admin-users',
+          ]}
+        >
+          <Button fullWidth variant="text" size="large" onClick={openNewFiatWithdrawModal}>
+            {t('register-new-withdrawal')}
+          </Button>
+        </Can>
       </Grid>
     </Grid>
   );

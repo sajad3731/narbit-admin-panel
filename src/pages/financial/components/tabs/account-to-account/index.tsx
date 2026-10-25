@@ -31,13 +31,16 @@ import { RejectModal } from './modal/reject';
 import { defaultValues, getFormSchema } from './schema';
 import { SearchForm } from './table/search-form';
 import { AccountToAccountTableRow } from './table/table-row';
+import ManualTransaction from './modal/manual-transaction';
 
 // ------------------------------------------------------------ //
 
 export const AccountToAccount: FC = () => {
   // =============== STATES =============== //
   const [selectedRow, setSelectedRow] = useState<string | null>(null);
-  const [modalType, setModalType] = useState<'ACCEPT' | 'REJECT' | null>(null);
+  const [modalType, setModalType] = useState<'ACCEPT' | 'REJECT' | 'MANUAL_TRANSACTION' | null>(
+    null
+  );
 
   // =============== HOOKS =============== //
   const { t } = useTranslate('common');
@@ -82,10 +85,14 @@ export const AccountToAccount: FC = () => {
     { label: t('action') },
   ];
 
+  const openManualTransactionModal = () => {
+    setModalType('MANUAL_TRANSACTION');
+  };
+
   return (
     <>
       <Form methods={methods}>
-        <SearchForm />
+        <SearchForm openManualTransactionModal={openManualTransactionModal} />
       </Form>
 
       <Scrollbar>
@@ -148,6 +155,13 @@ export const AccountToAccount: FC = () => {
           setSelectedRow(null);
         }}
         id={selectedRow}
+      />
+
+      <ManualTransaction
+        open={modalType === 'MANUAL_TRANSACTION'}
+        onClose={() => {
+          setModalType(null);
+        }}
       />
     </>
   );

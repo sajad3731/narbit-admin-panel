@@ -1190,5 +1190,13 @@
     "BUY": "Buy",
     "SELL": "Sell"
   },
-  "save-changes": "Save changes"
+  "save-changes": "Save changes",
+  "origin-sheba-number": "origin sheba number",
+  "destination-account": "destination account",
+  "type-at-least-3-digits": "type at least 3 digits",
+  "add-withdraw": "add withdraw",
+  "destination-bank": "destination bank",
+  "destination-sheba": "destination sheba",
+  "destination-bank-card": "destination bank card number",
+  "invalid-wallet-address":"invalid wallet address"
 }

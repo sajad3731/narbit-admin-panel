@@ -18,6 +18,7 @@ import { CurrenciesAutoComplete } from '@/components/currencies-auto-complete';
 import { Field } from '@/components/hook-form';
 
 import { defaultValues } from '../schema';
+import { Can } from '@/auth/guard';
 
 // ----------------------------------------------------------------------
 
@@ -101,16 +102,18 @@ export const SearchForm: FC<SearchFormProps> = ({ onManualEntry }) => {
       </Grid>
       {/* -------- Manual entry -------- */}
       <Grid size={{ xs: 7, sm: 6, md: 4, lg: 2.4, xl: 1.5 }}>
-        <Button
-          fullWidth
-          variant="text"
-          size="large"
-          startIcon={<CirclePlus size={18} />}
-          onClick={onManualEntry}
-          sx={{ textWrap: 'nowrap' }}
-        >
-          {t('manual-transaction-submit')}
-        </Button>
+        <Can perm="crypto:post:api-v1-admin-crypto-withdrawals-manual">
+          <Button
+            fullWidth
+            variant="text"
+            size="large"
+            startIcon={<CirclePlus size={18} />}
+            onClick={onManualEntry}
+            sx={{ textWrap: 'nowrap' }}
+          >
+            {t('manual-transaction-submit')}
+          </Button>
+        </Can>
       </Grid>
     </Grid>
   );

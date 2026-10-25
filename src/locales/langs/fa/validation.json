@@ -39,5 +39,21 @@
   "card-or-sheba-required": "وارد کردن حداقل یکی از شماره کارت یا شماره شبا الزامی است",
   "national-id-required": "شناسه ملی سازمان الزامی است",
   "national-id-11-digits": "شناسه ملی سازمان باید ۱۱ رقم باشد",
-  "rejection-reason-required": "نوشتن دلیل لغو الزامی است"
+  "rejection-reason-required": "نوشتن دلیل لغو الزامی است",
+  "select-user": "کاربر را انتخاب کنید",
+  "select-source-sheba": "شماره شبا مبدا را انتخاب کنید",
+  "select-destination-account": "حساب مقصد را انتخاب کنید",
+  "enter-deposit-amount": "مقدار واریز را وارد کنید",
+  "invalid-deposit-amount": "مقدار واریز معتبر نیست",
+  "invalid-withdraw-amount": "مقدار برداشت معتبر نیست",
+  "enter-tracking-code": "کد رهگیری را وارد کنید",
+  "upload-receipt": "فایل رسید را آپلود کنید",
+  "file-type-png-jpg": "فرمت فایل باید PNG یا JPG باشد",
+  "file-size": "حجم فایل نباید بیشتر از {{size}} مگابایت باشد",
+  "select-source-account": "حساب مبدا را انتخاب کنید",
+  "select-deposit-datetime": "تاریخ و زمان واریز را انتخاب کنید",
+  "datetime-cannot-be-future": "تاریخ و زمان نمی‌تواند در آینده باشد",
+  "select-sheba": "شماره شبا را انتخاب کنید",
+  "enter-withdraw-amount": "مقدار برداشت را وارد کنید",
+  "invalid-wallet-address": "آدرس کیف پول را به صورت صحیح وارد کنید."
 }
