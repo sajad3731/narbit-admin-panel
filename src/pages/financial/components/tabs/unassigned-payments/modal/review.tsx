@@ -1,30 +1,30 @@
-import type { FC } from 'react';
 import type { BankAccountOwnerLookup } from '@/domains/bank-account/hooks/useBankAccountOwner';
 import type { MappedIdentifiedDeposit } from '@/domains/identified-deposits/mappers/search-identified-deposits.mapper';
+import type { FC } from 'react';
 
 import { CircleUserRound, RotateCcw } from 'lucide-react';
 
 import {
-  Grid,
   Alert,
-  Stack,
   Button,
-  Divider,
-  Skeleton,
-  useTheme,
-  DialogTitle,
-  useMediaQuery,
-  DialogContent,
   DialogActions,
+  DialogContent,
+  DialogTitle,
+  Divider,
+  Grid,
+  Skeleton,
+  Stack,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 
 import { toApiShebaNumber } from '@/utils/bank';
 import { fThousandSeparator } from '@/utils/number';
 
-import { useTranslate } from '@/locales';
-import { useUser } from '@/domains/user/hooks/useUser';
 import { useBankAccountOwner } from '@/domains/bank-account/hooks/useBankAccountOwner';
 import { useAssignIdentifiedDeposit } from '@/domains/identified-deposits/hooks/useAssignIdentifiedDeposit';
+import { useUser } from '@/domains/user/hooks/useUser';
+import { useTranslate } from '@/locales';
 
 import { Dialog } from '@/components/dialog';
 import { toast } from '@/components/snackbar';
@@ -75,6 +75,8 @@ export const ReviewModal: FC<ReviewModalProps> = ({
   const { data: owner, isLoading: isUserLoading } = useUser(canReadOwner ? ownerUuid : null);
 
   const isLookingUp = isOwnerLoading || isUserLoading;
+  // Nobody to assign to until the account's owner is known.
+  const isAssignDisabled = isLookingUp || !ownerUuid;
 
   // ==================== API CALL ==================== //
   // `mutate`, not an un-awaited `mutateAsync`: the axios interceptor already
@@ -142,7 +144,11 @@ export const ReviewModal: FC<ReviewModalProps> = ({
                 color="error"
                 fullWidth
                 size="large"
-                startIcon={isMobile ? undefined : <RotateCcw color={theme.palette.error.main} />}
+                startIcon={
+                  isMobile ? undefined : (
+                    <RotateCcw color={isAssigning ? 'currentColor' : theme.palette.error.main} />
+                  )
+                }
                 onClick={onRefund}
                 disabled={isAssigning}
               >
@@ -159,13 +165,14 @@ export const ReviewModal: FC<ReviewModalProps> = ({
                 size="large"
                 startIcon={
                   isMobile || isAssigning ? undefined : (
-                    <CircleUserRound color={theme.palette.success.main} />
+                    <CircleUserRound
+                      color={isAssignDisabled ? 'currentColor' : theme.palette.success.main}
+                    />
                   )
                 }
                 onClick={onAssign}
                 loading={isAssigning}
-                // Nobody to assign to until the account's owner is known.
-                disabled={isLookingUp || !ownerUuid}
+                disabled={isAssignDisabled}
               >
                 {t('unassigned-payment.connect-to-account')}
               </Button>

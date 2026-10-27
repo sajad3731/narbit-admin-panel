@@ -110,19 +110,7 @@ export const DetailsModal: FC<DetailsModalProps> = ({
     withdrawal?.manual_transaction_link || withdrawal?.explorer_transaction_url;
 
   return (
-    <Dialog
-      fullWidth
-      maxWidth="sm"
-      slotProps={{
-        paper: {
-          sx: {
-            width: 'fit-content',
-          },
-        },
-      }}
-      {...dialogProps}
-      onClose={closeFormHandler}
-    >
+    <Dialog fullWidth maxWidth="sm" {...dialogProps} onClose={closeFormHandler}>
       <DialogTitle
         sx={{
           display: 'flex',
