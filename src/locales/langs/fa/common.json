@@ -686,6 +686,8 @@
     "BANK_CARD_REJECTED": "کارت بانکی رد شد",
     "BANK_ACCOUNT_ADDED": "حساب بانکی اضافه شد",
     "BANK_ACCOUNT_REJECTED": "حساب بانکی رد شد",
+    "BANK_ACCOUNT_VERIFIED": "حساب بانکی تأیید شد",
+    "BANK_ACCOUNT_VERIFICATION_FAILED": "تأیید حساب بانکی ناموفق بود",
     "DEVICE_ADDED": "دستگاه جدید اضافه شد",
     "OTC_TRADE_CREATED": "معامله OTC ایجاد شد",
     "OTC_TRADE_COMPLETED": "معامله OTC تکمیل شد",
@@ -698,6 +700,7 @@
     "FIAT_DEPOSIT_CONFIRMED": "واریز فیات تأیید شد",
     "FIAT_DEPOSIT_REJECTED": "واریز فیات رد شد",
     "FIAT_DEPOSIT_FAILED": "واریز فیات ناموفق بود",
+    "FIAT_DEPOSIT_REVERSED_BY_BANK": "واریز فیات توسط بانک برگشت خورد",
     "FIAT_WITHDRAW_REQUESTED": "درخواست برداشت فیات ثبت شد",
     "FIAT_WITHDRAW_PENDING_APPROVAL": "برداشت فیات در انتظار تأیید است",
     "FIAT_WITHDRAW_APPROVED": "برداشت فیات تأیید شد",
@@ -839,7 +842,8 @@
     "UNASSIGNED": "نیاز به بررسی",
     "ASSIGNED": "تخصیص‌داده شده",
     "IGNORED": "نادیده گرفته شده",
-    "DUPLICATE": "تکراری"
+    "DUPLICATE": "تکراری",
+    "REVERSED": "برگشت خورده"
   },
   "unassigned-payment": {
     "no-name": "بدون نام",
@@ -858,7 +862,8 @@
     "FAILED": "ناموفق",
     "WAITING_FOR_ADMIN_APPROVAL": "منتظر تایید مدیر",
     "ADMIN_APPROVED": "تایید شده توسط مدیر",
-    "ADMIN_REJECTED": "رد شده توسط مدیر"
+    "ADMIN_REJECTED": "رد شده توسط مدیر",
+    "REVERSED_BY_BANK": "برگشت خورده توسط بانک"
   },
   "withdraw-statuses": {
     "INITIATED": "آغاز شده",

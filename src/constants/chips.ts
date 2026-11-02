@@ -116,6 +116,7 @@ export const DepositStatusChipMapper: Record<FiatDepositStatusType, TChipType> =
   },
   ADMIN_APPROVED: { label: 'deposit-statuses.ADMIN_APPROVED', color: 'success' },
   ADMIN_REJECTED: { label: 'deposit-statuses.ADMIN_REJECTED', color: 'error' },
+  REVERSED_BY_BANK: { label: 'deposit-statuses.REVERSED_BY_BANK', color: 'info' },
 };
 
 export const IdentifiedDepositStatusChipMapper: Record<IdentifiedDepositStatusType, TChipType> = {
@@ -123,6 +124,7 @@ export const IdentifiedDepositStatusChipMapper: Record<IdentifiedDepositStatusTy
   ASSIGNED: { label: 'identified-deposit-statuses.ASSIGNED', color: 'success' },
   IGNORED: { label: 'identified-deposit-statuses.IGNORED', color: 'error' },
   DUPLICATE: { label: 'identified-deposit-statuses.DUPLICATE', color: 'warning' },
+  REVERSED: { label: 'identified-deposit-statuses.REVERSED', color: 'info' },
 };
 
 export const CryptoDepositStatusChipMapper: Record<CryptoDepositStatusType, TChipType> = {
