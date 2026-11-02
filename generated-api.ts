@@ -107,7 +107,6 @@ export interface CurrencyMeta {
   code: string;
   english_name: string;
   persian_name: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   precision: string;
   can_be_quote_currency?: boolean;
   color_palette?: string | null;
@@ -190,7 +189,6 @@ export interface AddressOutputDTOV1 {
   virtual_machine_type: VirtualMachineType;
   network_type: NetworkType;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   observed_balance: string;
   balance_observed_at?: string | null;
   memo_tag?: string | null;
@@ -273,7 +271,6 @@ export interface AggregationOutputDTOV1 {
   output_transaction_uuid?: string | null;
   currency_type: CurrencyType;
   is_token: boolean;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   planned_amount: string;
   actual_amount?: string | null;
   gas_topup_amount?: string | null;
@@ -713,6 +710,8 @@ export const NotificationType = {
   BANK_CARD_REJECTED: 'BANK_CARD_REJECTED',
   BANK_ACCOUNT_ADDED: 'BANK_ACCOUNT_ADDED',
   BANK_ACCOUNT_REJECTED: 'BANK_ACCOUNT_REJECTED',
+  BANK_ACCOUNT_VERIFIED: 'BANK_ACCOUNT_VERIFIED',
+  BANK_ACCOUNT_VERIFICATION_FAILED: 'BANK_ACCOUNT_VERIFICATION_FAILED',
   DEVICE_ADDED: 'DEVICE_ADDED',
   OTC_TRADE_CREATED: 'OTC_TRADE_CREATED',
   OTC_TRADE_COMPLETED: 'OTC_TRADE_COMPLETED',
@@ -772,6 +771,7 @@ export const NotificationType = {
   FIAT_DEPOSIT_UNMATCHED: 'FIAT_DEPOSIT_UNMATCHED',
   FIAT_REFUND_UNSUPPORTED: 'FIAT_REFUND_UNSUPPORTED',
   FIAT_SETTLEMENT_MISMATCH: 'FIAT_SETTLEMENT_MISMATCH',
+  FIAT_DEPOSIT_REVERSED_BY_BANK: 'FIAT_DEPOSIT_REVERSED_BY_BANK',
   CRYPTO_WITHDRAW_SETTLEMENT_FAILED: 'CRYPTO_WITHDRAW_SETTLEMENT_FAILED',
   CRYPTO_DEPOSIT_VERIFICATION_FAILED: 'CRYPTO_DEPOSIT_VERIFICATION_FAILED',
   CRYPTO_DEPOSIT_REORG_DETECTED: 'CRYPTO_DEPOSIT_REORG_DETECTED',
@@ -988,7 +988,6 @@ export interface CampaignListItemOutputDTOV1 {
   currency_type: CurrencyType;
   started_at: string;
   ended_at: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   usage_limit_amount: string;
   audience_type: CampaignAudienceType;
   condition_action_type?: CampaignActionType | null;
@@ -1017,10 +1016,8 @@ export interface CampaignPayoutOutputDTOV1 {
   gift_code_uuid?: string | null;
   gift_code?: string | null;
   equivalent_code?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   value_in_irr: string;
   status_type: CampaignPayoutStatusType;
   created_at: string;
@@ -1879,11 +1876,8 @@ export const TreasuryBalanceComparisonStatusType = {
  */
 export interface CurrencyInventoryBalanceComparisonOutputDTOV1 {
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   current_balance_total: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   desired_balance_total: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   difference: string;
   difference_percent: string | null;
   readonly comparison_status: TreasuryBalanceComparisonStatusType;
@@ -1901,9 +1895,7 @@ export interface DepositOutputDTOV1 {
   currency_address_uuid: string;
   blockchain_event_uuid?: string | null;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   value_in_irr: string;
   confirmation_number: number;
   status_type: CryptoDepositStatusType;
@@ -2004,7 +1996,6 @@ export const EventType = {
 export interface ExecuteManualTransferOutputDTOV1 {
   manual_transfer_uuid: string;
   recipient_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_amount: string;
 }
 
@@ -2040,22 +2031,14 @@ export interface FiatConfigOutputDTOV1 {
   fiat_config_uuid: string;
   currency_type: CurrencyType;
   transfer_method_type: TransferMethodType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_deposit_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   deposit_fee_percent: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_deposit_fee_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   maximum_deposit_fee_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_withdraw_amount: string;
   paya_transfer_limit: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   withdraw_fee_percent: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_withdraw_fee_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   maximum_withdraw_fee_amount: string;
   withdraw_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   deposit_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
@@ -2088,6 +2071,7 @@ export const FiatDepositStatusType = {
   WAITING_FOR_ADMIN_APPROVAL: 'WAITING_FOR_ADMIN_APPROVAL',
   ADMIN_APPROVED: 'ADMIN_APPROVED',
   ADMIN_REJECTED: 'ADMIN_REJECTED',
+  REVERSED_BY_BANK: 'REVERSED_BY_BANK',
 } as const;
 
 export interface FiatDepositOutputDTOV1 {
@@ -2100,7 +2084,6 @@ export interface FiatDepositOutputDTOV1 {
   platform_bank_account_config_uuid: string;
   receipt_file_uuid?: string | null;
   receipt_file_url?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   service_fee?: string | null;
   payment_service_fee: string | null;
@@ -2167,7 +2150,6 @@ export interface FiatWithdrawOutputDTOV1 {
   platform_bank_account_config_uuid: string;
   receipt_file_uuid?: string | null;
   receipt_file_url?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   service_fee?: string | null;
   payment_service_fee: string | null;
@@ -2210,9 +2192,7 @@ export interface GetCampaignDetailOutputDTOV1 {
   referee_reward_amount?: string | null;
   reward_amount?: string | null;
   max_reward_amount?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   usage_limit_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   used_amount: string;
   condition_action_type?: CampaignActionType | null;
   notification_type?: NotificationType | null;
@@ -2501,7 +2481,6 @@ export interface GetUserReferralSummaryOutputDTOV1 {
   total_referees: number;
   total_referees_authed: number;
   total_referees_not_authed: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_bonus_received: string;
   referrer?: ReferrerInfoOutputDTOV1 | null;
 }
@@ -2541,11 +2520,8 @@ export interface GiftCodeCampaignDetailOutputDTOV1 {
   gift_code_status_type: GiftCodeStatusType | null;
   status_type: CampaignStatusType;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   reward_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   usage_limit_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   used_amount: string;
   derived_max_redemptions: number;
   code_count: number;
@@ -2577,11 +2553,8 @@ export interface GiftCodeCampaignListItemOutputDTOV1 {
   audience_type: CampaignAudienceType;
   condition_action_type?: CampaignActionType | null;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   reward_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   usage_limit_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   used_amount: string;
   code_count: number;
   started_at: string;
@@ -2636,13 +2609,13 @@ export const IdentifiedDepositStatusType = {
   ASSIGNED: 'ASSIGNED',
   IGNORED: 'IGNORED',
   DUPLICATE: 'DUPLICATE',
+  REVERSED: 'REVERSED',
 } as const;
 
 export interface IdentifiedDepositOutputDTOV1 {
   identified_deposit_uuid: string;
   provider_type: string;
   external_id: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   bank_reference_number: string;
   source_iban: string;
@@ -2699,7 +2672,6 @@ export interface InternalTransferDetailOutputDTO {
   sender_account: InternalTransferAccountSummaryDTO;
   receiver_account: InternalTransferAccountSummaryDTO;
   currency: CurrencyMeta;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   description: string | null;
   status_type: string;
@@ -2718,7 +2690,6 @@ export interface InternalTransferOutputDTO {
   sender_account_uuid: string;
   receiver_account_uuid: string;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   description: string | null;
   status_type: string;
@@ -2746,26 +2717,18 @@ export interface InventoryDashboardRowOutputDTOV1 {
   provider_name: string;
   currency_type: CurrencyType;
   initial_balance: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   desired_balance: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   current_balance: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   delta: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   bought_from_user_volume: string;
   bought_from_user_avg_price: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   sold_to_user_volume: string;
   sold_to_user_avg_price: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   settlement_remainder: string;
   settlement_remainder_avg_price: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   settlement_delta: string;
   topup_reference_price: string | null;
   withdrawal_reference_price: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   settlement_remainder_today: string;
   deviation_percent: string | null;
   enforcement_mode: OTCProviderInventoryEnforcementMode;
@@ -2787,7 +2750,6 @@ export interface InventoryDigestRowOutputDTOV1 {
   provider_name: string;
   currency_type: CurrencyType;
   movement_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   net_signed_amount: string;
   trade_fill_count: number;
   rebalance_topup_count: number;
@@ -2815,23 +2777,17 @@ export interface InventoryDigestOutputDTOV1 {
 export interface InventoryPnlRowOutputDTOV1 {
   provider_name: string;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   trade_fill_volume: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   trade_fill_volume_signed: string;
   booked_avg_unit_price: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   rebalance_volume: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   rebalance_volume_signed: string;
   realized_avg_unit_price: string | null;
   variance_per_unit: string | null;
   total_variance: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   matched_volume: string;
   sold_to_user_avg_price: string | null;
   bought_from_user_avg_price: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   matched_price_profit_or_loss: string;
 }
 
@@ -2855,7 +2811,6 @@ export interface InventoryPnlTransactionOutputDTOV1 {
   currency_type: CurrencyType;
   side_type: TradeSideType;
   occurred_at: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   settlement_amount: string;
   settlement_price: string | null;
   loss_limit_price: string | null;
@@ -2925,7 +2880,6 @@ export const JournalEntryItemReferenceType = {
 export interface JournalEntryItemOutputDTOV1 {
   journal_entry_item_uuid: string;
   journal_entry_uuid: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   status: JournalEntryItemStatusType;
   from_account_uuid: string;
@@ -2990,17 +2944,11 @@ export const NarbitDomainLibModelsTypesUserTypesActivationStatusType = {
 export interface KYCLimitationConfigOutputDTOV1 {
   kyc_limitation_config_uuid: string;
   kyc_level_type: KYCLevelType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   fiat_maximum_deposit_amount_24h_irr: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   fiat_maximum_withdraw_amount_24h_irr: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   fiat_maximum_automatic_withdraw_amount_24h_irr: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   crypto_maximum_deposit_amount_24h_irr: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   crypto_maximum_withdraw_amount_24h_irr: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   crypto_maximum_automatic_withdraw_amount_24h_irr: string;
   fiat_deposit_status_type: NarbitDomainLibModelsTypesUserTypesActivationStatusType;
   fiat_withdraw_status_type: NarbitDomainLibModelsTypesUserTypesActivationStatusType;
@@ -3076,12 +3024,9 @@ export interface ManualTradeOutputDTOV1 {
   user_phone: string;
   created_at: string;
   status_type: ManualTradeStatusType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   unit_price: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   base_amount: string;
   base_currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   quote_amount: string;
   quote_currency_type: CurrencyType;
   value_in_irr: string | null;
@@ -3142,16 +3087,13 @@ export interface ManualTransferConfirmationOutputDTOV1 {
   title: string;
   description: string | null;
   recipient_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount_per_recipient: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_amount: string;
   max_total_amount: string | null;
   manual_transfer_type: ManualTransferType;
   currency_type: CurrencyType;
   notification_type: NotificationType | null;
   sender: ManualTransferUserSummaryOutputDTOV1;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   sender_available_balance: string;
   recipients: ManualTransferUserSummaryOutputDTOV1[];
   warning?: 'MAX_TOTAL_AMOUNT_EXCEEDED' | null;
@@ -3168,10 +3110,8 @@ export interface ManualTransferDetailOutputDTOV1 {
   title: string;
   description: string | null;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount_per_recipient: string;
   recipient_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_amount: string;
   max_total_amount: string | null;
   manual_transfer_type: ManualTransferType;
@@ -3192,10 +3132,8 @@ export interface ManualTransferListItemOutputDTOV1 {
   title: string;
   description?: string | null;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount_per_recipient: string;
   recipient_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_amount: string;
   max_total_amount?: string | null;
   manual_transfer_type: ManualTransferType;
@@ -3213,7 +3151,6 @@ export interface ManualTransferRecipientOutputDTOV1 {
   first_name?: string | null;
   last_name?: string | null;
   phone_number?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   internal_transfer_uuid: string;
   created_at: string;
@@ -3361,26 +3298,18 @@ export interface NetworkCurrencyConfigOutputDTOV1 {
   token_unit: string;
   precision: number;
   gas_usage?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_deposit_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_withdraw_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   withdraw_fee: string;
   required_confirmations: number;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   withdraw_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   deposit_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   aggregation_enabled?: boolean;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_aggregation_amount?: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   gas_topup_amount?: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   native_reserve_amount?: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   hot_balance_ceiling?: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   admin_approval_threshold_amount?: string;
   explorer_transaction_url_template?: string | null;
   explorer_address_url_template?: string | null;
@@ -3529,7 +3458,6 @@ export interface OTCFeeConfigOutputDTOV1 {
   otc_fee_config_uuid: string;
   base_currency_type: CurrencyType;
   quote_currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   fee_rate: string;
   fee_account_uuid: string;
   is_active: boolean;
@@ -3563,18 +3491,12 @@ export interface OTCMarketConfigOutputDTOV1 {
   quote_currency_type: CurrencyType;
   strategy_type: StrategyType;
   status_type: OTCMarketStatusType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   price_tick_size: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   quote_amount_tick_size: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   base_amount_tick_size: string;
   max_order_attempt_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   min_order_value: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   max_order_value: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   spread_rate: string;
   price_validity_seconds: number;
   display_position: number;
@@ -3614,7 +3536,6 @@ export interface OTCOrderAttemptOutputDTOV1 {
   price_provider_uuid: string;
   status_type: OTCOrderAttemptStatusType;
   external_order_uuid: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   requested_amount: string;
   filled_amount: string | null;
   executed_price: string | null;
@@ -3639,7 +3560,6 @@ export interface OTCProviderInventoryConfigOutputDTOV1 {
   otc_provider_inventory_config_uuid: string;
   provider_name: string;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   desired_balance: string;
   track_movements: boolean;
   enforcement_mode: OTCProviderInventoryEnforcementMode;
@@ -3690,7 +3610,6 @@ export interface OTCProviderInventoryMovementOutputDTOV1 {
   otc_provider_inventory_movement_uuid: string;
   provider_name: string;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   signed_amount: string;
   movement_type: OTCProviderInventoryMovementType;
   unit_price: string | null;
@@ -3750,24 +3669,16 @@ export interface OTCTradeOutputDTOV1 {
   side_type: TradeSideType;
   strategy_type: StrategyType;
   status_type: OTCTradeStatusType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   input_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   expected_output_amount: string;
   output_amount: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   market_price: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   spread_rate: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   applied_price: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   fee_rate: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   fee_amount: string;
   fee_account_uuid: string | null;
   provider_fee_amount: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_value: string;
   value_in_irr: string | null;
   is_parent: boolean;
@@ -3794,11 +3705,8 @@ export interface OpenLimitOrderExposureItemOutputDTOV1 {
   quote_currency_type: CurrencyType;
   side_type: TradeSideType;
   order_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   sum_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   sum_input_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   best_limit_price: string;
   current_applied_price: string | null;
   best_limit_distance_pct: string | null;
@@ -3838,7 +3746,6 @@ export interface PaymentServiceConfigOutputDTOV1 {
 
 export interface PayoutLimitConfigOutputDTOV1 {
   marketing_payout_limit_config_uuid: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   per_user_social_cap_irr: string;
   created_at: string;
   updated_at: string;
@@ -3861,7 +3768,6 @@ export interface PlatformAccountBalanceRowOutputDTOV1 {
 }
 
 export interface PlatformAccountsTotalBalanceOutputDTOV1 {
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_balance: string;
   rows: PlatformAccountBalanceRowOutputDTOV1[];
   generated_at: string;
@@ -3876,7 +3782,6 @@ export interface PlatformBankAccountBalanceOutputDTOV1 {
   platform_bank_account_config_uuid: string;
   provider_type: FiatProviderType;
   sheba_number: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   balance: string;
   fetched_at: string;
 }
@@ -3930,11 +3835,8 @@ export interface PlatformBankAccountConfigOutputItemDTOV1 {
  */
 export interface PlatformBankVsWalletBalanceComparisonOutputDTOV1 {
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   bank_balance_total: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   wallet_balance_total: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   difference: string;
   difference_percent: string | null;
   generated_at: string;
@@ -3951,9 +3853,7 @@ export interface PlatformBankVsWalletBalanceComparisonOutputDTOV1 {
  * TRADE_FILL history yet -- there is nothing to compare the entered price against.
  */
 export interface PreviewInventoryRebalanceOutputDTOV1 {
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   current_balance: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   balance_after: string;
   reference_avg_price: string | null;
   projected_pnl: string | null;
@@ -4050,7 +3950,6 @@ export interface ReferralConfigWithCountOutputDTOV1 {
   refer_bonus_config_uuid: string;
   referer_uuid: string;
   refer_code: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   referer_bonus_percent: string;
   maximum_referral_fee: number;
   is_default: boolean;
@@ -4342,7 +4241,6 @@ export interface SearchInventoryPnlTransactionsOutputDTOV1 {
   period_to: string | null;
   items: InventoryPnlTransactionOutputDTOV1[];
   total_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_profit_or_loss: string;
 }
 
@@ -4633,7 +4531,6 @@ export interface SearchUserCampaignPayoutsItemReportOutputDTO {
   campaign_payout_uuid: string;
   user: SearchUserCampaignPayoutsUserReportOutputDTO;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   created_at: string;
   campaign: SearchUserCampaignPayoutsCampaignReportOutputDTO;
@@ -4669,10 +4566,8 @@ export interface UserGiftCodePayoutOutputDTOV1 {
   equivalent_code?: string | null;
   gift_code_type?: GiftCodeType | null;
   variant_type?: GiftCodeVariantType | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   value_in_irr: string;
   status_type: CampaignPayoutStatusType;
   created_at: string;
@@ -4718,7 +4613,6 @@ export interface UserReferralItemOutputDTOV1 {
   refer_code: string;
   referred_at: string;
   is_authed: boolean;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   bonus_received?: string;
 }
 
@@ -4745,13 +4639,10 @@ export interface WithdrawOutputDTOV1 {
   transfer_type?: CryptoTransferType;
   destination_address: string;
   destination_tag?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   network_estimated_fee: string;
   network_actual_fee?: string | null;
   service_fee?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   value_in_irr: string;
   status_type: CryptoWithdrawStatusType;
   rejection_reason?: string | null;
@@ -4769,10 +4660,7 @@ export interface WithdrawOutputDTOV1 {
   virtual_machine_type?: VirtualMachineType | null;
   network_type?: NetworkType | null;
   explorer_transaction_url?: string | null;
-  /**
-     * `amount - network_estimated_fee` — response-only, never a column (§ACW-1).
-     * @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
-     */
+  /** `amount - network_estimated_fee` — response-only, never a column (§ACW-1). */
   readonly final_amount: string;
   readonly currency_type_meta: CurrencyMeta;
 }
@@ -4805,8 +4693,8 @@ export type SortOrderType = typeof SortOrderType[keyof typeof SortOrderType];
 
 
 export const SortOrderType = {
-  ascending: 'ascending',
-  descending: 'descending',
+  ASCENDING: 'ASCENDING',
+  DESCENDING: 'DESCENDING',
 } as const;
 
 export interface TogglePlatformBankAccountConfigStatusRestInputDTOV1 {
@@ -4826,7 +4714,6 @@ export interface ToggleUIComponentConfigRestInputDTOV1 {
  */
 export interface TotalUserWalletBalanceOutputDTOV1 {
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_balance: string;
   generated_at: string;
 }
@@ -5241,6 +5128,240 @@ export interface WebPushConfigOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
+/**
+ * Detailed error information
+ */
+export type ApiRouterTypeFIATGetBankAccounts400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ApiRouterTypeFIATGetBankAccounts400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApiRouterTypeFIATGetBankAccounts400Detail;
+};
+
+export type ApiRouterTypeFIATGetBankAccounts422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type ApiRouterTypeFIATGetBankAccounts422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ApiRouterTypeFIATGetBankAccounts422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ApiRouterTypeFIATGetBankAccounts500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApiRouterTypeFIATGetBankAccounts500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApiRouterTypeFIATGetBankAccounts500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApiRouterTypeFIATGetBankAccounts503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApiRouterTypeFIATGetBankAccounts503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApiRouterTypeFIATGetBankAccounts503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApiRouterTypeUSERGetKycRejectionTypes400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ApiRouterTypeUSERGetKycRejectionTypes400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApiRouterTypeUSERGetKycRejectionTypes400Detail;
+};
+
+export type ApiRouterTypeUSERGetKycRejectionTypes422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type ApiRouterTypeUSERGetKycRejectionTypes422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ApiRouterTypeUSERGetKycRejectionTypes422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ApiRouterTypeUSERGetKycRejectionTypes500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApiRouterTypeUSERGetKycRejectionTypes500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApiRouterTypeUSERGetKycRejectionTypes500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApiRouterTypeUSERGetKycRejectionTypes503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApiRouterTypeUSERGetKycRejectionTypes503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApiRouterTypeUSERGetKycRejectionTypes503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApiRouterTypeOTCGetCurrencies400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ApiRouterTypeOTCGetCurrencies400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApiRouterTypeOTCGetCurrencies400Detail;
+};
+
+export type ApiRouterTypeOTCGetCurrencies422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type ApiRouterTypeOTCGetCurrencies422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ApiRouterTypeOTCGetCurrencies422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ApiRouterTypeOTCGetCurrencies500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApiRouterTypeOTCGetCurrencies500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApiRouterTypeOTCGetCurrencies500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApiRouterTypeOTCGetCurrencies503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApiRouterTypeOTCGetCurrencies503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApiRouterTypeOTCGetCurrencies503Detail;
+};
+
 export type FiatSearchFiatDepositsParams = {
 /**
  * 1-based page number.
@@ -5404,8 +5525,6 @@ export type FiatSearchFiatDeposits422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatSearchFiatDeposits422 = {
@@ -5545,8 +5664,6 @@ export type FiatCreateManualFiatDeposit422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatCreateManualFiatDeposit422 = {
@@ -5688,8 +5805,6 @@ export type FiatGetFiatDeposit422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatGetFiatDeposit422 = {
@@ -5829,8 +5944,6 @@ export type FiatApproveFiatDeposit422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatApproveFiatDeposit422 = {
@@ -5970,8 +6083,6 @@ export type FiatRejectFiatDeposit422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatRejectFiatDeposit422 = {
@@ -6193,8 +6304,6 @@ export type FiatSearchFiatWithdrawals422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatSearchFiatWithdrawals422 = {
@@ -6336,8 +6445,6 @@ export type FiatCreateManualFiatWithdraw422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatCreateManualFiatWithdraw422 = {
@@ -6479,8 +6586,6 @@ export type FiatCompleteManualFiatWithdraw422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatCompleteManualFiatWithdraw422 = {
@@ -6622,8 +6727,6 @@ export type FiatGetFiatWithdraw422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatGetFiatWithdraw422 = {
@@ -6763,8 +6866,6 @@ export type FiatApproveFiatWithdraw422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatApproveFiatWithdraw422 = {
@@ -6904,8 +7005,6 @@ export type FiatRejectFiatWithdraw422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatRejectFiatWithdraw422 = {
@@ -7091,8 +7190,6 @@ export type FiatSearchFiatConfigs422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatSearchFiatConfigs422 = {
@@ -7236,8 +7333,6 @@ export type FiatCreateFiatConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatCreateFiatConfig422 = {
@@ -7381,8 +7476,6 @@ export type FiatGetFiatConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatGetFiatConfig422 = {
@@ -7526,8 +7619,6 @@ export type FiatUpdateFiatConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatUpdateFiatConfig422 = {
@@ -7713,8 +7804,6 @@ export type FiatSearchPlatformBankAccountConfigs422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatSearchPlatformBankAccountConfigs422 = {
@@ -7858,8 +7947,6 @@ export type FiatCreatePlatformBankAccountConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatCreatePlatformBankAccountConfig422 = {
@@ -8003,8 +8090,6 @@ export type FiatGetPlatformAccountsTotalBalance422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatGetPlatformAccountsTotalBalance422 = {
@@ -8148,8 +8233,6 @@ export type FiatGetPlatformBankVsWalletBalanceComparison422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatGetPlatformBankVsWalletBalanceComparison422 = {
@@ -8293,8 +8376,6 @@ export type FiatGetPlatformBankAccountConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatGetPlatformBankAccountConfig422 = {
@@ -8438,8 +8519,6 @@ export type FiatUpdatePlatformBankAccountConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatUpdatePlatformBankAccountConfig422 = {
@@ -8583,8 +8662,6 @@ export type FiatRefreshPlatformBankAccountBalance422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatRefreshPlatformBankAccountBalance422 = {
@@ -8728,8 +8805,6 @@ export type FiatTogglePlatformBankAccountConfigStatus422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatTogglePlatformBankAccountConfigStatus422 = {
@@ -8899,8 +8974,6 @@ export type FiatSearchPaymentServiceConfigs422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatSearchPaymentServiceConfigs422 = {
@@ -9044,8 +9117,6 @@ export type FiatCreatePaymentServiceConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatCreatePaymentServiceConfig422 = {
@@ -9189,8 +9260,6 @@ export type FiatGetPaymentServiceConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatGetPaymentServiceConfig422 = {
@@ -9334,8 +9403,6 @@ export type FiatUpdatePaymentServiceConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatUpdatePaymentServiceConfig422 = {
@@ -9479,8 +9546,6 @@ export type FiatVerifyBankAccount422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatVerifyBankAccount422 = {
@@ -9624,8 +9689,6 @@ export type FiatDeactivateBankAccount422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatDeactivateBankAccount422 = {
@@ -9799,8 +9862,6 @@ export type FiatSearchKycLimitationConfigs422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatSearchKycLimitationConfigs422 = {
@@ -9944,8 +10005,6 @@ export type FiatUpdateKycLimitationConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatUpdateKycLimitationConfig422 = {
@@ -10135,8 +10194,6 @@ export type FiatSearchIdentifiedDeposits422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatSearchIdentifiedDeposits422 = {
@@ -10280,8 +10337,6 @@ export type FiatGetIdentifiedDeposit422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatGetIdentifiedDeposit422 = {
@@ -10425,8 +10480,6 @@ export type FiatTriggerIdentifiedDepositSync422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatTriggerIdentifiedDepositSync422 = {
@@ -10570,8 +10623,6 @@ export type FiatAssignIdentifiedDeposit422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatAssignIdentifiedDeposit422 = {
@@ -10715,8 +10766,6 @@ export type FiatIgnoreIdentifiedDeposit422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatIgnoreIdentifiedDeposit422 = {
@@ -10860,8 +10909,6 @@ export type FiatMarkIdentifiedDepositDuplicate422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatMarkIdentifiedDepositDuplicate422 = {
@@ -11005,8 +11052,6 @@ export type FiatRefundIdentifiedDeposit422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type FiatRefundIdentifiedDeposit422 = {
@@ -11086,6 +11131,29 @@ include_archived?: boolean;
 /**
  * Detailed error information
  */
+export type AdminSearchAppConfigs400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminSearchAppConfigs400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminSearchAppConfigs400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminSearchAppConfigs401Detail = {
   /** Error code identifier */
   code: string;
@@ -11132,8 +11200,6 @@ export type AdminSearchAppConfigs422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminSearchAppConfigs422 = {
@@ -11187,6 +11253,29 @@ export type AdminSearchAppConfigs503 = {
 /**
  * Detailed error information
  */
+export type AdminCreateAppConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminCreateAppConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminCreateAppConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminCreateAppConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -11210,8 +11299,6 @@ export type AdminCreateAppConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminCreateAppConfig422 = {
@@ -11265,6 +11352,29 @@ export type AdminCreateAppConfig503 = {
 /**
  * Detailed error information
  */
+export type AdminGetAppConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminGetAppConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminGetAppConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminGetAppConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -11311,8 +11421,6 @@ export type AdminGetAppConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminGetAppConfig422 = {
@@ -11366,6 +11474,29 @@ export type AdminGetAppConfig503 = {
 /**
  * Detailed error information
  */
+export type AdminUpdateAppConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminUpdateAppConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminUpdateAppConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminUpdateAppConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -11412,8 +11543,6 @@ export type AdminUpdateAppConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminUpdateAppConfig422 = {
@@ -11489,6 +11618,29 @@ is_active?: boolean | null;
 /**
  * Detailed error information
  */
+export type AdminSearchUiComponentConfigs400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminSearchUiComponentConfigs400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminSearchUiComponentConfigs400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminSearchUiComponentConfigs401Detail = {
   /** Error code identifier */
   code: string;
@@ -11512,8 +11664,6 @@ export type AdminSearchUiComponentConfigs422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminSearchUiComponentConfigs422 = {
@@ -11567,6 +11717,29 @@ export type AdminSearchUiComponentConfigs503 = {
 /**
  * Detailed error information
  */
+export type AdminCreateUiComponentConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminCreateUiComponentConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminCreateUiComponentConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminCreateUiComponentConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -11590,8 +11763,6 @@ export type AdminCreateUiComponentConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminCreateUiComponentConfig422 = {
@@ -11645,6 +11816,29 @@ export type AdminCreateUiComponentConfig503 = {
 /**
  * Detailed error information
  */
+export type AdminGetUiComponentConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminGetUiComponentConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminGetUiComponentConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminGetUiComponentConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -11691,8 +11885,6 @@ export type AdminGetUiComponentConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminGetUiComponentConfig422 = {
@@ -11746,6 +11938,29 @@ export type AdminGetUiComponentConfig503 = {
 /**
  * Detailed error information
  */
+export type AdminUpdateUiComponentConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminUpdateUiComponentConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminUpdateUiComponentConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminUpdateUiComponentConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -11769,8 +11984,6 @@ export type AdminUpdateUiComponentConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminUpdateUiComponentConfig422 = {
@@ -11824,6 +12037,29 @@ export type AdminUpdateUiComponentConfig503 = {
 /**
  * Detailed error information
  */
+export type AdminToggleUiComponentConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminToggleUiComponentConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminToggleUiComponentConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminToggleUiComponentConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -11847,8 +12083,6 @@ export type AdminToggleUiComponentConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminToggleUiComponentConfig422 = {
@@ -11936,6 +12170,29 @@ color_type?: ColorType | null;
 /**
  * Detailed error information
  */
+export type AdminSearchUiElements400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminSearchUiElements400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminSearchUiElements400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminSearchUiElements401Detail = {
   /** Error code identifier */
   code: string;
@@ -11959,8 +12216,6 @@ export type AdminSearchUiElements422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminSearchUiElements422 = {
@@ -12014,6 +12269,29 @@ export type AdminSearchUiElements503 = {
 /**
  * Detailed error information
  */
+export type AdminCreateUiElement400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminCreateUiElement400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminCreateUiElement400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminCreateUiElement401Detail = {
   /** Error code identifier */
   code: string;
@@ -12037,8 +12315,6 @@ export type AdminCreateUiElement422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminCreateUiElement422 = {
@@ -12092,6 +12368,29 @@ export type AdminCreateUiElement503 = {
 /**
  * Detailed error information
  */
+export type AdminUpdateUiElement400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminUpdateUiElement400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminUpdateUiElement400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminUpdateUiElement401Detail = {
   /** Error code identifier */
   code: string;
@@ -12115,8 +12414,6 @@ export type AdminUpdateUiElement422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminUpdateUiElement422 = {
@@ -12170,6 +12467,29 @@ export type AdminUpdateUiElement503 = {
 /**
  * Detailed error information
  */
+export type AdminDeleteUiElement400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminDeleteUiElement400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminDeleteUiElement400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminDeleteUiElement401Detail = {
   /** Error code identifier */
   code: string;
@@ -12193,8 +12513,6 @@ export type AdminDeleteUiElement422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminDeleteUiElement422 = {
@@ -12310,6 +12628,29 @@ created_at_to?: string | null;
 /**
  * Detailed error information
  */
+export type UserSearchUsers400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserSearchUsers400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserSearchUsers400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserSearchUsers401Detail = {
   /** Error code identifier */
   code: string;
@@ -12333,8 +12674,6 @@ export type UserSearchUsers422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserSearchUsers422 = {
@@ -12388,6 +12727,29 @@ export type UserSearchUsers503 = {
 /**
  * Detailed error information
  */
+export type UserGetUser400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserGetUser400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserGetUser400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserGetUser401Detail = {
   /** Error code identifier */
   code: string;
@@ -12432,8 +12794,6 @@ export type UserGetUser422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserGetUser422 = {
@@ -12487,6 +12847,29 @@ export type UserGetUser503 = {
 /**
  * Detailed error information
  */
+export type UserUpdateUserStatus400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserUpdateUserStatus400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserUpdateUserStatus400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserUpdateUserStatus401Detail = {
   /** Error code identifier */
   code: string;
@@ -12531,8 +12914,6 @@ export type UserUpdateUserStatus422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserUpdateUserStatus422 = {
@@ -12651,8 +13032,6 @@ export type UserUpdateUserKycLevel422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserUpdateUserKycLevel422 = {
@@ -12706,6 +13085,29 @@ export type UserUpdateUserKycLevel503 = {
 /**
  * Detailed error information
  */
+export type UserDisableTwoFactor400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserDisableTwoFactor400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserDisableTwoFactor400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserDisableTwoFactor401Detail = {
   /** Error code identifier */
   code: string;
@@ -12750,8 +13152,6 @@ export type UserDisableTwoFactor422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserDisableTwoFactor422 = {
@@ -12805,6 +13205,29 @@ export type UserDisableTwoFactor503 = {
 /**
  * Detailed error information
  */
+export type UserGetUserKyc400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserGetUserKyc400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserGetUserKyc400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserGetUserKyc401Detail = {
   /** Error code identifier */
   code: string;
@@ -12849,8 +13272,6 @@ export type UserGetUserKyc422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserGetUserKyc422 = {
@@ -12904,6 +13325,29 @@ export type UserGetUserKyc503 = {
 /**
  * Detailed error information
  */
+export type UserGetKycRequestsStats400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserGetKycRequestsStats400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserGetKycRequestsStats400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserGetKycRequestsStats401Detail = {
   /** Error code identifier */
   code: string;
@@ -12927,8 +13371,6 @@ export type UserGetKycRequestsStats422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserGetKycRequestsStats422 = {
@@ -13044,6 +13486,29 @@ request_status_type?: KYCRequestStatusType | null;
 /**
  * Detailed error information
  */
+export type UserSearchKycRequests400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserSearchKycRequests400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserSearchKycRequests400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserSearchKycRequests401Detail = {
   /** Error code identifier */
   code: string;
@@ -13067,8 +13532,6 @@ export type UserSearchKycRequests422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserSearchKycRequests422 = {
@@ -13187,8 +13650,6 @@ export type UserAssessNationalCard422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserAssessNationalCard422 = {
@@ -13307,8 +13768,6 @@ export type UserAssessConsentDocument422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserAssessConsentDocument422 = {
@@ -13362,6 +13821,29 @@ export type UserAssessConsentDocument503 = {
 /**
  * Detailed error information
  */
+export type UserGetUserRestrictions400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserGetUserRestrictions400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserGetUserRestrictions400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserGetUserRestrictions401Detail = {
   /** Error code identifier */
   code: string;
@@ -13385,8 +13867,6 @@ export type UserGetUserRestrictions422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserGetUserRestrictions422 = {
@@ -13440,6 +13920,29 @@ export type UserGetUserRestrictions503 = {
 /**
  * Detailed error information
  */
+export type UserDeactivateRestriction400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserDeactivateRestriction400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserDeactivateRestriction400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserDeactivateRestriction401Detail = {
   /** Error code identifier */
   code: string;
@@ -13484,8 +13987,6 @@ export type UserDeactivateRestriction422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserDeactivateRestriction422 = {
@@ -13581,6 +14082,29 @@ parent_uuid?: string | null;
 /**
  * Detailed error information
  */
+export type UserSearchFeatures400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserSearchFeatures400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserSearchFeatures400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserSearchFeatures401Detail = {
   /** Error code identifier */
   code: string;
@@ -13604,8 +14128,6 @@ export type UserSearchFeatures422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserSearchFeatures422 = {
@@ -13654,6 +14176,29 @@ export type UserSearchFeatures503 = {
   error?: string;
   /** Detailed error information */
   detail?: UserSearchFeatures503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UserCreateFeature400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserCreateFeature400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserCreateFeature400Detail;
 };
 
 /**
@@ -13724,8 +14269,6 @@ export type UserCreateFeature422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserCreateFeature422 = {
@@ -13779,6 +14322,29 @@ export type UserCreateFeature503 = {
 /**
  * Detailed error information
  */
+export type UserGetFeature400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserGetFeature400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserGetFeature400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserGetFeature401Detail = {
   /** Error code identifier */
   code: string;
@@ -13823,8 +14389,6 @@ export type UserGetFeature422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserGetFeature422 = {
@@ -13964,8 +14528,6 @@ export type UserUpdateFeature422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserUpdateFeature422 = {
@@ -14019,6 +14581,29 @@ export type UserUpdateFeature503 = {
 /**
  * Detailed error information
  */
+export type UserDeleteFeature400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserDeleteFeature400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserDeleteFeature400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserDeleteFeature401Detail = {
   /** Error code identifier */
   code: string;
@@ -14063,8 +14648,6 @@ export type UserDeleteFeature422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserDeleteFeature422 = {
@@ -14118,6 +14701,29 @@ export type UserDeleteFeature503 = {
 /**
  * Detailed error information
  */
+export type UserGetFeatureFlagsByFeature400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserGetFeatureFlagsByFeature400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserGetFeatureFlagsByFeature400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserGetFeatureFlagsByFeature401Detail = {
   /** Error code identifier */
   code: string;
@@ -14141,8 +14747,6 @@ export type UserGetFeatureFlagsByFeature422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserGetFeatureFlagsByFeature422 = {
@@ -14261,8 +14865,6 @@ export type UserAssignFeatureFlag422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserAssignFeatureFlag422 = {
@@ -14316,6 +14918,29 @@ export type UserAssignFeatureFlag503 = {
 /**
  * Detailed error information
  */
+export type UserRemoveAllFeatureFlagsForFeature400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserRemoveAllFeatureFlagsForFeature400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserRemoveAllFeatureFlagsForFeature400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserRemoveAllFeatureFlagsForFeature401Detail = {
   /** Error code identifier */
   code: string;
@@ -14360,8 +14985,6 @@ export type UserRemoveAllFeatureFlagsForFeature422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserRemoveAllFeatureFlagsForFeature422 = {
@@ -14415,6 +15038,29 @@ export type UserRemoveAllFeatureFlagsForFeature503 = {
 /**
  * Detailed error information
  */
+export type UserGetUserFeatureFlags400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserGetUserFeatureFlags400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserGetUserFeatureFlags400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserGetUserFeatureFlags401Detail = {
   /** Error code identifier */
   code: string;
@@ -14438,8 +15084,6 @@ export type UserGetUserFeatureFlags422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserGetUserFeatureFlags422 = {
@@ -14493,6 +15137,29 @@ export type UserGetUserFeatureFlags503 = {
 /**
  * Detailed error information
  */
+export type UserRemoveFeatureFlag400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserRemoveFeatureFlag400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserRemoveFeatureFlag400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserRemoveFeatureFlag401Detail = {
   /** Error code identifier */
   code: string;
@@ -14516,8 +15183,6 @@ export type UserRemoveFeatureFlag422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserRemoveFeatureFlag422 = {
@@ -14605,6 +15270,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type UserSearchUserReferrals400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserSearchUserReferrals400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserSearchUserReferrals400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserSearchUserReferrals401Detail = {
   /** Error code identifier */
   code: string;
@@ -14628,8 +15316,6 @@ export type UserSearchUserReferrals422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserSearchUserReferrals422 = {
@@ -14705,6 +15391,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type UserSearchUserReferralConfigs400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserSearchUserReferralConfigs400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserSearchUserReferralConfigs400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserSearchUserReferralConfigs401Detail = {
   /** Error code identifier */
   code: string;
@@ -14728,8 +15437,6 @@ export type UserSearchUserReferralConfigs422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserSearchUserReferralConfigs422 = {
@@ -14783,6 +15490,29 @@ export type UserSearchUserReferralConfigs503 = {
 /**
  * Detailed error information
  */
+export type UserGetUserReferralSummary400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserGetUserReferralSummary400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserGetUserReferralSummary400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserGetUserReferralSummary401Detail = {
   /** Error code identifier */
   code: string;
@@ -14806,8 +15536,6 @@ export type UserGetUserReferralSummary422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserGetUserReferralSummary422 = {
@@ -14899,6 +15627,29 @@ include_deleted?: boolean;
 /**
  * Detailed error information
  */
+export type UserSearchBankAccounts400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserSearchBankAccounts400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserSearchBankAccounts400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserSearchBankAccounts401Detail = {
   /** Error code identifier */
   code: string;
@@ -14922,8 +15673,6 @@ export type UserSearchBankAccounts422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserSearchBankAccounts422 = {
@@ -14977,6 +15726,29 @@ export type UserSearchBankAccounts503 = {
 /**
  * Detailed error information
  */
+export type UserCreateBankAccount400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserCreateBankAccount400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserCreateBankAccount400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserCreateBankAccount401Detail = {
   /** Error code identifier */
   code: string;
@@ -15000,8 +15772,6 @@ export type UserCreateBankAccount422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserCreateBankAccount422 = {
@@ -15085,6 +15855,29 @@ date_to?: string | null;
 /**
  * Detailed error information
  */
+export type UserSearchUserEvents400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserSearchUserEvents400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserSearchUserEvents400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserSearchUserEvents401Detail = {
   /** Error code identifier */
   code: string;
@@ -15108,8 +15901,6 @@ export type UserSearchUserEvents422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserSearchUserEvents422 = {
@@ -15201,6 +15992,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type UserSearchLegalIdentityRequests400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserSearchLegalIdentityRequests400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserSearchLegalIdentityRequests400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserSearchLegalIdentityRequests401Detail = {
   /** Error code identifier */
   code: string;
@@ -15224,8 +16038,6 @@ export type UserSearchLegalIdentityRequests422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserSearchLegalIdentityRequests422 = {
@@ -15279,6 +16091,29 @@ export type UserSearchLegalIdentityRequests503 = {
 /**
  * Detailed error information
  */
+export type UserGetLegalIdentityDetail400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserGetLegalIdentityDetail400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserGetLegalIdentityDetail400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserGetLegalIdentityDetail401Detail = {
   /** Error code identifier */
   code: string;
@@ -15302,8 +16137,6 @@ export type UserGetLegalIdentityDetail422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserGetLegalIdentityDetail422 = {
@@ -15357,6 +16190,29 @@ export type UserGetLegalIdentityDetail503 = {
 /**
  * Detailed error information
  */
+export type UserUpdateLegalIdentityRegistry400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserUpdateLegalIdentityRegistry400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserUpdateLegalIdentityRegistry400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserUpdateLegalIdentityRegistry401Detail = {
   /** Error code identifier */
   code: string;
@@ -15401,8 +16257,6 @@ export type UserUpdateLegalIdentityRegistry422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserUpdateLegalIdentityRegistry422 = {
@@ -15456,6 +16310,29 @@ export type UserUpdateLegalIdentityRegistry503 = {
 /**
  * Detailed error information
  */
+export type UserGetLegalDocuments400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserGetLegalDocuments400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserGetLegalDocuments400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserGetLegalDocuments401Detail = {
   /** Error code identifier */
   code: string;
@@ -15500,8 +16377,6 @@ export type UserGetLegalDocuments422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserGetLegalDocuments422 = {
@@ -15555,6 +16430,29 @@ export type UserGetLegalDocuments503 = {
 /**
  * Detailed error information
  */
+export type UserUploadLegalDocument400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserUploadLegalDocument400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserUploadLegalDocument400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserUploadLegalDocument401Detail = {
   /** Error code identifier */
   code: string;
@@ -15599,8 +16497,6 @@ export type UserUploadLegalDocument422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserUploadLegalDocument422 = {
@@ -15654,6 +16550,29 @@ export type UserUploadLegalDocument503 = {
 /**
  * Detailed error information
  */
+export type UserCheckLegalIdentityPhone400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserCheckLegalIdentityPhone400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserCheckLegalIdentityPhone400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserCheckLegalIdentityPhone401Detail = {
   /** Error code identifier */
   code: string;
@@ -15698,8 +16617,6 @@ export type UserCheckLegalIdentityPhone422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserCheckLegalIdentityPhone422 = {
@@ -15753,6 +16670,29 @@ export type UserCheckLegalIdentityPhone503 = {
 /**
  * Detailed error information
  */
+export type UserNationalIdLookup400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserNationalIdLookup400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserNationalIdLookup400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserNationalIdLookup401Detail = {
   /** Error code identifier */
   code: string;
@@ -15797,8 +16737,6 @@ export type UserNationalIdLookup422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserNationalIdLookup422 = {
@@ -15852,6 +16790,29 @@ export type UserNationalIdLookup503 = {
 /**
  * Detailed error information
  */
+export type UserUpdateLegalIdentityStatusToProofUploadRequired400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserUpdateLegalIdentityStatusToProofUploadRequired400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserUpdateLegalIdentityStatusToProofUploadRequired400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserUpdateLegalIdentityStatusToProofUploadRequired401Detail = {
   /** Error code identifier */
   code: string;
@@ -15896,8 +16857,6 @@ export type UserUpdateLegalIdentityStatusToProofUploadRequired422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserUpdateLegalIdentityStatusToProofUploadRequired422 = {
@@ -15951,6 +16910,29 @@ export type UserUpdateLegalIdentityStatusToProofUploadRequired503 = {
 /**
  * Detailed error information
  */
+export type UserUpdateLegalIdentityStatusToUnderReview400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserUpdateLegalIdentityStatusToUnderReview400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserUpdateLegalIdentityStatusToUnderReview400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserUpdateLegalIdentityStatusToUnderReview401Detail = {
   /** Error code identifier */
   code: string;
@@ -15995,8 +16977,6 @@ export type UserUpdateLegalIdentityStatusToUnderReview422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserUpdateLegalIdentityStatusToUnderReview422 = {
@@ -16050,6 +17030,29 @@ export type UserUpdateLegalIdentityStatusToUnderReview503 = {
 /**
  * Detailed error information
  */
+export type UserRejectLegalIdentity400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserRejectLegalIdentity400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserRejectLegalIdentity400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type UserRejectLegalIdentity401Detail = {
   /** Error code identifier */
   code: string;
@@ -16094,8 +17097,6 @@ export type UserRejectLegalIdentity422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserRejectLegalIdentity422 = {
@@ -16144,6 +17145,29 @@ export type UserRejectLegalIdentity503 = {
   error?: string;
   /** Detailed error information */
   detail?: UserRejectLegalIdentity503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type UserActivateLegalIdentity400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type UserActivateLegalIdentity400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: UserActivateLegalIdentity400Detail;
 };
 
 /**
@@ -16214,8 +17238,6 @@ export type UserActivateLegalIdentity422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type UserActivateLegalIdentity422 = {
@@ -16303,6 +17325,29 @@ is_read?: boolean | null;
 /**
  * Detailed error information
  */
+export type NotificationSearchNotifications400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationSearchNotifications400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationSearchNotifications400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationSearchNotifications401Detail = {
   /** Error code identifier */
   code: string;
@@ -16326,8 +17371,6 @@ export type NotificationSearchNotifications422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationSearchNotifications422 = {
@@ -16411,6 +17454,29 @@ status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType[] | null;
 /**
  * Detailed error information
  */
+export type NotificationSearchNotificationConfigs400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationSearchNotificationConfigs400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationSearchNotificationConfigs400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationSearchNotificationConfigs401Detail = {
   /** Error code identifier */
   code: string;
@@ -16434,8 +17500,6 @@ export type NotificationSearchNotificationConfigs422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationSearchNotificationConfigs422 = {
@@ -16484,6 +17548,29 @@ export type NotificationSearchNotificationConfigs503 = {
   error?: string;
   /** Detailed error information */
   detail?: NotificationSearchNotificationConfigs503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationCreateNotificationConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationCreateNotificationConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationCreateNotificationConfig400Detail;
 };
 
 /**
@@ -16558,8 +17645,6 @@ export type NotificationCreateNotificationConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationCreateNotificationConfig422 = {
@@ -16613,6 +17698,29 @@ export type NotificationCreateNotificationConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationGetSmsConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationGetSmsConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationGetSmsConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationGetSmsConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -16659,8 +17767,6 @@ export type NotificationGetSmsConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationGetSmsConfig422 = {
@@ -16714,6 +17820,29 @@ export type NotificationGetSmsConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationUpdateSmsConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationUpdateSmsConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationUpdateSmsConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationUpdateSmsConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -16760,8 +17889,6 @@ export type NotificationUpdateSmsConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationUpdateSmsConfig422 = {
@@ -16815,6 +17942,29 @@ export type NotificationUpdateSmsConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationCreateSmsConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationCreateSmsConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationCreateSmsConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationCreateSmsConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -16838,8 +17988,6 @@ export type NotificationCreateSmsConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationCreateSmsConfig422 = {
@@ -16893,6 +18041,29 @@ export type NotificationCreateSmsConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationGetEmailConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationGetEmailConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationGetEmailConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationGetEmailConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -16939,8 +18110,6 @@ export type NotificationGetEmailConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationGetEmailConfig422 = {
@@ -16994,6 +18163,29 @@ export type NotificationGetEmailConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationUpdateEmailConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationUpdateEmailConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationUpdateEmailConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationUpdateEmailConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -17040,8 +18232,6 @@ export type NotificationUpdateEmailConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationUpdateEmailConfig422 = {
@@ -17095,6 +18285,29 @@ export type NotificationUpdateEmailConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationCreateEmailConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationCreateEmailConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationCreateEmailConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationCreateEmailConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -17118,8 +18331,6 @@ export type NotificationCreateEmailConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationCreateEmailConfig422 = {
@@ -17173,6 +18384,29 @@ export type NotificationCreateEmailConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationGetWebPushConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationGetWebPushConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationGetWebPushConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationGetWebPushConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -17219,8 +18453,6 @@ export type NotificationGetWebPushConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationGetWebPushConfig422 = {
@@ -17274,6 +18506,29 @@ export type NotificationGetWebPushConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationUpdateWebPushConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationUpdateWebPushConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationUpdateWebPushConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationUpdateWebPushConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -17320,8 +18575,6 @@ export type NotificationUpdateWebPushConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationUpdateWebPushConfig422 = {
@@ -17375,6 +18628,29 @@ export type NotificationUpdateWebPushConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationCreateWebPushConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationCreateWebPushConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationCreateWebPushConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationCreateWebPushConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -17398,8 +18674,6 @@ export type NotificationCreateWebPushConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationCreateWebPushConfig422 = {
@@ -17453,6 +18727,29 @@ export type NotificationCreateWebPushConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationGetAppPushConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationGetAppPushConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationGetAppPushConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationGetAppPushConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -17499,8 +18796,6 @@ export type NotificationGetAppPushConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationGetAppPushConfig422 = {
@@ -17554,6 +18849,29 @@ export type NotificationGetAppPushConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationUpdateAppPushConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationUpdateAppPushConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationUpdateAppPushConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationUpdateAppPushConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -17600,8 +18918,6 @@ export type NotificationUpdateAppPushConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationUpdateAppPushConfig422 = {
@@ -17655,6 +18971,29 @@ export type NotificationUpdateAppPushConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationCreateAppPushConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationCreateAppPushConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationCreateAppPushConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationCreateAppPushConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -17678,8 +19017,6 @@ export type NotificationCreateAppPushConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationCreateAppPushConfig422 = {
@@ -17733,6 +19070,29 @@ export type NotificationCreateAppPushConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationGetMattermostConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationGetMattermostConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationGetMattermostConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationGetMattermostConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -17779,8 +19139,6 @@ export type NotificationGetMattermostConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationGetMattermostConfig422 = {
@@ -17834,6 +19192,29 @@ export type NotificationGetMattermostConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationUpdateMattermostConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationUpdateMattermostConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationUpdateMattermostConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationUpdateMattermostConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -17880,8 +19261,6 @@ export type NotificationUpdateMattermostConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationUpdateMattermostConfig422 = {
@@ -17935,6 +19314,29 @@ export type NotificationUpdateMattermostConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationDeleteMattermostConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationDeleteMattermostConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationDeleteMattermostConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationDeleteMattermostConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -17981,8 +19383,6 @@ export type NotificationDeleteMattermostConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationDeleteMattermostConfig422 = {
@@ -18036,6 +19436,29 @@ export type NotificationDeleteMattermostConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationCreateMattermostConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationCreateMattermostConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationCreateMattermostConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationCreateMattermostConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -18059,8 +19482,6 @@ export type NotificationCreateMattermostConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationCreateMattermostConfig422 = {
@@ -18183,8 +19604,6 @@ export type NotificationSendMattermostConfigTest422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationSendMattermostConfigTest422 = {
@@ -18238,6 +19657,29 @@ export type NotificationSendMattermostConfigTest503 = {
 /**
  * Detailed error information
  */
+export type NotificationGetNotificationConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationGetNotificationConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationGetNotificationConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationGetNotificationConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -18284,8 +19726,6 @@ export type NotificationGetNotificationConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationGetNotificationConfig422 = {
@@ -18339,6 +19779,29 @@ export type NotificationGetNotificationConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationUpdateNotificationConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationUpdateNotificationConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationUpdateNotificationConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationUpdateNotificationConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -18385,8 +19848,6 @@ export type NotificationUpdateNotificationConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationUpdateNotificationConfig422 = {
@@ -18440,6 +19901,29 @@ export type NotificationUpdateNotificationConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationActivateNotificationConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationActivateNotificationConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationActivateNotificationConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationActivateNotificationConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -18486,8 +19970,6 @@ export type NotificationActivateNotificationConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationActivateNotificationConfig422 = {
@@ -18541,6 +20023,29 @@ export type NotificationActivateNotificationConfig503 = {
 /**
  * Detailed error information
  */
+export type NotificationDeactivateNotificationConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationDeactivateNotificationConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationDeactivateNotificationConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type NotificationDeactivateNotificationConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -18587,8 +20092,6 @@ export type NotificationDeactivateNotificationConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type NotificationDeactivateNotificationConfig422 = {
@@ -18642,6 +20145,29 @@ export type NotificationDeactivateNotificationConfig503 = {
 /**
  * Detailed error information
  */
+export type PriceSearchPriceProviders400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type PriceSearchPriceProviders400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: PriceSearchPriceProviders400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type PriceSearchPriceProviders401Detail = {
   /** Error code identifier */
   code: string;
@@ -18665,8 +20191,6 @@ export type PriceSearchPriceProviders422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type PriceSearchPriceProviders422 = {
@@ -18720,6 +20244,29 @@ export type PriceSearchPriceProviders503 = {
 /**
  * Detailed error information
  */
+export type PriceCreatePriceProvider400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type PriceCreatePriceProvider400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: PriceCreatePriceProvider400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type PriceCreatePriceProvider401Detail = {
   /** Error code identifier */
   code: string;
@@ -18764,8 +20311,6 @@ export type PriceCreatePriceProvider422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type PriceCreatePriceProvider422 = {
@@ -18819,6 +20364,29 @@ export type PriceCreatePriceProvider503 = {
 /**
  * Detailed error information
  */
+export type PriceGetPriceProvider400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type PriceGetPriceProvider400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: PriceGetPriceProvider400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type PriceGetPriceProvider401Detail = {
   /** Error code identifier */
   code: string;
@@ -18863,8 +20431,6 @@ export type PriceGetPriceProvider422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type PriceGetPriceProvider422 = {
@@ -18913,6 +20479,29 @@ export type PriceGetPriceProvider503 = {
   error?: string;
   /** Detailed error information */
   detail?: PriceGetPriceProvider503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type PriceUpdatePriceProvider400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type PriceUpdatePriceProvider400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: PriceUpdatePriceProvider400Detail;
 };
 
 /**
@@ -18983,8 +20572,6 @@ export type PriceUpdatePriceProvider422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type PriceUpdatePriceProvider422 = {
@@ -19103,8 +20690,6 @@ export type PriceDeletePriceProvider422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type PriceDeletePriceProvider422 = {
@@ -19204,6 +20789,29 @@ sort_order?: SortOrderType | null;
 /**
  * Detailed error information
  */
+export type PriceSearchMarketProvisions400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type PriceSearchMarketProvisions400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: PriceSearchMarketProvisions400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type PriceSearchMarketProvisions401Detail = {
   /** Error code identifier */
   code: string;
@@ -19227,8 +20835,6 @@ export type PriceSearchMarketProvisions422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type PriceSearchMarketProvisions422 = {
@@ -19277,6 +20883,29 @@ export type PriceSearchMarketProvisions503 = {
   error?: string;
   /** Detailed error information */
   detail?: PriceSearchMarketProvisions503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type PriceCreateMarketProvision400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type PriceCreateMarketProvision400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: PriceCreateMarketProvision400Detail;
 };
 
 /**
@@ -19347,8 +20976,6 @@ export type PriceCreateMarketProvision422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type PriceCreateMarketProvision422 = {
@@ -19402,6 +21029,29 @@ export type PriceCreateMarketProvision503 = {
 /**
  * Detailed error information
  */
+export type PriceGetMarketProvision400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type PriceGetMarketProvision400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: PriceGetMarketProvision400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type PriceGetMarketProvision401Detail = {
   /** Error code identifier */
   code: string;
@@ -19446,8 +21096,6 @@ export type PriceGetMarketProvision422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type PriceGetMarketProvision422 = {
@@ -19587,8 +21235,6 @@ export type PriceUpdateMarketProvision422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type PriceUpdateMarketProvision422 = {
@@ -19684,6 +21330,29 @@ include_archived?: boolean;
 /**
  * Detailed error information
  */
+export type OtcSearchOtcMarketConfigs400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcSearchOtcMarketConfigs400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcSearchOtcMarketConfigs400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcSearchOtcMarketConfigs401Detail = {
   /** Error code identifier */
   code: string;
@@ -19707,8 +21376,6 @@ export type OtcSearchOtcMarketConfigs422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcSearchOtcMarketConfigs422 = {
@@ -19827,8 +21494,6 @@ export type OtcCreateOtcMarketConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcCreateOtcMarketConfig422 = {
@@ -19882,6 +21547,29 @@ export type OtcCreateOtcMarketConfig503 = {
 /**
  * Detailed error information
  */
+export type OtcGetOtcMarketConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcGetOtcMarketConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetOtcMarketConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcGetOtcMarketConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -19926,8 +21614,6 @@ export type OtcGetOtcMarketConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcGetOtcMarketConfig422 = {
@@ -20046,8 +21732,6 @@ export type OtcUpdateOtcMarketConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcUpdateOtcMarketConfig422 = {
@@ -20139,6 +21823,29 @@ include_archived?: boolean;
 /**
  * Detailed error information
  */
+export type OtcSearchOtcFeeConfigs400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcSearchOtcFeeConfigs400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcSearchOtcFeeConfigs400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcSearchOtcFeeConfigs401Detail = {
   /** Error code identifier */
   code: string;
@@ -20162,8 +21869,6 @@ export type OtcSearchOtcFeeConfigs422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcSearchOtcFeeConfigs422 = {
@@ -20217,6 +21922,29 @@ export type OtcSearchOtcFeeConfigs503 = {
 /**
  * Detailed error information
  */
+export type OtcCreateOtcFeeConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcCreateOtcFeeConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcCreateOtcFeeConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcCreateOtcFeeConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -20261,8 +21989,6 @@ export type OtcCreateOtcFeeConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcCreateOtcFeeConfig422 = {
@@ -20316,6 +22042,29 @@ export type OtcCreateOtcFeeConfig503 = {
 /**
  * Detailed error information
  */
+export type OtcGetOtcFeeConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcGetOtcFeeConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetOtcFeeConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcGetOtcFeeConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -20360,8 +22109,6 @@ export type OtcGetOtcFeeConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcGetOtcFeeConfig422 = {
@@ -20415,6 +22162,29 @@ export type OtcGetOtcFeeConfig503 = {
 /**
  * Detailed error information
  */
+export type OtcUpdateOtcFeeConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcUpdateOtcFeeConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcUpdateOtcFeeConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcUpdateOtcFeeConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -20459,8 +22229,6 @@ export type OtcUpdateOtcFeeConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcUpdateOtcFeeConfig422 = {
@@ -20604,6 +22372,29 @@ triggered_at_to?: string | null;
 /**
  * Detailed error information
  */
+export type OtcSearchOtcTrades400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcSearchOtcTrades400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcSearchOtcTrades400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcSearchOtcTrades401Detail = {
   /** Error code identifier */
   code: string;
@@ -20627,8 +22418,6 @@ export type OtcSearchOtcTrades422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcSearchOtcTrades422 = {
@@ -20682,6 +22471,29 @@ export type OtcSearchOtcTrades503 = {
 /**
  * Detailed error information
  */
+export type OtcGetOtcTrade400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcGetOtcTrade400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetOtcTrade400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcGetOtcTrade401Detail = {
   /** Error code identifier */
   code: string;
@@ -20726,8 +22538,6 @@ export type OtcGetOtcTrade422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcGetOtcTrade422 = {
@@ -20867,8 +22677,6 @@ export type OtcCompleteOtcTrade422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcCompleteOtcTrade422 = {
@@ -21008,8 +22816,6 @@ export type OtcIncompleteOtcTrade422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcIncompleteOtcTrade422 = {
@@ -21058,6 +22864,29 @@ export type OtcIncompleteOtcTrade503 = {
   error?: string;
   /** Detailed error information */
   detail?: OtcIncompleteOtcTrade503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type OtcCancelOtcLimitOrder400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcCancelOtcLimitOrder400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcCancelOtcLimitOrder400Detail;
 };
 
 /**
@@ -21128,8 +22957,6 @@ export type OtcCancelOtcLimitOrder422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcCancelOtcLimitOrder422 = {
@@ -21198,6 +23025,29 @@ side_type?: TradeSideType | null;
 /**
  * Detailed error information
  */
+export type OtcGetOpenLimitOrderExposure400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcGetOpenLimitOrderExposure400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetOpenLimitOrderExposure400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcGetOpenLimitOrderExposure401Detail = {
   /** Error code identifier */
   code: string;
@@ -21221,8 +23071,6 @@ export type OtcGetOpenLimitOrderExposure422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcGetOpenLimitOrderExposure422 = {
@@ -21302,6 +23150,29 @@ include_archived?: boolean;
 /**
  * Detailed error information
  */
+export type OtcSearchOtcProviderInventoryConfigs400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcSearchOtcProviderInventoryConfigs400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcSearchOtcProviderInventoryConfigs400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcSearchOtcProviderInventoryConfigs401Detail = {
   /** Error code identifier */
   code: string;
@@ -21325,8 +23196,6 @@ export type OtcSearchOtcProviderInventoryConfigs422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcSearchOtcProviderInventoryConfigs422 = {
@@ -21380,6 +23249,29 @@ export type OtcSearchOtcProviderInventoryConfigs503 = {
 /**
  * Detailed error information
  */
+export type OtcCreateOtcProviderInventoryConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcCreateOtcProviderInventoryConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcCreateOtcProviderInventoryConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcCreateOtcProviderInventoryConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -21403,8 +23295,6 @@ export type OtcCreateOtcProviderInventoryConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcCreateOtcProviderInventoryConfig422 = {
@@ -21458,6 +23348,29 @@ export type OtcCreateOtcProviderInventoryConfig503 = {
 /**
  * Detailed error information
  */
+export type OtcUpdateOtcProviderInventoryConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcUpdateOtcProviderInventoryConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcUpdateOtcProviderInventoryConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcUpdateOtcProviderInventoryConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -21502,8 +23415,6 @@ export type OtcUpdateOtcProviderInventoryConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcUpdateOtcProviderInventoryConfig422 = {
@@ -21607,6 +23518,29 @@ side_type?: TradeSideType | null;
 /**
  * Detailed error information
  */
+export type OtcSearchOtcProviderInventoryMovements400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcSearchOtcProviderInventoryMovements400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcSearchOtcProviderInventoryMovements400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcSearchOtcProviderInventoryMovements401Detail = {
   /** Error code identifier */
   code: string;
@@ -21630,8 +23564,6 @@ export type OtcSearchOtcProviderInventoryMovements422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcSearchOtcProviderInventoryMovements422 = {
@@ -21696,6 +23628,29 @@ currency_type: string;
 /**
  * Detailed error information
  */
+export type OtcGetOtcProviderInventoryBalance400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcGetOtcProviderInventoryBalance400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetOtcProviderInventoryBalance400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcGetOtcProviderInventoryBalance401Detail = {
   /** Error code identifier */
   code: string;
@@ -21719,8 +23674,6 @@ export type OtcGetOtcProviderInventoryBalance422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcGetOtcProviderInventoryBalance422 = {
@@ -21793,6 +23746,29 @@ unit_price: number | string;
 /**
  * Detailed error information
  */
+export type OtcPreviewTopup400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcPreviewTopup400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcPreviewTopup400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcPreviewTopup401Detail = {
   /** Error code identifier */
   code: string;
@@ -21816,8 +23792,6 @@ export type OtcPreviewTopup422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcPreviewTopup422 = {
@@ -21890,6 +23864,29 @@ unit_price: number | string;
 /**
  * Detailed error information
  */
+export type OtcPreviewWithdrawal400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcPreviewWithdrawal400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcPreviewWithdrawal400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcPreviewWithdrawal401Detail = {
   /** Error code identifier */
   code: string;
@@ -21913,8 +23910,6 @@ export type OtcPreviewWithdrawal422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcPreviewWithdrawal422 = {
@@ -21968,6 +23963,29 @@ export type OtcPreviewWithdrawal503 = {
 /**
  * Detailed error information
  */
+export type OtcRecordTopup400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcRecordTopup400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcRecordTopup400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcRecordTopup401Detail = {
   /** Error code identifier */
   code: string;
@@ -21991,8 +24009,6 @@ export type OtcRecordTopup422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcRecordTopup422 = {
@@ -22046,6 +24062,29 @@ export type OtcRecordTopup503 = {
 /**
  * Detailed error information
  */
+export type OtcRecordWithdrawal400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcRecordWithdrawal400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcRecordWithdrawal400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcRecordWithdrawal401Detail = {
   /** Error code identifier */
   code: string;
@@ -22069,8 +24108,6 @@ export type OtcRecordWithdrawal422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcRecordWithdrawal422 = {
@@ -22124,6 +24161,29 @@ export type OtcRecordWithdrawal503 = {
 /**
  * Detailed error information
  */
+export type OtcRecordCorrection400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcRecordCorrection400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcRecordCorrection400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcRecordCorrection401Detail = {
   /** Error code identifier */
   code: string;
@@ -22147,8 +24207,6 @@ export type OtcRecordCorrection422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcRecordCorrection422 = {
@@ -22202,6 +24260,29 @@ export type OtcRecordCorrection503 = {
 /**
  * Detailed error information
  */
+export type OtcRecordInitialSeed400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcRecordInitialSeed400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcRecordInitialSeed400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcRecordInitialSeed401Detail = {
   /** Error code identifier */
   code: string;
@@ -22225,8 +24306,6 @@ export type OtcRecordInitialSeed422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcRecordInitialSeed422 = {
@@ -22280,6 +24359,29 @@ export type OtcRecordInitialSeed503 = {
 /**
  * Detailed error information
  */
+export type OtcRecordManualTradeFill400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcRecordManualTradeFill400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcRecordManualTradeFill400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcRecordManualTradeFill401Detail = {
   /** Error code identifier */
   code: string;
@@ -22324,8 +24426,6 @@ export type OtcRecordManualTradeFill422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcRecordManualTradeFill422 = {
@@ -22390,6 +24490,29 @@ date_to?: string | null;
 /**
  * Detailed error information
  */
+export type OtcGetInventoryDashboard400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcGetInventoryDashboard400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetInventoryDashboard400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcGetInventoryDashboard401Detail = {
   /** Error code identifier */
   code: string;
@@ -22413,8 +24536,6 @@ export type OtcGetInventoryDashboard422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcGetInventoryDashboard422 = {
@@ -22475,6 +24596,29 @@ currency_type: CurrencyType;
 /**
  * Detailed error information
  */
+export type OtcGetCurrencyInventoryBalanceComparison400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcGetCurrencyInventoryBalanceComparison400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetCurrencyInventoryBalanceComparison400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcGetCurrencyInventoryBalanceComparison401Detail = {
   /** Error code identifier */
   code: string;
@@ -22498,8 +24642,6 @@ export type OtcGetCurrencyInventoryBalanceComparison422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcGetCurrencyInventoryBalanceComparison422 = {
@@ -22562,6 +24704,29 @@ limit?: number;
 /**
  * Detailed error information
  */
+export type OtcGetInventoryAlerts400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcGetInventoryAlerts400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetInventoryAlerts400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcGetInventoryAlerts401Detail = {
   /** Error code identifier */
   code: string;
@@ -22585,8 +24750,6 @@ export type OtcGetInventoryAlerts422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcGetInventoryAlerts422 = {
@@ -22651,6 +24814,29 @@ period_to: string;
 /**
  * Detailed error information
  */
+export type OtcGetInventoryDigest400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcGetInventoryDigest400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetInventoryDigest400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcGetInventoryDigest401Detail = {
   /** Error code identifier */
   code: string;
@@ -22674,8 +24860,6 @@ export type OtcGetInventoryDigest422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcGetInventoryDigest422 = {
@@ -22740,6 +24924,29 @@ period_to: string;
 /**
  * Detailed error information
  */
+export type OtcGetInventoryPnlReport400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcGetInventoryPnlReport400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetInventoryPnlReport400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcGetInventoryPnlReport401Detail = {
   /** Error code identifier */
   code: string;
@@ -22763,8 +24970,6 @@ export type OtcGetInventoryPnlReport422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcGetInventoryPnlReport422 = {
@@ -22841,6 +25046,29 @@ side_types?: TradeSideType[] | null;
 /**
  * Detailed error information
  */
+export type OtcGetInventoryPnlTransactions400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcGetInventoryPnlTransactions400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcGetInventoryPnlTransactions400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcGetInventoryPnlTransactions401Detail = {
   /** Error code identifier */
   code: string;
@@ -22864,8 +25092,6 @@ export type OtcGetInventoryPnlTransactions422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcGetInventoryPnlTransactions422 = {
@@ -22942,6 +25168,29 @@ side_types?: TradeSideType[] | null;
 /**
  * Detailed error information
  */
+export type OtcExportInventoryPnlTransactionsCsv400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcExportInventoryPnlTransactionsCsv400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcExportInventoryPnlTransactionsCsv400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcExportInventoryPnlTransactionsCsv401Detail = {
   /** Error code identifier */
   code: string;
@@ -22965,8 +25214,6 @@ export type OtcExportInventoryPnlTransactionsCsv422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcExportInventoryPnlTransactionsCsv422 = {
@@ -23047,6 +25294,29 @@ side_type?: TradeSideType | null;
 /**
  * Detailed error information
  */
+export type OtcExportInventoryMovementsCsv400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type OtcExportInventoryMovementsCsv400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: OtcExportInventoryMovementsCsv400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type OtcExportInventoryMovementsCsv401Detail = {
   /** Error code identifier */
   code: string;
@@ -23070,8 +25340,6 @@ export type OtcExportInventoryMovementsCsv422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type OtcExportInventoryMovementsCsv422 = {
@@ -23148,6 +25416,29 @@ include_deleted?: boolean;
 /**
  * Detailed error information
  */
+export type LedgerSearchPlatformAccounts400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type LedgerSearchPlatformAccounts400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerSearchPlatformAccounts400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type LedgerSearchPlatformAccounts401Detail = {
   /** Error code identifier */
   code: string;
@@ -23171,8 +25462,6 @@ export type LedgerSearchPlatformAccounts422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerSearchPlatformAccounts422 = {
@@ -23233,6 +25522,29 @@ currency_type: CurrencyType;
 /**
  * Detailed error information
  */
+export type LedgerGetTotalUserWalletBalance400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type LedgerGetTotalUserWalletBalance400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerGetTotalUserWalletBalance400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type LedgerGetTotalUserWalletBalance401Detail = {
   /** Error code identifier */
   code: string;
@@ -23256,8 +25568,6 @@ export type LedgerGetTotalUserWalletBalance422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerGetTotalUserWalletBalance422 = {
@@ -23311,6 +25621,29 @@ export type LedgerGetTotalUserWalletBalance503 = {
 /**
  * Detailed error information
  */
+export type LedgerGetAccount400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type LedgerGetAccount400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerGetAccount400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type LedgerGetAccount401Detail = {
   /** Error code identifier */
   code: string;
@@ -23355,8 +25688,6 @@ export type LedgerGetAccount422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerGetAccount422 = {
@@ -23475,8 +25806,6 @@ export type LedgerCreditPlatformAccount422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerCreditPlatformAccount422 = {
@@ -23595,8 +25924,6 @@ export type LedgerDebitPlatformAccount422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerDebitPlatformAccount422 = {
@@ -23674,6 +26001,29 @@ include_deleted?: boolean;
 /**
  * Detailed error information
  */
+export type LedgerSearchUserAccounts400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type LedgerSearchUserAccounts400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerSearchUserAccounts400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type LedgerSearchUserAccounts401Detail = {
   /** Error code identifier */
   code: string;
@@ -23697,8 +26047,6 @@ export type LedgerSearchUserAccounts422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerSearchUserAccounts422 = {
@@ -23752,6 +26100,29 @@ export type LedgerSearchUserAccounts503 = {
 /**
  * Detailed error information
  */
+export type LedgerCreateUserAccount400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type LedgerCreateUserAccount400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerCreateUserAccount400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type LedgerCreateUserAccount401Detail = {
   /** Error code identifier */
   code: string;
@@ -23796,8 +26167,6 @@ export type LedgerCreateUserAccount422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerCreateUserAccount422 = {
@@ -23904,8 +26273,6 @@ export type LedgerGetOrCreateUserAccount422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerGetOrCreateUserAccount422 = {
@@ -24024,8 +26391,6 @@ export type LedgerCreditUserAccount422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerCreditUserAccount422 = {
@@ -24144,8 +26509,6 @@ export type LedgerDebitUserAccount422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerDebitUserAccount422 = {
@@ -24241,6 +26604,29 @@ sort_order?: SortOrderType;
 /**
  * Detailed error information
  */
+export type LedgerSearchJournalEntries400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type LedgerSearchJournalEntries400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerSearchJournalEntries400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type LedgerSearchJournalEntries401Detail = {
   /** Error code identifier */
   code: string;
@@ -24264,8 +26650,6 @@ export type LedgerSearchJournalEntries422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerSearchJournalEntries422 = {
@@ -24319,6 +26703,29 @@ export type LedgerSearchJournalEntries503 = {
 /**
  * Detailed error information
  */
+export type LedgerGetJournalEntry400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type LedgerGetJournalEntry400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerGetJournalEntry400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type LedgerGetJournalEntry401Detail = {
   /** Error code identifier */
   code: string;
@@ -24363,8 +26770,6 @@ export type LedgerGetJournalEntry422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerGetJournalEntry422 = {
@@ -24504,8 +26909,6 @@ export type LedgerCreateInternalTransfer422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerCreateInternalTransfer422 = {
@@ -24605,6 +27008,29 @@ sort_order?: SortOrderType;
 /**
  * Detailed error information
  */
+export type LedgerSearchInternalTransfers400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type LedgerSearchInternalTransfers400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerSearchInternalTransfers400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type LedgerSearchInternalTransfers401Detail = {
   /** Error code identifier */
   code: string;
@@ -24628,8 +27054,6 @@ export type LedgerSearchInternalTransfers422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerSearchInternalTransfers422 = {
@@ -24683,6 +27107,29 @@ export type LedgerSearchInternalTransfers503 = {
 /**
  * Detailed error information
  */
+export type LedgerGetInternalTransfer400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type LedgerGetInternalTransfer400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: LedgerGetInternalTransfer400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type LedgerGetInternalTransfer401Detail = {
   /** Error code identifier */
   code: string;
@@ -24727,8 +27174,6 @@ export type LedgerGetInternalTransfer422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type LedgerGetInternalTransfer422 = {
@@ -24800,6 +27245,29 @@ user_uuid?: string | null;
 /**
  * Detailed error information
  */
+export type AdminAdminSearchFiles400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminAdminSearchFiles400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminAdminSearchFiles400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminAdminSearchFiles401Detail = {
   /** Error code identifier */
   code: string;
@@ -24823,8 +27291,6 @@ export type AdminAdminSearchFiles422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminAdminSearchFiles422 = {
@@ -24878,6 +27344,29 @@ export type AdminAdminSearchFiles503 = {
 /**
  * Detailed error information
  */
+export type AdminAdminGetFile400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminAdminGetFile400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminAdminGetFile400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminAdminGetFile401Detail = {
   /** Error code identifier */
   code: string;
@@ -24924,8 +27413,6 @@ export type AdminAdminGetFile422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminAdminGetFile422 = {
@@ -24979,6 +27466,29 @@ export type AdminAdminGetFile503 = {
 /**
  * Detailed error information
  */
+export type AdminAdminUploadStorageOnly400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type AdminAdminUploadStorageOnly400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminAdminUploadStorageOnly400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type AdminAdminUploadStorageOnly401Detail = {
   /** Error code identifier */
   code: string;
@@ -25002,8 +27512,6 @@ export type AdminAdminUploadStorageOnly422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type AdminAdminUploadStorageOnly422 = {
@@ -25119,6 +27627,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type ContactSearchContactMessages400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContactSearchContactMessages400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactSearchContactMessages400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ContactSearchContactMessages401Detail = {
   /** Error code identifier */
   code: string;
@@ -25142,8 +27673,6 @@ export type ContactSearchContactMessages422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContactSearchContactMessages422 = {
@@ -25197,6 +27726,29 @@ export type ContactSearchContactMessages503 = {
 /**
  * Detailed error information
  */
+export type ContactGetContactMessageStatusCounts400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContactGetContactMessageStatusCounts400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactGetContactMessageStatusCounts400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ContactGetContactMessageStatusCounts401Detail = {
   /** Error code identifier */
   code: string;
@@ -25220,8 +27772,6 @@ export type ContactGetContactMessageStatusCounts422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContactGetContactMessageStatusCounts422 = {
@@ -25275,6 +27825,29 @@ export type ContactGetContactMessageStatusCounts503 = {
 /**
  * Detailed error information
  */
+export type ContactGetContactMessage400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContactGetContactMessage400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactGetContactMessage400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ContactGetContactMessage401Detail = {
   /** Error code identifier */
   code: string;
@@ -25319,8 +27892,6 @@ export type ContactGetContactMessage422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContactGetContactMessage422 = {
@@ -25374,6 +27945,29 @@ export type ContactGetContactMessage503 = {
 /**
  * Detailed error information
  */
+export type ContactUpdateContactMessage400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContactUpdateContactMessage400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContactUpdateContactMessage400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ContactUpdateContactMessage401Detail = {
   /** Error code identifier */
   code: string;
@@ -25418,8 +28012,6 @@ export type ContactUpdateContactMessage422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContactUpdateContactMessage422 = {
@@ -25565,8 +28157,6 @@ export type ContentUploadContentFile422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentUploadContentFile422 = {
@@ -25734,8 +28324,6 @@ export type ContentSearchContentFiles422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSearchContentFiles422 = {
@@ -25881,8 +28469,6 @@ export type ContentGetContentFile422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentGetContentFile422 = {
@@ -26028,8 +28614,6 @@ export type ContentUpdateContentFile422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentUpdateContentFile422 = {
@@ -26175,8 +28759,6 @@ export type ContentSoftDeleteContentFile422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSoftDeleteContentFile422 = {
@@ -26322,8 +28904,6 @@ export type ContentRestoreContentFile422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentRestoreContentFile422 = {
@@ -26469,8 +29049,6 @@ export type ContentCreateCoinCategory422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentCreateCoinCategory422 = {
@@ -26646,8 +29224,6 @@ export type ContentSearchCoinCategories422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSearchCoinCategories422 = {
@@ -26793,8 +29369,6 @@ export type ContentGetCoinCategory422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentGetCoinCategory422 = {
@@ -26940,8 +29514,6 @@ export type ContentUpdateCoinCategory422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentUpdateCoinCategory422 = {
@@ -27087,8 +29659,6 @@ export type ContentSoftDeleteCoinCategory422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSoftDeleteCoinCategory422 = {
@@ -27234,8 +29804,6 @@ export type ContentGetCoinCategoryBySlug422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentGetCoinCategoryBySlug422 = {
@@ -27381,8 +29949,6 @@ export type ContentRestoreCoinCategory422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentRestoreCoinCategory422 = {
@@ -27528,8 +30094,6 @@ export type ContentCreateCoinCategoryMembership422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentCreateCoinCategoryMembership422 = {
@@ -27675,8 +30239,6 @@ export type ContentSearchCoinCategoryMemberships422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSearchCoinCategoryMemberships422 = {
@@ -27822,8 +30384,6 @@ export type ContentSoftDeleteCoinCategoryMembership422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSoftDeleteCoinCategoryMembership422 = {
@@ -27969,8 +30529,6 @@ export type ContentRestoreCoinCategoryMembership422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentRestoreCoinCategoryMembership422 = {
@@ -28116,8 +30674,6 @@ export type ContentReorderCoinCategoryMemberships422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentReorderCoinCategoryMemberships422 = {
@@ -28263,8 +30819,6 @@ export type ContentGetCoinCategoryMembership422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentGetCoinCategoryMembership422 = {
@@ -28410,8 +30964,6 @@ export type ContentUpdateCoinCategoryMembership422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentUpdateCoinCategoryMembership422 = {
@@ -28557,8 +31109,6 @@ export type ContentCreateCoinArticle422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentCreateCoinArticle422 = {
@@ -28742,8 +31292,6 @@ export type ContentSearchCoinArticles422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSearchCoinArticles422 = {
@@ -28889,8 +31437,6 @@ export type ContentGetCoinArticle422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentGetCoinArticle422 = {
@@ -29036,8 +31582,6 @@ export type ContentUpdateCoinArticle422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentUpdateCoinArticle422 = {
@@ -29183,8 +31727,6 @@ export type ContentSoftDeleteCoinArticle422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSoftDeleteCoinArticle422 = {
@@ -29330,8 +31872,6 @@ export type ContentRestoreCoinArticle422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentRestoreCoinArticle422 = {
@@ -29477,8 +32017,6 @@ export type ContentCreateCoinFaq422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentCreateCoinFaq422 = {
@@ -29662,8 +32200,6 @@ export type ContentSearchCoinFaqs422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSearchCoinFaqs422 = {
@@ -29809,8 +32345,6 @@ export type ContentGetCoinFaq422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentGetCoinFaq422 = {
@@ -29956,8 +32490,6 @@ export type ContentUpdateCoinFaq422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentUpdateCoinFaq422 = {
@@ -30103,8 +32635,6 @@ export type ContentSoftDeleteCoinFaq422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSoftDeleteCoinFaq422 = {
@@ -30250,8 +32780,6 @@ export type ContentRestoreCoinFaq422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentRestoreCoinFaq422 = {
@@ -30397,8 +32925,6 @@ export type ContentCreateCoinDescription422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentCreateCoinDescription422 = {
@@ -30574,8 +33100,6 @@ export type ContentSearchCoinDescriptions422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSearchCoinDescriptions422 = {
@@ -30721,8 +33245,6 @@ export type ContentGetCoinDescription422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentGetCoinDescription422 = {
@@ -30868,8 +33390,6 @@ export type ContentUpdateCoinDescription422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentUpdateCoinDescription422 = {
@@ -31015,8 +33535,6 @@ export type ContentSoftDeleteCoinDescription422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSoftDeleteCoinDescription422 = {
@@ -31162,8 +33680,6 @@ export type ContentGetActiveCoinDescriptionByCurrency422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentGetActiveCoinDescriptionByCurrency422 = {
@@ -31309,8 +33825,6 @@ export type ContentRestoreCoinDescription422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentRestoreCoinDescription422 = {
@@ -31456,8 +33970,6 @@ export type ContentCreateSiteContent422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentCreateSiteContent422 = {
@@ -31629,8 +34141,6 @@ export type ContentSearchSiteContents422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSearchSiteContents422 = {
@@ -31776,8 +34286,6 @@ export type ContentGetSiteContent422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentGetSiteContent422 = {
@@ -31923,8 +34431,6 @@ export type ContentUpdateSiteContent422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentUpdateSiteContent422 = {
@@ -32070,8 +34576,6 @@ export type ContentSoftDeleteSiteContent422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSoftDeleteSiteContent422 = {
@@ -32217,8 +34721,6 @@ export type ContentGetSiteContentByKey422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentGetSiteContentByKey422 = {
@@ -32364,8 +34866,6 @@ export type ContentRestoreSiteContent422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentRestoreSiteContent422 = {
@@ -32457,6 +34957,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type ReportSearchManualTrades400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ReportSearchManualTrades400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportSearchManualTrades400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ReportSearchManualTrades401Detail = {
   /** Error code identifier */
   code: string;
@@ -32480,8 +35003,6 @@ export type ReportSearchManualTrades422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ReportSearchManualTrades422 = {
@@ -32535,6 +35056,29 @@ export type ReportSearchManualTrades503 = {
 /**
  * Detailed error information
  */
+export type ReportCreateManualTrade400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ReportCreateManualTrade400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportCreateManualTrade400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ReportCreateManualTrade401Detail = {
   /** Error code identifier */
   code: string;
@@ -32579,8 +35123,6 @@ export type ReportCreateManualTrade422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ReportCreateManualTrade422 = {
@@ -32634,6 +35176,29 @@ export type ReportCreateManualTrade503 = {
 /**
  * Detailed error information
  */
+export type ReportGetManualTrade400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ReportGetManualTrade400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportGetManualTrade400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ReportGetManualTrade401Detail = {
   /** Error code identifier */
   code: string;
@@ -32678,8 +35243,6 @@ export type ReportGetManualTrade422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ReportGetManualTrade422 = {
@@ -32733,6 +35296,29 @@ export type ReportGetManualTrade503 = {
 /**
  * Detailed error information
  */
+export type ReportUpdateManualTrade400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ReportUpdateManualTrade400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportUpdateManualTrade400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ReportUpdateManualTrade401Detail = {
   /** Error code identifier */
   code: string;
@@ -32777,8 +35363,6 @@ export type ReportUpdateManualTrade422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ReportUpdateManualTrade422 = {
@@ -32866,6 +35450,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type ReportSearchUserPayouts400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ReportSearchUserPayouts400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ReportSearchUserPayouts400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ReportSearchUserPayouts401Detail = {
   /** Error code identifier */
   code: string;
@@ -32889,8 +35496,6 @@ export type ReportSearchUserPayouts422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ReportSearchUserPayouts422 = {
@@ -32990,6 +35595,29 @@ sort_order?: SortOrderType;
 /**
  * Detailed error information
  */
+export type WalletSearchAddresses400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type WalletSearchAddresses400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: WalletSearchAddresses400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type WalletSearchAddresses401Detail = {
   /** Error code identifier */
   code: string;
@@ -33013,8 +35641,6 @@ export type WalletSearchAddresses422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type WalletSearchAddresses422 = {
@@ -33068,6 +35694,29 @@ export type WalletSearchAddresses503 = {
 /**
  * Detailed error information
  */
+export type WalletGetAddress400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type WalletGetAddress400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: WalletGetAddress400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type WalletGetAddress401Detail = {
   /** Error code identifier */
   code: string;
@@ -33112,8 +35761,6 @@ export type WalletGetAddress422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type WalletGetAddress422 = {
@@ -33205,6 +35852,29 @@ sort_order?: SortOrderType;
 /**
  * Detailed error information
  */
+export type CryptoSearchWithdraws400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CryptoSearchWithdraws400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchWithdraws400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type CryptoSearchWithdraws401Detail = {
   /** Error code identifier */
   code: string;
@@ -33228,8 +35898,6 @@ export type CryptoSearchWithdraws422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoSearchWithdraws422 = {
@@ -33369,8 +36037,6 @@ export type CryptoCreateWithdrawManually422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoCreateWithdrawManually422 = {
@@ -33424,6 +36090,29 @@ export type CryptoCreateWithdrawManually503 = {
 /**
  * Detailed error information
  */
+export type CryptoGetWithdraw400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CryptoGetWithdraw400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetWithdraw400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type CryptoGetWithdraw401Detail = {
   /** Error code identifier */
   code: string;
@@ -33468,8 +36157,6 @@ export type CryptoGetWithdraw422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoGetWithdraw422 = {
@@ -33588,8 +36275,6 @@ export type CryptoApproveWithdraw422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoApproveWithdraw422 = {
@@ -33708,8 +36393,6 @@ export type CryptoRejectWithdraw422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoRejectWithdraw422 = {
@@ -33849,8 +36532,6 @@ export type CryptoCompleteWithdrawManually422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoCompleteWithdrawManually422 = {
@@ -33969,8 +36650,6 @@ export type CryptoRevertWithdrawToPendingApproval422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoRevertWithdrawToPendingApproval422 = {
@@ -34058,6 +36737,29 @@ sort_order?: SortOrderType;
 /**
  * Detailed error information
  */
+export type CryptoSearchDeposits400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CryptoSearchDeposits400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchDeposits400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type CryptoSearchDeposits401Detail = {
   /** Error code identifier */
   code: string;
@@ -34081,8 +36783,6 @@ export type CryptoSearchDeposits422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoSearchDeposits422 = {
@@ -34136,6 +36836,29 @@ export type CryptoSearchDeposits503 = {
 /**
  * Detailed error information
  */
+export type CryptoGetDeposit400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CryptoGetDeposit400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetDeposit400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type CryptoGetDeposit401Detail = {
   /** Error code identifier */
   code: string;
@@ -34180,8 +36903,6 @@ export type CryptoGetDeposit422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoGetDeposit422 = {
@@ -34300,8 +37021,6 @@ export type CryptoApproveDeposit422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoApproveDeposit422 = {
@@ -34420,8 +37139,6 @@ export type CryptoRejectDeposit422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoRejectDeposit422 = {
@@ -34513,6 +37230,29 @@ sort_order?: SortOrderType;
 /**
  * Detailed error information
  */
+export type CryptoSearchNetworkCurrencyConfigs400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CryptoSearchNetworkCurrencyConfigs400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchNetworkCurrencyConfigs400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type CryptoSearchNetworkCurrencyConfigs401Detail = {
   /** Error code identifier */
   code: string;
@@ -34536,8 +37276,6 @@ export type CryptoSearchNetworkCurrencyConfigs422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoSearchNetworkCurrencyConfigs422 = {
@@ -34656,8 +37394,6 @@ export type CryptoCreateNetworkCurrencyConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoCreateNetworkCurrencyConfig422 = {
@@ -34711,6 +37447,29 @@ export type CryptoCreateNetworkCurrencyConfig503 = {
 /**
  * Detailed error information
  */
+export type CryptoGetNetworkCurrencyConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CryptoGetNetworkCurrencyConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetNetworkCurrencyConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type CryptoGetNetworkCurrencyConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -34755,8 +37514,6 @@ export type CryptoGetNetworkCurrencyConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoGetNetworkCurrencyConfig422 = {
@@ -34875,8 +37632,6 @@ export type CryptoUpdateNetworkCurrencyConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoUpdateNetworkCurrencyConfig422 = {
@@ -34956,6 +37711,29 @@ sort_order?: SortOrderType;
 /**
  * Detailed error information
  */
+export type CryptoSearchAggregations400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CryptoSearchAggregations400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoSearchAggregations400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type CryptoSearchAggregations401Detail = {
   /** Error code identifier */
   code: string;
@@ -34979,8 +37757,6 @@ export type CryptoSearchAggregations422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoSearchAggregations422 = {
@@ -35034,6 +37810,29 @@ export type CryptoSearchAggregations503 = {
 /**
  * Detailed error information
  */
+export type CryptoGetAggregation400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CryptoGetAggregation400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CryptoGetAggregation400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type CryptoGetAggregation401Detail = {
   /** Error code identifier */
   code: string;
@@ -35078,8 +37877,6 @@ export type CryptoGetAggregation422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoGetAggregation422 = {
@@ -35198,8 +37995,6 @@ export type CryptoRetryAggregation422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type CryptoRetryAggregation422 = {
@@ -35315,6 +38110,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type MarketingSearchCampaigns400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingSearchCampaigns400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaigns400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingSearchCampaigns401Detail = {
   /** Error code identifier */
   code: string;
@@ -35338,8 +38156,6 @@ export type MarketingSearchCampaigns422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingSearchCampaigns422 = {
@@ -35458,8 +38274,6 @@ export type MarketingCreateCampaign422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingCreateCampaign422 = {
@@ -35513,6 +38327,29 @@ export type MarketingCreateCampaign503 = {
 /**
  * Detailed error information
  */
+export type MarketingGetCampaign400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingGetCampaign400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetCampaign400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingGetCampaign401Detail = {
   /** Error code identifier */
   code: string;
@@ -35557,8 +38394,6 @@ export type MarketingGetCampaign422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingGetCampaign422 = {
@@ -35607,6 +38442,29 @@ export type MarketingGetCampaign503 = {
   error?: string;
   /** Detailed error information */
   detail?: MarketingGetCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingUpdateCampaign400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingUpdateCampaign400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpdateCampaign400Detail;
 };
 
 /**
@@ -35677,8 +38535,6 @@ export type MarketingUpdateCampaign422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingUpdateCampaign422 = {
@@ -35727,6 +38583,29 @@ export type MarketingUpdateCampaign503 = {
   error?: string;
   /** Detailed error information */
   detail?: MarketingUpdateCampaign503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendCampaignAudience400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingAppendCampaignAudience400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendCampaignAudience400Detail;
 };
 
 /**
@@ -35797,8 +38676,6 @@ export type MarketingAppendCampaignAudience422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingAppendCampaignAudience422 = {
@@ -35930,6 +38807,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type MarketingSearchGiftCodeCampaigns400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingSearchGiftCodeCampaigns400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodeCampaigns400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingSearchGiftCodeCampaigns401Detail = {
   /** Error code identifier */
   code: string;
@@ -35953,8 +38853,6 @@ export type MarketingSearchGiftCodeCampaigns422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingSearchGiftCodeCampaigns422 = {
@@ -36008,6 +38906,29 @@ export type MarketingSearchGiftCodeCampaigns503 = {
 /**
  * Detailed error information
  */
+export type MarketingGetGiftCodeCampaign400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingGetGiftCodeCampaign400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetGiftCodeCampaign400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingGetGiftCodeCampaign401Detail = {
   /** Error code identifier */
   code: string;
@@ -36052,8 +38973,6 @@ export type MarketingGetGiftCodeCampaign422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingGetGiftCodeCampaign422 = {
@@ -36107,6 +39026,29 @@ export type MarketingGetGiftCodeCampaign503 = {
 /**
  * Detailed error information
  */
+export type MarketingExportGiftCodeCampaignCodes400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingExportGiftCodeCampaignCodes400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExportGiftCodeCampaignCodes400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingExportGiftCodeCampaignCodes401Detail = {
   /** Error code identifier */
   code: string;
@@ -36151,8 +39093,6 @@ export type MarketingExportGiftCodeCampaignCodes422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingExportGiftCodeCampaignCodes422 = {
@@ -36232,6 +39172,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type MarketingSearchGiftCodes400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingSearchGiftCodes400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchGiftCodes400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingSearchGiftCodes401Detail = {
   /** Error code identifier */
   code: string;
@@ -36276,8 +39239,6 @@ export type MarketingSearchGiftCodes422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingSearchGiftCodes422 = {
@@ -36357,6 +39318,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type MarketingSearchCampaignPayouts400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingSearchCampaignPayouts400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchCampaignPayouts400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingSearchCampaignPayouts401Detail = {
   /** Error code identifier */
   code: string;
@@ -36401,8 +39385,6 @@ export type MarketingSearchCampaignPayouts422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingSearchCampaignPayouts422 = {
@@ -36482,6 +39464,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type MarketingSearchUserGiftCodePayouts400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingSearchUserGiftCodePayouts400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchUserGiftCodePayouts400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingSearchUserGiftCodePayouts401Detail = {
   /** Error code identifier */
   code: string;
@@ -36505,8 +39510,6 @@ export type MarketingSearchUserGiftCodePayouts422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingSearchUserGiftCodePayouts422 = {
@@ -36555,6 +39558,29 @@ export type MarketingSearchUserGiftCodePayouts503 = {
   error?: string;
   /** Detailed error information */
   detail?: MarketingSearchUserGiftCodePayouts503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type MarketingAppendGiftCodeCampaignAudience400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingAppendGiftCodeCampaignAudience400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingAppendGiftCodeCampaignAudience400Detail;
 };
 
 /**
@@ -36625,8 +39651,6 @@ export type MarketingAppendGiftCodeCampaignAudience422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingAppendGiftCodeCampaignAudience422 = {
@@ -36766,8 +39790,6 @@ export type MarketingUpdateUniqueGiftCodeCampaign422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingUpdateUniqueGiftCodeCampaign422 = {
@@ -36907,8 +39929,6 @@ export type MarketingUpdateStaticGiftCodeCampaign422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingUpdateStaticGiftCodeCampaign422 = {
@@ -37027,8 +40047,6 @@ export type MarketingCreateUniqueGiftCodeCampaign422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingCreateUniqueGiftCodeCampaign422 = {
@@ -37147,8 +40165,6 @@ export type MarketingCreateStaticGiftCodeCampaign422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingCreateStaticGiftCodeCampaign422 = {
@@ -37202,6 +40218,29 @@ export type MarketingCreateStaticGiftCodeCampaign503 = {
 /**
  * Detailed error information
  */
+export type MarketingGetPayoutLimitConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingGetPayoutLimitConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetPayoutLimitConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingGetPayoutLimitConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -37246,8 +40285,6 @@ export type MarketingGetPayoutLimitConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingGetPayoutLimitConfig422 = {
@@ -37301,6 +40338,29 @@ export type MarketingGetPayoutLimitConfig503 = {
 /**
  * Detailed error information
  */
+export type MarketingUpsertPayoutLimitConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingUpsertPayoutLimitConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingUpsertPayoutLimitConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingUpsertPayoutLimitConfig401Detail = {
   /** Error code identifier */
   code: string;
@@ -37324,8 +40384,6 @@ export type MarketingUpsertPayoutLimitConfig422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingUpsertPayoutLimitConfig422 = {
@@ -37445,6 +40503,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type MarketingSearchManualTransfers400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingSearchManualTransfers400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransfers400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingSearchManualTransfers401Detail = {
   /** Error code identifier */
   code: string;
@@ -37468,8 +40549,6 @@ export type MarketingSearchManualTransfers422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingSearchManualTransfers422 = {
@@ -37523,6 +40602,29 @@ export type MarketingSearchManualTransfers503 = {
 /**
  * Detailed error information
  */
+export type MarketingExecuteManualTransfer400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingExecuteManualTransfer400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingExecuteManualTransfer400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingExecuteManualTransfer401Detail = {
   /** Error code identifier */
   code: string;
@@ -37567,8 +40669,6 @@ export type MarketingExecuteManualTransfer422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingExecuteManualTransfer422 = {
@@ -37622,6 +40722,29 @@ export type MarketingExecuteManualTransfer503 = {
 /**
  * Detailed error information
  */
+export type MarketingGetManualTransfer400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingGetManualTransfer400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingGetManualTransfer400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingGetManualTransfer401Detail = {
   /** Error code identifier */
   code: string;
@@ -37666,8 +40789,6 @@ export type MarketingGetManualTransfer422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingGetManualTransfer422 = {
@@ -37739,6 +40860,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type MarketingSearchManualTransferRecipients400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingSearchManualTransferRecipients400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchManualTransferRecipients400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingSearchManualTransferRecipients401Detail = {
   /** Error code identifier */
   code: string;
@@ -37783,8 +40927,6 @@ export type MarketingSearchManualTransferRecipients422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingSearchManualTransferRecipients422 = {
@@ -37838,6 +40980,29 @@ export type MarketingSearchManualTransferRecipients503 = {
 /**
  * Detailed error information
  */
+export type MarketingPreviewManualTransferRecipients400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingPreviewManualTransferRecipients400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingPreviewManualTransferRecipients400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingPreviewManualTransferRecipients401Detail = {
   /** Error code identifier */
   code: string;
@@ -37882,8 +41047,6 @@ export type MarketingPreviewManualTransferRecipients422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingPreviewManualTransferRecipients422 = {
@@ -37937,6 +41100,29 @@ export type MarketingPreviewManualTransferRecipients503 = {
 /**
  * Detailed error information
  */
+export type MarketingConfirmManualTransfer400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingConfirmManualTransfer400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingConfirmManualTransfer400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingConfirmManualTransfer401Detail = {
   /** Error code identifier */
   code: string;
@@ -37981,8 +41167,6 @@ export type MarketingConfirmManualTransfer422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingConfirmManualTransfer422 = {
@@ -38062,6 +41246,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type MarketingSearchReferralCampaignPayouts400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type MarketingSearchReferralCampaignPayouts400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: MarketingSearchReferralCampaignPayouts400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type MarketingSearchReferralCampaignPayouts401Detail = {
   /** Error code identifier */
   code: string;
@@ -38085,8 +41292,6 @@ export type MarketingSearchReferralCampaignPayouts422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type MarketingSearchReferralCampaignPayouts422 = {
@@ -38140,6 +41345,29 @@ export type MarketingSearchReferralCampaignPayouts503 = {
 /**
  * Detailed error information
  */
+export type TreasuryListTreasuryPositions400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type TreasuryListTreasuryPositions400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: TreasuryListTreasuryPositions400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type TreasuryListTreasuryPositions401Detail = {
   /** Error code identifier */
   code: string;
@@ -38163,8 +41391,6 @@ export type TreasuryListTreasuryPositions422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type TreasuryListTreasuryPositions422 = {
@@ -38255,7 +41481,7 @@ export const getApiRouterTypeFIATGetBankAccountsQueryKey = () => {
     }
 
 
-export const getApiRouterTypeFIATGetBankAccountsQueryOptions = <TData = Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError, TData>>, }
+export const getApiRouterTypeFIATGetBankAccountsQueryOptions = <TData = Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError = ApiRouterTypeFIATGetBankAccounts400 | ApiRouterTypeFIATGetBankAccounts422 | ApiRouterTypeFIATGetBankAccounts500 | ApiRouterTypeFIATGetBankAccounts503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -38274,10 +41500,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ApiRouterTypeFIATGetBankAccountsQueryResult = NonNullable<Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>>
-export type ApiRouterTypeFIATGetBankAccountsQueryError = unknown
+export type ApiRouterTypeFIATGetBankAccountsQueryError = ApiRouterTypeFIATGetBankAccounts400 | ApiRouterTypeFIATGetBankAccounts422 | ApiRouterTypeFIATGetBankAccounts500 | ApiRouterTypeFIATGetBankAccounts503
 
 
-export function useApiRouterTypeFIATGetBankAccounts<TData = Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError = unknown>(
+export function useApiRouterTypeFIATGetBankAccounts<TData = Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError = ApiRouterTypeFIATGetBankAccounts400 | ApiRouterTypeFIATGetBankAccounts422 | ApiRouterTypeFIATGetBankAccounts500 | ApiRouterTypeFIATGetBankAccounts503>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>,
@@ -38287,7 +41513,7 @@ export function useApiRouterTypeFIATGetBankAccounts<TData = Awaited<ReturnType<t
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useApiRouterTypeFIATGetBankAccounts<TData = Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError = unknown>(
+export function useApiRouterTypeFIATGetBankAccounts<TData = Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError = ApiRouterTypeFIATGetBankAccounts400 | ApiRouterTypeFIATGetBankAccounts422 | ApiRouterTypeFIATGetBankAccounts500 | ApiRouterTypeFIATGetBankAccounts503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>,
@@ -38297,7 +41523,7 @@ export function useApiRouterTypeFIATGetBankAccounts<TData = Awaited<ReturnType<t
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useApiRouterTypeFIATGetBankAccounts<TData = Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError = unknown>(
+export function useApiRouterTypeFIATGetBankAccounts<TData = Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError = ApiRouterTypeFIATGetBankAccounts400 | ApiRouterTypeFIATGetBankAccounts422 | ApiRouterTypeFIATGetBankAccounts500 | ApiRouterTypeFIATGetBankAccounts503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -38305,7 +41531,7 @@ export function useApiRouterTypeFIATGetBankAccounts<TData = Awaited<ReturnType<t
  * @summary Get Bank Accounts
  */
 
-export function useApiRouterTypeFIATGetBankAccounts<TData = Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError = unknown>(
+export function useApiRouterTypeFIATGetBankAccounts<TData = Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError = ApiRouterTypeFIATGetBankAccounts400 | ApiRouterTypeFIATGetBankAccounts422 | ApiRouterTypeFIATGetBankAccounts500 | ApiRouterTypeFIATGetBankAccounts503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeFIATGetBankAccounts>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -38348,7 +41574,7 @@ export const getApiRouterTypeUSERGetKycRejectionTypesQueryKey = () => {
     }
 
 
-export const getApiRouterTypeUSERGetKycRejectionTypesQueryOptions = <TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError, TData>>, }
+export const getApiRouterTypeUSERGetKycRejectionTypesQueryOptions = <TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = ApiRouterTypeUSERGetKycRejectionTypes400 | ApiRouterTypeUSERGetKycRejectionTypes422 | ApiRouterTypeUSERGetKycRejectionTypes500 | ApiRouterTypeUSERGetKycRejectionTypes503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -38367,10 +41593,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ApiRouterTypeUSERGetKycRejectionTypesQueryResult = NonNullable<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>>
-export type ApiRouterTypeUSERGetKycRejectionTypesQueryError = unknown
+export type ApiRouterTypeUSERGetKycRejectionTypesQueryError = ApiRouterTypeUSERGetKycRejectionTypes400 | ApiRouterTypeUSERGetKycRejectionTypes422 | ApiRouterTypeUSERGetKycRejectionTypes500 | ApiRouterTypeUSERGetKycRejectionTypes503
 
 
-export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = unknown>(
+export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = ApiRouterTypeUSERGetKycRejectionTypes400 | ApiRouterTypeUSERGetKycRejectionTypes422 | ApiRouterTypeUSERGetKycRejectionTypes500 | ApiRouterTypeUSERGetKycRejectionTypes503>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>,
@@ -38380,7 +41606,7 @@ export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnT
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = unknown>(
+export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = ApiRouterTypeUSERGetKycRejectionTypes400 | ApiRouterTypeUSERGetKycRejectionTypes422 | ApiRouterTypeUSERGetKycRejectionTypes500 | ApiRouterTypeUSERGetKycRejectionTypes503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>,
@@ -38390,7 +41616,7 @@ export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnT
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = unknown>(
+export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = ApiRouterTypeUSERGetKycRejectionTypes400 | ApiRouterTypeUSERGetKycRejectionTypes422 | ApiRouterTypeUSERGetKycRejectionTypes500 | ApiRouterTypeUSERGetKycRejectionTypes503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -38398,7 +41624,7 @@ export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnT
  * @summary Get Kyc Rejection Types
  */
 
-export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = unknown>(
+export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = ApiRouterTypeUSERGetKycRejectionTypes400 | ApiRouterTypeUSERGetKycRejectionTypes422 | ApiRouterTypeUSERGetKycRejectionTypes500 | ApiRouterTypeUSERGetKycRejectionTypes503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -38441,7 +41667,7 @@ export const getApiRouterTypeOTCGetCurrenciesQueryKey = () => {
     }
 
 
-export const getApiRouterTypeOTCGetCurrenciesQueryOptions = <TData = Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError, TData>>, }
+export const getApiRouterTypeOTCGetCurrenciesQueryOptions = <TData = Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError = ApiRouterTypeOTCGetCurrencies400 | ApiRouterTypeOTCGetCurrencies422 | ApiRouterTypeOTCGetCurrencies500 | ApiRouterTypeOTCGetCurrencies503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -38460,10 +41686,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ApiRouterTypeOTCGetCurrenciesQueryResult = NonNullable<Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>>
-export type ApiRouterTypeOTCGetCurrenciesQueryError = unknown
+export type ApiRouterTypeOTCGetCurrenciesQueryError = ApiRouterTypeOTCGetCurrencies400 | ApiRouterTypeOTCGetCurrencies422 | ApiRouterTypeOTCGetCurrencies500 | ApiRouterTypeOTCGetCurrencies503
 
 
-export function useApiRouterTypeOTCGetCurrencies<TData = Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError = unknown>(
+export function useApiRouterTypeOTCGetCurrencies<TData = Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError = ApiRouterTypeOTCGetCurrencies400 | ApiRouterTypeOTCGetCurrencies422 | ApiRouterTypeOTCGetCurrencies500 | ApiRouterTypeOTCGetCurrencies503>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>,
@@ -38473,7 +41699,7 @@ export function useApiRouterTypeOTCGetCurrencies<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useApiRouterTypeOTCGetCurrencies<TData = Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError = unknown>(
+export function useApiRouterTypeOTCGetCurrencies<TData = Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError = ApiRouterTypeOTCGetCurrencies400 | ApiRouterTypeOTCGetCurrencies422 | ApiRouterTypeOTCGetCurrencies500 | ApiRouterTypeOTCGetCurrencies503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>,
@@ -38483,7 +41709,7 @@ export function useApiRouterTypeOTCGetCurrencies<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useApiRouterTypeOTCGetCurrencies<TData = Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError = unknown>(
+export function useApiRouterTypeOTCGetCurrencies<TData = Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError = ApiRouterTypeOTCGetCurrencies400 | ApiRouterTypeOTCGetCurrencies422 | ApiRouterTypeOTCGetCurrencies500 | ApiRouterTypeOTCGetCurrencies503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -38491,7 +41717,7 @@ export function useApiRouterTypeOTCGetCurrencies<TData = Awaited<ReturnType<type
  * @summary Get Currencies
  */
 
-export function useApiRouterTypeOTCGetCurrencies<TData = Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError = unknown>(
+export function useApiRouterTypeOTCGetCurrencies<TData = Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError = ApiRouterTypeOTCGetCurrencies400 | ApiRouterTypeOTCGetCurrencies422 | ApiRouterTypeOTCGetCurrencies500 | ApiRouterTypeOTCGetCurrencies503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeOTCGetCurrencies>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -41533,7 +44759,7 @@ export const getAdminSearchAppConfigsQueryKey = (params?: AdminSearchAppConfigsP
     }
 
 
-export const getAdminSearchAppConfigsQueryOptions = <TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(params?: AdminSearchAppConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError, TData>>, }
+export const getAdminSearchAppConfigsQueryOptions = <TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(params?: AdminSearchAppConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -41552,10 +44778,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type AdminSearchAppConfigsQueryResult = NonNullable<Awaited<ReturnType<typeof adminSearchAppConfigs>>>
-export type AdminSearchAppConfigsQueryError = AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503
+export type AdminSearchAppConfigsQueryError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503
 
 
-export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
+export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
  params: undefined |  AdminSearchAppConfigsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminSearchAppConfigs>>,
@@ -41565,7 +44791,7 @@ export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof admin
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
+export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
  params?: AdminSearchAppConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminSearchAppConfigs>>,
@@ -41575,7 +44801,7 @@ export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof admin
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
+export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
  params?: AdminSearchAppConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -41583,7 +44809,7 @@ export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof admin
  * @summary Search App Configs
  */
 
-export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
+export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
  params?: AdminSearchAppConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -41640,7 +44866,7 @@ if(bodyAdminCreateAppConfig.file !== undefined && bodyAdminCreateAppConfig.file 
 
 export const getAdminCreateAppConfigMutationKey = () => ['adminCreateAppConfig'] as const;
 
-export const getAdminCreateAppConfigMutationOptions = <TError = AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
+export const getAdminCreateAppConfigMutationOptions = <TError = AdminCreateAppConfig400 | AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,AdminCreateAppConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,AdminCreateAppConfigMutationVariables, TContext> => {
 
@@ -41669,13 +44895,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminCreateAppConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreateAppConfig>>>
     export type AdminCreateAppConfigMutationBody = BodyAdminCreateAppConfig
-    export type AdminCreateAppConfigMutationError = AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503
+    export type AdminCreateAppConfigMutationError = AdminCreateAppConfig400 | AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503
     export type AdminCreateAppConfigMutationVariables = {data: BodyAdminCreateAppConfig}
 
     /**
  * @summary Create App Config
  */
-export const useAdminCreateAppConfig = <TError = AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
+export const useAdminCreateAppConfig = <TError = AdminCreateAppConfig400 | AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,AdminCreateAppConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminCreateAppConfig>>,
@@ -41711,7 +44937,7 @@ export const getAdminGetAppConfigQueryKey = (appConfigUuid: string,) => {
     }
 
 
-export const getAdminGetAppConfigQueryOptions = <TData = Awaited<ReturnType<typeof adminGetAppConfig>>, TError = AdminGetAppConfig401 | AdminGetAppConfig404 | AdminGetAppConfig422 | AdminGetAppConfig500 | AdminGetAppConfig503>(appConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetAppConfig>>, TError, TData>>, }
+export const getAdminGetAppConfigQueryOptions = <TData = Awaited<ReturnType<typeof adminGetAppConfig>>, TError = AdminGetAppConfig400 | AdminGetAppConfig401 | AdminGetAppConfig404 | AdminGetAppConfig422 | AdminGetAppConfig500 | AdminGetAppConfig503>(appConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetAppConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -41730,10 +44956,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type AdminGetAppConfigQueryResult = NonNullable<Awaited<ReturnType<typeof adminGetAppConfig>>>
-export type AdminGetAppConfigQueryError = AdminGetAppConfig401 | AdminGetAppConfig404 | AdminGetAppConfig422 | AdminGetAppConfig500 | AdminGetAppConfig503
+export type AdminGetAppConfigQueryError = AdminGetAppConfig400 | AdminGetAppConfig401 | AdminGetAppConfig404 | AdminGetAppConfig422 | AdminGetAppConfig500 | AdminGetAppConfig503
 
 
-export function useAdminGetAppConfig<TData = Awaited<ReturnType<typeof adminGetAppConfig>>, TError = AdminGetAppConfig401 | AdminGetAppConfig404 | AdminGetAppConfig422 | AdminGetAppConfig500 | AdminGetAppConfig503>(
+export function useAdminGetAppConfig<TData = Awaited<ReturnType<typeof adminGetAppConfig>>, TError = AdminGetAppConfig400 | AdminGetAppConfig401 | AdminGetAppConfig404 | AdminGetAppConfig422 | AdminGetAppConfig500 | AdminGetAppConfig503>(
  appConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetAppConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminGetAppConfig>>,
@@ -41743,7 +44969,7 @@ export function useAdminGetAppConfig<TData = Awaited<ReturnType<typeof adminGetA
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminGetAppConfig<TData = Awaited<ReturnType<typeof adminGetAppConfig>>, TError = AdminGetAppConfig401 | AdminGetAppConfig404 | AdminGetAppConfig422 | AdminGetAppConfig500 | AdminGetAppConfig503>(
+export function useAdminGetAppConfig<TData = Awaited<ReturnType<typeof adminGetAppConfig>>, TError = AdminGetAppConfig400 | AdminGetAppConfig401 | AdminGetAppConfig404 | AdminGetAppConfig422 | AdminGetAppConfig500 | AdminGetAppConfig503>(
  appConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetAppConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminGetAppConfig>>,
@@ -41753,7 +44979,7 @@ export function useAdminGetAppConfig<TData = Awaited<ReturnType<typeof adminGetA
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminGetAppConfig<TData = Awaited<ReturnType<typeof adminGetAppConfig>>, TError = AdminGetAppConfig401 | AdminGetAppConfig404 | AdminGetAppConfig422 | AdminGetAppConfig500 | AdminGetAppConfig503>(
+export function useAdminGetAppConfig<TData = Awaited<ReturnType<typeof adminGetAppConfig>>, TError = AdminGetAppConfig400 | AdminGetAppConfig401 | AdminGetAppConfig404 | AdminGetAppConfig422 | AdminGetAppConfig500 | AdminGetAppConfig503>(
  appConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetAppConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -41761,7 +44987,7 @@ export function useAdminGetAppConfig<TData = Awaited<ReturnType<typeof adminGetA
  * @summary Get App Config
  */
 
-export function useAdminGetAppConfig<TData = Awaited<ReturnType<typeof adminGetAppConfig>>, TError = AdminGetAppConfig401 | AdminGetAppConfig404 | AdminGetAppConfig422 | AdminGetAppConfig500 | AdminGetAppConfig503>(
+export function useAdminGetAppConfig<TData = Awaited<ReturnType<typeof adminGetAppConfig>>, TError = AdminGetAppConfig400 | AdminGetAppConfig401 | AdminGetAppConfig404 | AdminGetAppConfig422 | AdminGetAppConfig500 | AdminGetAppConfig503>(
  appConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetAppConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -41819,7 +45045,7 @@ if(bodyAdminUpdateAppConfig.file !== undefined && bodyAdminUpdateAppConfig.file 
 
 export const getAdminUpdateAppConfigMutationKey = () => ['adminUpdateAppConfig'] as const;
 
-export const getAdminUpdateAppConfigMutationOptions = <TError = AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503,
+export const getAdminUpdateAppConfigMutationOptions = <TError = AdminUpdateAppConfig400 | AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,AdminUpdateAppConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,AdminUpdateAppConfigMutationVariables, TContext> => {
 
@@ -41848,13 +45074,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminUpdateAppConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateAppConfig>>>
     export type AdminUpdateAppConfigMutationBody = BodyAdminUpdateAppConfig
-    export type AdminUpdateAppConfigMutationError = AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503
+    export type AdminUpdateAppConfigMutationError = AdminUpdateAppConfig400 | AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503
     export type AdminUpdateAppConfigMutationVariables = {appConfigUuid: string;data: BodyAdminUpdateAppConfig}
 
     /**
  * @summary Update App Config
  */
-export const useAdminUpdateAppConfig = <TError = AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503,
+export const useAdminUpdateAppConfig = <TError = AdminUpdateAppConfig400 | AdminUpdateAppConfig401 | AdminUpdateAppConfig404 | AdminUpdateAppConfig422 | AdminUpdateAppConfig500 | AdminUpdateAppConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateAppConfig>>, TError,AdminUpdateAppConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminUpdateAppConfig>>,
@@ -41891,7 +45117,7 @@ export const getAdminSearchUiComponentConfigsQueryKey = (params?: AdminSearchUiC
     }
 
 
-export const getAdminSearchUiComponentConfigsQueryOptions = <TData = Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError = AdminSearchUiComponentConfigs401 | AdminSearchUiComponentConfigs422 | AdminSearchUiComponentConfigs500 | AdminSearchUiComponentConfigs503>(params?: AdminSearchUiComponentConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError, TData>>, }
+export const getAdminSearchUiComponentConfigsQueryOptions = <TData = Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError = AdminSearchUiComponentConfigs400 | AdminSearchUiComponentConfigs401 | AdminSearchUiComponentConfigs422 | AdminSearchUiComponentConfigs500 | AdminSearchUiComponentConfigs503>(params?: AdminSearchUiComponentConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -41910,10 +45136,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type AdminSearchUiComponentConfigsQueryResult = NonNullable<Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>>
-export type AdminSearchUiComponentConfigsQueryError = AdminSearchUiComponentConfigs401 | AdminSearchUiComponentConfigs422 | AdminSearchUiComponentConfigs500 | AdminSearchUiComponentConfigs503
+export type AdminSearchUiComponentConfigsQueryError = AdminSearchUiComponentConfigs400 | AdminSearchUiComponentConfigs401 | AdminSearchUiComponentConfigs422 | AdminSearchUiComponentConfigs500 | AdminSearchUiComponentConfigs503
 
 
-export function useAdminSearchUiComponentConfigs<TData = Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError = AdminSearchUiComponentConfigs401 | AdminSearchUiComponentConfigs422 | AdminSearchUiComponentConfigs500 | AdminSearchUiComponentConfigs503>(
+export function useAdminSearchUiComponentConfigs<TData = Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError = AdminSearchUiComponentConfigs400 | AdminSearchUiComponentConfigs401 | AdminSearchUiComponentConfigs422 | AdminSearchUiComponentConfigs500 | AdminSearchUiComponentConfigs503>(
  params: undefined |  AdminSearchUiComponentConfigsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>,
@@ -41923,7 +45149,7 @@ export function useAdminSearchUiComponentConfigs<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminSearchUiComponentConfigs<TData = Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError = AdminSearchUiComponentConfigs401 | AdminSearchUiComponentConfigs422 | AdminSearchUiComponentConfigs500 | AdminSearchUiComponentConfigs503>(
+export function useAdminSearchUiComponentConfigs<TData = Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError = AdminSearchUiComponentConfigs400 | AdminSearchUiComponentConfigs401 | AdminSearchUiComponentConfigs422 | AdminSearchUiComponentConfigs500 | AdminSearchUiComponentConfigs503>(
  params?: AdminSearchUiComponentConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>,
@@ -41933,7 +45159,7 @@ export function useAdminSearchUiComponentConfigs<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminSearchUiComponentConfigs<TData = Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError = AdminSearchUiComponentConfigs401 | AdminSearchUiComponentConfigs422 | AdminSearchUiComponentConfigs500 | AdminSearchUiComponentConfigs503>(
+export function useAdminSearchUiComponentConfigs<TData = Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError = AdminSearchUiComponentConfigs400 | AdminSearchUiComponentConfigs401 | AdminSearchUiComponentConfigs422 | AdminSearchUiComponentConfigs500 | AdminSearchUiComponentConfigs503>(
  params?: AdminSearchUiComponentConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -41941,7 +45167,7 @@ export function useAdminSearchUiComponentConfigs<TData = Awaited<ReturnType<type
  * @summary Search Ui Component Configs
  */
 
-export function useAdminSearchUiComponentConfigs<TData = Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError = AdminSearchUiComponentConfigs401 | AdminSearchUiComponentConfigs422 | AdminSearchUiComponentConfigs500 | AdminSearchUiComponentConfigs503>(
+export function useAdminSearchUiComponentConfigs<TData = Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError = AdminSearchUiComponentConfigs400 | AdminSearchUiComponentConfigs401 | AdminSearchUiComponentConfigs422 | AdminSearchUiComponentConfigs500 | AdminSearchUiComponentConfigs503>(
  params?: AdminSearchUiComponentConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchUiComponentConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -41981,7 +45207,7 @@ export const adminCreateUiComponentConfig = (
 
 export const getAdminCreateUiComponentConfigMutationKey = () => ['adminCreateUiComponentConfig'] as const;
 
-export const getAdminCreateUiComponentConfigMutationOptions = <TError = AdminCreateUiComponentConfig401 | AdminCreateUiComponentConfig422 | AdminCreateUiComponentConfig500 | AdminCreateUiComponentConfig503,
+export const getAdminCreateUiComponentConfigMutationOptions = <TError = AdminCreateUiComponentConfig400 | AdminCreateUiComponentConfig401 | AdminCreateUiComponentConfig422 | AdminCreateUiComponentConfig500 | AdminCreateUiComponentConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,AdminCreateUiComponentConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,AdminCreateUiComponentConfigMutationVariables, TContext> => {
 
@@ -42010,13 +45236,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminCreateUiComponentConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>>
     export type AdminCreateUiComponentConfigMutationBody = CreateUIComponentConfigRestInputDTOV1
-    export type AdminCreateUiComponentConfigMutationError = AdminCreateUiComponentConfig401 | AdminCreateUiComponentConfig422 | AdminCreateUiComponentConfig500 | AdminCreateUiComponentConfig503
+    export type AdminCreateUiComponentConfigMutationError = AdminCreateUiComponentConfig400 | AdminCreateUiComponentConfig401 | AdminCreateUiComponentConfig422 | AdminCreateUiComponentConfig500 | AdminCreateUiComponentConfig503
     export type AdminCreateUiComponentConfigMutationVariables = {data: CreateUIComponentConfigRestInputDTOV1}
 
     /**
  * @summary Create Ui Component Config
  */
-export const useAdminCreateUiComponentConfig = <TError = AdminCreateUiComponentConfig401 | AdminCreateUiComponentConfig422 | AdminCreateUiComponentConfig500 | AdminCreateUiComponentConfig503,
+export const useAdminCreateUiComponentConfig = <TError = AdminCreateUiComponentConfig400 | AdminCreateUiComponentConfig401 | AdminCreateUiComponentConfig422 | AdminCreateUiComponentConfig500 | AdminCreateUiComponentConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiComponentConfig>>, TError,AdminCreateUiComponentConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminCreateUiComponentConfig>>,
@@ -42052,7 +45278,7 @@ export const getAdminGetUiComponentConfigQueryKey = (uiComponentConfigUuid: stri
     }
 
 
-export const getAdminGetUiComponentConfigQueryOptions = <TData = Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError = AdminGetUiComponentConfig401 | AdminGetUiComponentConfig404 | AdminGetUiComponentConfig422 | AdminGetUiComponentConfig500 | AdminGetUiComponentConfig503>(uiComponentConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError, TData>>, }
+export const getAdminGetUiComponentConfigQueryOptions = <TData = Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError = AdminGetUiComponentConfig400 | AdminGetUiComponentConfig401 | AdminGetUiComponentConfig404 | AdminGetUiComponentConfig422 | AdminGetUiComponentConfig500 | AdminGetUiComponentConfig503>(uiComponentConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -42071,10 +45297,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type AdminGetUiComponentConfigQueryResult = NonNullable<Awaited<ReturnType<typeof adminGetUiComponentConfig>>>
-export type AdminGetUiComponentConfigQueryError = AdminGetUiComponentConfig401 | AdminGetUiComponentConfig404 | AdminGetUiComponentConfig422 | AdminGetUiComponentConfig500 | AdminGetUiComponentConfig503
+export type AdminGetUiComponentConfigQueryError = AdminGetUiComponentConfig400 | AdminGetUiComponentConfig401 | AdminGetUiComponentConfig404 | AdminGetUiComponentConfig422 | AdminGetUiComponentConfig500 | AdminGetUiComponentConfig503
 
 
-export function useAdminGetUiComponentConfig<TData = Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError = AdminGetUiComponentConfig401 | AdminGetUiComponentConfig404 | AdminGetUiComponentConfig422 | AdminGetUiComponentConfig500 | AdminGetUiComponentConfig503>(
+export function useAdminGetUiComponentConfig<TData = Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError = AdminGetUiComponentConfig400 | AdminGetUiComponentConfig401 | AdminGetUiComponentConfig404 | AdminGetUiComponentConfig422 | AdminGetUiComponentConfig500 | AdminGetUiComponentConfig503>(
  uiComponentConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminGetUiComponentConfig>>,
@@ -42084,7 +45310,7 @@ export function useAdminGetUiComponentConfig<TData = Awaited<ReturnType<typeof a
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminGetUiComponentConfig<TData = Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError = AdminGetUiComponentConfig401 | AdminGetUiComponentConfig404 | AdminGetUiComponentConfig422 | AdminGetUiComponentConfig500 | AdminGetUiComponentConfig503>(
+export function useAdminGetUiComponentConfig<TData = Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError = AdminGetUiComponentConfig400 | AdminGetUiComponentConfig401 | AdminGetUiComponentConfig404 | AdminGetUiComponentConfig422 | AdminGetUiComponentConfig500 | AdminGetUiComponentConfig503>(
  uiComponentConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminGetUiComponentConfig>>,
@@ -42094,7 +45320,7 @@ export function useAdminGetUiComponentConfig<TData = Awaited<ReturnType<typeof a
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminGetUiComponentConfig<TData = Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError = AdminGetUiComponentConfig401 | AdminGetUiComponentConfig404 | AdminGetUiComponentConfig422 | AdminGetUiComponentConfig500 | AdminGetUiComponentConfig503>(
+export function useAdminGetUiComponentConfig<TData = Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError = AdminGetUiComponentConfig400 | AdminGetUiComponentConfig401 | AdminGetUiComponentConfig404 | AdminGetUiComponentConfig422 | AdminGetUiComponentConfig500 | AdminGetUiComponentConfig503>(
  uiComponentConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -42102,7 +45328,7 @@ export function useAdminGetUiComponentConfig<TData = Awaited<ReturnType<typeof a
  * @summary Get Ui Component Config
  */
 
-export function useAdminGetUiComponentConfig<TData = Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError = AdminGetUiComponentConfig401 | AdminGetUiComponentConfig404 | AdminGetUiComponentConfig422 | AdminGetUiComponentConfig500 | AdminGetUiComponentConfig503>(
+export function useAdminGetUiComponentConfig<TData = Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError = AdminGetUiComponentConfig400 | AdminGetUiComponentConfig401 | AdminGetUiComponentConfig404 | AdminGetUiComponentConfig422 | AdminGetUiComponentConfig500 | AdminGetUiComponentConfig503>(
  uiComponentConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminGetUiComponentConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -42143,7 +45369,7 @@ export const adminUpdateUiComponentConfig = (
 
 export const getAdminUpdateUiComponentConfigMutationKey = () => ['adminUpdateUiComponentConfig'] as const;
 
-export const getAdminUpdateUiComponentConfigMutationOptions = <TError = AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503,
+export const getAdminUpdateUiComponentConfigMutationOptions = <TError = AdminUpdateUiComponentConfig400 | AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,AdminUpdateUiComponentConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,AdminUpdateUiComponentConfigMutationVariables, TContext> => {
 
@@ -42172,13 +45398,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminUpdateUiComponentConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>>
     export type AdminUpdateUiComponentConfigMutationBody = UpdateUIComponentConfigRestInputDTOV1
-    export type AdminUpdateUiComponentConfigMutationError = AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503
+    export type AdminUpdateUiComponentConfigMutationError = AdminUpdateUiComponentConfig400 | AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503
     export type AdminUpdateUiComponentConfigMutationVariables = {uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}
 
     /**
  * @summary Update Ui Component Config
  */
-export const useAdminUpdateUiComponentConfig = <TError = AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503,
+export const useAdminUpdateUiComponentConfig = <TError = AdminUpdateUiComponentConfig400 | AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,AdminUpdateUiComponentConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>,
@@ -42212,7 +45438,7 @@ export const adminToggleUiComponentConfig = (
 
 export const getAdminToggleUiComponentConfigMutationKey = () => ['adminToggleUiComponentConfig'] as const;
 
-export const getAdminToggleUiComponentConfigMutationOptions = <TError = AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503,
+export const getAdminToggleUiComponentConfigMutationOptions = <TError = AdminToggleUiComponentConfig400 | AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,AdminToggleUiComponentConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,AdminToggleUiComponentConfigMutationVariables, TContext> => {
 
@@ -42241,13 +45467,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminToggleUiComponentConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>>
     export type AdminToggleUiComponentConfigMutationBody = ToggleUIComponentConfigRestInputDTOV1
-    export type AdminToggleUiComponentConfigMutationError = AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503
+    export type AdminToggleUiComponentConfigMutationError = AdminToggleUiComponentConfig400 | AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503
     export type AdminToggleUiComponentConfigMutationVariables = {uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}
 
     /**
  * @summary Toggle Ui Component Config
  */
-export const useAdminToggleUiComponentConfig = <TError = AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503,
+export const useAdminToggleUiComponentConfig = <TError = AdminToggleUiComponentConfig400 | AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,AdminToggleUiComponentConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminToggleUiComponentConfig>>,
@@ -42286,7 +45512,7 @@ export const getAdminSearchUiElementsQueryKey = (uiComponentConfigUuid: string,
     }
 
 
-export const getAdminSearchUiElementsQueryOptions = <TData = Awaited<ReturnType<typeof adminSearchUiElements>>, TError = AdminSearchUiElements401 | AdminSearchUiElements422 | AdminSearchUiElements500 | AdminSearchUiElements503>(uiComponentConfigUuid: string,
+export const getAdminSearchUiElementsQueryOptions = <TData = Awaited<ReturnType<typeof adminSearchUiElements>>, TError = AdminSearchUiElements400 | AdminSearchUiElements401 | AdminSearchUiElements422 | AdminSearchUiElements500 | AdminSearchUiElements503>(uiComponentConfigUuid: string,
     params?: AdminSearchUiElementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchUiElements>>, TError, TData>>, }
 ) => {
 
@@ -42306,10 +45532,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type AdminSearchUiElementsQueryResult = NonNullable<Awaited<ReturnType<typeof adminSearchUiElements>>>
-export type AdminSearchUiElementsQueryError = AdminSearchUiElements401 | AdminSearchUiElements422 | AdminSearchUiElements500 | AdminSearchUiElements503
+export type AdminSearchUiElementsQueryError = AdminSearchUiElements400 | AdminSearchUiElements401 | AdminSearchUiElements422 | AdminSearchUiElements500 | AdminSearchUiElements503
 
 
-export function useAdminSearchUiElements<TData = Awaited<ReturnType<typeof adminSearchUiElements>>, TError = AdminSearchUiElements401 | AdminSearchUiElements422 | AdminSearchUiElements500 | AdminSearchUiElements503>(
+export function useAdminSearchUiElements<TData = Awaited<ReturnType<typeof adminSearchUiElements>>, TError = AdminSearchUiElements400 | AdminSearchUiElements401 | AdminSearchUiElements422 | AdminSearchUiElements500 | AdminSearchUiElements503>(
  uiComponentConfigUuid: string,
     params: undefined |  AdminSearchUiElementsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchUiElements>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -42320,7 +45546,7 @@ export function useAdminSearchUiElements<TData = Awaited<ReturnType<typeof admin
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminSearchUiElements<TData = Awaited<ReturnType<typeof adminSearchUiElements>>, TError = AdminSearchUiElements401 | AdminSearchUiElements422 | AdminSearchUiElements500 | AdminSearchUiElements503>(
+export function useAdminSearchUiElements<TData = Awaited<ReturnType<typeof adminSearchUiElements>>, TError = AdminSearchUiElements400 | AdminSearchUiElements401 | AdminSearchUiElements422 | AdminSearchUiElements500 | AdminSearchUiElements503>(
  uiComponentConfigUuid: string,
     params?: AdminSearchUiElementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchUiElements>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -42331,7 +45557,7 @@ export function useAdminSearchUiElements<TData = Awaited<ReturnType<typeof admin
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminSearchUiElements<TData = Awaited<ReturnType<typeof adminSearchUiElements>>, TError = AdminSearchUiElements401 | AdminSearchUiElements422 | AdminSearchUiElements500 | AdminSearchUiElements503>(
+export function useAdminSearchUiElements<TData = Awaited<ReturnType<typeof adminSearchUiElements>>, TError = AdminSearchUiElements400 | AdminSearchUiElements401 | AdminSearchUiElements422 | AdminSearchUiElements500 | AdminSearchUiElements503>(
  uiComponentConfigUuid: string,
     params?: AdminSearchUiElementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchUiElements>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -42340,7 +45566,7 @@ export function useAdminSearchUiElements<TData = Awaited<ReturnType<typeof admin
  * @summary Search Ui Elements
  */
 
-export function useAdminSearchUiElements<TData = Awaited<ReturnType<typeof adminSearchUiElements>>, TError = AdminSearchUiElements401 | AdminSearchUiElements422 | AdminSearchUiElements500 | AdminSearchUiElements503>(
+export function useAdminSearchUiElements<TData = Awaited<ReturnType<typeof adminSearchUiElements>>, TError = AdminSearchUiElements400 | AdminSearchUiElements401 | AdminSearchUiElements422 | AdminSearchUiElements500 | AdminSearchUiElements503>(
  uiComponentConfigUuid: string,
     params?: AdminSearchUiElementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchUiElements>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -42401,7 +45627,7 @@ if(bodyAdminCreateUiElement.is_active !== undefined) {
 
 export const getAdminCreateUiElementMutationKey = () => ['adminCreateUiElement'] as const;
 
-export const getAdminCreateUiElementMutationOptions = <TError = AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503,
+export const getAdminCreateUiElementMutationOptions = <TError = AdminCreateUiElement400 | AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,AdminCreateUiElementMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,AdminCreateUiElementMutationVariables, TContext> => {
 
@@ -42430,13 +45656,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminCreateUiElementMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreateUiElement>>>
     export type AdminCreateUiElementMutationBody = BodyAdminCreateUiElement
-    export type AdminCreateUiElementMutationError = AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503
+    export type AdminCreateUiElementMutationError = AdminCreateUiElement400 | AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503
     export type AdminCreateUiElementMutationVariables = {uiComponentConfigUuid: string;data: BodyAdminCreateUiElement}
 
     /**
  * @summary Create Ui Element
  */
-export const useAdminCreateUiElement = <TError = AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503,
+export const useAdminCreateUiElement = <TError = AdminCreateUiElement400 | AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,AdminCreateUiElementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminCreateUiElement>>,
@@ -42495,7 +45721,7 @@ if(bodyAdminUpdateUiElement?.file !== undefined && bodyAdminUpdateUiElement.file
 
 export const getAdminUpdateUiElementMutationKey = () => ['adminUpdateUiElement'] as const;
 
-export const getAdminUpdateUiElementMutationOptions = <TError = AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503,
+export const getAdminUpdateUiElementMutationOptions = <TError = AdminUpdateUiElement400 | AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,AdminUpdateUiElementMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,AdminUpdateUiElementMutationVariables, TContext> => {
 
@@ -42524,13 +45750,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminUpdateUiElementMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateUiElement>>>
     export type AdminUpdateUiElementMutationBody = BodyAdminUpdateUiElement | undefined
-    export type AdminUpdateUiElementMutationError = AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503
+    export type AdminUpdateUiElementMutationError = AdminUpdateUiElement400 | AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503
     export type AdminUpdateUiElementMutationVariables = {uiElementUuid: string;data?: BodyAdminUpdateUiElement}
 
     /**
  * @summary Update Ui Element
  */
-export const useAdminUpdateUiElement = <TError = AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503,
+export const useAdminUpdateUiElement = <TError = AdminUpdateUiElement400 | AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,AdminUpdateUiElementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminUpdateUiElement>>,
@@ -42561,7 +45787,7 @@ export const adminDeleteUiElement = (
 
 export const getAdminDeleteUiElementMutationKey = () => ['adminDeleteUiElement'] as const;
 
-export const getAdminDeleteUiElementMutationOptions = <TError = AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503,
+export const getAdminDeleteUiElementMutationOptions = <TError = AdminDeleteUiElement400 | AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,AdminDeleteUiElementMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,AdminDeleteUiElementMutationVariables, TContext> => {
 
@@ -42590,13 +45816,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminDeleteUiElementMutationResult = NonNullable<Awaited<ReturnType<typeof adminDeleteUiElement>>>
 
-    export type AdminDeleteUiElementMutationError = AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503
+    export type AdminDeleteUiElementMutationError = AdminDeleteUiElement400 | AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503
     export type AdminDeleteUiElementMutationVariables = {uiElementUuid: string}
 
     /**
  * @summary Delete Ui Element
  */
-export const useAdminDeleteUiElement = <TError = AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503,
+export const useAdminDeleteUiElement = <TError = AdminDeleteUiElement400 | AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,AdminDeleteUiElementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminDeleteUiElement>>,
@@ -42633,7 +45859,7 @@ export const getUserSearchUsersQueryKey = (params?: UserSearchUsersParams,) => {
     }
 
 
-export const getUserSearchUsersQueryOptions = <TData = Awaited<ReturnType<typeof userSearchUsers>>, TError = UserSearchUsers401 | UserSearchUsers422 | UserSearchUsers500 | UserSearchUsers503>(params?: UserSearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUsers>>, TError, TData>>, }
+export const getUserSearchUsersQueryOptions = <TData = Awaited<ReturnType<typeof userSearchUsers>>, TError = UserSearchUsers400 | UserSearchUsers401 | UserSearchUsers422 | UserSearchUsers500 | UserSearchUsers503>(params?: UserSearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUsers>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -42652,10 +45878,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserSearchUsersQueryResult = NonNullable<Awaited<ReturnType<typeof userSearchUsers>>>
-export type UserSearchUsersQueryError = UserSearchUsers401 | UserSearchUsers422 | UserSearchUsers500 | UserSearchUsers503
+export type UserSearchUsersQueryError = UserSearchUsers400 | UserSearchUsers401 | UserSearchUsers422 | UserSearchUsers500 | UserSearchUsers503
 
 
-export function useUserSearchUsers<TData = Awaited<ReturnType<typeof userSearchUsers>>, TError = UserSearchUsers401 | UserSearchUsers422 | UserSearchUsers500 | UserSearchUsers503>(
+export function useUserSearchUsers<TData = Awaited<ReturnType<typeof userSearchUsers>>, TError = UserSearchUsers400 | UserSearchUsers401 | UserSearchUsers422 | UserSearchUsers500 | UserSearchUsers503>(
  params: undefined |  UserSearchUsersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUsers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userSearchUsers>>,
@@ -42665,7 +45891,7 @@ export function useUserSearchUsers<TData = Awaited<ReturnType<typeof userSearchU
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchUsers<TData = Awaited<ReturnType<typeof userSearchUsers>>, TError = UserSearchUsers401 | UserSearchUsers422 | UserSearchUsers500 | UserSearchUsers503>(
+export function useUserSearchUsers<TData = Awaited<ReturnType<typeof userSearchUsers>>, TError = UserSearchUsers400 | UserSearchUsers401 | UserSearchUsers422 | UserSearchUsers500 | UserSearchUsers503>(
  params?: UserSearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUsers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userSearchUsers>>,
@@ -42675,7 +45901,7 @@ export function useUserSearchUsers<TData = Awaited<ReturnType<typeof userSearchU
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchUsers<TData = Awaited<ReturnType<typeof userSearchUsers>>, TError = UserSearchUsers401 | UserSearchUsers422 | UserSearchUsers500 | UserSearchUsers503>(
+export function useUserSearchUsers<TData = Awaited<ReturnType<typeof userSearchUsers>>, TError = UserSearchUsers400 | UserSearchUsers401 | UserSearchUsers422 | UserSearchUsers500 | UserSearchUsers503>(
  params?: UserSearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUsers>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -42683,7 +45909,7 @@ export function useUserSearchUsers<TData = Awaited<ReturnType<typeof userSearchU
  * @summary Search Users
  */
 
-export function useUserSearchUsers<TData = Awaited<ReturnType<typeof userSearchUsers>>, TError = UserSearchUsers401 | UserSearchUsers422 | UserSearchUsers500 | UserSearchUsers503>(
+export function useUserSearchUsers<TData = Awaited<ReturnType<typeof userSearchUsers>>, TError = UserSearchUsers400 | UserSearchUsers401 | UserSearchUsers422 | UserSearchUsers500 | UserSearchUsers503>(
  params?: UserSearchUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUsers>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -42726,7 +45952,7 @@ export const getUserGetUserQueryKey = (userUuid: string,) => {
     }
 
 
-export const getUserGetUserQueryOptions = <TData = Awaited<ReturnType<typeof userGetUser>>, TError = UserGetUser401 | UserGetUser404 | UserGetUser422 | UserGetUser500 | UserGetUser503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUser>>, TError, TData>>, }
+export const getUserGetUserQueryOptions = <TData = Awaited<ReturnType<typeof userGetUser>>, TError = UserGetUser400 | UserGetUser401 | UserGetUser404 | UserGetUser422 | UserGetUser500 | UserGetUser503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUser>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -42745,10 +45971,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserGetUserQueryResult = NonNullable<Awaited<ReturnType<typeof userGetUser>>>
-export type UserGetUserQueryError = UserGetUser401 | UserGetUser404 | UserGetUser422 | UserGetUser500 | UserGetUser503
+export type UserGetUserQueryError = UserGetUser400 | UserGetUser401 | UserGetUser404 | UserGetUser422 | UserGetUser500 | UserGetUser503
 
 
-export function useUserGetUser<TData = Awaited<ReturnType<typeof userGetUser>>, TError = UserGetUser401 | UserGetUser404 | UserGetUser422 | UserGetUser500 | UserGetUser503>(
+export function useUserGetUser<TData = Awaited<ReturnType<typeof userGetUser>>, TError = UserGetUser400 | UserGetUser401 | UserGetUser404 | UserGetUser422 | UserGetUser500 | UserGetUser503>(
  userUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUser>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetUser>>,
@@ -42758,7 +45984,7 @@ export function useUserGetUser<TData = Awaited<ReturnType<typeof userGetUser>>, 
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetUser<TData = Awaited<ReturnType<typeof userGetUser>>, TError = UserGetUser401 | UserGetUser404 | UserGetUser422 | UserGetUser500 | UserGetUser503>(
+export function useUserGetUser<TData = Awaited<ReturnType<typeof userGetUser>>, TError = UserGetUser400 | UserGetUser401 | UserGetUser404 | UserGetUser422 | UserGetUser500 | UserGetUser503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUser>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetUser>>,
@@ -42768,7 +45994,7 @@ export function useUserGetUser<TData = Awaited<ReturnType<typeof userGetUser>>, 
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetUser<TData = Awaited<ReturnType<typeof userGetUser>>, TError = UserGetUser401 | UserGetUser404 | UserGetUser422 | UserGetUser500 | UserGetUser503>(
+export function useUserGetUser<TData = Awaited<ReturnType<typeof userGetUser>>, TError = UserGetUser400 | UserGetUser401 | UserGetUser404 | UserGetUser422 | UserGetUser500 | UserGetUser503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUser>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -42776,7 +46002,7 @@ export function useUserGetUser<TData = Awaited<ReturnType<typeof userGetUser>>, 
  * @summary Get User
  */
 
-export function useUserGetUser<TData = Awaited<ReturnType<typeof userGetUser>>, TError = UserGetUser401 | UserGetUser404 | UserGetUser422 | UserGetUser500 | UserGetUser503>(
+export function useUserGetUser<TData = Awaited<ReturnType<typeof userGetUser>>, TError = UserGetUser400 | UserGetUser401 | UserGetUser404 | UserGetUser422 | UserGetUser500 | UserGetUser503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUser>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -42823,7 +46049,7 @@ if(bodyUserUpdateUserStatus.file !== undefined && bodyUserUpdateUserStatus.file 
 
 export const getUserUpdateUserStatusMutationKey = () => ['userUpdateUserStatus'] as const;
 
-export const getUserUpdateUserStatusMutationOptions = <TError = UserUpdateUserStatus401 | UserUpdateUserStatus404 | UserUpdateUserStatus422 | UserUpdateUserStatus500 | UserUpdateUserStatus503,
+export const getUserUpdateUserStatusMutationOptions = <TError = UserUpdateUserStatus400 | UserUpdateUserStatus401 | UserUpdateUserStatus404 | UserUpdateUserStatus422 | UserUpdateUserStatus500 | UserUpdateUserStatus503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,UserUpdateUserStatusMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,UserUpdateUserStatusMutationVariables, TContext> => {
 
@@ -42852,13 +46078,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserUpdateUserStatusMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateUserStatus>>>
     export type UserUpdateUserStatusMutationBody = BodyUserUpdateUserStatus
-    export type UserUpdateUserStatusMutationError = UserUpdateUserStatus401 | UserUpdateUserStatus404 | UserUpdateUserStatus422 | UserUpdateUserStatus500 | UserUpdateUserStatus503
+    export type UserUpdateUserStatusMutationError = UserUpdateUserStatus400 | UserUpdateUserStatus401 | UserUpdateUserStatus404 | UserUpdateUserStatus422 | UserUpdateUserStatus500 | UserUpdateUserStatus503
     export type UserUpdateUserStatusMutationVariables = {userUuid: string;data: BodyUserUpdateUserStatus}
 
     /**
  * @summary Update User Status
  */
-export const useUserUpdateUserStatus = <TError = UserUpdateUserStatus401 | UserUpdateUserStatus404 | UserUpdateUserStatus422 | UserUpdateUserStatus500 | UserUpdateUserStatus503,
+export const useUserUpdateUserStatus = <TError = UserUpdateUserStatus400 | UserUpdateUserStatus401 | UserUpdateUserStatus404 | UserUpdateUserStatus422 | UserUpdateUserStatus500 | UserUpdateUserStatus503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateUserStatus>>, TError,UserUpdateUserStatusMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateUserStatus>>,
@@ -42972,7 +46198,7 @@ if(bodyUserDisableTwoFactor.file !== undefined && bodyUserDisableTwoFactor.file 
 
 export const getUserDisableTwoFactorMutationKey = () => ['userDisableTwoFactor'] as const;
 
-export const getUserDisableTwoFactorMutationOptions = <TError = UserDisableTwoFactor401 | UserDisableTwoFactor404 | UserDisableTwoFactor422 | UserDisableTwoFactor500 | UserDisableTwoFactor503,
+export const getUserDisableTwoFactorMutationOptions = <TError = UserDisableTwoFactor400 | UserDisableTwoFactor401 | UserDisableTwoFactor404 | UserDisableTwoFactor422 | UserDisableTwoFactor500 | UserDisableTwoFactor503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,UserDisableTwoFactorMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,UserDisableTwoFactorMutationVariables, TContext> => {
 
@@ -43001,13 +46227,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserDisableTwoFactorMutationResult = NonNullable<Awaited<ReturnType<typeof userDisableTwoFactor>>>
     export type UserDisableTwoFactorMutationBody = BodyUserDisableTwoFactor
-    export type UserDisableTwoFactorMutationError = UserDisableTwoFactor401 | UserDisableTwoFactor404 | UserDisableTwoFactor422 | UserDisableTwoFactor500 | UserDisableTwoFactor503
+    export type UserDisableTwoFactorMutationError = UserDisableTwoFactor400 | UserDisableTwoFactor401 | UserDisableTwoFactor404 | UserDisableTwoFactor422 | UserDisableTwoFactor500 | UserDisableTwoFactor503
     export type UserDisableTwoFactorMutationVariables = {userUuid: string;data: BodyUserDisableTwoFactor}
 
     /**
  * @summary Disable Two Factor
  */
-export const useUserDisableTwoFactor = <TError = UserDisableTwoFactor401 | UserDisableTwoFactor404 | UserDisableTwoFactor422 | UserDisableTwoFactor500 | UserDisableTwoFactor503,
+export const useUserDisableTwoFactor = <TError = UserDisableTwoFactor400 | UserDisableTwoFactor401 | UserDisableTwoFactor404 | UserDisableTwoFactor422 | UserDisableTwoFactor500 | UserDisableTwoFactor503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDisableTwoFactor>>, TError,UserDisableTwoFactorMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userDisableTwoFactor>>,
@@ -43043,7 +46269,7 @@ export const getUserGetUserKycQueryKey = (userUuid: string,) => {
     }
 
 
-export const getUserGetUserKycQueryOptions = <TData = Awaited<ReturnType<typeof userGetUserKyc>>, TError = UserGetUserKyc401 | UserGetUserKyc404 | UserGetUserKyc422 | UserGetUserKyc500 | UserGetUserKyc503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserKyc>>, TError, TData>>, }
+export const getUserGetUserKycQueryOptions = <TData = Awaited<ReturnType<typeof userGetUserKyc>>, TError = UserGetUserKyc400 | UserGetUserKyc401 | UserGetUserKyc404 | UserGetUserKyc422 | UserGetUserKyc500 | UserGetUserKyc503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserKyc>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -43062,10 +46288,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserGetUserKycQueryResult = NonNullable<Awaited<ReturnType<typeof userGetUserKyc>>>
-export type UserGetUserKycQueryError = UserGetUserKyc401 | UserGetUserKyc404 | UserGetUserKyc422 | UserGetUserKyc500 | UserGetUserKyc503
+export type UserGetUserKycQueryError = UserGetUserKyc400 | UserGetUserKyc401 | UserGetUserKyc404 | UserGetUserKyc422 | UserGetUserKyc500 | UserGetUserKyc503
 
 
-export function useUserGetUserKyc<TData = Awaited<ReturnType<typeof userGetUserKyc>>, TError = UserGetUserKyc401 | UserGetUserKyc404 | UserGetUserKyc422 | UserGetUserKyc500 | UserGetUserKyc503>(
+export function useUserGetUserKyc<TData = Awaited<ReturnType<typeof userGetUserKyc>>, TError = UserGetUserKyc400 | UserGetUserKyc401 | UserGetUserKyc404 | UserGetUserKyc422 | UserGetUserKyc500 | UserGetUserKyc503>(
  userUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserKyc>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetUserKyc>>,
@@ -43075,7 +46301,7 @@ export function useUserGetUserKyc<TData = Awaited<ReturnType<typeof userGetUserK
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetUserKyc<TData = Awaited<ReturnType<typeof userGetUserKyc>>, TError = UserGetUserKyc401 | UserGetUserKyc404 | UserGetUserKyc422 | UserGetUserKyc500 | UserGetUserKyc503>(
+export function useUserGetUserKyc<TData = Awaited<ReturnType<typeof userGetUserKyc>>, TError = UserGetUserKyc400 | UserGetUserKyc401 | UserGetUserKyc404 | UserGetUserKyc422 | UserGetUserKyc500 | UserGetUserKyc503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserKyc>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetUserKyc>>,
@@ -43085,7 +46311,7 @@ export function useUserGetUserKyc<TData = Awaited<ReturnType<typeof userGetUserK
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetUserKyc<TData = Awaited<ReturnType<typeof userGetUserKyc>>, TError = UserGetUserKyc401 | UserGetUserKyc404 | UserGetUserKyc422 | UserGetUserKyc500 | UserGetUserKyc503>(
+export function useUserGetUserKyc<TData = Awaited<ReturnType<typeof userGetUserKyc>>, TError = UserGetUserKyc400 | UserGetUserKyc401 | UserGetUserKyc404 | UserGetUserKyc422 | UserGetUserKyc500 | UserGetUserKyc503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserKyc>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -43093,7 +46319,7 @@ export function useUserGetUserKyc<TData = Awaited<ReturnType<typeof userGetUserK
  * @summary Get User Kyc
  */
 
-export function useUserGetUserKyc<TData = Awaited<ReturnType<typeof userGetUserKyc>>, TError = UserGetUserKyc401 | UserGetUserKyc404 | UserGetUserKyc422 | UserGetUserKyc500 | UserGetUserKyc503>(
+export function useUserGetUserKyc<TData = Awaited<ReturnType<typeof userGetUserKyc>>, TError = UserGetUserKyc400 | UserGetUserKyc401 | UserGetUserKyc404 | UserGetUserKyc422 | UserGetUserKyc500 | UserGetUserKyc503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserKyc>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -43136,7 +46362,7 @@ export const getUserGetKycRequestsStatsQueryKey = () => {
     }
 
 
-export const getUserGetKycRequestsStatsQueryOptions = <TData = Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError = UserGetKycRequestsStats401 | UserGetKycRequestsStats422 | UserGetKycRequestsStats500 | UserGetKycRequestsStats503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError, TData>>, }
+export const getUserGetKycRequestsStatsQueryOptions = <TData = Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError = UserGetKycRequestsStats400 | UserGetKycRequestsStats401 | UserGetKycRequestsStats422 | UserGetKycRequestsStats500 | UserGetKycRequestsStats503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -43155,10 +46381,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserGetKycRequestsStatsQueryResult = NonNullable<Awaited<ReturnType<typeof userGetKycRequestsStats>>>
-export type UserGetKycRequestsStatsQueryError = UserGetKycRequestsStats401 | UserGetKycRequestsStats422 | UserGetKycRequestsStats500 | UserGetKycRequestsStats503
+export type UserGetKycRequestsStatsQueryError = UserGetKycRequestsStats400 | UserGetKycRequestsStats401 | UserGetKycRequestsStats422 | UserGetKycRequestsStats500 | UserGetKycRequestsStats503
 
 
-export function useUserGetKycRequestsStats<TData = Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError = UserGetKycRequestsStats401 | UserGetKycRequestsStats422 | UserGetKycRequestsStats500 | UserGetKycRequestsStats503>(
+export function useUserGetKycRequestsStats<TData = Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError = UserGetKycRequestsStats400 | UserGetKycRequestsStats401 | UserGetKycRequestsStats422 | UserGetKycRequestsStats500 | UserGetKycRequestsStats503>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetKycRequestsStats>>,
@@ -43168,7 +46394,7 @@ export function useUserGetKycRequestsStats<TData = Awaited<ReturnType<typeof use
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetKycRequestsStats<TData = Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError = UserGetKycRequestsStats401 | UserGetKycRequestsStats422 | UserGetKycRequestsStats500 | UserGetKycRequestsStats503>(
+export function useUserGetKycRequestsStats<TData = Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError = UserGetKycRequestsStats400 | UserGetKycRequestsStats401 | UserGetKycRequestsStats422 | UserGetKycRequestsStats500 | UserGetKycRequestsStats503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetKycRequestsStats>>,
@@ -43178,7 +46404,7 @@ export function useUserGetKycRequestsStats<TData = Awaited<ReturnType<typeof use
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetKycRequestsStats<TData = Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError = UserGetKycRequestsStats401 | UserGetKycRequestsStats422 | UserGetKycRequestsStats500 | UserGetKycRequestsStats503>(
+export function useUserGetKycRequestsStats<TData = Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError = UserGetKycRequestsStats400 | UserGetKycRequestsStats401 | UserGetKycRequestsStats422 | UserGetKycRequestsStats500 | UserGetKycRequestsStats503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -43186,7 +46412,7 @@ export function useUserGetKycRequestsStats<TData = Awaited<ReturnType<typeof use
  * @summary Get Kyc Requests Stats
  */
 
-export function useUserGetKycRequestsStats<TData = Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError = UserGetKycRequestsStats401 | UserGetKycRequestsStats422 | UserGetKycRequestsStats500 | UserGetKycRequestsStats503>(
+export function useUserGetKycRequestsStats<TData = Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError = UserGetKycRequestsStats400 | UserGetKycRequestsStats401 | UserGetKycRequestsStats422 | UserGetKycRequestsStats500 | UserGetKycRequestsStats503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetKycRequestsStats>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -43230,7 +46456,7 @@ export const getUserSearchKycRequestsQueryKey = (params?: UserSearchKycRequestsP
     }
 
 
-export const getUserSearchKycRequestsQueryOptions = <TData = Awaited<ReturnType<typeof userSearchKycRequests>>, TError = UserSearchKycRequests401 | UserSearchKycRequests422 | UserSearchKycRequests500 | UserSearchKycRequests503>(params?: UserSearchKycRequestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchKycRequests>>, TError, TData>>, }
+export const getUserSearchKycRequestsQueryOptions = <TData = Awaited<ReturnType<typeof userSearchKycRequests>>, TError = UserSearchKycRequests400 | UserSearchKycRequests401 | UserSearchKycRequests422 | UserSearchKycRequests500 | UserSearchKycRequests503>(params?: UserSearchKycRequestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchKycRequests>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -43249,10 +46475,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserSearchKycRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof userSearchKycRequests>>>
-export type UserSearchKycRequestsQueryError = UserSearchKycRequests401 | UserSearchKycRequests422 | UserSearchKycRequests500 | UserSearchKycRequests503
+export type UserSearchKycRequestsQueryError = UserSearchKycRequests400 | UserSearchKycRequests401 | UserSearchKycRequests422 | UserSearchKycRequests500 | UserSearchKycRequests503
 
 
-export function useUserSearchKycRequests<TData = Awaited<ReturnType<typeof userSearchKycRequests>>, TError = UserSearchKycRequests401 | UserSearchKycRequests422 | UserSearchKycRequests500 | UserSearchKycRequests503>(
+export function useUserSearchKycRequests<TData = Awaited<ReturnType<typeof userSearchKycRequests>>, TError = UserSearchKycRequests400 | UserSearchKycRequests401 | UserSearchKycRequests422 | UserSearchKycRequests500 | UserSearchKycRequests503>(
  params: undefined |  UserSearchKycRequestsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchKycRequests>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userSearchKycRequests>>,
@@ -43262,7 +46488,7 @@ export function useUserSearchKycRequests<TData = Awaited<ReturnType<typeof userS
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchKycRequests<TData = Awaited<ReturnType<typeof userSearchKycRequests>>, TError = UserSearchKycRequests401 | UserSearchKycRequests422 | UserSearchKycRequests500 | UserSearchKycRequests503>(
+export function useUserSearchKycRequests<TData = Awaited<ReturnType<typeof userSearchKycRequests>>, TError = UserSearchKycRequests400 | UserSearchKycRequests401 | UserSearchKycRequests422 | UserSearchKycRequests500 | UserSearchKycRequests503>(
  params?: UserSearchKycRequestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchKycRequests>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userSearchKycRequests>>,
@@ -43272,7 +46498,7 @@ export function useUserSearchKycRequests<TData = Awaited<ReturnType<typeof userS
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchKycRequests<TData = Awaited<ReturnType<typeof userSearchKycRequests>>, TError = UserSearchKycRequests401 | UserSearchKycRequests422 | UserSearchKycRequests500 | UserSearchKycRequests503>(
+export function useUserSearchKycRequests<TData = Awaited<ReturnType<typeof userSearchKycRequests>>, TError = UserSearchKycRequests400 | UserSearchKycRequests401 | UserSearchKycRequests422 | UserSearchKycRequests500 | UserSearchKycRequests503>(
  params?: UserSearchKycRequestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchKycRequests>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -43280,7 +46506,7 @@ export function useUserSearchKycRequests<TData = Awaited<ReturnType<typeof userS
  * @summary Search Kyc Requests
  */
 
-export function useUserSearchKycRequests<TData = Awaited<ReturnType<typeof userSearchKycRequests>>, TError = UserSearchKycRequests401 | UserSearchKycRequests422 | UserSearchKycRequests500 | UserSearchKycRequests503>(
+export function useUserSearchKycRequests<TData = Awaited<ReturnType<typeof userSearchKycRequests>>, TError = UserSearchKycRequests400 | UserSearchKycRequests401 | UserSearchKycRequests422 | UserSearchKycRequests500 | UserSearchKycRequests503>(
  params?: UserSearchKycRequestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchKycRequests>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -43461,7 +46687,7 @@ export const getUserGetUserRestrictionsQueryKey = (userUuid: string,) => {
     }
 
 
-export const getUserGetUserRestrictionsQueryOptions = <TData = Awaited<ReturnType<typeof userGetUserRestrictions>>, TError = UserGetUserRestrictions401 | UserGetUserRestrictions422 | UserGetUserRestrictions500 | UserGetUserRestrictions503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserRestrictions>>, TError, TData>>, }
+export const getUserGetUserRestrictionsQueryOptions = <TData = Awaited<ReturnType<typeof userGetUserRestrictions>>, TError = UserGetUserRestrictions400 | UserGetUserRestrictions401 | UserGetUserRestrictions422 | UserGetUserRestrictions500 | UserGetUserRestrictions503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserRestrictions>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -43480,10 +46706,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserGetUserRestrictionsQueryResult = NonNullable<Awaited<ReturnType<typeof userGetUserRestrictions>>>
-export type UserGetUserRestrictionsQueryError = UserGetUserRestrictions401 | UserGetUserRestrictions422 | UserGetUserRestrictions500 | UserGetUserRestrictions503
+export type UserGetUserRestrictionsQueryError = UserGetUserRestrictions400 | UserGetUserRestrictions401 | UserGetUserRestrictions422 | UserGetUserRestrictions500 | UserGetUserRestrictions503
 
 
-export function useUserGetUserRestrictions<TData = Awaited<ReturnType<typeof userGetUserRestrictions>>, TError = UserGetUserRestrictions401 | UserGetUserRestrictions422 | UserGetUserRestrictions500 | UserGetUserRestrictions503>(
+export function useUserGetUserRestrictions<TData = Awaited<ReturnType<typeof userGetUserRestrictions>>, TError = UserGetUserRestrictions400 | UserGetUserRestrictions401 | UserGetUserRestrictions422 | UserGetUserRestrictions500 | UserGetUserRestrictions503>(
  userUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserRestrictions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetUserRestrictions>>,
@@ -43493,7 +46719,7 @@ export function useUserGetUserRestrictions<TData = Awaited<ReturnType<typeof use
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetUserRestrictions<TData = Awaited<ReturnType<typeof userGetUserRestrictions>>, TError = UserGetUserRestrictions401 | UserGetUserRestrictions422 | UserGetUserRestrictions500 | UserGetUserRestrictions503>(
+export function useUserGetUserRestrictions<TData = Awaited<ReturnType<typeof userGetUserRestrictions>>, TError = UserGetUserRestrictions400 | UserGetUserRestrictions401 | UserGetUserRestrictions422 | UserGetUserRestrictions500 | UserGetUserRestrictions503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserRestrictions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetUserRestrictions>>,
@@ -43503,7 +46729,7 @@ export function useUserGetUserRestrictions<TData = Awaited<ReturnType<typeof use
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetUserRestrictions<TData = Awaited<ReturnType<typeof userGetUserRestrictions>>, TError = UserGetUserRestrictions401 | UserGetUserRestrictions422 | UserGetUserRestrictions500 | UserGetUserRestrictions503>(
+export function useUserGetUserRestrictions<TData = Awaited<ReturnType<typeof userGetUserRestrictions>>, TError = UserGetUserRestrictions400 | UserGetUserRestrictions401 | UserGetUserRestrictions422 | UserGetUserRestrictions500 | UserGetUserRestrictions503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserRestrictions>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -43511,7 +46737,7 @@ export function useUserGetUserRestrictions<TData = Awaited<ReturnType<typeof use
  * @summary Get User Restrictions
  */
 
-export function useUserGetUserRestrictions<TData = Awaited<ReturnType<typeof userGetUserRestrictions>>, TError = UserGetUserRestrictions401 | UserGetUserRestrictions422 | UserGetUserRestrictions500 | UserGetUserRestrictions503>(
+export function useUserGetUserRestrictions<TData = Awaited<ReturnType<typeof userGetUserRestrictions>>, TError = UserGetUserRestrictions400 | UserGetUserRestrictions401 | UserGetUserRestrictions422 | UserGetUserRestrictions500 | UserGetUserRestrictions503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserRestrictions>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -43549,7 +46775,7 @@ export const userDeactivateRestriction = (
 
 export const getUserDeactivateRestrictionMutationKey = () => ['userDeactivateRestriction'] as const;
 
-export const getUserDeactivateRestrictionMutationOptions = <TError = UserDeactivateRestriction401 | UserDeactivateRestriction404 | UserDeactivateRestriction422 | UserDeactivateRestriction500 | UserDeactivateRestriction503,
+export const getUserDeactivateRestrictionMutationOptions = <TError = UserDeactivateRestriction400 | UserDeactivateRestriction401 | UserDeactivateRestriction404 | UserDeactivateRestriction422 | UserDeactivateRestriction500 | UserDeactivateRestriction503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,UserDeactivateRestrictionMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,UserDeactivateRestrictionMutationVariables, TContext> => {
 
@@ -43578,13 +46804,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserDeactivateRestrictionMutationResult = NonNullable<Awaited<ReturnType<typeof userDeactivateRestriction>>>
 
-    export type UserDeactivateRestrictionMutationError = UserDeactivateRestriction401 | UserDeactivateRestriction404 | UserDeactivateRestriction422 | UserDeactivateRestriction500 | UserDeactivateRestriction503
+    export type UserDeactivateRestrictionMutationError = UserDeactivateRestriction400 | UserDeactivateRestriction401 | UserDeactivateRestriction404 | UserDeactivateRestriction422 | UserDeactivateRestriction500 | UserDeactivateRestriction503
     export type UserDeactivateRestrictionMutationVariables = {restrictionUuid: string}
 
     /**
  * @summary Deactivate Restriction
  */
-export const useUserDeactivateRestriction = <TError = UserDeactivateRestriction401 | UserDeactivateRestriction404 | UserDeactivateRestriction422 | UserDeactivateRestriction500 | UserDeactivateRestriction503,
+export const useUserDeactivateRestriction = <TError = UserDeactivateRestriction400 | UserDeactivateRestriction401 | UserDeactivateRestriction404 | UserDeactivateRestriction422 | UserDeactivateRestriction500 | UserDeactivateRestriction503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeactivateRestriction>>, TError,UserDeactivateRestrictionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userDeactivateRestriction>>,
@@ -43621,7 +46847,7 @@ export const getUserSearchFeaturesQueryKey = (params?: UserSearchFeaturesParams,
     }
 
 
-export const getUserSearchFeaturesQueryOptions = <TData = Awaited<ReturnType<typeof userSearchFeatures>>, TError = UserSearchFeatures401 | UserSearchFeatures422 | UserSearchFeatures500 | UserSearchFeatures503>(params?: UserSearchFeaturesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchFeatures>>, TError, TData>>, }
+export const getUserSearchFeaturesQueryOptions = <TData = Awaited<ReturnType<typeof userSearchFeatures>>, TError = UserSearchFeatures400 | UserSearchFeatures401 | UserSearchFeatures422 | UserSearchFeatures500 | UserSearchFeatures503>(params?: UserSearchFeaturesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchFeatures>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -43640,10 +46866,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserSearchFeaturesQueryResult = NonNullable<Awaited<ReturnType<typeof userSearchFeatures>>>
-export type UserSearchFeaturesQueryError = UserSearchFeatures401 | UserSearchFeatures422 | UserSearchFeatures500 | UserSearchFeatures503
+export type UserSearchFeaturesQueryError = UserSearchFeatures400 | UserSearchFeatures401 | UserSearchFeatures422 | UserSearchFeatures500 | UserSearchFeatures503
 
 
-export function useUserSearchFeatures<TData = Awaited<ReturnType<typeof userSearchFeatures>>, TError = UserSearchFeatures401 | UserSearchFeatures422 | UserSearchFeatures500 | UserSearchFeatures503>(
+export function useUserSearchFeatures<TData = Awaited<ReturnType<typeof userSearchFeatures>>, TError = UserSearchFeatures400 | UserSearchFeatures401 | UserSearchFeatures422 | UserSearchFeatures500 | UserSearchFeatures503>(
  params: undefined |  UserSearchFeaturesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchFeatures>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userSearchFeatures>>,
@@ -43653,7 +46879,7 @@ export function useUserSearchFeatures<TData = Awaited<ReturnType<typeof userSear
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchFeatures<TData = Awaited<ReturnType<typeof userSearchFeatures>>, TError = UserSearchFeatures401 | UserSearchFeatures422 | UserSearchFeatures500 | UserSearchFeatures503>(
+export function useUserSearchFeatures<TData = Awaited<ReturnType<typeof userSearchFeatures>>, TError = UserSearchFeatures400 | UserSearchFeatures401 | UserSearchFeatures422 | UserSearchFeatures500 | UserSearchFeatures503>(
  params?: UserSearchFeaturesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchFeatures>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userSearchFeatures>>,
@@ -43663,7 +46889,7 @@ export function useUserSearchFeatures<TData = Awaited<ReturnType<typeof userSear
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchFeatures<TData = Awaited<ReturnType<typeof userSearchFeatures>>, TError = UserSearchFeatures401 | UserSearchFeatures422 | UserSearchFeatures500 | UserSearchFeatures503>(
+export function useUserSearchFeatures<TData = Awaited<ReturnType<typeof userSearchFeatures>>, TError = UserSearchFeatures400 | UserSearchFeatures401 | UserSearchFeatures422 | UserSearchFeatures500 | UserSearchFeatures503>(
  params?: UserSearchFeaturesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchFeatures>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -43671,7 +46897,7 @@ export function useUserSearchFeatures<TData = Awaited<ReturnType<typeof userSear
  * @summary Search Features
  */
 
-export function useUserSearchFeatures<TData = Awaited<ReturnType<typeof userSearchFeatures>>, TError = UserSearchFeatures401 | UserSearchFeatures422 | UserSearchFeatures500 | UserSearchFeatures503>(
+export function useUserSearchFeatures<TData = Awaited<ReturnType<typeof userSearchFeatures>>, TError = UserSearchFeatures400 | UserSearchFeatures401 | UserSearchFeatures422 | UserSearchFeatures500 | UserSearchFeatures503>(
  params?: UserSearchFeaturesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchFeatures>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -43711,7 +46937,7 @@ export const userCreateFeature = (
 
 export const getUserCreateFeatureMutationKey = () => ['userCreateFeature'] as const;
 
-export const getUserCreateFeatureMutationOptions = <TError = UserCreateFeature401 | UserCreateFeature404 | UserCreateFeature409 | UserCreateFeature422 | UserCreateFeature500 | UserCreateFeature503,
+export const getUserCreateFeatureMutationOptions = <TError = UserCreateFeature400 | UserCreateFeature401 | UserCreateFeature404 | UserCreateFeature409 | UserCreateFeature422 | UserCreateFeature500 | UserCreateFeature503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,UserCreateFeatureMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,UserCreateFeatureMutationVariables, TContext> => {
 
@@ -43740,13 +46966,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserCreateFeatureMutationResult = NonNullable<Awaited<ReturnType<typeof userCreateFeature>>>
     export type UserCreateFeatureMutationBody = CreateFeatureRestInputDTOV1
-    export type UserCreateFeatureMutationError = UserCreateFeature401 | UserCreateFeature404 | UserCreateFeature409 | UserCreateFeature422 | UserCreateFeature500 | UserCreateFeature503
+    export type UserCreateFeatureMutationError = UserCreateFeature400 | UserCreateFeature401 | UserCreateFeature404 | UserCreateFeature409 | UserCreateFeature422 | UserCreateFeature500 | UserCreateFeature503
     export type UserCreateFeatureMutationVariables = {data: CreateFeatureRestInputDTOV1}
 
     /**
  * @summary Create Feature
  */
-export const useUserCreateFeature = <TError = UserCreateFeature401 | UserCreateFeature404 | UserCreateFeature409 | UserCreateFeature422 | UserCreateFeature500 | UserCreateFeature503,
+export const useUserCreateFeature = <TError = UserCreateFeature400 | UserCreateFeature401 | UserCreateFeature404 | UserCreateFeature409 | UserCreateFeature422 | UserCreateFeature500 | UserCreateFeature503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateFeature>>, TError,UserCreateFeatureMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userCreateFeature>>,
@@ -43782,7 +47008,7 @@ export const getUserGetFeatureQueryKey = (featureUuid: string,) => {
     }
 
 
-export const getUserGetFeatureQueryOptions = <TData = Awaited<ReturnType<typeof userGetFeature>>, TError = UserGetFeature401 | UserGetFeature404 | UserGetFeature422 | UserGetFeature500 | UserGetFeature503>(featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetFeature>>, TError, TData>>, }
+export const getUserGetFeatureQueryOptions = <TData = Awaited<ReturnType<typeof userGetFeature>>, TError = UserGetFeature400 | UserGetFeature401 | UserGetFeature404 | UserGetFeature422 | UserGetFeature500 | UserGetFeature503>(featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetFeature>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -43801,10 +47027,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserGetFeatureQueryResult = NonNullable<Awaited<ReturnType<typeof userGetFeature>>>
-export type UserGetFeatureQueryError = UserGetFeature401 | UserGetFeature404 | UserGetFeature422 | UserGetFeature500 | UserGetFeature503
+export type UserGetFeatureQueryError = UserGetFeature400 | UserGetFeature401 | UserGetFeature404 | UserGetFeature422 | UserGetFeature500 | UserGetFeature503
 
 
-export function useUserGetFeature<TData = Awaited<ReturnType<typeof userGetFeature>>, TError = UserGetFeature401 | UserGetFeature404 | UserGetFeature422 | UserGetFeature500 | UserGetFeature503>(
+export function useUserGetFeature<TData = Awaited<ReturnType<typeof userGetFeature>>, TError = UserGetFeature400 | UserGetFeature401 | UserGetFeature404 | UserGetFeature422 | UserGetFeature500 | UserGetFeature503>(
  featureUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetFeature>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetFeature>>,
@@ -43814,7 +47040,7 @@ export function useUserGetFeature<TData = Awaited<ReturnType<typeof userGetFeatu
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetFeature<TData = Awaited<ReturnType<typeof userGetFeature>>, TError = UserGetFeature401 | UserGetFeature404 | UserGetFeature422 | UserGetFeature500 | UserGetFeature503>(
+export function useUserGetFeature<TData = Awaited<ReturnType<typeof userGetFeature>>, TError = UserGetFeature400 | UserGetFeature401 | UserGetFeature404 | UserGetFeature422 | UserGetFeature500 | UserGetFeature503>(
  featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetFeature>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetFeature>>,
@@ -43824,7 +47050,7 @@ export function useUserGetFeature<TData = Awaited<ReturnType<typeof userGetFeatu
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetFeature<TData = Awaited<ReturnType<typeof userGetFeature>>, TError = UserGetFeature401 | UserGetFeature404 | UserGetFeature422 | UserGetFeature500 | UserGetFeature503>(
+export function useUserGetFeature<TData = Awaited<ReturnType<typeof userGetFeature>>, TError = UserGetFeature400 | UserGetFeature401 | UserGetFeature404 | UserGetFeature422 | UserGetFeature500 | UserGetFeature503>(
  featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetFeature>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -43832,7 +47058,7 @@ export function useUserGetFeature<TData = Awaited<ReturnType<typeof userGetFeatu
  * @summary Get Feature
  */
 
-export function useUserGetFeature<TData = Awaited<ReturnType<typeof userGetFeature>>, TError = UserGetFeature401 | UserGetFeature404 | UserGetFeature422 | UserGetFeature500 | UserGetFeature503>(
+export function useUserGetFeature<TData = Awaited<ReturnType<typeof userGetFeature>>, TError = UserGetFeature400 | UserGetFeature401 | UserGetFeature404 | UserGetFeature422 | UserGetFeature500 | UserGetFeature503>(
  featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetFeature>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -43939,7 +47165,7 @@ export const userDeleteFeature = (
 
 export const getUserDeleteFeatureMutationKey = () => ['userDeleteFeature'] as const;
 
-export const getUserDeleteFeatureMutationOptions = <TError = UserDeleteFeature401 | UserDeleteFeature404 | UserDeleteFeature422 | UserDeleteFeature500 | UserDeleteFeature503,
+export const getUserDeleteFeatureMutationOptions = <TError = UserDeleteFeature400 | UserDeleteFeature401 | UserDeleteFeature404 | UserDeleteFeature422 | UserDeleteFeature500 | UserDeleteFeature503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,UserDeleteFeatureMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,UserDeleteFeatureMutationVariables, TContext> => {
 
@@ -43968,13 +47194,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserDeleteFeatureMutationResult = NonNullable<Awaited<ReturnType<typeof userDeleteFeature>>>
 
-    export type UserDeleteFeatureMutationError = UserDeleteFeature401 | UserDeleteFeature404 | UserDeleteFeature422 | UserDeleteFeature500 | UserDeleteFeature503
+    export type UserDeleteFeatureMutationError = UserDeleteFeature400 | UserDeleteFeature401 | UserDeleteFeature404 | UserDeleteFeature422 | UserDeleteFeature500 | UserDeleteFeature503
     export type UserDeleteFeatureMutationVariables = {featureUuid: string}
 
     /**
  * @summary Delete Feature
  */
-export const useUserDeleteFeature = <TError = UserDeleteFeature401 | UserDeleteFeature404 | UserDeleteFeature422 | UserDeleteFeature500 | UserDeleteFeature503,
+export const useUserDeleteFeature = <TError = UserDeleteFeature400 | UserDeleteFeature401 | UserDeleteFeature404 | UserDeleteFeature422 | UserDeleteFeature500 | UserDeleteFeature503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userDeleteFeature>>, TError,UserDeleteFeatureMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userDeleteFeature>>,
@@ -44010,7 +47236,7 @@ export const getUserGetFeatureFlagsByFeatureQueryKey = (featureUuid: string,) =>
     }
 
 
-export const getUserGetFeatureFlagsByFeatureQueryOptions = <TData = Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError = UserGetFeatureFlagsByFeature401 | UserGetFeatureFlagsByFeature422 | UserGetFeatureFlagsByFeature500 | UserGetFeatureFlagsByFeature503>(featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError, TData>>, }
+export const getUserGetFeatureFlagsByFeatureQueryOptions = <TData = Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError = UserGetFeatureFlagsByFeature400 | UserGetFeatureFlagsByFeature401 | UserGetFeatureFlagsByFeature422 | UserGetFeatureFlagsByFeature500 | UserGetFeatureFlagsByFeature503>(featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -44029,10 +47255,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserGetFeatureFlagsByFeatureQueryResult = NonNullable<Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>>
-export type UserGetFeatureFlagsByFeatureQueryError = UserGetFeatureFlagsByFeature401 | UserGetFeatureFlagsByFeature422 | UserGetFeatureFlagsByFeature500 | UserGetFeatureFlagsByFeature503
+export type UserGetFeatureFlagsByFeatureQueryError = UserGetFeatureFlagsByFeature400 | UserGetFeatureFlagsByFeature401 | UserGetFeatureFlagsByFeature422 | UserGetFeatureFlagsByFeature500 | UserGetFeatureFlagsByFeature503
 
 
-export function useUserGetFeatureFlagsByFeature<TData = Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError = UserGetFeatureFlagsByFeature401 | UserGetFeatureFlagsByFeature422 | UserGetFeatureFlagsByFeature500 | UserGetFeatureFlagsByFeature503>(
+export function useUserGetFeatureFlagsByFeature<TData = Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError = UserGetFeatureFlagsByFeature400 | UserGetFeatureFlagsByFeature401 | UserGetFeatureFlagsByFeature422 | UserGetFeatureFlagsByFeature500 | UserGetFeatureFlagsByFeature503>(
  featureUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>,
@@ -44042,7 +47268,7 @@ export function useUserGetFeatureFlagsByFeature<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetFeatureFlagsByFeature<TData = Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError = UserGetFeatureFlagsByFeature401 | UserGetFeatureFlagsByFeature422 | UserGetFeatureFlagsByFeature500 | UserGetFeatureFlagsByFeature503>(
+export function useUserGetFeatureFlagsByFeature<TData = Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError = UserGetFeatureFlagsByFeature400 | UserGetFeatureFlagsByFeature401 | UserGetFeatureFlagsByFeature422 | UserGetFeatureFlagsByFeature500 | UserGetFeatureFlagsByFeature503>(
  featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>,
@@ -44052,7 +47278,7 @@ export function useUserGetFeatureFlagsByFeature<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetFeatureFlagsByFeature<TData = Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError = UserGetFeatureFlagsByFeature401 | UserGetFeatureFlagsByFeature422 | UserGetFeatureFlagsByFeature500 | UserGetFeatureFlagsByFeature503>(
+export function useUserGetFeatureFlagsByFeature<TData = Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError = UserGetFeatureFlagsByFeature400 | UserGetFeatureFlagsByFeature401 | UserGetFeatureFlagsByFeature422 | UserGetFeatureFlagsByFeature500 | UserGetFeatureFlagsByFeature503>(
  featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -44060,7 +47286,7 @@ export function useUserGetFeatureFlagsByFeature<TData = Awaited<ReturnType<typeo
  * @summary Get Feature Flags By Feature
  */
 
-export function useUserGetFeatureFlagsByFeature<TData = Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError = UserGetFeatureFlagsByFeature401 | UserGetFeatureFlagsByFeature422 | UserGetFeatureFlagsByFeature500 | UserGetFeatureFlagsByFeature503>(
+export function useUserGetFeatureFlagsByFeature<TData = Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError = UserGetFeatureFlagsByFeature400 | UserGetFeatureFlagsByFeature401 | UserGetFeatureFlagsByFeature422 | UserGetFeatureFlagsByFeature500 | UserGetFeatureFlagsByFeature503>(
  featureUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetFeatureFlagsByFeature>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -44178,7 +47404,7 @@ export const userRemoveAllFeatureFlagsForFeature = (
 
 export const getUserRemoveAllFeatureFlagsForFeatureMutationKey = () => ['userRemoveAllFeatureFlagsForFeature'] as const;
 
-export const getUserRemoveAllFeatureFlagsForFeatureMutationOptions = <TError = UserRemoveAllFeatureFlagsForFeature401 | UserRemoveAllFeatureFlagsForFeature404 | UserRemoveAllFeatureFlagsForFeature422 | UserRemoveAllFeatureFlagsForFeature500 | UserRemoveAllFeatureFlagsForFeature503,
+export const getUserRemoveAllFeatureFlagsForFeatureMutationOptions = <TError = UserRemoveAllFeatureFlagsForFeature400 | UserRemoveAllFeatureFlagsForFeature401 | UserRemoveAllFeatureFlagsForFeature404 | UserRemoveAllFeatureFlagsForFeature422 | UserRemoveAllFeatureFlagsForFeature500 | UserRemoveAllFeatureFlagsForFeature503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,UserRemoveAllFeatureFlagsForFeatureMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,UserRemoveAllFeatureFlagsForFeatureMutationVariables, TContext> => {
 
@@ -44207,13 +47433,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserRemoveAllFeatureFlagsForFeatureMutationResult = NonNullable<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>>
 
-    export type UserRemoveAllFeatureFlagsForFeatureMutationError = UserRemoveAllFeatureFlagsForFeature401 | UserRemoveAllFeatureFlagsForFeature404 | UserRemoveAllFeatureFlagsForFeature422 | UserRemoveAllFeatureFlagsForFeature500 | UserRemoveAllFeatureFlagsForFeature503
+    export type UserRemoveAllFeatureFlagsForFeatureMutationError = UserRemoveAllFeatureFlagsForFeature400 | UserRemoveAllFeatureFlagsForFeature401 | UserRemoveAllFeatureFlagsForFeature404 | UserRemoveAllFeatureFlagsForFeature422 | UserRemoveAllFeatureFlagsForFeature500 | UserRemoveAllFeatureFlagsForFeature503
     export type UserRemoveAllFeatureFlagsForFeatureMutationVariables = {featureUuid: string}
 
     /**
  * @summary Remove All Feature Flags For Feature
  */
-export const useUserRemoveAllFeatureFlagsForFeature = <TError = UserRemoveAllFeatureFlagsForFeature401 | UserRemoveAllFeatureFlagsForFeature404 | UserRemoveAllFeatureFlagsForFeature422 | UserRemoveAllFeatureFlagsForFeature500 | UserRemoveAllFeatureFlagsForFeature503,
+export const useUserRemoveAllFeatureFlagsForFeature = <TError = UserRemoveAllFeatureFlagsForFeature400 | UserRemoveAllFeatureFlagsForFeature401 | UserRemoveAllFeatureFlagsForFeature404 | UserRemoveAllFeatureFlagsForFeature422 | UserRemoveAllFeatureFlagsForFeature500 | UserRemoveAllFeatureFlagsForFeature503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>, TError,UserRemoveAllFeatureFlagsForFeatureMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userRemoveAllFeatureFlagsForFeature>>,
@@ -44249,7 +47475,7 @@ export const getUserGetUserFeatureFlagsQueryKey = (userUuid: string,) => {
     }
 
 
-export const getUserGetUserFeatureFlagsQueryOptions = <TData = Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError = UserGetUserFeatureFlags401 | UserGetUserFeatureFlags422 | UserGetUserFeatureFlags500 | UserGetUserFeatureFlags503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError, TData>>, }
+export const getUserGetUserFeatureFlagsQueryOptions = <TData = Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError = UserGetUserFeatureFlags400 | UserGetUserFeatureFlags401 | UserGetUserFeatureFlags422 | UserGetUserFeatureFlags500 | UserGetUserFeatureFlags503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -44268,10 +47494,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserGetUserFeatureFlagsQueryResult = NonNullable<Awaited<ReturnType<typeof userGetUserFeatureFlags>>>
-export type UserGetUserFeatureFlagsQueryError = UserGetUserFeatureFlags401 | UserGetUserFeatureFlags422 | UserGetUserFeatureFlags500 | UserGetUserFeatureFlags503
+export type UserGetUserFeatureFlagsQueryError = UserGetUserFeatureFlags400 | UserGetUserFeatureFlags401 | UserGetUserFeatureFlags422 | UserGetUserFeatureFlags500 | UserGetUserFeatureFlags503
 
 
-export function useUserGetUserFeatureFlags<TData = Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError = UserGetUserFeatureFlags401 | UserGetUserFeatureFlags422 | UserGetUserFeatureFlags500 | UserGetUserFeatureFlags503>(
+export function useUserGetUserFeatureFlags<TData = Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError = UserGetUserFeatureFlags400 | UserGetUserFeatureFlags401 | UserGetUserFeatureFlags422 | UserGetUserFeatureFlags500 | UserGetUserFeatureFlags503>(
  userUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetUserFeatureFlags>>,
@@ -44281,7 +47507,7 @@ export function useUserGetUserFeatureFlags<TData = Awaited<ReturnType<typeof use
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetUserFeatureFlags<TData = Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError = UserGetUserFeatureFlags401 | UserGetUserFeatureFlags422 | UserGetUserFeatureFlags500 | UserGetUserFeatureFlags503>(
+export function useUserGetUserFeatureFlags<TData = Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError = UserGetUserFeatureFlags400 | UserGetUserFeatureFlags401 | UserGetUserFeatureFlags422 | UserGetUserFeatureFlags500 | UserGetUserFeatureFlags503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetUserFeatureFlags>>,
@@ -44291,7 +47517,7 @@ export function useUserGetUserFeatureFlags<TData = Awaited<ReturnType<typeof use
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetUserFeatureFlags<TData = Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError = UserGetUserFeatureFlags401 | UserGetUserFeatureFlags422 | UserGetUserFeatureFlags500 | UserGetUserFeatureFlags503>(
+export function useUserGetUserFeatureFlags<TData = Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError = UserGetUserFeatureFlags400 | UserGetUserFeatureFlags401 | UserGetUserFeatureFlags422 | UserGetUserFeatureFlags500 | UserGetUserFeatureFlags503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -44299,7 +47525,7 @@ export function useUserGetUserFeatureFlags<TData = Awaited<ReturnType<typeof use
  * @summary Get User Feature Flags
  */
 
-export function useUserGetUserFeatureFlags<TData = Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError = UserGetUserFeatureFlags401 | UserGetUserFeatureFlags422 | UserGetUserFeatureFlags500 | UserGetUserFeatureFlags503>(
+export function useUserGetUserFeatureFlags<TData = Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError = UserGetUserFeatureFlags400 | UserGetUserFeatureFlags401 | UserGetUserFeatureFlags422 | UserGetUserFeatureFlags500 | UserGetUserFeatureFlags503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserFeatureFlags>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -44337,7 +47563,7 @@ export const userRemoveFeatureFlag = (
 
 export const getUserRemoveFeatureFlagMutationKey = () => ['userRemoveFeatureFlag'] as const;
 
-export const getUserRemoveFeatureFlagMutationOptions = <TError = UserRemoveFeatureFlag401 | UserRemoveFeatureFlag422 | UserRemoveFeatureFlag500 | UserRemoveFeatureFlag503,
+export const getUserRemoveFeatureFlagMutationOptions = <TError = UserRemoveFeatureFlag400 | UserRemoveFeatureFlag401 | UserRemoveFeatureFlag422 | UserRemoveFeatureFlag500 | UserRemoveFeatureFlag503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,UserRemoveFeatureFlagMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,UserRemoveFeatureFlagMutationVariables, TContext> => {
 
@@ -44366,13 +47592,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserRemoveFeatureFlagMutationResult = NonNullable<Awaited<ReturnType<typeof userRemoveFeatureFlag>>>
 
-    export type UserRemoveFeatureFlagMutationError = UserRemoveFeatureFlag401 | UserRemoveFeatureFlag422 | UserRemoveFeatureFlag500 | UserRemoveFeatureFlag503
+    export type UserRemoveFeatureFlagMutationError = UserRemoveFeatureFlag400 | UserRemoveFeatureFlag401 | UserRemoveFeatureFlag422 | UserRemoveFeatureFlag500 | UserRemoveFeatureFlag503
     export type UserRemoveFeatureFlagMutationVariables = {userFeatureFlagUuid: string}
 
     /**
  * @summary Remove Feature Flag
  */
-export const useUserRemoveFeatureFlag = <TError = UserRemoveFeatureFlag401 | UserRemoveFeatureFlag422 | UserRemoveFeatureFlag500 | UserRemoveFeatureFlag503,
+export const useUserRemoveFeatureFlag = <TError = UserRemoveFeatureFlag400 | UserRemoveFeatureFlag401 | UserRemoveFeatureFlag422 | UserRemoveFeatureFlag500 | UserRemoveFeatureFlag503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRemoveFeatureFlag>>, TError,UserRemoveFeatureFlagMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userRemoveFeatureFlag>>,
@@ -44412,7 +47638,7 @@ export const getUserSearchUserReferralsQueryKey = (userUuid: string,
     }
 
 
-export const getUserSearchUserReferralsQueryOptions = <TData = Awaited<ReturnType<typeof userSearchUserReferrals>>, TError = UserSearchUserReferrals401 | UserSearchUserReferrals422 | UserSearchUserReferrals500 | UserSearchUserReferrals503>(userUuid: string,
+export const getUserSearchUserReferralsQueryOptions = <TData = Awaited<ReturnType<typeof userSearchUserReferrals>>, TError = UserSearchUserReferrals400 | UserSearchUserReferrals401 | UserSearchUserReferrals422 | UserSearchUserReferrals500 | UserSearchUserReferrals503>(userUuid: string,
     params?: UserSearchUserReferralsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserReferrals>>, TError, TData>>, }
 ) => {
 
@@ -44432,10 +47658,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserSearchUserReferralsQueryResult = NonNullable<Awaited<ReturnType<typeof userSearchUserReferrals>>>
-export type UserSearchUserReferralsQueryError = UserSearchUserReferrals401 | UserSearchUserReferrals422 | UserSearchUserReferrals500 | UserSearchUserReferrals503
+export type UserSearchUserReferralsQueryError = UserSearchUserReferrals400 | UserSearchUserReferrals401 | UserSearchUserReferrals422 | UserSearchUserReferrals500 | UserSearchUserReferrals503
 
 
-export function useUserSearchUserReferrals<TData = Awaited<ReturnType<typeof userSearchUserReferrals>>, TError = UserSearchUserReferrals401 | UserSearchUserReferrals422 | UserSearchUserReferrals500 | UserSearchUserReferrals503>(
+export function useUserSearchUserReferrals<TData = Awaited<ReturnType<typeof userSearchUserReferrals>>, TError = UserSearchUserReferrals400 | UserSearchUserReferrals401 | UserSearchUserReferrals422 | UserSearchUserReferrals500 | UserSearchUserReferrals503>(
  userUuid: string,
     params: undefined |  UserSearchUserReferralsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserReferrals>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -44446,7 +47672,7 @@ export function useUserSearchUserReferrals<TData = Awaited<ReturnType<typeof use
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchUserReferrals<TData = Awaited<ReturnType<typeof userSearchUserReferrals>>, TError = UserSearchUserReferrals401 | UserSearchUserReferrals422 | UserSearchUserReferrals500 | UserSearchUserReferrals503>(
+export function useUserSearchUserReferrals<TData = Awaited<ReturnType<typeof userSearchUserReferrals>>, TError = UserSearchUserReferrals400 | UserSearchUserReferrals401 | UserSearchUserReferrals422 | UserSearchUserReferrals500 | UserSearchUserReferrals503>(
  userUuid: string,
     params?: UserSearchUserReferralsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserReferrals>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -44457,7 +47683,7 @@ export function useUserSearchUserReferrals<TData = Awaited<ReturnType<typeof use
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchUserReferrals<TData = Awaited<ReturnType<typeof userSearchUserReferrals>>, TError = UserSearchUserReferrals401 | UserSearchUserReferrals422 | UserSearchUserReferrals500 | UserSearchUserReferrals503>(
+export function useUserSearchUserReferrals<TData = Awaited<ReturnType<typeof userSearchUserReferrals>>, TError = UserSearchUserReferrals400 | UserSearchUserReferrals401 | UserSearchUserReferrals422 | UserSearchUserReferrals500 | UserSearchUserReferrals503>(
  userUuid: string,
     params?: UserSearchUserReferralsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserReferrals>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -44466,7 +47692,7 @@ export function useUserSearchUserReferrals<TData = Awaited<ReturnType<typeof use
  * @summary Search User Referrals
  */
 
-export function useUserSearchUserReferrals<TData = Awaited<ReturnType<typeof userSearchUserReferrals>>, TError = UserSearchUserReferrals401 | UserSearchUserReferrals422 | UserSearchUserReferrals500 | UserSearchUserReferrals503>(
+export function useUserSearchUserReferrals<TData = Awaited<ReturnType<typeof userSearchUserReferrals>>, TError = UserSearchUserReferrals400 | UserSearchUserReferrals401 | UserSearchUserReferrals422 | UserSearchUserReferrals500 | UserSearchUserReferrals503>(
  userUuid: string,
     params?: UserSearchUserReferralsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserReferrals>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -44513,7 +47739,7 @@ export const getUserSearchUserReferralConfigsQueryKey = (userUuid: string,
     }
 
 
-export const getUserSearchUserReferralConfigsQueryOptions = <TData = Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError = UserSearchUserReferralConfigs401 | UserSearchUserReferralConfigs422 | UserSearchUserReferralConfigs500 | UserSearchUserReferralConfigs503>(userUuid: string,
+export const getUserSearchUserReferralConfigsQueryOptions = <TData = Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError = UserSearchUserReferralConfigs400 | UserSearchUserReferralConfigs401 | UserSearchUserReferralConfigs422 | UserSearchUserReferralConfigs500 | UserSearchUserReferralConfigs503>(userUuid: string,
     params?: UserSearchUserReferralConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError, TData>>, }
 ) => {
 
@@ -44533,10 +47759,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserSearchUserReferralConfigsQueryResult = NonNullable<Awaited<ReturnType<typeof userSearchUserReferralConfigs>>>
-export type UserSearchUserReferralConfigsQueryError = UserSearchUserReferralConfigs401 | UserSearchUserReferralConfigs422 | UserSearchUserReferralConfigs500 | UserSearchUserReferralConfigs503
+export type UserSearchUserReferralConfigsQueryError = UserSearchUserReferralConfigs400 | UserSearchUserReferralConfigs401 | UserSearchUserReferralConfigs422 | UserSearchUserReferralConfigs500 | UserSearchUserReferralConfigs503
 
 
-export function useUserSearchUserReferralConfigs<TData = Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError = UserSearchUserReferralConfigs401 | UserSearchUserReferralConfigs422 | UserSearchUserReferralConfigs500 | UserSearchUserReferralConfigs503>(
+export function useUserSearchUserReferralConfigs<TData = Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError = UserSearchUserReferralConfigs400 | UserSearchUserReferralConfigs401 | UserSearchUserReferralConfigs422 | UserSearchUserReferralConfigs500 | UserSearchUserReferralConfigs503>(
  userUuid: string,
     params: undefined |  UserSearchUserReferralConfigsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -44547,7 +47773,7 @@ export function useUserSearchUserReferralConfigs<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchUserReferralConfigs<TData = Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError = UserSearchUserReferralConfigs401 | UserSearchUserReferralConfigs422 | UserSearchUserReferralConfigs500 | UserSearchUserReferralConfigs503>(
+export function useUserSearchUserReferralConfigs<TData = Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError = UserSearchUserReferralConfigs400 | UserSearchUserReferralConfigs401 | UserSearchUserReferralConfigs422 | UserSearchUserReferralConfigs500 | UserSearchUserReferralConfigs503>(
  userUuid: string,
     params?: UserSearchUserReferralConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -44558,7 +47784,7 @@ export function useUserSearchUserReferralConfigs<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchUserReferralConfigs<TData = Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError = UserSearchUserReferralConfigs401 | UserSearchUserReferralConfigs422 | UserSearchUserReferralConfigs500 | UserSearchUserReferralConfigs503>(
+export function useUserSearchUserReferralConfigs<TData = Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError = UserSearchUserReferralConfigs400 | UserSearchUserReferralConfigs401 | UserSearchUserReferralConfigs422 | UserSearchUserReferralConfigs500 | UserSearchUserReferralConfigs503>(
  userUuid: string,
     params?: UserSearchUserReferralConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -44567,7 +47793,7 @@ export function useUserSearchUserReferralConfigs<TData = Awaited<ReturnType<type
  * @summary Search User Referral Configs
  */
 
-export function useUserSearchUserReferralConfigs<TData = Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError = UserSearchUserReferralConfigs401 | UserSearchUserReferralConfigs422 | UserSearchUserReferralConfigs500 | UserSearchUserReferralConfigs503>(
+export function useUserSearchUserReferralConfigs<TData = Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError = UserSearchUserReferralConfigs400 | UserSearchUserReferralConfigs401 | UserSearchUserReferralConfigs422 | UserSearchUserReferralConfigs500 | UserSearchUserReferralConfigs503>(
  userUuid: string,
     params?: UserSearchUserReferralConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserReferralConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -44614,7 +47840,7 @@ export const getUserGetUserReferralSummaryQueryKey = (userUuid: string,) => {
     }
 
 
-export const getUserGetUserReferralSummaryQueryOptions = <TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError, TData>>, }
+export const getUserGetUserReferralSummaryQueryOptions = <TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary400 | UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -44633,10 +47859,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserGetUserReferralSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof userGetUserReferralSummary>>>
-export type UserGetUserReferralSummaryQueryError = UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503
+export type UserGetUserReferralSummaryQueryError = UserGetUserReferralSummary400 | UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503
 
 
-export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(
+export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary400 | UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(
  userUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetUserReferralSummary>>,
@@ -44646,7 +47872,7 @@ export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof 
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(
+export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary400 | UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetUserReferralSummary>>,
@@ -44656,7 +47882,7 @@ export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof 
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(
+export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary400 | UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -44664,7 +47890,7 @@ export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof 
  * @summary Get User Referral Summary
  */
 
-export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(
+export function useUserGetUserReferralSummary<TData = Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError = UserGetUserReferralSummary400 | UserGetUserReferralSummary401 | UserGetUserReferralSummary422 | UserGetUserReferralSummary500 | UserGetUserReferralSummary503>(
  userUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetUserReferralSummary>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -44708,7 +47934,7 @@ export const getUserSearchBankAccountsQueryKey = (params?: UserSearchBankAccount
     }
 
 
-export const getUserSearchBankAccountsQueryOptions = <TData = Awaited<ReturnType<typeof userSearchBankAccounts>>, TError = UserSearchBankAccounts401 | UserSearchBankAccounts422 | UserSearchBankAccounts500 | UserSearchBankAccounts503>(params?: UserSearchBankAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchBankAccounts>>, TError, TData>>, }
+export const getUserSearchBankAccountsQueryOptions = <TData = Awaited<ReturnType<typeof userSearchBankAccounts>>, TError = UserSearchBankAccounts400 | UserSearchBankAccounts401 | UserSearchBankAccounts422 | UserSearchBankAccounts500 | UserSearchBankAccounts503>(params?: UserSearchBankAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchBankAccounts>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -44727,10 +47953,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserSearchBankAccountsQueryResult = NonNullable<Awaited<ReturnType<typeof userSearchBankAccounts>>>
-export type UserSearchBankAccountsQueryError = UserSearchBankAccounts401 | UserSearchBankAccounts422 | UserSearchBankAccounts500 | UserSearchBankAccounts503
+export type UserSearchBankAccountsQueryError = UserSearchBankAccounts400 | UserSearchBankAccounts401 | UserSearchBankAccounts422 | UserSearchBankAccounts500 | UserSearchBankAccounts503
 
 
-export function useUserSearchBankAccounts<TData = Awaited<ReturnType<typeof userSearchBankAccounts>>, TError = UserSearchBankAccounts401 | UserSearchBankAccounts422 | UserSearchBankAccounts500 | UserSearchBankAccounts503>(
+export function useUserSearchBankAccounts<TData = Awaited<ReturnType<typeof userSearchBankAccounts>>, TError = UserSearchBankAccounts400 | UserSearchBankAccounts401 | UserSearchBankAccounts422 | UserSearchBankAccounts500 | UserSearchBankAccounts503>(
  params: undefined |  UserSearchBankAccountsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchBankAccounts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userSearchBankAccounts>>,
@@ -44740,7 +47966,7 @@ export function useUserSearchBankAccounts<TData = Awaited<ReturnType<typeof user
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchBankAccounts<TData = Awaited<ReturnType<typeof userSearchBankAccounts>>, TError = UserSearchBankAccounts401 | UserSearchBankAccounts422 | UserSearchBankAccounts500 | UserSearchBankAccounts503>(
+export function useUserSearchBankAccounts<TData = Awaited<ReturnType<typeof userSearchBankAccounts>>, TError = UserSearchBankAccounts400 | UserSearchBankAccounts401 | UserSearchBankAccounts422 | UserSearchBankAccounts500 | UserSearchBankAccounts503>(
  params?: UserSearchBankAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchBankAccounts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userSearchBankAccounts>>,
@@ -44750,7 +47976,7 @@ export function useUserSearchBankAccounts<TData = Awaited<ReturnType<typeof user
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchBankAccounts<TData = Awaited<ReturnType<typeof userSearchBankAccounts>>, TError = UserSearchBankAccounts401 | UserSearchBankAccounts422 | UserSearchBankAccounts500 | UserSearchBankAccounts503>(
+export function useUserSearchBankAccounts<TData = Awaited<ReturnType<typeof userSearchBankAccounts>>, TError = UserSearchBankAccounts400 | UserSearchBankAccounts401 | UserSearchBankAccounts422 | UserSearchBankAccounts500 | UserSearchBankAccounts503>(
  params?: UserSearchBankAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchBankAccounts>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -44758,7 +47984,7 @@ export function useUserSearchBankAccounts<TData = Awaited<ReturnType<typeof user
  * @summary Search Bank Accounts
  */
 
-export function useUserSearchBankAccounts<TData = Awaited<ReturnType<typeof userSearchBankAccounts>>, TError = UserSearchBankAccounts401 | UserSearchBankAccounts422 | UserSearchBankAccounts500 | UserSearchBankAccounts503>(
+export function useUserSearchBankAccounts<TData = Awaited<ReturnType<typeof userSearchBankAccounts>>, TError = UserSearchBankAccounts400 | UserSearchBankAccounts401 | UserSearchBankAccounts422 | UserSearchBankAccounts500 | UserSearchBankAccounts503>(
  params?: UserSearchBankAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchBankAccounts>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -44798,7 +48024,7 @@ export const userCreateBankAccount = (
 
 export const getUserCreateBankAccountMutationKey = () => ['userCreateBankAccount'] as const;
 
-export const getUserCreateBankAccountMutationOptions = <TError = UserCreateBankAccount401 | UserCreateBankAccount422 | UserCreateBankAccount500 | UserCreateBankAccount503,
+export const getUserCreateBankAccountMutationOptions = <TError = UserCreateBankAccount400 | UserCreateBankAccount401 | UserCreateBankAccount422 | UserCreateBankAccount500 | UserCreateBankAccount503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,UserCreateBankAccountMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,UserCreateBankAccountMutationVariables, TContext> => {
 
@@ -44827,13 +48053,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserCreateBankAccountMutationResult = NonNullable<Awaited<ReturnType<typeof userCreateBankAccount>>>
     export type UserCreateBankAccountMutationBody = CreateBankAccountRestInputDTOV1
-    export type UserCreateBankAccountMutationError = UserCreateBankAccount401 | UserCreateBankAccount422 | UserCreateBankAccount500 | UserCreateBankAccount503
+    export type UserCreateBankAccountMutationError = UserCreateBankAccount400 | UserCreateBankAccount401 | UserCreateBankAccount422 | UserCreateBankAccount500 | UserCreateBankAccount503
     export type UserCreateBankAccountMutationVariables = {data: CreateBankAccountRestInputDTOV1}
 
     /**
  * @summary Create Bank Account
  */
-export const useUserCreateBankAccount = <TError = UserCreateBankAccount401 | UserCreateBankAccount422 | UserCreateBankAccount500 | UserCreateBankAccount503,
+export const useUserCreateBankAccount = <TError = UserCreateBankAccount400 | UserCreateBankAccount401 | UserCreateBankAccount422 | UserCreateBankAccount500 | UserCreateBankAccount503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCreateBankAccount>>, TError,UserCreateBankAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userCreateBankAccount>>,
@@ -44872,7 +48098,7 @@ export const getUserSearchUserEventsQueryKey = (userUuid: string,
     }
 
 
-export const getUserSearchUserEventsQueryOptions = <TData = Awaited<ReturnType<typeof userSearchUserEvents>>, TError = UserSearchUserEvents401 | UserSearchUserEvents422 | UserSearchUserEvents500 | UserSearchUserEvents503>(userUuid: string,
+export const getUserSearchUserEventsQueryOptions = <TData = Awaited<ReturnType<typeof userSearchUserEvents>>, TError = UserSearchUserEvents400 | UserSearchUserEvents401 | UserSearchUserEvents422 | UserSearchUserEvents500 | UserSearchUserEvents503>(userUuid: string,
     params?: UserSearchUserEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserEvents>>, TError, TData>>, }
 ) => {
 
@@ -44892,10 +48118,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserSearchUserEventsQueryResult = NonNullable<Awaited<ReturnType<typeof userSearchUserEvents>>>
-export type UserSearchUserEventsQueryError = UserSearchUserEvents401 | UserSearchUserEvents422 | UserSearchUserEvents500 | UserSearchUserEvents503
+export type UserSearchUserEventsQueryError = UserSearchUserEvents400 | UserSearchUserEvents401 | UserSearchUserEvents422 | UserSearchUserEvents500 | UserSearchUserEvents503
 
 
-export function useUserSearchUserEvents<TData = Awaited<ReturnType<typeof userSearchUserEvents>>, TError = UserSearchUserEvents401 | UserSearchUserEvents422 | UserSearchUserEvents500 | UserSearchUserEvents503>(
+export function useUserSearchUserEvents<TData = Awaited<ReturnType<typeof userSearchUserEvents>>, TError = UserSearchUserEvents400 | UserSearchUserEvents401 | UserSearchUserEvents422 | UserSearchUserEvents500 | UserSearchUserEvents503>(
  userUuid: string,
     params: undefined |  UserSearchUserEventsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserEvents>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -44906,7 +48132,7 @@ export function useUserSearchUserEvents<TData = Awaited<ReturnType<typeof userSe
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchUserEvents<TData = Awaited<ReturnType<typeof userSearchUserEvents>>, TError = UserSearchUserEvents401 | UserSearchUserEvents422 | UserSearchUserEvents500 | UserSearchUserEvents503>(
+export function useUserSearchUserEvents<TData = Awaited<ReturnType<typeof userSearchUserEvents>>, TError = UserSearchUserEvents400 | UserSearchUserEvents401 | UserSearchUserEvents422 | UserSearchUserEvents500 | UserSearchUserEvents503>(
  userUuid: string,
     params?: UserSearchUserEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserEvents>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -44917,7 +48143,7 @@ export function useUserSearchUserEvents<TData = Awaited<ReturnType<typeof userSe
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchUserEvents<TData = Awaited<ReturnType<typeof userSearchUserEvents>>, TError = UserSearchUserEvents401 | UserSearchUserEvents422 | UserSearchUserEvents500 | UserSearchUserEvents503>(
+export function useUserSearchUserEvents<TData = Awaited<ReturnType<typeof userSearchUserEvents>>, TError = UserSearchUserEvents400 | UserSearchUserEvents401 | UserSearchUserEvents422 | UserSearchUserEvents500 | UserSearchUserEvents503>(
  userUuid: string,
     params?: UserSearchUserEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserEvents>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -44926,7 +48152,7 @@ export function useUserSearchUserEvents<TData = Awaited<ReturnType<typeof userSe
  * @summary Search User Events
  */
 
-export function useUserSearchUserEvents<TData = Awaited<ReturnType<typeof userSearchUserEvents>>, TError = UserSearchUserEvents401 | UserSearchUserEvents422 | UserSearchUserEvents500 | UserSearchUserEvents503>(
+export function useUserSearchUserEvents<TData = Awaited<ReturnType<typeof userSearchUserEvents>>, TError = UserSearchUserEvents400 | UserSearchUserEvents401 | UserSearchUserEvents422 | UserSearchUserEvents500 | UserSearchUserEvents503>(
  userUuid: string,
     params?: UserSearchUserEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchUserEvents>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -44971,7 +48197,7 @@ export const getUserSearchLegalIdentityRequestsQueryKey = (params?: UserSearchLe
     }
 
 
-export const getUserSearchLegalIdentityRequestsQueryOptions = <TData = Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError = UserSearchLegalIdentityRequests401 | UserSearchLegalIdentityRequests422 | UserSearchLegalIdentityRequests500 | UserSearchLegalIdentityRequests503>(params?: UserSearchLegalIdentityRequestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError, TData>>, }
+export const getUserSearchLegalIdentityRequestsQueryOptions = <TData = Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError = UserSearchLegalIdentityRequests400 | UserSearchLegalIdentityRequests401 | UserSearchLegalIdentityRequests422 | UserSearchLegalIdentityRequests500 | UserSearchLegalIdentityRequests503>(params?: UserSearchLegalIdentityRequestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -44990,10 +48216,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserSearchLegalIdentityRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>>
-export type UserSearchLegalIdentityRequestsQueryError = UserSearchLegalIdentityRequests401 | UserSearchLegalIdentityRequests422 | UserSearchLegalIdentityRequests500 | UserSearchLegalIdentityRequests503
+export type UserSearchLegalIdentityRequestsQueryError = UserSearchLegalIdentityRequests400 | UserSearchLegalIdentityRequests401 | UserSearchLegalIdentityRequests422 | UserSearchLegalIdentityRequests500 | UserSearchLegalIdentityRequests503
 
 
-export function useUserSearchLegalIdentityRequests<TData = Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError = UserSearchLegalIdentityRequests401 | UserSearchLegalIdentityRequests422 | UserSearchLegalIdentityRequests500 | UserSearchLegalIdentityRequests503>(
+export function useUserSearchLegalIdentityRequests<TData = Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError = UserSearchLegalIdentityRequests400 | UserSearchLegalIdentityRequests401 | UserSearchLegalIdentityRequests422 | UserSearchLegalIdentityRequests500 | UserSearchLegalIdentityRequests503>(
  params: undefined |  UserSearchLegalIdentityRequestsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>,
@@ -45003,7 +48229,7 @@ export function useUserSearchLegalIdentityRequests<TData = Awaited<ReturnType<ty
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchLegalIdentityRequests<TData = Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError = UserSearchLegalIdentityRequests401 | UserSearchLegalIdentityRequests422 | UserSearchLegalIdentityRequests500 | UserSearchLegalIdentityRequests503>(
+export function useUserSearchLegalIdentityRequests<TData = Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError = UserSearchLegalIdentityRequests400 | UserSearchLegalIdentityRequests401 | UserSearchLegalIdentityRequests422 | UserSearchLegalIdentityRequests500 | UserSearchLegalIdentityRequests503>(
  params?: UserSearchLegalIdentityRequestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>,
@@ -45013,7 +48239,7 @@ export function useUserSearchLegalIdentityRequests<TData = Awaited<ReturnType<ty
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserSearchLegalIdentityRequests<TData = Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError = UserSearchLegalIdentityRequests401 | UserSearchLegalIdentityRequests422 | UserSearchLegalIdentityRequests500 | UserSearchLegalIdentityRequests503>(
+export function useUserSearchLegalIdentityRequests<TData = Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError = UserSearchLegalIdentityRequests400 | UserSearchLegalIdentityRequests401 | UserSearchLegalIdentityRequests422 | UserSearchLegalIdentityRequests500 | UserSearchLegalIdentityRequests503>(
  params?: UserSearchLegalIdentityRequestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -45021,7 +48247,7 @@ export function useUserSearchLegalIdentityRequests<TData = Awaited<ReturnType<ty
  * @summary Search Legal Identity Requests
  */
 
-export function useUserSearchLegalIdentityRequests<TData = Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError = UserSearchLegalIdentityRequests401 | UserSearchLegalIdentityRequests422 | UserSearchLegalIdentityRequests500 | UserSearchLegalIdentityRequests503>(
+export function useUserSearchLegalIdentityRequests<TData = Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError = UserSearchLegalIdentityRequests400 | UserSearchLegalIdentityRequests401 | UserSearchLegalIdentityRequests422 | UserSearchLegalIdentityRequests500 | UserSearchLegalIdentityRequests503>(
  params?: UserSearchLegalIdentityRequestsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userSearchLegalIdentityRequests>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -45064,7 +48290,7 @@ export const getUserGetLegalIdentityDetailQueryKey = (legalIdentityUuid: string,
     }
 
 
-export const getUserGetLegalIdentityDetailQueryOptions = <TData = Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError = UserGetLegalIdentityDetail401 | UserGetLegalIdentityDetail422 | UserGetLegalIdentityDetail500 | UserGetLegalIdentityDetail503>(legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError, TData>>, }
+export const getUserGetLegalIdentityDetailQueryOptions = <TData = Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError = UserGetLegalIdentityDetail400 | UserGetLegalIdentityDetail401 | UserGetLegalIdentityDetail422 | UserGetLegalIdentityDetail500 | UserGetLegalIdentityDetail503>(legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -45083,10 +48309,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserGetLegalIdentityDetailQueryResult = NonNullable<Awaited<ReturnType<typeof userGetLegalIdentityDetail>>>
-export type UserGetLegalIdentityDetailQueryError = UserGetLegalIdentityDetail401 | UserGetLegalIdentityDetail422 | UserGetLegalIdentityDetail500 | UserGetLegalIdentityDetail503
+export type UserGetLegalIdentityDetailQueryError = UserGetLegalIdentityDetail400 | UserGetLegalIdentityDetail401 | UserGetLegalIdentityDetail422 | UserGetLegalIdentityDetail500 | UserGetLegalIdentityDetail503
 
 
-export function useUserGetLegalIdentityDetail<TData = Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError = UserGetLegalIdentityDetail401 | UserGetLegalIdentityDetail422 | UserGetLegalIdentityDetail500 | UserGetLegalIdentityDetail503>(
+export function useUserGetLegalIdentityDetail<TData = Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError = UserGetLegalIdentityDetail400 | UserGetLegalIdentityDetail401 | UserGetLegalIdentityDetail422 | UserGetLegalIdentityDetail500 | UserGetLegalIdentityDetail503>(
  legalIdentityUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetLegalIdentityDetail>>,
@@ -45096,7 +48322,7 @@ export function useUserGetLegalIdentityDetail<TData = Awaited<ReturnType<typeof 
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetLegalIdentityDetail<TData = Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError = UserGetLegalIdentityDetail401 | UserGetLegalIdentityDetail422 | UserGetLegalIdentityDetail500 | UserGetLegalIdentityDetail503>(
+export function useUserGetLegalIdentityDetail<TData = Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError = UserGetLegalIdentityDetail400 | UserGetLegalIdentityDetail401 | UserGetLegalIdentityDetail422 | UserGetLegalIdentityDetail500 | UserGetLegalIdentityDetail503>(
  legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetLegalIdentityDetail>>,
@@ -45106,7 +48332,7 @@ export function useUserGetLegalIdentityDetail<TData = Awaited<ReturnType<typeof 
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetLegalIdentityDetail<TData = Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError = UserGetLegalIdentityDetail401 | UserGetLegalIdentityDetail422 | UserGetLegalIdentityDetail500 | UserGetLegalIdentityDetail503>(
+export function useUserGetLegalIdentityDetail<TData = Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError = UserGetLegalIdentityDetail400 | UserGetLegalIdentityDetail401 | UserGetLegalIdentityDetail422 | UserGetLegalIdentityDetail500 | UserGetLegalIdentityDetail503>(
  legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -45114,7 +48340,7 @@ export function useUserGetLegalIdentityDetail<TData = Awaited<ReturnType<typeof 
  * @summary Get Legal Identity Detail
  */
 
-export function useUserGetLegalIdentityDetail<TData = Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError = UserGetLegalIdentityDetail401 | UserGetLegalIdentityDetail422 | UserGetLegalIdentityDetail500 | UserGetLegalIdentityDetail503>(
+export function useUserGetLegalIdentityDetail<TData = Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError = UserGetLegalIdentityDetail400 | UserGetLegalIdentityDetail401 | UserGetLegalIdentityDetail422 | UserGetLegalIdentityDetail500 | UserGetLegalIdentityDetail503>(
  legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetLegalIdentityDetail>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -45159,7 +48385,7 @@ export const userUpdateLegalIdentityRegistry = (
 
 export const getUserUpdateLegalIdentityRegistryMutationKey = () => ['userUpdateLegalIdentityRegistry'] as const;
 
-export const getUserUpdateLegalIdentityRegistryMutationOptions = <TError = UserUpdateLegalIdentityRegistry401 | UserUpdateLegalIdentityRegistry404 | UserUpdateLegalIdentityRegistry422 | UserUpdateLegalIdentityRegistry500 | UserUpdateLegalIdentityRegistry503,
+export const getUserUpdateLegalIdentityRegistryMutationOptions = <TError = UserUpdateLegalIdentityRegistry400 | UserUpdateLegalIdentityRegistry401 | UserUpdateLegalIdentityRegistry404 | UserUpdateLegalIdentityRegistry422 | UserUpdateLegalIdentityRegistry500 | UserUpdateLegalIdentityRegistry503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,UserUpdateLegalIdentityRegistryMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,UserUpdateLegalIdentityRegistryMutationVariables, TContext> => {
 
@@ -45188,13 +48414,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserUpdateLegalIdentityRegistryMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>>
     export type UserUpdateLegalIdentityRegistryMutationBody = UpdateLegalIdentityRegistryRestInputDTOV1
-    export type UserUpdateLegalIdentityRegistryMutationError = UserUpdateLegalIdentityRegistry401 | UserUpdateLegalIdentityRegistry404 | UserUpdateLegalIdentityRegistry422 | UserUpdateLegalIdentityRegistry500 | UserUpdateLegalIdentityRegistry503
+    export type UserUpdateLegalIdentityRegistryMutationError = UserUpdateLegalIdentityRegistry400 | UserUpdateLegalIdentityRegistry401 | UserUpdateLegalIdentityRegistry404 | UserUpdateLegalIdentityRegistry422 | UserUpdateLegalIdentityRegistry500 | UserUpdateLegalIdentityRegistry503
     export type UserUpdateLegalIdentityRegistryMutationVariables = {legalIdentityUuid: string;data: UpdateLegalIdentityRegistryRestInputDTOV1}
 
     /**
  * @summary Update Legal Identity Registry
  */
-export const useUserUpdateLegalIdentityRegistry = <TError = UserUpdateLegalIdentityRegistry401 | UserUpdateLegalIdentityRegistry404 | UserUpdateLegalIdentityRegistry422 | UserUpdateLegalIdentityRegistry500 | UserUpdateLegalIdentityRegistry503,
+export const useUserUpdateLegalIdentityRegistry = <TError = UserUpdateLegalIdentityRegistry400 | UserUpdateLegalIdentityRegistry401 | UserUpdateLegalIdentityRegistry404 | UserUpdateLegalIdentityRegistry422 | UserUpdateLegalIdentityRegistry500 | UserUpdateLegalIdentityRegistry503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>, TError,UserUpdateLegalIdentityRegistryMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateLegalIdentityRegistry>>,
@@ -45231,7 +48457,7 @@ export const getUserGetLegalDocumentsQueryKey = (legalIdentityUuid: string,) => 
     }
 
 
-export const getUserGetLegalDocumentsQueryOptions = <TData = Awaited<ReturnType<typeof userGetLegalDocuments>>, TError = UserGetLegalDocuments401 | UserGetLegalDocuments404 | UserGetLegalDocuments422 | UserGetLegalDocuments500 | UserGetLegalDocuments503>(legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetLegalDocuments>>, TError, TData>>, }
+export const getUserGetLegalDocumentsQueryOptions = <TData = Awaited<ReturnType<typeof userGetLegalDocuments>>, TError = UserGetLegalDocuments400 | UserGetLegalDocuments401 | UserGetLegalDocuments404 | UserGetLegalDocuments422 | UserGetLegalDocuments500 | UserGetLegalDocuments503>(legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetLegalDocuments>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -45250,10 +48476,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type UserGetLegalDocumentsQueryResult = NonNullable<Awaited<ReturnType<typeof userGetLegalDocuments>>>
-export type UserGetLegalDocumentsQueryError = UserGetLegalDocuments401 | UserGetLegalDocuments404 | UserGetLegalDocuments422 | UserGetLegalDocuments500 | UserGetLegalDocuments503
+export type UserGetLegalDocumentsQueryError = UserGetLegalDocuments400 | UserGetLegalDocuments401 | UserGetLegalDocuments404 | UserGetLegalDocuments422 | UserGetLegalDocuments500 | UserGetLegalDocuments503
 
 
-export function useUserGetLegalDocuments<TData = Awaited<ReturnType<typeof userGetLegalDocuments>>, TError = UserGetLegalDocuments401 | UserGetLegalDocuments404 | UserGetLegalDocuments422 | UserGetLegalDocuments500 | UserGetLegalDocuments503>(
+export function useUserGetLegalDocuments<TData = Awaited<ReturnType<typeof userGetLegalDocuments>>, TError = UserGetLegalDocuments400 | UserGetLegalDocuments401 | UserGetLegalDocuments404 | UserGetLegalDocuments422 | UserGetLegalDocuments500 | UserGetLegalDocuments503>(
  legalIdentityUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetLegalDocuments>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetLegalDocuments>>,
@@ -45263,7 +48489,7 @@ export function useUserGetLegalDocuments<TData = Awaited<ReturnType<typeof userG
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetLegalDocuments<TData = Awaited<ReturnType<typeof userGetLegalDocuments>>, TError = UserGetLegalDocuments401 | UserGetLegalDocuments404 | UserGetLegalDocuments422 | UserGetLegalDocuments500 | UserGetLegalDocuments503>(
+export function useUserGetLegalDocuments<TData = Awaited<ReturnType<typeof userGetLegalDocuments>>, TError = UserGetLegalDocuments400 | UserGetLegalDocuments401 | UserGetLegalDocuments404 | UserGetLegalDocuments422 | UserGetLegalDocuments500 | UserGetLegalDocuments503>(
  legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetLegalDocuments>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof userGetLegalDocuments>>,
@@ -45273,7 +48499,7 @@ export function useUserGetLegalDocuments<TData = Awaited<ReturnType<typeof userG
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useUserGetLegalDocuments<TData = Awaited<ReturnType<typeof userGetLegalDocuments>>, TError = UserGetLegalDocuments401 | UserGetLegalDocuments404 | UserGetLegalDocuments422 | UserGetLegalDocuments500 | UserGetLegalDocuments503>(
+export function useUserGetLegalDocuments<TData = Awaited<ReturnType<typeof userGetLegalDocuments>>, TError = UserGetLegalDocuments400 | UserGetLegalDocuments401 | UserGetLegalDocuments404 | UserGetLegalDocuments422 | UserGetLegalDocuments500 | UserGetLegalDocuments503>(
  legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetLegalDocuments>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -45281,7 +48507,7 @@ export function useUserGetLegalDocuments<TData = Awaited<ReturnType<typeof userG
  * @summary Get Legal Documents
  */
 
-export function useUserGetLegalDocuments<TData = Awaited<ReturnType<typeof userGetLegalDocuments>>, TError = UserGetLegalDocuments401 | UserGetLegalDocuments404 | UserGetLegalDocuments422 | UserGetLegalDocuments500 | UserGetLegalDocuments503>(
+export function useUserGetLegalDocuments<TData = Awaited<ReturnType<typeof userGetLegalDocuments>>, TError = UserGetLegalDocuments400 | UserGetLegalDocuments401 | UserGetLegalDocuments404 | UserGetLegalDocuments422 | UserGetLegalDocuments500 | UserGetLegalDocuments503>(
  legalIdentityUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof userGetLegalDocuments>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -45329,7 +48555,7 @@ formData.append(`file`, bodyUserUploadLegalDocument.file);
 
 export const getUserUploadLegalDocumentMutationKey = () => ['userUploadLegalDocument'] as const;
 
-export const getUserUploadLegalDocumentMutationOptions = <TError = UserUploadLegalDocument401 | UserUploadLegalDocument404 | UserUploadLegalDocument422 | UserUploadLegalDocument500 | UserUploadLegalDocument503,
+export const getUserUploadLegalDocumentMutationOptions = <TError = UserUploadLegalDocument400 | UserUploadLegalDocument401 | UserUploadLegalDocument404 | UserUploadLegalDocument422 | UserUploadLegalDocument500 | UserUploadLegalDocument503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,UserUploadLegalDocumentMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,UserUploadLegalDocumentMutationVariables, TContext> => {
 
@@ -45358,13 +48584,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserUploadLegalDocumentMutationResult = NonNullable<Awaited<ReturnType<typeof userUploadLegalDocument>>>
     export type UserUploadLegalDocumentMutationBody = BodyUserUploadLegalDocument
-    export type UserUploadLegalDocumentMutationError = UserUploadLegalDocument401 | UserUploadLegalDocument404 | UserUploadLegalDocument422 | UserUploadLegalDocument500 | UserUploadLegalDocument503
+    export type UserUploadLegalDocumentMutationError = UserUploadLegalDocument400 | UserUploadLegalDocument401 | UserUploadLegalDocument404 | UserUploadLegalDocument422 | UserUploadLegalDocument500 | UserUploadLegalDocument503
     export type UserUploadLegalDocumentMutationVariables = {legalIdentityUuid: string;documentType: LegalDocumentType;data: BodyUserUploadLegalDocument}
 
     /**
  * @summary Upload Legal Document
  */
-export const useUserUploadLegalDocument = <TError = UserUploadLegalDocument401 | UserUploadLegalDocument404 | UserUploadLegalDocument422 | UserUploadLegalDocument500 | UserUploadLegalDocument503,
+export const useUserUploadLegalDocument = <TError = UserUploadLegalDocument400 | UserUploadLegalDocument401 | UserUploadLegalDocument404 | UserUploadLegalDocument422 | UserUploadLegalDocument500 | UserUploadLegalDocument503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUploadLegalDocument>>, TError,UserUploadLegalDocumentMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUploadLegalDocument>>,
@@ -45398,7 +48624,7 @@ export const userCheckLegalIdentityPhone = (
 
 export const getUserCheckLegalIdentityPhoneMutationKey = () => ['userCheckLegalIdentityPhone'] as const;
 
-export const getUserCheckLegalIdentityPhoneMutationOptions = <TError = UserCheckLegalIdentityPhone401 | UserCheckLegalIdentityPhone409 | UserCheckLegalIdentityPhone422 | UserCheckLegalIdentityPhone500 | UserCheckLegalIdentityPhone503,
+export const getUserCheckLegalIdentityPhoneMutationOptions = <TError = UserCheckLegalIdentityPhone400 | UserCheckLegalIdentityPhone401 | UserCheckLegalIdentityPhone409 | UserCheckLegalIdentityPhone422 | UserCheckLegalIdentityPhone500 | UserCheckLegalIdentityPhone503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,UserCheckLegalIdentityPhoneMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,UserCheckLegalIdentityPhoneMutationVariables, TContext> => {
 
@@ -45427,13 +48653,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserCheckLegalIdentityPhoneMutationResult = NonNullable<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>>
     export type UserCheckLegalIdentityPhoneMutationBody = CheckPhoneRestInputDTOV1
-    export type UserCheckLegalIdentityPhoneMutationError = UserCheckLegalIdentityPhone401 | UserCheckLegalIdentityPhone409 | UserCheckLegalIdentityPhone422 | UserCheckLegalIdentityPhone500 | UserCheckLegalIdentityPhone503
+    export type UserCheckLegalIdentityPhoneMutationError = UserCheckLegalIdentityPhone400 | UserCheckLegalIdentityPhone401 | UserCheckLegalIdentityPhone409 | UserCheckLegalIdentityPhone422 | UserCheckLegalIdentityPhone500 | UserCheckLegalIdentityPhone503
     export type UserCheckLegalIdentityPhoneMutationVariables = {legalIdentityUuid: string;data: CheckPhoneRestInputDTOV1}
 
     /**
  * @summary Check Legal Identity Phone
  */
-export const useUserCheckLegalIdentityPhone = <TError = UserCheckLegalIdentityPhone401 | UserCheckLegalIdentityPhone409 | UserCheckLegalIdentityPhone422 | UserCheckLegalIdentityPhone500 | UserCheckLegalIdentityPhone503,
+export const useUserCheckLegalIdentityPhone = <TError = UserCheckLegalIdentityPhone400 | UserCheckLegalIdentityPhone401 | UserCheckLegalIdentityPhone409 | UserCheckLegalIdentityPhone422 | UserCheckLegalIdentityPhone500 | UserCheckLegalIdentityPhone503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>, TError,UserCheckLegalIdentityPhoneMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userCheckLegalIdentityPhone>>,
@@ -45467,7 +48693,7 @@ export const userNationalIdLookup = (
 
 export const getUserNationalIdLookupMutationKey = () => ['userNationalIdLookup'] as const;
 
-export const getUserNationalIdLookupMutationOptions = <TError = UserNationalIdLookup401 | UserNationalIdLookup404 | UserNationalIdLookup422 | UserNationalIdLookup500 | UserNationalIdLookup503,
+export const getUserNationalIdLookupMutationOptions = <TError = UserNationalIdLookup400 | UserNationalIdLookup401 | UserNationalIdLookup404 | UserNationalIdLookup422 | UserNationalIdLookup500 | UserNationalIdLookup503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,UserNationalIdLookupMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,UserNationalIdLookupMutationVariables, TContext> => {
 
@@ -45496,13 +48722,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserNationalIdLookupMutationResult = NonNullable<Awaited<ReturnType<typeof userNationalIdLookup>>>
     export type UserNationalIdLookupMutationBody = NationalIdLookupRestInputDTOV1
-    export type UserNationalIdLookupMutationError = UserNationalIdLookup401 | UserNationalIdLookup404 | UserNationalIdLookup422 | UserNationalIdLookup500 | UserNationalIdLookup503
+    export type UserNationalIdLookupMutationError = UserNationalIdLookup400 | UserNationalIdLookup401 | UserNationalIdLookup404 | UserNationalIdLookup422 | UserNationalIdLookup500 | UserNationalIdLookup503
     export type UserNationalIdLookupMutationVariables = {legalIdentityUuid: string;data: NationalIdLookupRestInputDTOV1}
 
     /**
  * @summary National Id Lookup
  */
-export const useUserNationalIdLookup = <TError = UserNationalIdLookup401 | UserNationalIdLookup404 | UserNationalIdLookup422 | UserNationalIdLookup500 | UserNationalIdLookup503,
+export const useUserNationalIdLookup = <TError = UserNationalIdLookup400 | UserNationalIdLookup401 | UserNationalIdLookup404 | UserNationalIdLookup422 | UserNationalIdLookup500 | UserNationalIdLookup503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userNationalIdLookup>>, TError,UserNationalIdLookupMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userNationalIdLookup>>,
@@ -45536,7 +48762,7 @@ export const userUpdateLegalIdentityStatusToProofUploadRequired = (
 
 export const getUserUpdateLegalIdentityStatusToProofUploadRequiredMutationKey = () => ['userUpdateLegalIdentityStatusToProofUploadRequired'] as const;
 
-export const getUserUpdateLegalIdentityStatusToProofUploadRequiredMutationOptions = <TError = UserUpdateLegalIdentityStatusToProofUploadRequired401 | UserUpdateLegalIdentityStatusToProofUploadRequired404 | UserUpdateLegalIdentityStatusToProofUploadRequired422 | UserUpdateLegalIdentityStatusToProofUploadRequired500 | UserUpdateLegalIdentityStatusToProofUploadRequired503,
+export const getUserUpdateLegalIdentityStatusToProofUploadRequiredMutationOptions = <TError = UserUpdateLegalIdentityStatusToProofUploadRequired400 | UserUpdateLegalIdentityStatusToProofUploadRequired401 | UserUpdateLegalIdentityStatusToProofUploadRequired404 | UserUpdateLegalIdentityStatusToProofUploadRequired422 | UserUpdateLegalIdentityStatusToProofUploadRequired500 | UserUpdateLegalIdentityStatusToProofUploadRequired503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables, TContext> => {
 
@@ -45565,13 +48791,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserUpdateLegalIdentityStatusToProofUploadRequiredMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>>
 
-    export type UserUpdateLegalIdentityStatusToProofUploadRequiredMutationError = UserUpdateLegalIdentityStatusToProofUploadRequired401 | UserUpdateLegalIdentityStatusToProofUploadRequired404 | UserUpdateLegalIdentityStatusToProofUploadRequired422 | UserUpdateLegalIdentityStatusToProofUploadRequired500 | UserUpdateLegalIdentityStatusToProofUploadRequired503
+    export type UserUpdateLegalIdentityStatusToProofUploadRequiredMutationError = UserUpdateLegalIdentityStatusToProofUploadRequired400 | UserUpdateLegalIdentityStatusToProofUploadRequired401 | UserUpdateLegalIdentityStatusToProofUploadRequired404 | UserUpdateLegalIdentityStatusToProofUploadRequired422 | UserUpdateLegalIdentityStatusToProofUploadRequired500 | UserUpdateLegalIdentityStatusToProofUploadRequired503
     export type UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables = {legalIdentityUuid: string}
 
     /**
  * @summary Update Legal Identity Status To Proof Upload Required
  */
-export const useUserUpdateLegalIdentityStatusToProofUploadRequired = <TError = UserUpdateLegalIdentityStatusToProofUploadRequired401 | UserUpdateLegalIdentityStatusToProofUploadRequired404 | UserUpdateLegalIdentityStatusToProofUploadRequired422 | UserUpdateLegalIdentityStatusToProofUploadRequired500 | UserUpdateLegalIdentityStatusToProofUploadRequired503,
+export const useUserUpdateLegalIdentityStatusToProofUploadRequired = <TError = UserUpdateLegalIdentityStatusToProofUploadRequired400 | UserUpdateLegalIdentityStatusToProofUploadRequired401 | UserUpdateLegalIdentityStatusToProofUploadRequired404 | UserUpdateLegalIdentityStatusToProofUploadRequired422 | UserUpdateLegalIdentityStatusToProofUploadRequired500 | UserUpdateLegalIdentityStatusToProofUploadRequired503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>, TError,UserUpdateLegalIdentityStatusToProofUploadRequiredMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToProofUploadRequired>>,
@@ -45602,7 +48828,7 @@ export const userUpdateLegalIdentityStatusToUnderReview = (
 
 export const getUserUpdateLegalIdentityStatusToUnderReviewMutationKey = () => ['userUpdateLegalIdentityStatusToUnderReview'] as const;
 
-export const getUserUpdateLegalIdentityStatusToUnderReviewMutationOptions = <TError = UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503,
+export const getUserUpdateLegalIdentityStatusToUnderReviewMutationOptions = <TError = UserUpdateLegalIdentityStatusToUnderReview400 | UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,UserUpdateLegalIdentityStatusToUnderReviewMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,UserUpdateLegalIdentityStatusToUnderReviewMutationVariables, TContext> => {
 
@@ -45631,13 +48857,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserUpdateLegalIdentityStatusToUnderReviewMutationResult = NonNullable<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>>
 
-    export type UserUpdateLegalIdentityStatusToUnderReviewMutationError = UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503
+    export type UserUpdateLegalIdentityStatusToUnderReviewMutationError = UserUpdateLegalIdentityStatusToUnderReview400 | UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503
     export type UserUpdateLegalIdentityStatusToUnderReviewMutationVariables = {legalIdentityUuid: string}
 
     /**
  * @summary Update Legal Identity Status To Under Review
  */
-export const useUserUpdateLegalIdentityStatusToUnderReview = <TError = UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503,
+export const useUserUpdateLegalIdentityStatusToUnderReview = <TError = UserUpdateLegalIdentityStatusToUnderReview400 | UserUpdateLegalIdentityStatusToUnderReview401 | UserUpdateLegalIdentityStatusToUnderReview404 | UserUpdateLegalIdentityStatusToUnderReview422 | UserUpdateLegalIdentityStatusToUnderReview500 | UserUpdateLegalIdentityStatusToUnderReview503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>, TError,UserUpdateLegalIdentityStatusToUnderReviewMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userUpdateLegalIdentityStatusToUnderReview>>,
@@ -45674,7 +48900,7 @@ export const userRejectLegalIdentity = (
 
 export const getUserRejectLegalIdentityMutationKey = () => ['userRejectLegalIdentity'] as const;
 
-export const getUserRejectLegalIdentityMutationOptions = <TError = UserRejectLegalIdentity401 | UserRejectLegalIdentity404 | UserRejectLegalIdentity422 | UserRejectLegalIdentity500 | UserRejectLegalIdentity503,
+export const getUserRejectLegalIdentityMutationOptions = <TError = UserRejectLegalIdentity400 | UserRejectLegalIdentity401 | UserRejectLegalIdentity404 | UserRejectLegalIdentity422 | UserRejectLegalIdentity500 | UserRejectLegalIdentity503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,UserRejectLegalIdentityMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,UserRejectLegalIdentityMutationVariables, TContext> => {
 
@@ -45703,13 +48929,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserRejectLegalIdentityMutationResult = NonNullable<Awaited<ReturnType<typeof userRejectLegalIdentity>>>
     export type UserRejectLegalIdentityMutationBody = RejectLegalIdentityRestInputDTOV1
-    export type UserRejectLegalIdentityMutationError = UserRejectLegalIdentity401 | UserRejectLegalIdentity404 | UserRejectLegalIdentity422 | UserRejectLegalIdentity500 | UserRejectLegalIdentity503
+    export type UserRejectLegalIdentityMutationError = UserRejectLegalIdentity400 | UserRejectLegalIdentity401 | UserRejectLegalIdentity404 | UserRejectLegalIdentity422 | UserRejectLegalIdentity500 | UserRejectLegalIdentity503
     export type UserRejectLegalIdentityMutationVariables = {legalIdentityUuid: string;data: RejectLegalIdentityRestInputDTOV1}
 
     /**
  * @summary Reject Legal Identity
  */
-export const useUserRejectLegalIdentity = <TError = UserRejectLegalIdentity401 | UserRejectLegalIdentity404 | UserRejectLegalIdentity422 | UserRejectLegalIdentity500 | UserRejectLegalIdentity503,
+export const useUserRejectLegalIdentity = <TError = UserRejectLegalIdentity400 | UserRejectLegalIdentity401 | UserRejectLegalIdentity404 | UserRejectLegalIdentity422 | UserRejectLegalIdentity500 | UserRejectLegalIdentity503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userRejectLegalIdentity>>, TError,UserRejectLegalIdentityMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userRejectLegalIdentity>>,
@@ -45747,7 +48973,7 @@ export const userActivateLegalIdentity = (
 
 export const getUserActivateLegalIdentityMutationKey = () => ['userActivateLegalIdentity'] as const;
 
-export const getUserActivateLegalIdentityMutationOptions = <TError = UserActivateLegalIdentity401 | UserActivateLegalIdentity404 | UserActivateLegalIdentity409 | UserActivateLegalIdentity422 | UserActivateLegalIdentity500 | UserActivateLegalIdentity503,
+export const getUserActivateLegalIdentityMutationOptions = <TError = UserActivateLegalIdentity400 | UserActivateLegalIdentity401 | UserActivateLegalIdentity404 | UserActivateLegalIdentity409 | UserActivateLegalIdentity422 | UserActivateLegalIdentity500 | UserActivateLegalIdentity503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,UserActivateLegalIdentityMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,UserActivateLegalIdentityMutationVariables, TContext> => {
 
@@ -45776,13 +49002,13 @@ const {mutation: mutationOptions} = options ?
 
     export type UserActivateLegalIdentityMutationResult = NonNullable<Awaited<ReturnType<typeof userActivateLegalIdentity>>>
     export type UserActivateLegalIdentityMutationBody = ActivateLegalIdentityRestInputDTOV1
-    export type UserActivateLegalIdentityMutationError = UserActivateLegalIdentity401 | UserActivateLegalIdentity404 | UserActivateLegalIdentity409 | UserActivateLegalIdentity422 | UserActivateLegalIdentity500 | UserActivateLegalIdentity503
+    export type UserActivateLegalIdentityMutationError = UserActivateLegalIdentity400 | UserActivateLegalIdentity401 | UserActivateLegalIdentity404 | UserActivateLegalIdentity409 | UserActivateLegalIdentity422 | UserActivateLegalIdentity500 | UserActivateLegalIdentity503
     export type UserActivateLegalIdentityMutationVariables = {legalIdentityUuid: string;data: ActivateLegalIdentityRestInputDTOV1}
 
     /**
  * @summary Activate Legal Identity
  */
-export const useUserActivateLegalIdentity = <TError = UserActivateLegalIdentity401 | UserActivateLegalIdentity404 | UserActivateLegalIdentity409 | UserActivateLegalIdentity422 | UserActivateLegalIdentity500 | UserActivateLegalIdentity503,
+export const useUserActivateLegalIdentity = <TError = UserActivateLegalIdentity400 | UserActivateLegalIdentity401 | UserActivateLegalIdentity404 | UserActivateLegalIdentity409 | UserActivateLegalIdentity422 | UserActivateLegalIdentity500 | UserActivateLegalIdentity503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof userActivateLegalIdentity>>, TError,UserActivateLegalIdentityMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof userActivateLegalIdentity>>,
@@ -45819,7 +49045,7 @@ export const getNotificationSearchNotificationsQueryKey = (params?: Notification
     }
 
 
-export const getNotificationSearchNotificationsQueryOptions = <TData = Awaited<ReturnType<typeof notificationSearchNotifications>>, TError = NotificationSearchNotifications401 | NotificationSearchNotifications422 | NotificationSearchNotifications500 | NotificationSearchNotifications503>(params?: NotificationSearchNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationSearchNotifications>>, TError, TData>>, }
+export const getNotificationSearchNotificationsQueryOptions = <TData = Awaited<ReturnType<typeof notificationSearchNotifications>>, TError = NotificationSearchNotifications400 | NotificationSearchNotifications401 | NotificationSearchNotifications422 | NotificationSearchNotifications500 | NotificationSearchNotifications503>(params?: NotificationSearchNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationSearchNotifications>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -45838,10 +49064,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type NotificationSearchNotificationsQueryResult = NonNullable<Awaited<ReturnType<typeof notificationSearchNotifications>>>
-export type NotificationSearchNotificationsQueryError = NotificationSearchNotifications401 | NotificationSearchNotifications422 | NotificationSearchNotifications500 | NotificationSearchNotifications503
+export type NotificationSearchNotificationsQueryError = NotificationSearchNotifications400 | NotificationSearchNotifications401 | NotificationSearchNotifications422 | NotificationSearchNotifications500 | NotificationSearchNotifications503
 
 
-export function useNotificationSearchNotifications<TData = Awaited<ReturnType<typeof notificationSearchNotifications>>, TError = NotificationSearchNotifications401 | NotificationSearchNotifications422 | NotificationSearchNotifications500 | NotificationSearchNotifications503>(
+export function useNotificationSearchNotifications<TData = Awaited<ReturnType<typeof notificationSearchNotifications>>, TError = NotificationSearchNotifications400 | NotificationSearchNotifications401 | NotificationSearchNotifications422 | NotificationSearchNotifications500 | NotificationSearchNotifications503>(
  params: undefined |  NotificationSearchNotificationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationSearchNotifications>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationSearchNotifications>>,
@@ -45851,7 +49077,7 @@ export function useNotificationSearchNotifications<TData = Awaited<ReturnType<ty
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationSearchNotifications<TData = Awaited<ReturnType<typeof notificationSearchNotifications>>, TError = NotificationSearchNotifications401 | NotificationSearchNotifications422 | NotificationSearchNotifications500 | NotificationSearchNotifications503>(
+export function useNotificationSearchNotifications<TData = Awaited<ReturnType<typeof notificationSearchNotifications>>, TError = NotificationSearchNotifications400 | NotificationSearchNotifications401 | NotificationSearchNotifications422 | NotificationSearchNotifications500 | NotificationSearchNotifications503>(
  params?: NotificationSearchNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationSearchNotifications>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationSearchNotifications>>,
@@ -45861,7 +49087,7 @@ export function useNotificationSearchNotifications<TData = Awaited<ReturnType<ty
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationSearchNotifications<TData = Awaited<ReturnType<typeof notificationSearchNotifications>>, TError = NotificationSearchNotifications401 | NotificationSearchNotifications422 | NotificationSearchNotifications500 | NotificationSearchNotifications503>(
+export function useNotificationSearchNotifications<TData = Awaited<ReturnType<typeof notificationSearchNotifications>>, TError = NotificationSearchNotifications400 | NotificationSearchNotifications401 | NotificationSearchNotifications422 | NotificationSearchNotifications500 | NotificationSearchNotifications503>(
  params?: NotificationSearchNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationSearchNotifications>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -45869,7 +49095,7 @@ export function useNotificationSearchNotifications<TData = Awaited<ReturnType<ty
  * @summary Search Notifications
  */
 
-export function useNotificationSearchNotifications<TData = Awaited<ReturnType<typeof notificationSearchNotifications>>, TError = NotificationSearchNotifications401 | NotificationSearchNotifications422 | NotificationSearchNotifications500 | NotificationSearchNotifications503>(
+export function useNotificationSearchNotifications<TData = Awaited<ReturnType<typeof notificationSearchNotifications>>, TError = NotificationSearchNotifications400 | NotificationSearchNotifications401 | NotificationSearchNotifications422 | NotificationSearchNotifications500 | NotificationSearchNotifications503>(
  params?: NotificationSearchNotificationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationSearchNotifications>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -45913,7 +49139,7 @@ export const getNotificationSearchNotificationConfigsQueryKey = (params?: Notifi
     }
 
 
-export const getNotificationSearchNotificationConfigsQueryOptions = <TData = Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError = NotificationSearchNotificationConfigs401 | NotificationSearchNotificationConfigs422 | NotificationSearchNotificationConfigs500 | NotificationSearchNotificationConfigs503>(params?: NotificationSearchNotificationConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError, TData>>, }
+export const getNotificationSearchNotificationConfigsQueryOptions = <TData = Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError = NotificationSearchNotificationConfigs400 | NotificationSearchNotificationConfigs401 | NotificationSearchNotificationConfigs422 | NotificationSearchNotificationConfigs500 | NotificationSearchNotificationConfigs503>(params?: NotificationSearchNotificationConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -45932,10 +49158,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type NotificationSearchNotificationConfigsQueryResult = NonNullable<Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>>
-export type NotificationSearchNotificationConfigsQueryError = NotificationSearchNotificationConfigs401 | NotificationSearchNotificationConfigs422 | NotificationSearchNotificationConfigs500 | NotificationSearchNotificationConfigs503
+export type NotificationSearchNotificationConfigsQueryError = NotificationSearchNotificationConfigs400 | NotificationSearchNotificationConfigs401 | NotificationSearchNotificationConfigs422 | NotificationSearchNotificationConfigs500 | NotificationSearchNotificationConfigs503
 
 
-export function useNotificationSearchNotificationConfigs<TData = Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError = NotificationSearchNotificationConfigs401 | NotificationSearchNotificationConfigs422 | NotificationSearchNotificationConfigs500 | NotificationSearchNotificationConfigs503>(
+export function useNotificationSearchNotificationConfigs<TData = Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError = NotificationSearchNotificationConfigs400 | NotificationSearchNotificationConfigs401 | NotificationSearchNotificationConfigs422 | NotificationSearchNotificationConfigs500 | NotificationSearchNotificationConfigs503>(
  params: undefined |  NotificationSearchNotificationConfigsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>,
@@ -45945,7 +49171,7 @@ export function useNotificationSearchNotificationConfigs<TData = Awaited<ReturnT
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationSearchNotificationConfigs<TData = Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError = NotificationSearchNotificationConfigs401 | NotificationSearchNotificationConfigs422 | NotificationSearchNotificationConfigs500 | NotificationSearchNotificationConfigs503>(
+export function useNotificationSearchNotificationConfigs<TData = Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError = NotificationSearchNotificationConfigs400 | NotificationSearchNotificationConfigs401 | NotificationSearchNotificationConfigs422 | NotificationSearchNotificationConfigs500 | NotificationSearchNotificationConfigs503>(
  params?: NotificationSearchNotificationConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>,
@@ -45955,7 +49181,7 @@ export function useNotificationSearchNotificationConfigs<TData = Awaited<ReturnT
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationSearchNotificationConfigs<TData = Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError = NotificationSearchNotificationConfigs401 | NotificationSearchNotificationConfigs422 | NotificationSearchNotificationConfigs500 | NotificationSearchNotificationConfigs503>(
+export function useNotificationSearchNotificationConfigs<TData = Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError = NotificationSearchNotificationConfigs400 | NotificationSearchNotificationConfigs401 | NotificationSearchNotificationConfigs422 | NotificationSearchNotificationConfigs500 | NotificationSearchNotificationConfigs503>(
  params?: NotificationSearchNotificationConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -45963,7 +49189,7 @@ export function useNotificationSearchNotificationConfigs<TData = Awaited<ReturnT
  * @summary Search Notification Configs
  */
 
-export function useNotificationSearchNotificationConfigs<TData = Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError = NotificationSearchNotificationConfigs401 | NotificationSearchNotificationConfigs422 | NotificationSearchNotificationConfigs500 | NotificationSearchNotificationConfigs503>(
+export function useNotificationSearchNotificationConfigs<TData = Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError = NotificationSearchNotificationConfigs400 | NotificationSearchNotificationConfigs401 | NotificationSearchNotificationConfigs422 | NotificationSearchNotificationConfigs500 | NotificationSearchNotificationConfigs503>(
  params?: NotificationSearchNotificationConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationSearchNotificationConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -46003,7 +49229,7 @@ export const notificationCreateNotificationConfig = (
 
 export const getNotificationCreateNotificationConfigMutationKey = () => ['notificationCreateNotificationConfig'] as const;
 
-export const getNotificationCreateNotificationConfigMutationOptions = <TError = NotificationCreateNotificationConfig401 | NotificationCreateNotificationConfig404 | NotificationCreateNotificationConfig409 | NotificationCreateNotificationConfig422 | NotificationCreateNotificationConfig500 | NotificationCreateNotificationConfig503,
+export const getNotificationCreateNotificationConfigMutationOptions = <TError = NotificationCreateNotificationConfig400 | NotificationCreateNotificationConfig401 | NotificationCreateNotificationConfig404 | NotificationCreateNotificationConfig409 | NotificationCreateNotificationConfig422 | NotificationCreateNotificationConfig500 | NotificationCreateNotificationConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,NotificationCreateNotificationConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,NotificationCreateNotificationConfigMutationVariables, TContext> => {
 
@@ -46032,13 +49258,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationCreateNotificationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>>
     export type NotificationCreateNotificationConfigMutationBody = CreateNotificationConfigRestInputDTOV1
-    export type NotificationCreateNotificationConfigMutationError = NotificationCreateNotificationConfig401 | NotificationCreateNotificationConfig404 | NotificationCreateNotificationConfig409 | NotificationCreateNotificationConfig422 | NotificationCreateNotificationConfig500 | NotificationCreateNotificationConfig503
+    export type NotificationCreateNotificationConfigMutationError = NotificationCreateNotificationConfig400 | NotificationCreateNotificationConfig401 | NotificationCreateNotificationConfig404 | NotificationCreateNotificationConfig409 | NotificationCreateNotificationConfig422 | NotificationCreateNotificationConfig500 | NotificationCreateNotificationConfig503
     export type NotificationCreateNotificationConfigMutationVariables = {data: CreateNotificationConfigRestInputDTOV1}
 
     /**
  * @summary Create Notification Config
  */
-export const useNotificationCreateNotificationConfig = <TError = NotificationCreateNotificationConfig401 | NotificationCreateNotificationConfig404 | NotificationCreateNotificationConfig409 | NotificationCreateNotificationConfig422 | NotificationCreateNotificationConfig500 | NotificationCreateNotificationConfig503,
+export const useNotificationCreateNotificationConfig = <TError = NotificationCreateNotificationConfig400 | NotificationCreateNotificationConfig401 | NotificationCreateNotificationConfig404 | NotificationCreateNotificationConfig409 | NotificationCreateNotificationConfig422 | NotificationCreateNotificationConfig500 | NotificationCreateNotificationConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateNotificationConfig>>, TError,NotificationCreateNotificationConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateNotificationConfig>>,
@@ -46074,7 +49300,7 @@ export const getNotificationGetSmsConfigQueryKey = (smsConfigUuid: string,) => {
     }
 
 
-export const getNotificationGetSmsConfigQueryOptions = <TData = Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError = NotificationGetSmsConfig401 | NotificationGetSmsConfig404 | NotificationGetSmsConfig422 | NotificationGetSmsConfig500 | NotificationGetSmsConfig503>(smsConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError, TData>>, }
+export const getNotificationGetSmsConfigQueryOptions = <TData = Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError = NotificationGetSmsConfig400 | NotificationGetSmsConfig401 | NotificationGetSmsConfig404 | NotificationGetSmsConfig422 | NotificationGetSmsConfig500 | NotificationGetSmsConfig503>(smsConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -46093,10 +49319,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type NotificationGetSmsConfigQueryResult = NonNullable<Awaited<ReturnType<typeof notificationGetSmsConfig>>>
-export type NotificationGetSmsConfigQueryError = NotificationGetSmsConfig401 | NotificationGetSmsConfig404 | NotificationGetSmsConfig422 | NotificationGetSmsConfig500 | NotificationGetSmsConfig503
+export type NotificationGetSmsConfigQueryError = NotificationGetSmsConfig400 | NotificationGetSmsConfig401 | NotificationGetSmsConfig404 | NotificationGetSmsConfig422 | NotificationGetSmsConfig500 | NotificationGetSmsConfig503
 
 
-export function useNotificationGetSmsConfig<TData = Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError = NotificationGetSmsConfig401 | NotificationGetSmsConfig404 | NotificationGetSmsConfig422 | NotificationGetSmsConfig500 | NotificationGetSmsConfig503>(
+export function useNotificationGetSmsConfig<TData = Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError = NotificationGetSmsConfig400 | NotificationGetSmsConfig401 | NotificationGetSmsConfig404 | NotificationGetSmsConfig422 | NotificationGetSmsConfig500 | NotificationGetSmsConfig503>(
  smsConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationGetSmsConfig>>,
@@ -46106,7 +49332,7 @@ export function useNotificationGetSmsConfig<TData = Awaited<ReturnType<typeof no
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationGetSmsConfig<TData = Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError = NotificationGetSmsConfig401 | NotificationGetSmsConfig404 | NotificationGetSmsConfig422 | NotificationGetSmsConfig500 | NotificationGetSmsConfig503>(
+export function useNotificationGetSmsConfig<TData = Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError = NotificationGetSmsConfig400 | NotificationGetSmsConfig401 | NotificationGetSmsConfig404 | NotificationGetSmsConfig422 | NotificationGetSmsConfig500 | NotificationGetSmsConfig503>(
  smsConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationGetSmsConfig>>,
@@ -46116,7 +49342,7 @@ export function useNotificationGetSmsConfig<TData = Awaited<ReturnType<typeof no
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationGetSmsConfig<TData = Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError = NotificationGetSmsConfig401 | NotificationGetSmsConfig404 | NotificationGetSmsConfig422 | NotificationGetSmsConfig500 | NotificationGetSmsConfig503>(
+export function useNotificationGetSmsConfig<TData = Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError = NotificationGetSmsConfig400 | NotificationGetSmsConfig401 | NotificationGetSmsConfig404 | NotificationGetSmsConfig422 | NotificationGetSmsConfig500 | NotificationGetSmsConfig503>(
  smsConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -46124,7 +49350,7 @@ export function useNotificationGetSmsConfig<TData = Awaited<ReturnType<typeof no
  * @summary Get Sms Config
  */
 
-export function useNotificationGetSmsConfig<TData = Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError = NotificationGetSmsConfig401 | NotificationGetSmsConfig404 | NotificationGetSmsConfig422 | NotificationGetSmsConfig500 | NotificationGetSmsConfig503>(
+export function useNotificationGetSmsConfig<TData = Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError = NotificationGetSmsConfig400 | NotificationGetSmsConfig401 | NotificationGetSmsConfig404 | NotificationGetSmsConfig422 | NotificationGetSmsConfig500 | NotificationGetSmsConfig503>(
  smsConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetSmsConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -46165,7 +49391,7 @@ export const notificationUpdateSmsConfig = (
 
 export const getNotificationUpdateSmsConfigMutationKey = () => ['notificationUpdateSmsConfig'] as const;
 
-export const getNotificationUpdateSmsConfigMutationOptions = <TError = NotificationUpdateSmsConfig401 | NotificationUpdateSmsConfig404 | NotificationUpdateSmsConfig422 | NotificationUpdateSmsConfig500 | NotificationUpdateSmsConfig503,
+export const getNotificationUpdateSmsConfigMutationOptions = <TError = NotificationUpdateSmsConfig400 | NotificationUpdateSmsConfig401 | NotificationUpdateSmsConfig404 | NotificationUpdateSmsConfig422 | NotificationUpdateSmsConfig500 | NotificationUpdateSmsConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,NotificationUpdateSmsConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,NotificationUpdateSmsConfigMutationVariables, TContext> => {
 
@@ -46194,13 +49420,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationUpdateSmsConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>>
     export type NotificationUpdateSmsConfigMutationBody = UpdateSMSConfigRestInputDTOV1
-    export type NotificationUpdateSmsConfigMutationError = NotificationUpdateSmsConfig401 | NotificationUpdateSmsConfig404 | NotificationUpdateSmsConfig422 | NotificationUpdateSmsConfig500 | NotificationUpdateSmsConfig503
+    export type NotificationUpdateSmsConfigMutationError = NotificationUpdateSmsConfig400 | NotificationUpdateSmsConfig401 | NotificationUpdateSmsConfig404 | NotificationUpdateSmsConfig422 | NotificationUpdateSmsConfig500 | NotificationUpdateSmsConfig503
     export type NotificationUpdateSmsConfigMutationVariables = {smsConfigUuid: string;data: UpdateSMSConfigRestInputDTOV1}
 
     /**
  * @summary Update Sms Config
  */
-export const useNotificationUpdateSmsConfig = <TError = NotificationUpdateSmsConfig401 | NotificationUpdateSmsConfig404 | NotificationUpdateSmsConfig422 | NotificationUpdateSmsConfig500 | NotificationUpdateSmsConfig503,
+export const useNotificationUpdateSmsConfig = <TError = NotificationUpdateSmsConfig400 | NotificationUpdateSmsConfig401 | NotificationUpdateSmsConfig404 | NotificationUpdateSmsConfig422 | NotificationUpdateSmsConfig500 | NotificationUpdateSmsConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateSmsConfig>>, TError,NotificationUpdateSmsConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateSmsConfig>>,
@@ -46233,7 +49459,7 @@ export const notificationCreateSmsConfig = (
 
 export const getNotificationCreateSmsConfigMutationKey = () => ['notificationCreateSmsConfig'] as const;
 
-export const getNotificationCreateSmsConfigMutationOptions = <TError = NotificationCreateSmsConfig401 | NotificationCreateSmsConfig422 | NotificationCreateSmsConfig500 | NotificationCreateSmsConfig503,
+export const getNotificationCreateSmsConfigMutationOptions = <TError = NotificationCreateSmsConfig400 | NotificationCreateSmsConfig401 | NotificationCreateSmsConfig422 | NotificationCreateSmsConfig500 | NotificationCreateSmsConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,NotificationCreateSmsConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,NotificationCreateSmsConfigMutationVariables, TContext> => {
 
@@ -46262,13 +49488,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationCreateSmsConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateSmsConfig>>>
     export type NotificationCreateSmsConfigMutationBody = CreateSMSConfigRestInputDTOV1
-    export type NotificationCreateSmsConfigMutationError = NotificationCreateSmsConfig401 | NotificationCreateSmsConfig422 | NotificationCreateSmsConfig500 | NotificationCreateSmsConfig503
+    export type NotificationCreateSmsConfigMutationError = NotificationCreateSmsConfig400 | NotificationCreateSmsConfig401 | NotificationCreateSmsConfig422 | NotificationCreateSmsConfig500 | NotificationCreateSmsConfig503
     export type NotificationCreateSmsConfigMutationVariables = {data: CreateSMSConfigRestInputDTOV1}
 
     /**
  * @summary Create Sms Config
  */
-export const useNotificationCreateSmsConfig = <TError = NotificationCreateSmsConfig401 | NotificationCreateSmsConfig422 | NotificationCreateSmsConfig500 | NotificationCreateSmsConfig503,
+export const useNotificationCreateSmsConfig = <TError = NotificationCreateSmsConfig400 | NotificationCreateSmsConfig401 | NotificationCreateSmsConfig422 | NotificationCreateSmsConfig500 | NotificationCreateSmsConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateSmsConfig>>, TError,NotificationCreateSmsConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateSmsConfig>>,
@@ -46304,7 +49530,7 @@ export const getNotificationGetEmailConfigQueryKey = (emailConfigUuid: string,) 
     }
 
 
-export const getNotificationGetEmailConfigQueryOptions = <TData = Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError = NotificationGetEmailConfig401 | NotificationGetEmailConfig404 | NotificationGetEmailConfig422 | NotificationGetEmailConfig500 | NotificationGetEmailConfig503>(emailConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError, TData>>, }
+export const getNotificationGetEmailConfigQueryOptions = <TData = Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError = NotificationGetEmailConfig400 | NotificationGetEmailConfig401 | NotificationGetEmailConfig404 | NotificationGetEmailConfig422 | NotificationGetEmailConfig500 | NotificationGetEmailConfig503>(emailConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -46323,10 +49549,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type NotificationGetEmailConfigQueryResult = NonNullable<Awaited<ReturnType<typeof notificationGetEmailConfig>>>
-export type NotificationGetEmailConfigQueryError = NotificationGetEmailConfig401 | NotificationGetEmailConfig404 | NotificationGetEmailConfig422 | NotificationGetEmailConfig500 | NotificationGetEmailConfig503
+export type NotificationGetEmailConfigQueryError = NotificationGetEmailConfig400 | NotificationGetEmailConfig401 | NotificationGetEmailConfig404 | NotificationGetEmailConfig422 | NotificationGetEmailConfig500 | NotificationGetEmailConfig503
 
 
-export function useNotificationGetEmailConfig<TData = Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError = NotificationGetEmailConfig401 | NotificationGetEmailConfig404 | NotificationGetEmailConfig422 | NotificationGetEmailConfig500 | NotificationGetEmailConfig503>(
+export function useNotificationGetEmailConfig<TData = Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError = NotificationGetEmailConfig400 | NotificationGetEmailConfig401 | NotificationGetEmailConfig404 | NotificationGetEmailConfig422 | NotificationGetEmailConfig500 | NotificationGetEmailConfig503>(
  emailConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationGetEmailConfig>>,
@@ -46336,7 +49562,7 @@ export function useNotificationGetEmailConfig<TData = Awaited<ReturnType<typeof 
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationGetEmailConfig<TData = Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError = NotificationGetEmailConfig401 | NotificationGetEmailConfig404 | NotificationGetEmailConfig422 | NotificationGetEmailConfig500 | NotificationGetEmailConfig503>(
+export function useNotificationGetEmailConfig<TData = Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError = NotificationGetEmailConfig400 | NotificationGetEmailConfig401 | NotificationGetEmailConfig404 | NotificationGetEmailConfig422 | NotificationGetEmailConfig500 | NotificationGetEmailConfig503>(
  emailConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationGetEmailConfig>>,
@@ -46346,7 +49572,7 @@ export function useNotificationGetEmailConfig<TData = Awaited<ReturnType<typeof 
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationGetEmailConfig<TData = Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError = NotificationGetEmailConfig401 | NotificationGetEmailConfig404 | NotificationGetEmailConfig422 | NotificationGetEmailConfig500 | NotificationGetEmailConfig503>(
+export function useNotificationGetEmailConfig<TData = Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError = NotificationGetEmailConfig400 | NotificationGetEmailConfig401 | NotificationGetEmailConfig404 | NotificationGetEmailConfig422 | NotificationGetEmailConfig500 | NotificationGetEmailConfig503>(
  emailConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -46354,7 +49580,7 @@ export function useNotificationGetEmailConfig<TData = Awaited<ReturnType<typeof 
  * @summary Get Email Config
  */
 
-export function useNotificationGetEmailConfig<TData = Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError = NotificationGetEmailConfig401 | NotificationGetEmailConfig404 | NotificationGetEmailConfig422 | NotificationGetEmailConfig500 | NotificationGetEmailConfig503>(
+export function useNotificationGetEmailConfig<TData = Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError = NotificationGetEmailConfig400 | NotificationGetEmailConfig401 | NotificationGetEmailConfig404 | NotificationGetEmailConfig422 | NotificationGetEmailConfig500 | NotificationGetEmailConfig503>(
  emailConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetEmailConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -46395,7 +49621,7 @@ export const notificationUpdateEmailConfig = (
 
 export const getNotificationUpdateEmailConfigMutationKey = () => ['notificationUpdateEmailConfig'] as const;
 
-export const getNotificationUpdateEmailConfigMutationOptions = <TError = NotificationUpdateEmailConfig401 | NotificationUpdateEmailConfig404 | NotificationUpdateEmailConfig422 | NotificationUpdateEmailConfig500 | NotificationUpdateEmailConfig503,
+export const getNotificationUpdateEmailConfigMutationOptions = <TError = NotificationUpdateEmailConfig400 | NotificationUpdateEmailConfig401 | NotificationUpdateEmailConfig404 | NotificationUpdateEmailConfig422 | NotificationUpdateEmailConfig500 | NotificationUpdateEmailConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,NotificationUpdateEmailConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,NotificationUpdateEmailConfigMutationVariables, TContext> => {
 
@@ -46424,13 +49650,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationUpdateEmailConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>>
     export type NotificationUpdateEmailConfigMutationBody = UpdateEmailConfigRestInputDTOV1
-    export type NotificationUpdateEmailConfigMutationError = NotificationUpdateEmailConfig401 | NotificationUpdateEmailConfig404 | NotificationUpdateEmailConfig422 | NotificationUpdateEmailConfig500 | NotificationUpdateEmailConfig503
+    export type NotificationUpdateEmailConfigMutationError = NotificationUpdateEmailConfig400 | NotificationUpdateEmailConfig401 | NotificationUpdateEmailConfig404 | NotificationUpdateEmailConfig422 | NotificationUpdateEmailConfig500 | NotificationUpdateEmailConfig503
     export type NotificationUpdateEmailConfigMutationVariables = {emailConfigUuid: string;data: UpdateEmailConfigRestInputDTOV1}
 
     /**
  * @summary Update Email Config
  */
-export const useNotificationUpdateEmailConfig = <TError = NotificationUpdateEmailConfig401 | NotificationUpdateEmailConfig404 | NotificationUpdateEmailConfig422 | NotificationUpdateEmailConfig500 | NotificationUpdateEmailConfig503,
+export const useNotificationUpdateEmailConfig = <TError = NotificationUpdateEmailConfig400 | NotificationUpdateEmailConfig401 | NotificationUpdateEmailConfig404 | NotificationUpdateEmailConfig422 | NotificationUpdateEmailConfig500 | NotificationUpdateEmailConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateEmailConfig>>, TError,NotificationUpdateEmailConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateEmailConfig>>,
@@ -46463,7 +49689,7 @@ export const notificationCreateEmailConfig = (
 
 export const getNotificationCreateEmailConfigMutationKey = () => ['notificationCreateEmailConfig'] as const;
 
-export const getNotificationCreateEmailConfigMutationOptions = <TError = NotificationCreateEmailConfig401 | NotificationCreateEmailConfig422 | NotificationCreateEmailConfig500 | NotificationCreateEmailConfig503,
+export const getNotificationCreateEmailConfigMutationOptions = <TError = NotificationCreateEmailConfig400 | NotificationCreateEmailConfig401 | NotificationCreateEmailConfig422 | NotificationCreateEmailConfig500 | NotificationCreateEmailConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,NotificationCreateEmailConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,NotificationCreateEmailConfigMutationVariables, TContext> => {
 
@@ -46492,13 +49718,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationCreateEmailConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateEmailConfig>>>
     export type NotificationCreateEmailConfigMutationBody = CreateEmailConfigRestInputDTOV1
-    export type NotificationCreateEmailConfigMutationError = NotificationCreateEmailConfig401 | NotificationCreateEmailConfig422 | NotificationCreateEmailConfig500 | NotificationCreateEmailConfig503
+    export type NotificationCreateEmailConfigMutationError = NotificationCreateEmailConfig400 | NotificationCreateEmailConfig401 | NotificationCreateEmailConfig422 | NotificationCreateEmailConfig500 | NotificationCreateEmailConfig503
     export type NotificationCreateEmailConfigMutationVariables = {data: CreateEmailConfigRestInputDTOV1}
 
     /**
  * @summary Create Email Config
  */
-export const useNotificationCreateEmailConfig = <TError = NotificationCreateEmailConfig401 | NotificationCreateEmailConfig422 | NotificationCreateEmailConfig500 | NotificationCreateEmailConfig503,
+export const useNotificationCreateEmailConfig = <TError = NotificationCreateEmailConfig400 | NotificationCreateEmailConfig401 | NotificationCreateEmailConfig422 | NotificationCreateEmailConfig500 | NotificationCreateEmailConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateEmailConfig>>, TError,NotificationCreateEmailConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateEmailConfig>>,
@@ -46534,7 +49760,7 @@ export const getNotificationGetWebPushConfigQueryKey = (webPushConfigUuid: strin
     }
 
 
-export const getNotificationGetWebPushConfigQueryOptions = <TData = Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError = NotificationGetWebPushConfig401 | NotificationGetWebPushConfig404 | NotificationGetWebPushConfig422 | NotificationGetWebPushConfig500 | NotificationGetWebPushConfig503>(webPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError, TData>>, }
+export const getNotificationGetWebPushConfigQueryOptions = <TData = Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError = NotificationGetWebPushConfig400 | NotificationGetWebPushConfig401 | NotificationGetWebPushConfig404 | NotificationGetWebPushConfig422 | NotificationGetWebPushConfig500 | NotificationGetWebPushConfig503>(webPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -46553,10 +49779,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type NotificationGetWebPushConfigQueryResult = NonNullable<Awaited<ReturnType<typeof notificationGetWebPushConfig>>>
-export type NotificationGetWebPushConfigQueryError = NotificationGetWebPushConfig401 | NotificationGetWebPushConfig404 | NotificationGetWebPushConfig422 | NotificationGetWebPushConfig500 | NotificationGetWebPushConfig503
+export type NotificationGetWebPushConfigQueryError = NotificationGetWebPushConfig400 | NotificationGetWebPushConfig401 | NotificationGetWebPushConfig404 | NotificationGetWebPushConfig422 | NotificationGetWebPushConfig500 | NotificationGetWebPushConfig503
 
 
-export function useNotificationGetWebPushConfig<TData = Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError = NotificationGetWebPushConfig401 | NotificationGetWebPushConfig404 | NotificationGetWebPushConfig422 | NotificationGetWebPushConfig500 | NotificationGetWebPushConfig503>(
+export function useNotificationGetWebPushConfig<TData = Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError = NotificationGetWebPushConfig400 | NotificationGetWebPushConfig401 | NotificationGetWebPushConfig404 | NotificationGetWebPushConfig422 | NotificationGetWebPushConfig500 | NotificationGetWebPushConfig503>(
  webPushConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationGetWebPushConfig>>,
@@ -46566,7 +49792,7 @@ export function useNotificationGetWebPushConfig<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationGetWebPushConfig<TData = Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError = NotificationGetWebPushConfig401 | NotificationGetWebPushConfig404 | NotificationGetWebPushConfig422 | NotificationGetWebPushConfig500 | NotificationGetWebPushConfig503>(
+export function useNotificationGetWebPushConfig<TData = Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError = NotificationGetWebPushConfig400 | NotificationGetWebPushConfig401 | NotificationGetWebPushConfig404 | NotificationGetWebPushConfig422 | NotificationGetWebPushConfig500 | NotificationGetWebPushConfig503>(
  webPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationGetWebPushConfig>>,
@@ -46576,7 +49802,7 @@ export function useNotificationGetWebPushConfig<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationGetWebPushConfig<TData = Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError = NotificationGetWebPushConfig401 | NotificationGetWebPushConfig404 | NotificationGetWebPushConfig422 | NotificationGetWebPushConfig500 | NotificationGetWebPushConfig503>(
+export function useNotificationGetWebPushConfig<TData = Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError = NotificationGetWebPushConfig400 | NotificationGetWebPushConfig401 | NotificationGetWebPushConfig404 | NotificationGetWebPushConfig422 | NotificationGetWebPushConfig500 | NotificationGetWebPushConfig503>(
  webPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -46584,7 +49810,7 @@ export function useNotificationGetWebPushConfig<TData = Awaited<ReturnType<typeo
  * @summary Get Web Push Config
  */
 
-export function useNotificationGetWebPushConfig<TData = Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError = NotificationGetWebPushConfig401 | NotificationGetWebPushConfig404 | NotificationGetWebPushConfig422 | NotificationGetWebPushConfig500 | NotificationGetWebPushConfig503>(
+export function useNotificationGetWebPushConfig<TData = Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError = NotificationGetWebPushConfig400 | NotificationGetWebPushConfig401 | NotificationGetWebPushConfig404 | NotificationGetWebPushConfig422 | NotificationGetWebPushConfig500 | NotificationGetWebPushConfig503>(
  webPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetWebPushConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -46625,7 +49851,7 @@ export const notificationUpdateWebPushConfig = (
 
 export const getNotificationUpdateWebPushConfigMutationKey = () => ['notificationUpdateWebPushConfig'] as const;
 
-export const getNotificationUpdateWebPushConfigMutationOptions = <TError = NotificationUpdateWebPushConfig401 | NotificationUpdateWebPushConfig404 | NotificationUpdateWebPushConfig422 | NotificationUpdateWebPushConfig500 | NotificationUpdateWebPushConfig503,
+export const getNotificationUpdateWebPushConfigMutationOptions = <TError = NotificationUpdateWebPushConfig400 | NotificationUpdateWebPushConfig401 | NotificationUpdateWebPushConfig404 | NotificationUpdateWebPushConfig422 | NotificationUpdateWebPushConfig500 | NotificationUpdateWebPushConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,NotificationUpdateWebPushConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,NotificationUpdateWebPushConfigMutationVariables, TContext> => {
 
@@ -46654,13 +49880,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationUpdateWebPushConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>>
     export type NotificationUpdateWebPushConfigMutationBody = UpdateWebPushConfigRestInputDTOV1
-    export type NotificationUpdateWebPushConfigMutationError = NotificationUpdateWebPushConfig401 | NotificationUpdateWebPushConfig404 | NotificationUpdateWebPushConfig422 | NotificationUpdateWebPushConfig500 | NotificationUpdateWebPushConfig503
+    export type NotificationUpdateWebPushConfigMutationError = NotificationUpdateWebPushConfig400 | NotificationUpdateWebPushConfig401 | NotificationUpdateWebPushConfig404 | NotificationUpdateWebPushConfig422 | NotificationUpdateWebPushConfig500 | NotificationUpdateWebPushConfig503
     export type NotificationUpdateWebPushConfigMutationVariables = {webPushConfigUuid: string;data: UpdateWebPushConfigRestInputDTOV1}
 
     /**
  * @summary Update Web Push Config
  */
-export const useNotificationUpdateWebPushConfig = <TError = NotificationUpdateWebPushConfig401 | NotificationUpdateWebPushConfig404 | NotificationUpdateWebPushConfig422 | NotificationUpdateWebPushConfig500 | NotificationUpdateWebPushConfig503,
+export const useNotificationUpdateWebPushConfig = <TError = NotificationUpdateWebPushConfig400 | NotificationUpdateWebPushConfig401 | NotificationUpdateWebPushConfig404 | NotificationUpdateWebPushConfig422 | NotificationUpdateWebPushConfig500 | NotificationUpdateWebPushConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>, TError,NotificationUpdateWebPushConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateWebPushConfig>>,
@@ -46693,7 +49919,7 @@ export const notificationCreateWebPushConfig = (
 
 export const getNotificationCreateWebPushConfigMutationKey = () => ['notificationCreateWebPushConfig'] as const;
 
-export const getNotificationCreateWebPushConfigMutationOptions = <TError = NotificationCreateWebPushConfig401 | NotificationCreateWebPushConfig422 | NotificationCreateWebPushConfig500 | NotificationCreateWebPushConfig503,
+export const getNotificationCreateWebPushConfigMutationOptions = <TError = NotificationCreateWebPushConfig400 | NotificationCreateWebPushConfig401 | NotificationCreateWebPushConfig422 | NotificationCreateWebPushConfig500 | NotificationCreateWebPushConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,NotificationCreateWebPushConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,NotificationCreateWebPushConfigMutationVariables, TContext> => {
 
@@ -46722,13 +49948,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationCreateWebPushConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>>
     export type NotificationCreateWebPushConfigMutationBody = CreateWebPushConfigRestInputDTOV1
-    export type NotificationCreateWebPushConfigMutationError = NotificationCreateWebPushConfig401 | NotificationCreateWebPushConfig422 | NotificationCreateWebPushConfig500 | NotificationCreateWebPushConfig503
+    export type NotificationCreateWebPushConfigMutationError = NotificationCreateWebPushConfig400 | NotificationCreateWebPushConfig401 | NotificationCreateWebPushConfig422 | NotificationCreateWebPushConfig500 | NotificationCreateWebPushConfig503
     export type NotificationCreateWebPushConfigMutationVariables = {data: CreateWebPushConfigRestInputDTOV1}
 
     /**
  * @summary Create Web Push Config
  */
-export const useNotificationCreateWebPushConfig = <TError = NotificationCreateWebPushConfig401 | NotificationCreateWebPushConfig422 | NotificationCreateWebPushConfig500 | NotificationCreateWebPushConfig503,
+export const useNotificationCreateWebPushConfig = <TError = NotificationCreateWebPushConfig400 | NotificationCreateWebPushConfig401 | NotificationCreateWebPushConfig422 | NotificationCreateWebPushConfig500 | NotificationCreateWebPushConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateWebPushConfig>>, TError,NotificationCreateWebPushConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateWebPushConfig>>,
@@ -46764,7 +49990,7 @@ export const getNotificationGetAppPushConfigQueryKey = (appPushConfigUuid: strin
     }
 
 
-export const getNotificationGetAppPushConfigQueryOptions = <TData = Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError = NotificationGetAppPushConfig401 | NotificationGetAppPushConfig404 | NotificationGetAppPushConfig422 | NotificationGetAppPushConfig500 | NotificationGetAppPushConfig503>(appPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError, TData>>, }
+export const getNotificationGetAppPushConfigQueryOptions = <TData = Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError = NotificationGetAppPushConfig400 | NotificationGetAppPushConfig401 | NotificationGetAppPushConfig404 | NotificationGetAppPushConfig422 | NotificationGetAppPushConfig500 | NotificationGetAppPushConfig503>(appPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -46783,10 +50009,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type NotificationGetAppPushConfigQueryResult = NonNullable<Awaited<ReturnType<typeof notificationGetAppPushConfig>>>
-export type NotificationGetAppPushConfigQueryError = NotificationGetAppPushConfig401 | NotificationGetAppPushConfig404 | NotificationGetAppPushConfig422 | NotificationGetAppPushConfig500 | NotificationGetAppPushConfig503
+export type NotificationGetAppPushConfigQueryError = NotificationGetAppPushConfig400 | NotificationGetAppPushConfig401 | NotificationGetAppPushConfig404 | NotificationGetAppPushConfig422 | NotificationGetAppPushConfig500 | NotificationGetAppPushConfig503
 
 
-export function useNotificationGetAppPushConfig<TData = Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError = NotificationGetAppPushConfig401 | NotificationGetAppPushConfig404 | NotificationGetAppPushConfig422 | NotificationGetAppPushConfig500 | NotificationGetAppPushConfig503>(
+export function useNotificationGetAppPushConfig<TData = Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError = NotificationGetAppPushConfig400 | NotificationGetAppPushConfig401 | NotificationGetAppPushConfig404 | NotificationGetAppPushConfig422 | NotificationGetAppPushConfig500 | NotificationGetAppPushConfig503>(
  appPushConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationGetAppPushConfig>>,
@@ -46796,7 +50022,7 @@ export function useNotificationGetAppPushConfig<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationGetAppPushConfig<TData = Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError = NotificationGetAppPushConfig401 | NotificationGetAppPushConfig404 | NotificationGetAppPushConfig422 | NotificationGetAppPushConfig500 | NotificationGetAppPushConfig503>(
+export function useNotificationGetAppPushConfig<TData = Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError = NotificationGetAppPushConfig400 | NotificationGetAppPushConfig401 | NotificationGetAppPushConfig404 | NotificationGetAppPushConfig422 | NotificationGetAppPushConfig500 | NotificationGetAppPushConfig503>(
  appPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationGetAppPushConfig>>,
@@ -46806,7 +50032,7 @@ export function useNotificationGetAppPushConfig<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationGetAppPushConfig<TData = Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError = NotificationGetAppPushConfig401 | NotificationGetAppPushConfig404 | NotificationGetAppPushConfig422 | NotificationGetAppPushConfig500 | NotificationGetAppPushConfig503>(
+export function useNotificationGetAppPushConfig<TData = Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError = NotificationGetAppPushConfig400 | NotificationGetAppPushConfig401 | NotificationGetAppPushConfig404 | NotificationGetAppPushConfig422 | NotificationGetAppPushConfig500 | NotificationGetAppPushConfig503>(
  appPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -46814,7 +50040,7 @@ export function useNotificationGetAppPushConfig<TData = Awaited<ReturnType<typeo
  * @summary Get App Push Config
  */
 
-export function useNotificationGetAppPushConfig<TData = Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError = NotificationGetAppPushConfig401 | NotificationGetAppPushConfig404 | NotificationGetAppPushConfig422 | NotificationGetAppPushConfig500 | NotificationGetAppPushConfig503>(
+export function useNotificationGetAppPushConfig<TData = Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError = NotificationGetAppPushConfig400 | NotificationGetAppPushConfig401 | NotificationGetAppPushConfig404 | NotificationGetAppPushConfig422 | NotificationGetAppPushConfig500 | NotificationGetAppPushConfig503>(
  appPushConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetAppPushConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -46855,7 +50081,7 @@ export const notificationUpdateAppPushConfig = (
 
 export const getNotificationUpdateAppPushConfigMutationKey = () => ['notificationUpdateAppPushConfig'] as const;
 
-export const getNotificationUpdateAppPushConfigMutationOptions = <TError = NotificationUpdateAppPushConfig401 | NotificationUpdateAppPushConfig404 | NotificationUpdateAppPushConfig422 | NotificationUpdateAppPushConfig500 | NotificationUpdateAppPushConfig503,
+export const getNotificationUpdateAppPushConfigMutationOptions = <TError = NotificationUpdateAppPushConfig400 | NotificationUpdateAppPushConfig401 | NotificationUpdateAppPushConfig404 | NotificationUpdateAppPushConfig422 | NotificationUpdateAppPushConfig500 | NotificationUpdateAppPushConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,NotificationUpdateAppPushConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,NotificationUpdateAppPushConfigMutationVariables, TContext> => {
 
@@ -46884,13 +50110,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationUpdateAppPushConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>>
     export type NotificationUpdateAppPushConfigMutationBody = UpdateAppPushConfigRestInputDTOV1
-    export type NotificationUpdateAppPushConfigMutationError = NotificationUpdateAppPushConfig401 | NotificationUpdateAppPushConfig404 | NotificationUpdateAppPushConfig422 | NotificationUpdateAppPushConfig500 | NotificationUpdateAppPushConfig503
+    export type NotificationUpdateAppPushConfigMutationError = NotificationUpdateAppPushConfig400 | NotificationUpdateAppPushConfig401 | NotificationUpdateAppPushConfig404 | NotificationUpdateAppPushConfig422 | NotificationUpdateAppPushConfig500 | NotificationUpdateAppPushConfig503
     export type NotificationUpdateAppPushConfigMutationVariables = {appPushConfigUuid: string;data: UpdateAppPushConfigRestInputDTOV1}
 
     /**
  * @summary Update App Push Config
  */
-export const useNotificationUpdateAppPushConfig = <TError = NotificationUpdateAppPushConfig401 | NotificationUpdateAppPushConfig404 | NotificationUpdateAppPushConfig422 | NotificationUpdateAppPushConfig500 | NotificationUpdateAppPushConfig503,
+export const useNotificationUpdateAppPushConfig = <TError = NotificationUpdateAppPushConfig400 | NotificationUpdateAppPushConfig401 | NotificationUpdateAppPushConfig404 | NotificationUpdateAppPushConfig422 | NotificationUpdateAppPushConfig500 | NotificationUpdateAppPushConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>, TError,NotificationUpdateAppPushConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateAppPushConfig>>,
@@ -46923,7 +50149,7 @@ export const notificationCreateAppPushConfig = (
 
 export const getNotificationCreateAppPushConfigMutationKey = () => ['notificationCreateAppPushConfig'] as const;
 
-export const getNotificationCreateAppPushConfigMutationOptions = <TError = NotificationCreateAppPushConfig401 | NotificationCreateAppPushConfig422 | NotificationCreateAppPushConfig500 | NotificationCreateAppPushConfig503,
+export const getNotificationCreateAppPushConfigMutationOptions = <TError = NotificationCreateAppPushConfig400 | NotificationCreateAppPushConfig401 | NotificationCreateAppPushConfig422 | NotificationCreateAppPushConfig500 | NotificationCreateAppPushConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,NotificationCreateAppPushConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,NotificationCreateAppPushConfigMutationVariables, TContext> => {
 
@@ -46952,13 +50178,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationCreateAppPushConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>>
     export type NotificationCreateAppPushConfigMutationBody = CreateAppPushConfigRestInputDTOV1
-    export type NotificationCreateAppPushConfigMutationError = NotificationCreateAppPushConfig401 | NotificationCreateAppPushConfig422 | NotificationCreateAppPushConfig500 | NotificationCreateAppPushConfig503
+    export type NotificationCreateAppPushConfigMutationError = NotificationCreateAppPushConfig400 | NotificationCreateAppPushConfig401 | NotificationCreateAppPushConfig422 | NotificationCreateAppPushConfig500 | NotificationCreateAppPushConfig503
     export type NotificationCreateAppPushConfigMutationVariables = {data: CreateAppPushConfigRestInputDTOV1}
 
     /**
  * @summary Create App Push Config
  */
-export const useNotificationCreateAppPushConfig = <TError = NotificationCreateAppPushConfig401 | NotificationCreateAppPushConfig422 | NotificationCreateAppPushConfig500 | NotificationCreateAppPushConfig503,
+export const useNotificationCreateAppPushConfig = <TError = NotificationCreateAppPushConfig400 | NotificationCreateAppPushConfig401 | NotificationCreateAppPushConfig422 | NotificationCreateAppPushConfig500 | NotificationCreateAppPushConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateAppPushConfig>>, TError,NotificationCreateAppPushConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateAppPushConfig>>,
@@ -46994,7 +50220,7 @@ export const getNotificationGetMattermostConfigQueryKey = (mattermostConfigUuid:
     }
 
 
-export const getNotificationGetMattermostConfigQueryOptions = <TData = Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError = NotificationGetMattermostConfig401 | NotificationGetMattermostConfig404 | NotificationGetMattermostConfig422 | NotificationGetMattermostConfig500 | NotificationGetMattermostConfig503>(mattermostConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError, TData>>, }
+export const getNotificationGetMattermostConfigQueryOptions = <TData = Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError = NotificationGetMattermostConfig400 | NotificationGetMattermostConfig401 | NotificationGetMattermostConfig404 | NotificationGetMattermostConfig422 | NotificationGetMattermostConfig500 | NotificationGetMattermostConfig503>(mattermostConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -47013,10 +50239,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type NotificationGetMattermostConfigQueryResult = NonNullable<Awaited<ReturnType<typeof notificationGetMattermostConfig>>>
-export type NotificationGetMattermostConfigQueryError = NotificationGetMattermostConfig401 | NotificationGetMattermostConfig404 | NotificationGetMattermostConfig422 | NotificationGetMattermostConfig500 | NotificationGetMattermostConfig503
+export type NotificationGetMattermostConfigQueryError = NotificationGetMattermostConfig400 | NotificationGetMattermostConfig401 | NotificationGetMattermostConfig404 | NotificationGetMattermostConfig422 | NotificationGetMattermostConfig500 | NotificationGetMattermostConfig503
 
 
-export function useNotificationGetMattermostConfig<TData = Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError = NotificationGetMattermostConfig401 | NotificationGetMattermostConfig404 | NotificationGetMattermostConfig422 | NotificationGetMattermostConfig500 | NotificationGetMattermostConfig503>(
+export function useNotificationGetMattermostConfig<TData = Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError = NotificationGetMattermostConfig400 | NotificationGetMattermostConfig401 | NotificationGetMattermostConfig404 | NotificationGetMattermostConfig422 | NotificationGetMattermostConfig500 | NotificationGetMattermostConfig503>(
  mattermostConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationGetMattermostConfig>>,
@@ -47026,7 +50252,7 @@ export function useNotificationGetMattermostConfig<TData = Awaited<ReturnType<ty
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationGetMattermostConfig<TData = Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError = NotificationGetMattermostConfig401 | NotificationGetMattermostConfig404 | NotificationGetMattermostConfig422 | NotificationGetMattermostConfig500 | NotificationGetMattermostConfig503>(
+export function useNotificationGetMattermostConfig<TData = Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError = NotificationGetMattermostConfig400 | NotificationGetMattermostConfig401 | NotificationGetMattermostConfig404 | NotificationGetMattermostConfig422 | NotificationGetMattermostConfig500 | NotificationGetMattermostConfig503>(
  mattermostConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationGetMattermostConfig>>,
@@ -47036,7 +50262,7 @@ export function useNotificationGetMattermostConfig<TData = Awaited<ReturnType<ty
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationGetMattermostConfig<TData = Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError = NotificationGetMattermostConfig401 | NotificationGetMattermostConfig404 | NotificationGetMattermostConfig422 | NotificationGetMattermostConfig500 | NotificationGetMattermostConfig503>(
+export function useNotificationGetMattermostConfig<TData = Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError = NotificationGetMattermostConfig400 | NotificationGetMattermostConfig401 | NotificationGetMattermostConfig404 | NotificationGetMattermostConfig422 | NotificationGetMattermostConfig500 | NotificationGetMattermostConfig503>(
  mattermostConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -47044,7 +50270,7 @@ export function useNotificationGetMattermostConfig<TData = Awaited<ReturnType<ty
  * @summary Get Mattermost Config
  */
 
-export function useNotificationGetMattermostConfig<TData = Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError = NotificationGetMattermostConfig401 | NotificationGetMattermostConfig404 | NotificationGetMattermostConfig422 | NotificationGetMattermostConfig500 | NotificationGetMattermostConfig503>(
+export function useNotificationGetMattermostConfig<TData = Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError = NotificationGetMattermostConfig400 | NotificationGetMattermostConfig401 | NotificationGetMattermostConfig404 | NotificationGetMattermostConfig422 | NotificationGetMattermostConfig500 | NotificationGetMattermostConfig503>(
  mattermostConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetMattermostConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -47085,7 +50311,7 @@ export const notificationUpdateMattermostConfig = (
 
 export const getNotificationUpdateMattermostConfigMutationKey = () => ['notificationUpdateMattermostConfig'] as const;
 
-export const getNotificationUpdateMattermostConfigMutationOptions = <TError = NotificationUpdateMattermostConfig401 | NotificationUpdateMattermostConfig404 | NotificationUpdateMattermostConfig422 | NotificationUpdateMattermostConfig500 | NotificationUpdateMattermostConfig503,
+export const getNotificationUpdateMattermostConfigMutationOptions = <TError = NotificationUpdateMattermostConfig400 | NotificationUpdateMattermostConfig401 | NotificationUpdateMattermostConfig404 | NotificationUpdateMattermostConfig422 | NotificationUpdateMattermostConfig500 | NotificationUpdateMattermostConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,NotificationUpdateMattermostConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,NotificationUpdateMattermostConfigMutationVariables, TContext> => {
 
@@ -47114,13 +50340,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationUpdateMattermostConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>>
     export type NotificationUpdateMattermostConfigMutationBody = UpdateMattermostConfigRestInputDTOV1
-    export type NotificationUpdateMattermostConfigMutationError = NotificationUpdateMattermostConfig401 | NotificationUpdateMattermostConfig404 | NotificationUpdateMattermostConfig422 | NotificationUpdateMattermostConfig500 | NotificationUpdateMattermostConfig503
+    export type NotificationUpdateMattermostConfigMutationError = NotificationUpdateMattermostConfig400 | NotificationUpdateMattermostConfig401 | NotificationUpdateMattermostConfig404 | NotificationUpdateMattermostConfig422 | NotificationUpdateMattermostConfig500 | NotificationUpdateMattermostConfig503
     export type NotificationUpdateMattermostConfigMutationVariables = {mattermostConfigUuid: string;data: UpdateMattermostConfigRestInputDTOV1}
 
     /**
  * @summary Update Mattermost Config
  */
-export const useNotificationUpdateMattermostConfig = <TError = NotificationUpdateMattermostConfig401 | NotificationUpdateMattermostConfig404 | NotificationUpdateMattermostConfig422 | NotificationUpdateMattermostConfig500 | NotificationUpdateMattermostConfig503,
+export const useNotificationUpdateMattermostConfig = <TError = NotificationUpdateMattermostConfig400 | NotificationUpdateMattermostConfig401 | NotificationUpdateMattermostConfig404 | NotificationUpdateMattermostConfig422 | NotificationUpdateMattermostConfig500 | NotificationUpdateMattermostConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>, TError,NotificationUpdateMattermostConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateMattermostConfig>>,
@@ -47151,7 +50377,7 @@ export const notificationDeleteMattermostConfig = (
 
 export const getNotificationDeleteMattermostConfigMutationKey = () => ['notificationDeleteMattermostConfig'] as const;
 
-export const getNotificationDeleteMattermostConfigMutationOptions = <TError = NotificationDeleteMattermostConfig401 | NotificationDeleteMattermostConfig404 | NotificationDeleteMattermostConfig422 | NotificationDeleteMattermostConfig500 | NotificationDeleteMattermostConfig503,
+export const getNotificationDeleteMattermostConfigMutationOptions = <TError = NotificationDeleteMattermostConfig400 | NotificationDeleteMattermostConfig401 | NotificationDeleteMattermostConfig404 | NotificationDeleteMattermostConfig422 | NotificationDeleteMattermostConfig500 | NotificationDeleteMattermostConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,NotificationDeleteMattermostConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,NotificationDeleteMattermostConfigMutationVariables, TContext> => {
 
@@ -47180,13 +50406,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationDeleteMattermostConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>>
 
-    export type NotificationDeleteMattermostConfigMutationError = NotificationDeleteMattermostConfig401 | NotificationDeleteMattermostConfig404 | NotificationDeleteMattermostConfig422 | NotificationDeleteMattermostConfig500 | NotificationDeleteMattermostConfig503
+    export type NotificationDeleteMattermostConfigMutationError = NotificationDeleteMattermostConfig400 | NotificationDeleteMattermostConfig401 | NotificationDeleteMattermostConfig404 | NotificationDeleteMattermostConfig422 | NotificationDeleteMattermostConfig500 | NotificationDeleteMattermostConfig503
     export type NotificationDeleteMattermostConfigMutationVariables = {mattermostConfigUuid: string}
 
     /**
  * @summary Delete Mattermost Config
  */
-export const useNotificationDeleteMattermostConfig = <TError = NotificationDeleteMattermostConfig401 | NotificationDeleteMattermostConfig404 | NotificationDeleteMattermostConfig422 | NotificationDeleteMattermostConfig500 | NotificationDeleteMattermostConfig503,
+export const useNotificationDeleteMattermostConfig = <TError = NotificationDeleteMattermostConfig400 | NotificationDeleteMattermostConfig401 | NotificationDeleteMattermostConfig404 | NotificationDeleteMattermostConfig422 | NotificationDeleteMattermostConfig500 | NotificationDeleteMattermostConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>, TError,NotificationDeleteMattermostConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationDeleteMattermostConfig>>,
@@ -47219,7 +50445,7 @@ export const notificationCreateMattermostConfig = (
 
 export const getNotificationCreateMattermostConfigMutationKey = () => ['notificationCreateMattermostConfig'] as const;
 
-export const getNotificationCreateMattermostConfigMutationOptions = <TError = NotificationCreateMattermostConfig401 | NotificationCreateMattermostConfig422 | NotificationCreateMattermostConfig500 | NotificationCreateMattermostConfig503,
+export const getNotificationCreateMattermostConfigMutationOptions = <TError = NotificationCreateMattermostConfig400 | NotificationCreateMattermostConfig401 | NotificationCreateMattermostConfig422 | NotificationCreateMattermostConfig500 | NotificationCreateMattermostConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,NotificationCreateMattermostConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,NotificationCreateMattermostConfigMutationVariables, TContext> => {
 
@@ -47248,13 +50474,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationCreateMattermostConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>>
     export type NotificationCreateMattermostConfigMutationBody = CreateMattermostConfigRestInputDTOV1
-    export type NotificationCreateMattermostConfigMutationError = NotificationCreateMattermostConfig401 | NotificationCreateMattermostConfig422 | NotificationCreateMattermostConfig500 | NotificationCreateMattermostConfig503
+    export type NotificationCreateMattermostConfigMutationError = NotificationCreateMattermostConfig400 | NotificationCreateMattermostConfig401 | NotificationCreateMattermostConfig422 | NotificationCreateMattermostConfig500 | NotificationCreateMattermostConfig503
     export type NotificationCreateMattermostConfigMutationVariables = {data: CreateMattermostConfigRestInputDTOV1}
 
     /**
  * @summary Create Mattermost Config
  */
-export const useNotificationCreateMattermostConfig = <TError = NotificationCreateMattermostConfig401 | NotificationCreateMattermostConfig422 | NotificationCreateMattermostConfig500 | NotificationCreateMattermostConfig503,
+export const useNotificationCreateMattermostConfig = <TError = NotificationCreateMattermostConfig400 | NotificationCreateMattermostConfig401 | NotificationCreateMattermostConfig422 | NotificationCreateMattermostConfig500 | NotificationCreateMattermostConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateMattermostConfig>>, TError,NotificationCreateMattermostConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationCreateMattermostConfig>>,
@@ -47356,7 +50582,7 @@ export const getNotificationGetNotificationConfigQueryKey = (notificationConfigU
     }
 
 
-export const getNotificationGetNotificationConfigQueryOptions = <TData = Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError = NotificationGetNotificationConfig401 | NotificationGetNotificationConfig404 | NotificationGetNotificationConfig422 | NotificationGetNotificationConfig500 | NotificationGetNotificationConfig503>(notificationConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError, TData>>, }
+export const getNotificationGetNotificationConfigQueryOptions = <TData = Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError = NotificationGetNotificationConfig400 | NotificationGetNotificationConfig401 | NotificationGetNotificationConfig404 | NotificationGetNotificationConfig422 | NotificationGetNotificationConfig500 | NotificationGetNotificationConfig503>(notificationConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -47375,10 +50601,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type NotificationGetNotificationConfigQueryResult = NonNullable<Awaited<ReturnType<typeof notificationGetNotificationConfig>>>
-export type NotificationGetNotificationConfigQueryError = NotificationGetNotificationConfig401 | NotificationGetNotificationConfig404 | NotificationGetNotificationConfig422 | NotificationGetNotificationConfig500 | NotificationGetNotificationConfig503
+export type NotificationGetNotificationConfigQueryError = NotificationGetNotificationConfig400 | NotificationGetNotificationConfig401 | NotificationGetNotificationConfig404 | NotificationGetNotificationConfig422 | NotificationGetNotificationConfig500 | NotificationGetNotificationConfig503
 
 
-export function useNotificationGetNotificationConfig<TData = Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError = NotificationGetNotificationConfig401 | NotificationGetNotificationConfig404 | NotificationGetNotificationConfig422 | NotificationGetNotificationConfig500 | NotificationGetNotificationConfig503>(
+export function useNotificationGetNotificationConfig<TData = Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError = NotificationGetNotificationConfig400 | NotificationGetNotificationConfig401 | NotificationGetNotificationConfig404 | NotificationGetNotificationConfig422 | NotificationGetNotificationConfig500 | NotificationGetNotificationConfig503>(
  notificationConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationGetNotificationConfig>>,
@@ -47388,7 +50614,7 @@ export function useNotificationGetNotificationConfig<TData = Awaited<ReturnType<
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationGetNotificationConfig<TData = Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError = NotificationGetNotificationConfig401 | NotificationGetNotificationConfig404 | NotificationGetNotificationConfig422 | NotificationGetNotificationConfig500 | NotificationGetNotificationConfig503>(
+export function useNotificationGetNotificationConfig<TData = Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError = NotificationGetNotificationConfig400 | NotificationGetNotificationConfig401 | NotificationGetNotificationConfig404 | NotificationGetNotificationConfig422 | NotificationGetNotificationConfig500 | NotificationGetNotificationConfig503>(
  notificationConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof notificationGetNotificationConfig>>,
@@ -47398,7 +50624,7 @@ export function useNotificationGetNotificationConfig<TData = Awaited<ReturnType<
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useNotificationGetNotificationConfig<TData = Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError = NotificationGetNotificationConfig401 | NotificationGetNotificationConfig404 | NotificationGetNotificationConfig422 | NotificationGetNotificationConfig500 | NotificationGetNotificationConfig503>(
+export function useNotificationGetNotificationConfig<TData = Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError = NotificationGetNotificationConfig400 | NotificationGetNotificationConfig401 | NotificationGetNotificationConfig404 | NotificationGetNotificationConfig422 | NotificationGetNotificationConfig500 | NotificationGetNotificationConfig503>(
  notificationConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -47406,7 +50632,7 @@ export function useNotificationGetNotificationConfig<TData = Awaited<ReturnType<
  * @summary Get Notification Config
  */
 
-export function useNotificationGetNotificationConfig<TData = Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError = NotificationGetNotificationConfig401 | NotificationGetNotificationConfig404 | NotificationGetNotificationConfig422 | NotificationGetNotificationConfig500 | NotificationGetNotificationConfig503>(
+export function useNotificationGetNotificationConfig<TData = Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError = NotificationGetNotificationConfig400 | NotificationGetNotificationConfig401 | NotificationGetNotificationConfig404 | NotificationGetNotificationConfig422 | NotificationGetNotificationConfig500 | NotificationGetNotificationConfig503>(
  notificationConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetNotificationConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -47447,7 +50673,7 @@ export const notificationUpdateNotificationConfig = (
 
 export const getNotificationUpdateNotificationConfigMutationKey = () => ['notificationUpdateNotificationConfig'] as const;
 
-export const getNotificationUpdateNotificationConfigMutationOptions = <TError = NotificationUpdateNotificationConfig401 | NotificationUpdateNotificationConfig404 | NotificationUpdateNotificationConfig422 | NotificationUpdateNotificationConfig500 | NotificationUpdateNotificationConfig503,
+export const getNotificationUpdateNotificationConfigMutationOptions = <TError = NotificationUpdateNotificationConfig400 | NotificationUpdateNotificationConfig401 | NotificationUpdateNotificationConfig404 | NotificationUpdateNotificationConfig422 | NotificationUpdateNotificationConfig500 | NotificationUpdateNotificationConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,NotificationUpdateNotificationConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,NotificationUpdateNotificationConfigMutationVariables, TContext> => {
 
@@ -47476,13 +50702,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationUpdateNotificationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>>
     export type NotificationUpdateNotificationConfigMutationBody = UpdateNotificationConfigRestInputDTOV1
-    export type NotificationUpdateNotificationConfigMutationError = NotificationUpdateNotificationConfig401 | NotificationUpdateNotificationConfig404 | NotificationUpdateNotificationConfig422 | NotificationUpdateNotificationConfig500 | NotificationUpdateNotificationConfig503
+    export type NotificationUpdateNotificationConfigMutationError = NotificationUpdateNotificationConfig400 | NotificationUpdateNotificationConfig401 | NotificationUpdateNotificationConfig404 | NotificationUpdateNotificationConfig422 | NotificationUpdateNotificationConfig500 | NotificationUpdateNotificationConfig503
     export type NotificationUpdateNotificationConfigMutationVariables = {notificationConfigUuid: string;data: UpdateNotificationConfigRestInputDTOV1}
 
     /**
  * @summary Update Notification Config
  */
-export const useNotificationUpdateNotificationConfig = <TError = NotificationUpdateNotificationConfig401 | NotificationUpdateNotificationConfig404 | NotificationUpdateNotificationConfig422 | NotificationUpdateNotificationConfig500 | NotificationUpdateNotificationConfig503,
+export const useNotificationUpdateNotificationConfig = <TError = NotificationUpdateNotificationConfig400 | NotificationUpdateNotificationConfig401 | NotificationUpdateNotificationConfig404 | NotificationUpdateNotificationConfig422 | NotificationUpdateNotificationConfig500 | NotificationUpdateNotificationConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>, TError,NotificationUpdateNotificationConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationUpdateNotificationConfig>>,
@@ -47513,7 +50739,7 @@ export const notificationActivateNotificationConfig = (
 
 export const getNotificationActivateNotificationConfigMutationKey = () => ['notificationActivateNotificationConfig'] as const;
 
-export const getNotificationActivateNotificationConfigMutationOptions = <TError = NotificationActivateNotificationConfig401 | NotificationActivateNotificationConfig404 | NotificationActivateNotificationConfig422 | NotificationActivateNotificationConfig500 | NotificationActivateNotificationConfig503,
+export const getNotificationActivateNotificationConfigMutationOptions = <TError = NotificationActivateNotificationConfig400 | NotificationActivateNotificationConfig401 | NotificationActivateNotificationConfig404 | NotificationActivateNotificationConfig422 | NotificationActivateNotificationConfig500 | NotificationActivateNotificationConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,NotificationActivateNotificationConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,NotificationActivateNotificationConfigMutationVariables, TContext> => {
 
@@ -47542,13 +50768,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationActivateNotificationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>>
 
-    export type NotificationActivateNotificationConfigMutationError = NotificationActivateNotificationConfig401 | NotificationActivateNotificationConfig404 | NotificationActivateNotificationConfig422 | NotificationActivateNotificationConfig500 | NotificationActivateNotificationConfig503
+    export type NotificationActivateNotificationConfigMutationError = NotificationActivateNotificationConfig400 | NotificationActivateNotificationConfig401 | NotificationActivateNotificationConfig404 | NotificationActivateNotificationConfig422 | NotificationActivateNotificationConfig500 | NotificationActivateNotificationConfig503
     export type NotificationActivateNotificationConfigMutationVariables = {notificationConfigUuid: string}
 
     /**
  * @summary Activate Notification Config
  */
-export const useNotificationActivateNotificationConfig = <TError = NotificationActivateNotificationConfig401 | NotificationActivateNotificationConfig404 | NotificationActivateNotificationConfig422 | NotificationActivateNotificationConfig500 | NotificationActivateNotificationConfig503,
+export const useNotificationActivateNotificationConfig = <TError = NotificationActivateNotificationConfig400 | NotificationActivateNotificationConfig401 | NotificationActivateNotificationConfig404 | NotificationActivateNotificationConfig422 | NotificationActivateNotificationConfig500 | NotificationActivateNotificationConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationActivateNotificationConfig>>, TError,NotificationActivateNotificationConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationActivateNotificationConfig>>,
@@ -47579,7 +50805,7 @@ export const notificationDeactivateNotificationConfig = (
 
 export const getNotificationDeactivateNotificationConfigMutationKey = () => ['notificationDeactivateNotificationConfig'] as const;
 
-export const getNotificationDeactivateNotificationConfigMutationOptions = <TError = NotificationDeactivateNotificationConfig401 | NotificationDeactivateNotificationConfig404 | NotificationDeactivateNotificationConfig422 | NotificationDeactivateNotificationConfig500 | NotificationDeactivateNotificationConfig503,
+export const getNotificationDeactivateNotificationConfigMutationOptions = <TError = NotificationDeactivateNotificationConfig400 | NotificationDeactivateNotificationConfig401 | NotificationDeactivateNotificationConfig404 | NotificationDeactivateNotificationConfig422 | NotificationDeactivateNotificationConfig500 | NotificationDeactivateNotificationConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,NotificationDeactivateNotificationConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,NotificationDeactivateNotificationConfigMutationVariables, TContext> => {
 
@@ -47608,13 +50834,13 @@ const {mutation: mutationOptions} = options ?
 
     export type NotificationDeactivateNotificationConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>>
 
-    export type NotificationDeactivateNotificationConfigMutationError = NotificationDeactivateNotificationConfig401 | NotificationDeactivateNotificationConfig404 | NotificationDeactivateNotificationConfig422 | NotificationDeactivateNotificationConfig500 | NotificationDeactivateNotificationConfig503
+    export type NotificationDeactivateNotificationConfigMutationError = NotificationDeactivateNotificationConfig400 | NotificationDeactivateNotificationConfig401 | NotificationDeactivateNotificationConfig404 | NotificationDeactivateNotificationConfig422 | NotificationDeactivateNotificationConfig500 | NotificationDeactivateNotificationConfig503
     export type NotificationDeactivateNotificationConfigMutationVariables = {notificationConfigUuid: string}
 
     /**
  * @summary Deactivate Notification Config
  */
-export const useNotificationDeactivateNotificationConfig = <TError = NotificationDeactivateNotificationConfig401 | NotificationDeactivateNotificationConfig404 | NotificationDeactivateNotificationConfig422 | NotificationDeactivateNotificationConfig500 | NotificationDeactivateNotificationConfig503,
+export const useNotificationDeactivateNotificationConfig = <TError = NotificationDeactivateNotificationConfig400 | NotificationDeactivateNotificationConfig401 | NotificationDeactivateNotificationConfig404 | NotificationDeactivateNotificationConfig422 | NotificationDeactivateNotificationConfig500 | NotificationDeactivateNotificationConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>, TError,NotificationDeactivateNotificationConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof notificationDeactivateNotificationConfig>>,
@@ -47650,7 +50876,7 @@ export const getPriceSearchPriceProvidersQueryKey = () => {
     }
 
 
-export const getPriceSearchPriceProvidersQueryOptions = <TData = Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError = PriceSearchPriceProviders401 | PriceSearchPriceProviders422 | PriceSearchPriceProviders500 | PriceSearchPriceProviders503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError, TData>>, }
+export const getPriceSearchPriceProvidersQueryOptions = <TData = Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError = PriceSearchPriceProviders400 | PriceSearchPriceProviders401 | PriceSearchPriceProviders422 | PriceSearchPriceProviders500 | PriceSearchPriceProviders503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -47669,10 +50895,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type PriceSearchPriceProvidersQueryResult = NonNullable<Awaited<ReturnType<typeof priceSearchPriceProviders>>>
-export type PriceSearchPriceProvidersQueryError = PriceSearchPriceProviders401 | PriceSearchPriceProviders422 | PriceSearchPriceProviders500 | PriceSearchPriceProviders503
+export type PriceSearchPriceProvidersQueryError = PriceSearchPriceProviders400 | PriceSearchPriceProviders401 | PriceSearchPriceProviders422 | PriceSearchPriceProviders500 | PriceSearchPriceProviders503
 
 
-export function usePriceSearchPriceProviders<TData = Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError = PriceSearchPriceProviders401 | PriceSearchPriceProviders422 | PriceSearchPriceProviders500 | PriceSearchPriceProviders503>(
+export function usePriceSearchPriceProviders<TData = Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError = PriceSearchPriceProviders400 | PriceSearchPriceProviders401 | PriceSearchPriceProviders422 | PriceSearchPriceProviders500 | PriceSearchPriceProviders503>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof priceSearchPriceProviders>>,
@@ -47682,7 +50908,7 @@ export function usePriceSearchPriceProviders<TData = Awaited<ReturnType<typeof p
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePriceSearchPriceProviders<TData = Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError = PriceSearchPriceProviders401 | PriceSearchPriceProviders422 | PriceSearchPriceProviders500 | PriceSearchPriceProviders503>(
+export function usePriceSearchPriceProviders<TData = Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError = PriceSearchPriceProviders400 | PriceSearchPriceProviders401 | PriceSearchPriceProviders422 | PriceSearchPriceProviders500 | PriceSearchPriceProviders503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof priceSearchPriceProviders>>,
@@ -47692,7 +50918,7 @@ export function usePriceSearchPriceProviders<TData = Awaited<ReturnType<typeof p
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePriceSearchPriceProviders<TData = Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError = PriceSearchPriceProviders401 | PriceSearchPriceProviders422 | PriceSearchPriceProviders500 | PriceSearchPriceProviders503>(
+export function usePriceSearchPriceProviders<TData = Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError = PriceSearchPriceProviders400 | PriceSearchPriceProviders401 | PriceSearchPriceProviders422 | PriceSearchPriceProviders500 | PriceSearchPriceProviders503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -47700,7 +50926,7 @@ export function usePriceSearchPriceProviders<TData = Awaited<ReturnType<typeof p
  * @summary Search Price Providers
  */
 
-export function usePriceSearchPriceProviders<TData = Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError = PriceSearchPriceProviders401 | PriceSearchPriceProviders422 | PriceSearchPriceProviders500 | PriceSearchPriceProviders503>(
+export function usePriceSearchPriceProviders<TData = Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError = PriceSearchPriceProviders400 | PriceSearchPriceProviders401 | PriceSearchPriceProviders422 | PriceSearchPriceProviders500 | PriceSearchPriceProviders503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceSearchPriceProviders>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -47740,7 +50966,7 @@ export const priceCreatePriceProvider = (
 
 export const getPriceCreatePriceProviderMutationKey = () => ['priceCreatePriceProvider'] as const;
 
-export const getPriceCreatePriceProviderMutationOptions = <TError = PriceCreatePriceProvider401 | PriceCreatePriceProvider409 | PriceCreatePriceProvider422 | PriceCreatePriceProvider500 | PriceCreatePriceProvider503,
+export const getPriceCreatePriceProviderMutationOptions = <TError = PriceCreatePriceProvider400 | PriceCreatePriceProvider401 | PriceCreatePriceProvider409 | PriceCreatePriceProvider422 | PriceCreatePriceProvider500 | PriceCreatePriceProvider503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,PriceCreatePriceProviderMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,PriceCreatePriceProviderMutationVariables, TContext> => {
 
@@ -47769,13 +50995,13 @@ const {mutation: mutationOptions} = options ?
 
     export type PriceCreatePriceProviderMutationResult = NonNullable<Awaited<ReturnType<typeof priceCreatePriceProvider>>>
     export type PriceCreatePriceProviderMutationBody = CreatePriceProviderRestInputDTOV1
-    export type PriceCreatePriceProviderMutationError = PriceCreatePriceProvider401 | PriceCreatePriceProvider409 | PriceCreatePriceProvider422 | PriceCreatePriceProvider500 | PriceCreatePriceProvider503
+    export type PriceCreatePriceProviderMutationError = PriceCreatePriceProvider400 | PriceCreatePriceProvider401 | PriceCreatePriceProvider409 | PriceCreatePriceProvider422 | PriceCreatePriceProvider500 | PriceCreatePriceProvider503
     export type PriceCreatePriceProviderMutationVariables = {data: CreatePriceProviderRestInputDTOV1}
 
     /**
  * @summary Create Price Provider
  */
-export const usePriceCreatePriceProvider = <TError = PriceCreatePriceProvider401 | PriceCreatePriceProvider409 | PriceCreatePriceProvider422 | PriceCreatePriceProvider500 | PriceCreatePriceProvider503,
+export const usePriceCreatePriceProvider = <TError = PriceCreatePriceProvider400 | PriceCreatePriceProvider401 | PriceCreatePriceProvider409 | PriceCreatePriceProvider422 | PriceCreatePriceProvider500 | PriceCreatePriceProvider503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreatePriceProvider>>, TError,PriceCreatePriceProviderMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof priceCreatePriceProvider>>,
@@ -47811,7 +51037,7 @@ export const getPriceGetPriceProviderQueryKey = (priceProviderUuid: string,) => 
     }
 
 
-export const getPriceGetPriceProviderQueryOptions = <TData = Awaited<ReturnType<typeof priceGetPriceProvider>>, TError = PriceGetPriceProvider401 | PriceGetPriceProvider404 | PriceGetPriceProvider422 | PriceGetPriceProvider500 | PriceGetPriceProvider503>(priceProviderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceGetPriceProvider>>, TError, TData>>, }
+export const getPriceGetPriceProviderQueryOptions = <TData = Awaited<ReturnType<typeof priceGetPriceProvider>>, TError = PriceGetPriceProvider400 | PriceGetPriceProvider401 | PriceGetPriceProvider404 | PriceGetPriceProvider422 | PriceGetPriceProvider500 | PriceGetPriceProvider503>(priceProviderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceGetPriceProvider>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -47830,10 +51056,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type PriceGetPriceProviderQueryResult = NonNullable<Awaited<ReturnType<typeof priceGetPriceProvider>>>
-export type PriceGetPriceProviderQueryError = PriceGetPriceProvider401 | PriceGetPriceProvider404 | PriceGetPriceProvider422 | PriceGetPriceProvider500 | PriceGetPriceProvider503
+export type PriceGetPriceProviderQueryError = PriceGetPriceProvider400 | PriceGetPriceProvider401 | PriceGetPriceProvider404 | PriceGetPriceProvider422 | PriceGetPriceProvider500 | PriceGetPriceProvider503
 
 
-export function usePriceGetPriceProvider<TData = Awaited<ReturnType<typeof priceGetPriceProvider>>, TError = PriceGetPriceProvider401 | PriceGetPriceProvider404 | PriceGetPriceProvider422 | PriceGetPriceProvider500 | PriceGetPriceProvider503>(
+export function usePriceGetPriceProvider<TData = Awaited<ReturnType<typeof priceGetPriceProvider>>, TError = PriceGetPriceProvider400 | PriceGetPriceProvider401 | PriceGetPriceProvider404 | PriceGetPriceProvider422 | PriceGetPriceProvider500 | PriceGetPriceProvider503>(
  priceProviderUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceGetPriceProvider>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof priceGetPriceProvider>>,
@@ -47843,7 +51069,7 @@ export function usePriceGetPriceProvider<TData = Awaited<ReturnType<typeof price
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePriceGetPriceProvider<TData = Awaited<ReturnType<typeof priceGetPriceProvider>>, TError = PriceGetPriceProvider401 | PriceGetPriceProvider404 | PriceGetPriceProvider422 | PriceGetPriceProvider500 | PriceGetPriceProvider503>(
+export function usePriceGetPriceProvider<TData = Awaited<ReturnType<typeof priceGetPriceProvider>>, TError = PriceGetPriceProvider400 | PriceGetPriceProvider401 | PriceGetPriceProvider404 | PriceGetPriceProvider422 | PriceGetPriceProvider500 | PriceGetPriceProvider503>(
  priceProviderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceGetPriceProvider>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof priceGetPriceProvider>>,
@@ -47853,7 +51079,7 @@ export function usePriceGetPriceProvider<TData = Awaited<ReturnType<typeof price
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePriceGetPriceProvider<TData = Awaited<ReturnType<typeof priceGetPriceProvider>>, TError = PriceGetPriceProvider401 | PriceGetPriceProvider404 | PriceGetPriceProvider422 | PriceGetPriceProvider500 | PriceGetPriceProvider503>(
+export function usePriceGetPriceProvider<TData = Awaited<ReturnType<typeof priceGetPriceProvider>>, TError = PriceGetPriceProvider400 | PriceGetPriceProvider401 | PriceGetPriceProvider404 | PriceGetPriceProvider422 | PriceGetPriceProvider500 | PriceGetPriceProvider503>(
  priceProviderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceGetPriceProvider>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -47861,7 +51087,7 @@ export function usePriceGetPriceProvider<TData = Awaited<ReturnType<typeof price
  * @summary Get Price Provider
  */
 
-export function usePriceGetPriceProvider<TData = Awaited<ReturnType<typeof priceGetPriceProvider>>, TError = PriceGetPriceProvider401 | PriceGetPriceProvider404 | PriceGetPriceProvider422 | PriceGetPriceProvider500 | PriceGetPriceProvider503>(
+export function usePriceGetPriceProvider<TData = Awaited<ReturnType<typeof priceGetPriceProvider>>, TError = PriceGetPriceProvider400 | PriceGetPriceProvider401 | PriceGetPriceProvider404 | PriceGetPriceProvider422 | PriceGetPriceProvider500 | PriceGetPriceProvider503>(
  priceProviderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceGetPriceProvider>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -47902,7 +51128,7 @@ export const priceUpdatePriceProvider = (
 
 export const getPriceUpdatePriceProviderMutationKey = () => ['priceUpdatePriceProvider'] as const;
 
-export const getPriceUpdatePriceProviderMutationOptions = <TError = PriceUpdatePriceProvider401 | PriceUpdatePriceProvider404 | PriceUpdatePriceProvider409 | PriceUpdatePriceProvider422 | PriceUpdatePriceProvider500 | PriceUpdatePriceProvider503,
+export const getPriceUpdatePriceProviderMutationOptions = <TError = PriceUpdatePriceProvider400 | PriceUpdatePriceProvider401 | PriceUpdatePriceProvider404 | PriceUpdatePriceProvider409 | PriceUpdatePriceProvider422 | PriceUpdatePriceProvider500 | PriceUpdatePriceProvider503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,PriceUpdatePriceProviderMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,PriceUpdatePriceProviderMutationVariables, TContext> => {
 
@@ -47931,13 +51157,13 @@ const {mutation: mutationOptions} = options ?
 
     export type PriceUpdatePriceProviderMutationResult = NonNullable<Awaited<ReturnType<typeof priceUpdatePriceProvider>>>
     export type PriceUpdatePriceProviderMutationBody = UpdatePriceProviderRestInputDTOV1
-    export type PriceUpdatePriceProviderMutationError = PriceUpdatePriceProvider401 | PriceUpdatePriceProvider404 | PriceUpdatePriceProvider409 | PriceUpdatePriceProvider422 | PriceUpdatePriceProvider500 | PriceUpdatePriceProvider503
+    export type PriceUpdatePriceProviderMutationError = PriceUpdatePriceProvider400 | PriceUpdatePriceProvider401 | PriceUpdatePriceProvider404 | PriceUpdatePriceProvider409 | PriceUpdatePriceProvider422 | PriceUpdatePriceProvider500 | PriceUpdatePriceProvider503
     export type PriceUpdatePriceProviderMutationVariables = {priceProviderUuid: string;data: UpdatePriceProviderRestInputDTOV1}
 
     /**
  * @summary Update Price Provider
  */
-export const usePriceUpdatePriceProvider = <TError = PriceUpdatePriceProvider401 | PriceUpdatePriceProvider404 | PriceUpdatePriceProvider409 | PriceUpdatePriceProvider422 | PriceUpdatePriceProvider500 | PriceUpdatePriceProvider503,
+export const usePriceUpdatePriceProvider = <TError = PriceUpdatePriceProvider400 | PriceUpdatePriceProvider401 | PriceUpdatePriceProvider404 | PriceUpdatePriceProvider409 | PriceUpdatePriceProvider422 | PriceUpdatePriceProvider500 | PriceUpdatePriceProvider503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceUpdatePriceProvider>>, TError,PriceUpdatePriceProviderMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof priceUpdatePriceProvider>>,
@@ -48040,7 +51266,7 @@ export const getPriceSearchMarketProvisionsQueryKey = (params?: PriceSearchMarke
     }
 
 
-export const getPriceSearchMarketProvisionsQueryOptions = <TData = Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError = PriceSearchMarketProvisions401 | PriceSearchMarketProvisions422 | PriceSearchMarketProvisions500 | PriceSearchMarketProvisions503>(params?: PriceSearchMarketProvisionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError, TData>>, }
+export const getPriceSearchMarketProvisionsQueryOptions = <TData = Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError = PriceSearchMarketProvisions400 | PriceSearchMarketProvisions401 | PriceSearchMarketProvisions422 | PriceSearchMarketProvisions500 | PriceSearchMarketProvisions503>(params?: PriceSearchMarketProvisionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -48059,10 +51285,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type PriceSearchMarketProvisionsQueryResult = NonNullable<Awaited<ReturnType<typeof priceSearchMarketProvisions>>>
-export type PriceSearchMarketProvisionsQueryError = PriceSearchMarketProvisions401 | PriceSearchMarketProvisions422 | PriceSearchMarketProvisions500 | PriceSearchMarketProvisions503
+export type PriceSearchMarketProvisionsQueryError = PriceSearchMarketProvisions400 | PriceSearchMarketProvisions401 | PriceSearchMarketProvisions422 | PriceSearchMarketProvisions500 | PriceSearchMarketProvisions503
 
 
-export function usePriceSearchMarketProvisions<TData = Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError = PriceSearchMarketProvisions401 | PriceSearchMarketProvisions422 | PriceSearchMarketProvisions500 | PriceSearchMarketProvisions503>(
+export function usePriceSearchMarketProvisions<TData = Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError = PriceSearchMarketProvisions400 | PriceSearchMarketProvisions401 | PriceSearchMarketProvisions422 | PriceSearchMarketProvisions500 | PriceSearchMarketProvisions503>(
  params: undefined |  PriceSearchMarketProvisionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof priceSearchMarketProvisions>>,
@@ -48072,7 +51298,7 @@ export function usePriceSearchMarketProvisions<TData = Awaited<ReturnType<typeof
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePriceSearchMarketProvisions<TData = Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError = PriceSearchMarketProvisions401 | PriceSearchMarketProvisions422 | PriceSearchMarketProvisions500 | PriceSearchMarketProvisions503>(
+export function usePriceSearchMarketProvisions<TData = Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError = PriceSearchMarketProvisions400 | PriceSearchMarketProvisions401 | PriceSearchMarketProvisions422 | PriceSearchMarketProvisions500 | PriceSearchMarketProvisions503>(
  params?: PriceSearchMarketProvisionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof priceSearchMarketProvisions>>,
@@ -48082,7 +51308,7 @@ export function usePriceSearchMarketProvisions<TData = Awaited<ReturnType<typeof
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePriceSearchMarketProvisions<TData = Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError = PriceSearchMarketProvisions401 | PriceSearchMarketProvisions422 | PriceSearchMarketProvisions500 | PriceSearchMarketProvisions503>(
+export function usePriceSearchMarketProvisions<TData = Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError = PriceSearchMarketProvisions400 | PriceSearchMarketProvisions401 | PriceSearchMarketProvisions422 | PriceSearchMarketProvisions500 | PriceSearchMarketProvisions503>(
  params?: PriceSearchMarketProvisionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -48090,7 +51316,7 @@ export function usePriceSearchMarketProvisions<TData = Awaited<ReturnType<typeof
  * @summary Search Market Provisions
  */
 
-export function usePriceSearchMarketProvisions<TData = Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError = PriceSearchMarketProvisions401 | PriceSearchMarketProvisions422 | PriceSearchMarketProvisions500 | PriceSearchMarketProvisions503>(
+export function usePriceSearchMarketProvisions<TData = Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError = PriceSearchMarketProvisions400 | PriceSearchMarketProvisions401 | PriceSearchMarketProvisions422 | PriceSearchMarketProvisions500 | PriceSearchMarketProvisions503>(
  params?: PriceSearchMarketProvisionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceSearchMarketProvisions>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -48130,7 +51356,7 @@ export const priceCreateMarketProvision = (
 
 export const getPriceCreateMarketProvisionMutationKey = () => ['priceCreateMarketProvision'] as const;
 
-export const getPriceCreateMarketProvisionMutationOptions = <TError = PriceCreateMarketProvision401 | PriceCreateMarketProvision404 | PriceCreateMarketProvision409 | PriceCreateMarketProvision422 | PriceCreateMarketProvision500 | PriceCreateMarketProvision503,
+export const getPriceCreateMarketProvisionMutationOptions = <TError = PriceCreateMarketProvision400 | PriceCreateMarketProvision401 | PriceCreateMarketProvision404 | PriceCreateMarketProvision409 | PriceCreateMarketProvision422 | PriceCreateMarketProvision500 | PriceCreateMarketProvision503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,PriceCreateMarketProvisionMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,PriceCreateMarketProvisionMutationVariables, TContext> => {
 
@@ -48159,13 +51385,13 @@ const {mutation: mutationOptions} = options ?
 
     export type PriceCreateMarketProvisionMutationResult = NonNullable<Awaited<ReturnType<typeof priceCreateMarketProvision>>>
     export type PriceCreateMarketProvisionMutationBody = CreateMarketProvisionRestInputDTOV1
-    export type PriceCreateMarketProvisionMutationError = PriceCreateMarketProvision401 | PriceCreateMarketProvision404 | PriceCreateMarketProvision409 | PriceCreateMarketProvision422 | PriceCreateMarketProvision500 | PriceCreateMarketProvision503
+    export type PriceCreateMarketProvisionMutationError = PriceCreateMarketProvision400 | PriceCreateMarketProvision401 | PriceCreateMarketProvision404 | PriceCreateMarketProvision409 | PriceCreateMarketProvision422 | PriceCreateMarketProvision500 | PriceCreateMarketProvision503
     export type PriceCreateMarketProvisionMutationVariables = {data: CreateMarketProvisionRestInputDTOV1}
 
     /**
  * @summary Create Market Provision
  */
-export const usePriceCreateMarketProvision = <TError = PriceCreateMarketProvision401 | PriceCreateMarketProvision404 | PriceCreateMarketProvision409 | PriceCreateMarketProvision422 | PriceCreateMarketProvision500 | PriceCreateMarketProvision503,
+export const usePriceCreateMarketProvision = <TError = PriceCreateMarketProvision400 | PriceCreateMarketProvision401 | PriceCreateMarketProvision404 | PriceCreateMarketProvision409 | PriceCreateMarketProvision422 | PriceCreateMarketProvision500 | PriceCreateMarketProvision503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof priceCreateMarketProvision>>, TError,PriceCreateMarketProvisionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof priceCreateMarketProvision>>,
@@ -48201,7 +51427,7 @@ export const getPriceGetMarketProvisionQueryKey = (marketProvisionUuid: string,)
     }
 
 
-export const getPriceGetMarketProvisionQueryOptions = <TData = Awaited<ReturnType<typeof priceGetMarketProvision>>, TError = PriceGetMarketProvision401 | PriceGetMarketProvision404 | PriceGetMarketProvision422 | PriceGetMarketProvision500 | PriceGetMarketProvision503>(marketProvisionUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceGetMarketProvision>>, TError, TData>>, }
+export const getPriceGetMarketProvisionQueryOptions = <TData = Awaited<ReturnType<typeof priceGetMarketProvision>>, TError = PriceGetMarketProvision400 | PriceGetMarketProvision401 | PriceGetMarketProvision404 | PriceGetMarketProvision422 | PriceGetMarketProvision500 | PriceGetMarketProvision503>(marketProvisionUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceGetMarketProvision>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -48220,10 +51446,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type PriceGetMarketProvisionQueryResult = NonNullable<Awaited<ReturnType<typeof priceGetMarketProvision>>>
-export type PriceGetMarketProvisionQueryError = PriceGetMarketProvision401 | PriceGetMarketProvision404 | PriceGetMarketProvision422 | PriceGetMarketProvision500 | PriceGetMarketProvision503
+export type PriceGetMarketProvisionQueryError = PriceGetMarketProvision400 | PriceGetMarketProvision401 | PriceGetMarketProvision404 | PriceGetMarketProvision422 | PriceGetMarketProvision500 | PriceGetMarketProvision503
 
 
-export function usePriceGetMarketProvision<TData = Awaited<ReturnType<typeof priceGetMarketProvision>>, TError = PriceGetMarketProvision401 | PriceGetMarketProvision404 | PriceGetMarketProvision422 | PriceGetMarketProvision500 | PriceGetMarketProvision503>(
+export function usePriceGetMarketProvision<TData = Awaited<ReturnType<typeof priceGetMarketProvision>>, TError = PriceGetMarketProvision400 | PriceGetMarketProvision401 | PriceGetMarketProvision404 | PriceGetMarketProvision422 | PriceGetMarketProvision500 | PriceGetMarketProvision503>(
  marketProvisionUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceGetMarketProvision>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof priceGetMarketProvision>>,
@@ -48233,7 +51459,7 @@ export function usePriceGetMarketProvision<TData = Awaited<ReturnType<typeof pri
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePriceGetMarketProvision<TData = Awaited<ReturnType<typeof priceGetMarketProvision>>, TError = PriceGetMarketProvision401 | PriceGetMarketProvision404 | PriceGetMarketProvision422 | PriceGetMarketProvision500 | PriceGetMarketProvision503>(
+export function usePriceGetMarketProvision<TData = Awaited<ReturnType<typeof priceGetMarketProvision>>, TError = PriceGetMarketProvision400 | PriceGetMarketProvision401 | PriceGetMarketProvision404 | PriceGetMarketProvision422 | PriceGetMarketProvision500 | PriceGetMarketProvision503>(
  marketProvisionUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceGetMarketProvision>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof priceGetMarketProvision>>,
@@ -48243,7 +51469,7 @@ export function usePriceGetMarketProvision<TData = Awaited<ReturnType<typeof pri
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function usePriceGetMarketProvision<TData = Awaited<ReturnType<typeof priceGetMarketProvision>>, TError = PriceGetMarketProvision401 | PriceGetMarketProvision404 | PriceGetMarketProvision422 | PriceGetMarketProvision500 | PriceGetMarketProvision503>(
+export function usePriceGetMarketProvision<TData = Awaited<ReturnType<typeof priceGetMarketProvision>>, TError = PriceGetMarketProvision400 | PriceGetMarketProvision401 | PriceGetMarketProvision404 | PriceGetMarketProvision422 | PriceGetMarketProvision500 | PriceGetMarketProvision503>(
  marketProvisionUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceGetMarketProvision>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -48251,7 +51477,7 @@ export function usePriceGetMarketProvision<TData = Awaited<ReturnType<typeof pri
  * @summary Get Market Provision
  */
 
-export function usePriceGetMarketProvision<TData = Awaited<ReturnType<typeof priceGetMarketProvision>>, TError = PriceGetMarketProvision401 | PriceGetMarketProvision404 | PriceGetMarketProvision422 | PriceGetMarketProvision500 | PriceGetMarketProvision503>(
+export function usePriceGetMarketProvision<TData = Awaited<ReturnType<typeof priceGetMarketProvision>>, TError = PriceGetMarketProvision400 | PriceGetMarketProvision401 | PriceGetMarketProvision404 | PriceGetMarketProvision422 | PriceGetMarketProvision500 | PriceGetMarketProvision503>(
  marketProvisionUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof priceGetMarketProvision>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -48364,7 +51590,7 @@ export const getOtcSearchOtcMarketConfigsQueryKey = (params?: OtcSearchOtcMarket
     }
 
 
-export const getOtcSearchOtcMarketConfigsQueryOptions = <TData = Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError = OtcSearchOtcMarketConfigs401 | OtcSearchOtcMarketConfigs422 | OtcSearchOtcMarketConfigs500 | OtcSearchOtcMarketConfigs503>(params?: OtcSearchOtcMarketConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError, TData>>, }
+export const getOtcSearchOtcMarketConfigsQueryOptions = <TData = Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError = OtcSearchOtcMarketConfigs400 | OtcSearchOtcMarketConfigs401 | OtcSearchOtcMarketConfigs422 | OtcSearchOtcMarketConfigs500 | OtcSearchOtcMarketConfigs503>(params?: OtcSearchOtcMarketConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -48383,10 +51609,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcSearchOtcMarketConfigsQueryResult = NonNullable<Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>>
-export type OtcSearchOtcMarketConfigsQueryError = OtcSearchOtcMarketConfigs401 | OtcSearchOtcMarketConfigs422 | OtcSearchOtcMarketConfigs500 | OtcSearchOtcMarketConfigs503
+export type OtcSearchOtcMarketConfigsQueryError = OtcSearchOtcMarketConfigs400 | OtcSearchOtcMarketConfigs401 | OtcSearchOtcMarketConfigs422 | OtcSearchOtcMarketConfigs500 | OtcSearchOtcMarketConfigs503
 
 
-export function useOtcSearchOtcMarketConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError = OtcSearchOtcMarketConfigs401 | OtcSearchOtcMarketConfigs422 | OtcSearchOtcMarketConfigs500 | OtcSearchOtcMarketConfigs503>(
+export function useOtcSearchOtcMarketConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError = OtcSearchOtcMarketConfigs400 | OtcSearchOtcMarketConfigs401 | OtcSearchOtcMarketConfigs422 | OtcSearchOtcMarketConfigs500 | OtcSearchOtcMarketConfigs503>(
  params: undefined |  OtcSearchOtcMarketConfigsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>,
@@ -48396,7 +51622,7 @@ export function useOtcSearchOtcMarketConfigs<TData = Awaited<ReturnType<typeof o
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcSearchOtcMarketConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError = OtcSearchOtcMarketConfigs401 | OtcSearchOtcMarketConfigs422 | OtcSearchOtcMarketConfigs500 | OtcSearchOtcMarketConfigs503>(
+export function useOtcSearchOtcMarketConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError = OtcSearchOtcMarketConfigs400 | OtcSearchOtcMarketConfigs401 | OtcSearchOtcMarketConfigs422 | OtcSearchOtcMarketConfigs500 | OtcSearchOtcMarketConfigs503>(
  params?: OtcSearchOtcMarketConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>,
@@ -48406,7 +51632,7 @@ export function useOtcSearchOtcMarketConfigs<TData = Awaited<ReturnType<typeof o
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcSearchOtcMarketConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError = OtcSearchOtcMarketConfigs401 | OtcSearchOtcMarketConfigs422 | OtcSearchOtcMarketConfigs500 | OtcSearchOtcMarketConfigs503>(
+export function useOtcSearchOtcMarketConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError = OtcSearchOtcMarketConfigs400 | OtcSearchOtcMarketConfigs401 | OtcSearchOtcMarketConfigs422 | OtcSearchOtcMarketConfigs500 | OtcSearchOtcMarketConfigs503>(
  params?: OtcSearchOtcMarketConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -48414,7 +51640,7 @@ export function useOtcSearchOtcMarketConfigs<TData = Awaited<ReturnType<typeof o
  * @summary Search Otc Market Configs
  */
 
-export function useOtcSearchOtcMarketConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError = OtcSearchOtcMarketConfigs401 | OtcSearchOtcMarketConfigs422 | OtcSearchOtcMarketConfigs500 | OtcSearchOtcMarketConfigs503>(
+export function useOtcSearchOtcMarketConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError = OtcSearchOtcMarketConfigs400 | OtcSearchOtcMarketConfigs401 | OtcSearchOtcMarketConfigs422 | OtcSearchOtcMarketConfigs500 | OtcSearchOtcMarketConfigs503>(
  params?: OtcSearchOtcMarketConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcMarketConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -48525,7 +51751,7 @@ export const getOtcGetOtcMarketConfigQueryKey = (otcMarketConfigUuid: string,) =
     }
 
 
-export const getOtcGetOtcMarketConfigQueryOptions = <TData = Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError = OtcGetOtcMarketConfig401 | OtcGetOtcMarketConfig404 | OtcGetOtcMarketConfig422 | OtcGetOtcMarketConfig500 | OtcGetOtcMarketConfig503>(otcMarketConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError, TData>>, }
+export const getOtcGetOtcMarketConfigQueryOptions = <TData = Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError = OtcGetOtcMarketConfig400 | OtcGetOtcMarketConfig401 | OtcGetOtcMarketConfig404 | OtcGetOtcMarketConfig422 | OtcGetOtcMarketConfig500 | OtcGetOtcMarketConfig503>(otcMarketConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -48544,10 +51770,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcGetOtcMarketConfigQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetOtcMarketConfig>>>
-export type OtcGetOtcMarketConfigQueryError = OtcGetOtcMarketConfig401 | OtcGetOtcMarketConfig404 | OtcGetOtcMarketConfig422 | OtcGetOtcMarketConfig500 | OtcGetOtcMarketConfig503
+export type OtcGetOtcMarketConfigQueryError = OtcGetOtcMarketConfig400 | OtcGetOtcMarketConfig401 | OtcGetOtcMarketConfig404 | OtcGetOtcMarketConfig422 | OtcGetOtcMarketConfig500 | OtcGetOtcMarketConfig503
 
 
-export function useOtcGetOtcMarketConfig<TData = Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError = OtcGetOtcMarketConfig401 | OtcGetOtcMarketConfig404 | OtcGetOtcMarketConfig422 | OtcGetOtcMarketConfig500 | OtcGetOtcMarketConfig503>(
+export function useOtcGetOtcMarketConfig<TData = Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError = OtcGetOtcMarketConfig400 | OtcGetOtcMarketConfig401 | OtcGetOtcMarketConfig404 | OtcGetOtcMarketConfig422 | OtcGetOtcMarketConfig500 | OtcGetOtcMarketConfig503>(
  otcMarketConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetOtcMarketConfig>>,
@@ -48557,7 +51783,7 @@ export function useOtcGetOtcMarketConfig<TData = Awaited<ReturnType<typeof otcGe
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetOtcMarketConfig<TData = Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError = OtcGetOtcMarketConfig401 | OtcGetOtcMarketConfig404 | OtcGetOtcMarketConfig422 | OtcGetOtcMarketConfig500 | OtcGetOtcMarketConfig503>(
+export function useOtcGetOtcMarketConfig<TData = Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError = OtcGetOtcMarketConfig400 | OtcGetOtcMarketConfig401 | OtcGetOtcMarketConfig404 | OtcGetOtcMarketConfig422 | OtcGetOtcMarketConfig500 | OtcGetOtcMarketConfig503>(
  otcMarketConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetOtcMarketConfig>>,
@@ -48567,7 +51793,7 @@ export function useOtcGetOtcMarketConfig<TData = Awaited<ReturnType<typeof otcGe
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetOtcMarketConfig<TData = Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError = OtcGetOtcMarketConfig401 | OtcGetOtcMarketConfig404 | OtcGetOtcMarketConfig422 | OtcGetOtcMarketConfig500 | OtcGetOtcMarketConfig503>(
+export function useOtcGetOtcMarketConfig<TData = Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError = OtcGetOtcMarketConfig400 | OtcGetOtcMarketConfig401 | OtcGetOtcMarketConfig404 | OtcGetOtcMarketConfig422 | OtcGetOtcMarketConfig500 | OtcGetOtcMarketConfig503>(
  otcMarketConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -48575,7 +51801,7 @@ export function useOtcGetOtcMarketConfig<TData = Awaited<ReturnType<typeof otcGe
  * @summary Get Otc Market Config
  */
 
-export function useOtcGetOtcMarketConfig<TData = Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError = OtcGetOtcMarketConfig401 | OtcGetOtcMarketConfig404 | OtcGetOtcMarketConfig422 | OtcGetOtcMarketConfig500 | OtcGetOtcMarketConfig503>(
+export function useOtcGetOtcMarketConfig<TData = Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError = OtcGetOtcMarketConfig400 | OtcGetOtcMarketConfig401 | OtcGetOtcMarketConfig404 | OtcGetOtcMarketConfig422 | OtcGetOtcMarketConfig500 | OtcGetOtcMarketConfig503>(
  otcMarketConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcMarketConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -48688,7 +51914,7 @@ export const getOtcSearchOtcFeeConfigsQueryKey = (params?: OtcSearchOtcFeeConfig
     }
 
 
-export const getOtcSearchOtcFeeConfigsQueryOptions = <TData = Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError = OtcSearchOtcFeeConfigs401 | OtcSearchOtcFeeConfigs422 | OtcSearchOtcFeeConfigs500 | OtcSearchOtcFeeConfigs503>(params?: OtcSearchOtcFeeConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError, TData>>, }
+export const getOtcSearchOtcFeeConfigsQueryOptions = <TData = Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError = OtcSearchOtcFeeConfigs400 | OtcSearchOtcFeeConfigs401 | OtcSearchOtcFeeConfigs422 | OtcSearchOtcFeeConfigs500 | OtcSearchOtcFeeConfigs503>(params?: OtcSearchOtcFeeConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -48707,10 +51933,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcSearchOtcFeeConfigsQueryResult = NonNullable<Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>>
-export type OtcSearchOtcFeeConfigsQueryError = OtcSearchOtcFeeConfigs401 | OtcSearchOtcFeeConfigs422 | OtcSearchOtcFeeConfigs500 | OtcSearchOtcFeeConfigs503
+export type OtcSearchOtcFeeConfigsQueryError = OtcSearchOtcFeeConfigs400 | OtcSearchOtcFeeConfigs401 | OtcSearchOtcFeeConfigs422 | OtcSearchOtcFeeConfigs500 | OtcSearchOtcFeeConfigs503
 
 
-export function useOtcSearchOtcFeeConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError = OtcSearchOtcFeeConfigs401 | OtcSearchOtcFeeConfigs422 | OtcSearchOtcFeeConfigs500 | OtcSearchOtcFeeConfigs503>(
+export function useOtcSearchOtcFeeConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError = OtcSearchOtcFeeConfigs400 | OtcSearchOtcFeeConfigs401 | OtcSearchOtcFeeConfigs422 | OtcSearchOtcFeeConfigs500 | OtcSearchOtcFeeConfigs503>(
  params: undefined |  OtcSearchOtcFeeConfigsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>,
@@ -48720,7 +51946,7 @@ export function useOtcSearchOtcFeeConfigs<TData = Awaited<ReturnType<typeof otcS
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcSearchOtcFeeConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError = OtcSearchOtcFeeConfigs401 | OtcSearchOtcFeeConfigs422 | OtcSearchOtcFeeConfigs500 | OtcSearchOtcFeeConfigs503>(
+export function useOtcSearchOtcFeeConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError = OtcSearchOtcFeeConfigs400 | OtcSearchOtcFeeConfigs401 | OtcSearchOtcFeeConfigs422 | OtcSearchOtcFeeConfigs500 | OtcSearchOtcFeeConfigs503>(
  params?: OtcSearchOtcFeeConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>,
@@ -48730,7 +51956,7 @@ export function useOtcSearchOtcFeeConfigs<TData = Awaited<ReturnType<typeof otcS
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcSearchOtcFeeConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError = OtcSearchOtcFeeConfigs401 | OtcSearchOtcFeeConfigs422 | OtcSearchOtcFeeConfigs500 | OtcSearchOtcFeeConfigs503>(
+export function useOtcSearchOtcFeeConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError = OtcSearchOtcFeeConfigs400 | OtcSearchOtcFeeConfigs401 | OtcSearchOtcFeeConfigs422 | OtcSearchOtcFeeConfigs500 | OtcSearchOtcFeeConfigs503>(
  params?: OtcSearchOtcFeeConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -48738,7 +51964,7 @@ export function useOtcSearchOtcFeeConfigs<TData = Awaited<ReturnType<typeof otcS
  * @summary Search Otc Fee Configs
  */
 
-export function useOtcSearchOtcFeeConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError = OtcSearchOtcFeeConfigs401 | OtcSearchOtcFeeConfigs422 | OtcSearchOtcFeeConfigs500 | OtcSearchOtcFeeConfigs503>(
+export function useOtcSearchOtcFeeConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError = OtcSearchOtcFeeConfigs400 | OtcSearchOtcFeeConfigs401 | OtcSearchOtcFeeConfigs422 | OtcSearchOtcFeeConfigs500 | OtcSearchOtcFeeConfigs503>(
  params?: OtcSearchOtcFeeConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcFeeConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -48778,7 +52004,7 @@ export const otcCreateOtcFeeConfig = (
 
 export const getOtcCreateOtcFeeConfigMutationKey = () => ['otcCreateOtcFeeConfig'] as const;
 
-export const getOtcCreateOtcFeeConfigMutationOptions = <TError = OtcCreateOtcFeeConfig401 | OtcCreateOtcFeeConfig409 | OtcCreateOtcFeeConfig422 | OtcCreateOtcFeeConfig500 | OtcCreateOtcFeeConfig503,
+export const getOtcCreateOtcFeeConfigMutationOptions = <TError = OtcCreateOtcFeeConfig400 | OtcCreateOtcFeeConfig401 | OtcCreateOtcFeeConfig409 | OtcCreateOtcFeeConfig422 | OtcCreateOtcFeeConfig500 | OtcCreateOtcFeeConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,OtcCreateOtcFeeConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,OtcCreateOtcFeeConfigMutationVariables, TContext> => {
 
@@ -48807,13 +52033,13 @@ const {mutation: mutationOptions} = options ?
 
     export type OtcCreateOtcFeeConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>>
     export type OtcCreateOtcFeeConfigMutationBody = CreateOTCFeeConfigRestInputDTOV1
-    export type OtcCreateOtcFeeConfigMutationError = OtcCreateOtcFeeConfig401 | OtcCreateOtcFeeConfig409 | OtcCreateOtcFeeConfig422 | OtcCreateOtcFeeConfig500 | OtcCreateOtcFeeConfig503
+    export type OtcCreateOtcFeeConfigMutationError = OtcCreateOtcFeeConfig400 | OtcCreateOtcFeeConfig401 | OtcCreateOtcFeeConfig409 | OtcCreateOtcFeeConfig422 | OtcCreateOtcFeeConfig500 | OtcCreateOtcFeeConfig503
     export type OtcCreateOtcFeeConfigMutationVariables = {data: CreateOTCFeeConfigRestInputDTOV1}
 
     /**
  * @summary Create Otc Fee Config
  */
-export const useOtcCreateOtcFeeConfig = <TError = OtcCreateOtcFeeConfig401 | OtcCreateOtcFeeConfig409 | OtcCreateOtcFeeConfig422 | OtcCreateOtcFeeConfig500 | OtcCreateOtcFeeConfig503,
+export const useOtcCreateOtcFeeConfig = <TError = OtcCreateOtcFeeConfig400 | OtcCreateOtcFeeConfig401 | OtcCreateOtcFeeConfig409 | OtcCreateOtcFeeConfig422 | OtcCreateOtcFeeConfig500 | OtcCreateOtcFeeConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>, TError,OtcCreateOtcFeeConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcCreateOtcFeeConfig>>,
@@ -48849,7 +52075,7 @@ export const getOtcGetOtcFeeConfigQueryKey = (otcFeeConfigUuid: string,) => {
     }
 
 
-export const getOtcGetOtcFeeConfigQueryOptions = <TData = Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError = OtcGetOtcFeeConfig401 | OtcGetOtcFeeConfig404 | OtcGetOtcFeeConfig422 | OtcGetOtcFeeConfig500 | OtcGetOtcFeeConfig503>(otcFeeConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError, TData>>, }
+export const getOtcGetOtcFeeConfigQueryOptions = <TData = Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError = OtcGetOtcFeeConfig400 | OtcGetOtcFeeConfig401 | OtcGetOtcFeeConfig404 | OtcGetOtcFeeConfig422 | OtcGetOtcFeeConfig500 | OtcGetOtcFeeConfig503>(otcFeeConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -48868,10 +52094,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcGetOtcFeeConfigQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetOtcFeeConfig>>>
-export type OtcGetOtcFeeConfigQueryError = OtcGetOtcFeeConfig401 | OtcGetOtcFeeConfig404 | OtcGetOtcFeeConfig422 | OtcGetOtcFeeConfig500 | OtcGetOtcFeeConfig503
+export type OtcGetOtcFeeConfigQueryError = OtcGetOtcFeeConfig400 | OtcGetOtcFeeConfig401 | OtcGetOtcFeeConfig404 | OtcGetOtcFeeConfig422 | OtcGetOtcFeeConfig500 | OtcGetOtcFeeConfig503
 
 
-export function useOtcGetOtcFeeConfig<TData = Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError = OtcGetOtcFeeConfig401 | OtcGetOtcFeeConfig404 | OtcGetOtcFeeConfig422 | OtcGetOtcFeeConfig500 | OtcGetOtcFeeConfig503>(
+export function useOtcGetOtcFeeConfig<TData = Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError = OtcGetOtcFeeConfig400 | OtcGetOtcFeeConfig401 | OtcGetOtcFeeConfig404 | OtcGetOtcFeeConfig422 | OtcGetOtcFeeConfig500 | OtcGetOtcFeeConfig503>(
  otcFeeConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetOtcFeeConfig>>,
@@ -48881,7 +52107,7 @@ export function useOtcGetOtcFeeConfig<TData = Awaited<ReturnType<typeof otcGetOt
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetOtcFeeConfig<TData = Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError = OtcGetOtcFeeConfig401 | OtcGetOtcFeeConfig404 | OtcGetOtcFeeConfig422 | OtcGetOtcFeeConfig500 | OtcGetOtcFeeConfig503>(
+export function useOtcGetOtcFeeConfig<TData = Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError = OtcGetOtcFeeConfig400 | OtcGetOtcFeeConfig401 | OtcGetOtcFeeConfig404 | OtcGetOtcFeeConfig422 | OtcGetOtcFeeConfig500 | OtcGetOtcFeeConfig503>(
  otcFeeConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetOtcFeeConfig>>,
@@ -48891,7 +52117,7 @@ export function useOtcGetOtcFeeConfig<TData = Awaited<ReturnType<typeof otcGetOt
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetOtcFeeConfig<TData = Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError = OtcGetOtcFeeConfig401 | OtcGetOtcFeeConfig404 | OtcGetOtcFeeConfig422 | OtcGetOtcFeeConfig500 | OtcGetOtcFeeConfig503>(
+export function useOtcGetOtcFeeConfig<TData = Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError = OtcGetOtcFeeConfig400 | OtcGetOtcFeeConfig401 | OtcGetOtcFeeConfig404 | OtcGetOtcFeeConfig422 | OtcGetOtcFeeConfig500 | OtcGetOtcFeeConfig503>(
  otcFeeConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -48899,7 +52125,7 @@ export function useOtcGetOtcFeeConfig<TData = Awaited<ReturnType<typeof otcGetOt
  * @summary Get Otc Fee Config
  */
 
-export function useOtcGetOtcFeeConfig<TData = Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError = OtcGetOtcFeeConfig401 | OtcGetOtcFeeConfig404 | OtcGetOtcFeeConfig422 | OtcGetOtcFeeConfig500 | OtcGetOtcFeeConfig503>(
+export function useOtcGetOtcFeeConfig<TData = Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError = OtcGetOtcFeeConfig400 | OtcGetOtcFeeConfig401 | OtcGetOtcFeeConfig404 | OtcGetOtcFeeConfig422 | OtcGetOtcFeeConfig500 | OtcGetOtcFeeConfig503>(
  otcFeeConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcFeeConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -48940,7 +52166,7 @@ export const otcUpdateOtcFeeConfig = (
 
 export const getOtcUpdateOtcFeeConfigMutationKey = () => ['otcUpdateOtcFeeConfig'] as const;
 
-export const getOtcUpdateOtcFeeConfigMutationOptions = <TError = OtcUpdateOtcFeeConfig401 | OtcUpdateOtcFeeConfig404 | OtcUpdateOtcFeeConfig422 | OtcUpdateOtcFeeConfig500 | OtcUpdateOtcFeeConfig503,
+export const getOtcUpdateOtcFeeConfigMutationOptions = <TError = OtcUpdateOtcFeeConfig400 | OtcUpdateOtcFeeConfig401 | OtcUpdateOtcFeeConfig404 | OtcUpdateOtcFeeConfig422 | OtcUpdateOtcFeeConfig500 | OtcUpdateOtcFeeConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,OtcUpdateOtcFeeConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,OtcUpdateOtcFeeConfigMutationVariables, TContext> => {
 
@@ -48969,13 +52195,13 @@ const {mutation: mutationOptions} = options ?
 
     export type OtcUpdateOtcFeeConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>>
     export type OtcUpdateOtcFeeConfigMutationBody = UpdateOTCFeeConfigRestInputDTOV1
-    export type OtcUpdateOtcFeeConfigMutationError = OtcUpdateOtcFeeConfig401 | OtcUpdateOtcFeeConfig404 | OtcUpdateOtcFeeConfig422 | OtcUpdateOtcFeeConfig500 | OtcUpdateOtcFeeConfig503
+    export type OtcUpdateOtcFeeConfigMutationError = OtcUpdateOtcFeeConfig400 | OtcUpdateOtcFeeConfig401 | OtcUpdateOtcFeeConfig404 | OtcUpdateOtcFeeConfig422 | OtcUpdateOtcFeeConfig500 | OtcUpdateOtcFeeConfig503
     export type OtcUpdateOtcFeeConfigMutationVariables = {otcFeeConfigUuid: string;data: UpdateOTCFeeConfigRestInputDTOV1}
 
     /**
  * @summary Update Otc Fee Config
  */
-export const useOtcUpdateOtcFeeConfig = <TError = OtcUpdateOtcFeeConfig401 | OtcUpdateOtcFeeConfig404 | OtcUpdateOtcFeeConfig422 | OtcUpdateOtcFeeConfig500 | OtcUpdateOtcFeeConfig503,
+export const useOtcUpdateOtcFeeConfig = <TError = OtcUpdateOtcFeeConfig400 | OtcUpdateOtcFeeConfig401 | OtcUpdateOtcFeeConfig404 | OtcUpdateOtcFeeConfig422 | OtcUpdateOtcFeeConfig500 | OtcUpdateOtcFeeConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>, TError,OtcUpdateOtcFeeConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcUpdateOtcFeeConfig>>,
@@ -49012,7 +52238,7 @@ export const getOtcSearchOtcTradesQueryKey = (params?: OtcSearchOtcTradesParams,
     }
 
 
-export const getOtcSearchOtcTradesQueryOptions = <TData = Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError = OtcSearchOtcTrades401 | OtcSearchOtcTrades422 | OtcSearchOtcTrades500 | OtcSearchOtcTrades503>(params?: OtcSearchOtcTradesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError, TData>>, }
+export const getOtcSearchOtcTradesQueryOptions = <TData = Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError = OtcSearchOtcTrades400 | OtcSearchOtcTrades401 | OtcSearchOtcTrades422 | OtcSearchOtcTrades500 | OtcSearchOtcTrades503>(params?: OtcSearchOtcTradesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -49031,10 +52257,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcSearchOtcTradesQueryResult = NonNullable<Awaited<ReturnType<typeof otcSearchOtcTrades>>>
-export type OtcSearchOtcTradesQueryError = OtcSearchOtcTrades401 | OtcSearchOtcTrades422 | OtcSearchOtcTrades500 | OtcSearchOtcTrades503
+export type OtcSearchOtcTradesQueryError = OtcSearchOtcTrades400 | OtcSearchOtcTrades401 | OtcSearchOtcTrades422 | OtcSearchOtcTrades500 | OtcSearchOtcTrades503
 
 
-export function useOtcSearchOtcTrades<TData = Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError = OtcSearchOtcTrades401 | OtcSearchOtcTrades422 | OtcSearchOtcTrades500 | OtcSearchOtcTrades503>(
+export function useOtcSearchOtcTrades<TData = Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError = OtcSearchOtcTrades400 | OtcSearchOtcTrades401 | OtcSearchOtcTrades422 | OtcSearchOtcTrades500 | OtcSearchOtcTrades503>(
  params: undefined |  OtcSearchOtcTradesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcSearchOtcTrades>>,
@@ -49044,7 +52270,7 @@ export function useOtcSearchOtcTrades<TData = Awaited<ReturnType<typeof otcSearc
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcSearchOtcTrades<TData = Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError = OtcSearchOtcTrades401 | OtcSearchOtcTrades422 | OtcSearchOtcTrades500 | OtcSearchOtcTrades503>(
+export function useOtcSearchOtcTrades<TData = Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError = OtcSearchOtcTrades400 | OtcSearchOtcTrades401 | OtcSearchOtcTrades422 | OtcSearchOtcTrades500 | OtcSearchOtcTrades503>(
  params?: OtcSearchOtcTradesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcSearchOtcTrades>>,
@@ -49054,7 +52280,7 @@ export function useOtcSearchOtcTrades<TData = Awaited<ReturnType<typeof otcSearc
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcSearchOtcTrades<TData = Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError = OtcSearchOtcTrades401 | OtcSearchOtcTrades422 | OtcSearchOtcTrades500 | OtcSearchOtcTrades503>(
+export function useOtcSearchOtcTrades<TData = Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError = OtcSearchOtcTrades400 | OtcSearchOtcTrades401 | OtcSearchOtcTrades422 | OtcSearchOtcTrades500 | OtcSearchOtcTrades503>(
  params?: OtcSearchOtcTradesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -49062,7 +52288,7 @@ export function useOtcSearchOtcTrades<TData = Awaited<ReturnType<typeof otcSearc
  * @summary Search Otc Trades
  */
 
-export function useOtcSearchOtcTrades<TData = Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError = OtcSearchOtcTrades401 | OtcSearchOtcTrades422 | OtcSearchOtcTrades500 | OtcSearchOtcTrades503>(
+export function useOtcSearchOtcTrades<TData = Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError = OtcSearchOtcTrades400 | OtcSearchOtcTrades401 | OtcSearchOtcTrades422 | OtcSearchOtcTrades500 | OtcSearchOtcTrades503>(
  params?: OtcSearchOtcTradesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcTrades>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -49105,7 +52331,7 @@ export const getOtcGetOtcTradeQueryKey = (otcTradeUuid: string,) => {
     }
 
 
-export const getOtcGetOtcTradeQueryOptions = <TData = Awaited<ReturnType<typeof otcGetOtcTrade>>, TError = OtcGetOtcTrade401 | OtcGetOtcTrade404 | OtcGetOtcTrade422 | OtcGetOtcTrade500 | OtcGetOtcTrade503>(otcTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcTrade>>, TError, TData>>, }
+export const getOtcGetOtcTradeQueryOptions = <TData = Awaited<ReturnType<typeof otcGetOtcTrade>>, TError = OtcGetOtcTrade400 | OtcGetOtcTrade401 | OtcGetOtcTrade404 | OtcGetOtcTrade422 | OtcGetOtcTrade500 | OtcGetOtcTrade503>(otcTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcTrade>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -49124,10 +52350,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcGetOtcTradeQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetOtcTrade>>>
-export type OtcGetOtcTradeQueryError = OtcGetOtcTrade401 | OtcGetOtcTrade404 | OtcGetOtcTrade422 | OtcGetOtcTrade500 | OtcGetOtcTrade503
+export type OtcGetOtcTradeQueryError = OtcGetOtcTrade400 | OtcGetOtcTrade401 | OtcGetOtcTrade404 | OtcGetOtcTrade422 | OtcGetOtcTrade500 | OtcGetOtcTrade503
 
 
-export function useOtcGetOtcTrade<TData = Awaited<ReturnType<typeof otcGetOtcTrade>>, TError = OtcGetOtcTrade401 | OtcGetOtcTrade404 | OtcGetOtcTrade422 | OtcGetOtcTrade500 | OtcGetOtcTrade503>(
+export function useOtcGetOtcTrade<TData = Awaited<ReturnType<typeof otcGetOtcTrade>>, TError = OtcGetOtcTrade400 | OtcGetOtcTrade401 | OtcGetOtcTrade404 | OtcGetOtcTrade422 | OtcGetOtcTrade500 | OtcGetOtcTrade503>(
  otcTradeUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcTrade>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetOtcTrade>>,
@@ -49137,7 +52363,7 @@ export function useOtcGetOtcTrade<TData = Awaited<ReturnType<typeof otcGetOtcTra
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetOtcTrade<TData = Awaited<ReturnType<typeof otcGetOtcTrade>>, TError = OtcGetOtcTrade401 | OtcGetOtcTrade404 | OtcGetOtcTrade422 | OtcGetOtcTrade500 | OtcGetOtcTrade503>(
+export function useOtcGetOtcTrade<TData = Awaited<ReturnType<typeof otcGetOtcTrade>>, TError = OtcGetOtcTrade400 | OtcGetOtcTrade401 | OtcGetOtcTrade404 | OtcGetOtcTrade422 | OtcGetOtcTrade500 | OtcGetOtcTrade503>(
  otcTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcTrade>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetOtcTrade>>,
@@ -49147,7 +52373,7 @@ export function useOtcGetOtcTrade<TData = Awaited<ReturnType<typeof otcGetOtcTra
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetOtcTrade<TData = Awaited<ReturnType<typeof otcGetOtcTrade>>, TError = OtcGetOtcTrade401 | OtcGetOtcTrade404 | OtcGetOtcTrade422 | OtcGetOtcTrade500 | OtcGetOtcTrade503>(
+export function useOtcGetOtcTrade<TData = Awaited<ReturnType<typeof otcGetOtcTrade>>, TError = OtcGetOtcTrade400 | OtcGetOtcTrade401 | OtcGetOtcTrade404 | OtcGetOtcTrade422 | OtcGetOtcTrade500 | OtcGetOtcTrade503>(
  otcTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcTrade>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -49155,7 +52381,7 @@ export function useOtcGetOtcTrade<TData = Awaited<ReturnType<typeof otcGetOtcTra
  * @summary Get Otc Trade
  */
 
-export function useOtcGetOtcTrade<TData = Awaited<ReturnType<typeof otcGetOtcTrade>>, TError = OtcGetOtcTrade401 | OtcGetOtcTrade404 | OtcGetOtcTrade422 | OtcGetOtcTrade500 | OtcGetOtcTrade503>(
+export function useOtcGetOtcTrade<TData = Awaited<ReturnType<typeof otcGetOtcTrade>>, TError = OtcGetOtcTrade400 | OtcGetOtcTrade401 | OtcGetOtcTrade404 | OtcGetOtcTrade422 | OtcGetOtcTrade500 | OtcGetOtcTrade503>(
  otcTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcTrade>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -49331,7 +52557,7 @@ export const otcCancelOtcLimitOrder = (
 
 export const getOtcCancelOtcLimitOrderMutationKey = () => ['otcCancelOtcLimitOrder'] as const;
 
-export const getOtcCancelOtcLimitOrderMutationOptions = <TError = OtcCancelOtcLimitOrder401 | OtcCancelOtcLimitOrder404 | OtcCancelOtcLimitOrder409 | OtcCancelOtcLimitOrder422 | OtcCancelOtcLimitOrder500 | OtcCancelOtcLimitOrder503,
+export const getOtcCancelOtcLimitOrderMutationOptions = <TError = OtcCancelOtcLimitOrder400 | OtcCancelOtcLimitOrder401 | OtcCancelOtcLimitOrder404 | OtcCancelOtcLimitOrder409 | OtcCancelOtcLimitOrder422 | OtcCancelOtcLimitOrder500 | OtcCancelOtcLimitOrder503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCancelOtcLimitOrder>>, TError,OtcCancelOtcLimitOrderMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof otcCancelOtcLimitOrder>>, TError,OtcCancelOtcLimitOrderMutationVariables, TContext> => {
 
@@ -49360,13 +52586,13 @@ const {mutation: mutationOptions} = options ?
 
     export type OtcCancelOtcLimitOrderMutationResult = NonNullable<Awaited<ReturnType<typeof otcCancelOtcLimitOrder>>>
     export type OtcCancelOtcLimitOrderMutationBody = CancelOTCLimitOrderRestInputDTOV1 | null | undefined
-    export type OtcCancelOtcLimitOrderMutationError = OtcCancelOtcLimitOrder401 | OtcCancelOtcLimitOrder404 | OtcCancelOtcLimitOrder409 | OtcCancelOtcLimitOrder422 | OtcCancelOtcLimitOrder500 | OtcCancelOtcLimitOrder503
+    export type OtcCancelOtcLimitOrderMutationError = OtcCancelOtcLimitOrder400 | OtcCancelOtcLimitOrder401 | OtcCancelOtcLimitOrder404 | OtcCancelOtcLimitOrder409 | OtcCancelOtcLimitOrder422 | OtcCancelOtcLimitOrder500 | OtcCancelOtcLimitOrder503
     export type OtcCancelOtcLimitOrderMutationVariables = {otcTradeUuid: string;data?: CancelOTCLimitOrderRestInputDTOV1 | null}
 
     /**
  * @summary Cancel Otc Limit Order
  */
-export const useOtcCancelOtcLimitOrder = <TError = OtcCancelOtcLimitOrder401 | OtcCancelOtcLimitOrder404 | OtcCancelOtcLimitOrder409 | OtcCancelOtcLimitOrder422 | OtcCancelOtcLimitOrder500 | OtcCancelOtcLimitOrder503,
+export const useOtcCancelOtcLimitOrder = <TError = OtcCancelOtcLimitOrder400 | OtcCancelOtcLimitOrder401 | OtcCancelOtcLimitOrder404 | OtcCancelOtcLimitOrder409 | OtcCancelOtcLimitOrder422 | OtcCancelOtcLimitOrder500 | OtcCancelOtcLimitOrder503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCancelOtcLimitOrder>>, TError,OtcCancelOtcLimitOrderMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcCancelOtcLimitOrder>>,
@@ -49403,7 +52629,7 @@ export const getOtcGetOpenLimitOrderExposureQueryKey = (params?: OtcGetOpenLimit
     }
 
 
-export const getOtcGetOpenLimitOrderExposureQueryOptions = <TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(params?: OtcGetOpenLimitOrderExposureParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError, TData>>, }
+export const getOtcGetOpenLimitOrderExposureQueryOptions = <TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure400 | OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(params?: OtcGetOpenLimitOrderExposureParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -49422,10 +52648,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcGetOpenLimitOrderExposureQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>>
-export type OtcGetOpenLimitOrderExposureQueryError = OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503
+export type OtcGetOpenLimitOrderExposureQueryError = OtcGetOpenLimitOrderExposure400 | OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503
 
 
-export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(
+export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure400 | OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(
  params: undefined |  OtcGetOpenLimitOrderExposureParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>,
@@ -49435,7 +52661,7 @@ export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(
+export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure400 | OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(
  params?: OtcGetOpenLimitOrderExposureParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>,
@@ -49445,7 +52671,7 @@ export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(
+export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure400 | OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(
  params?: OtcGetOpenLimitOrderExposureParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -49453,7 +52679,7 @@ export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeo
  * @summary Get Open Limit Order Exposure
  */
 
-export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(
+export function useOtcGetOpenLimitOrderExposure<TData = Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError = OtcGetOpenLimitOrderExposure400 | OtcGetOpenLimitOrderExposure401 | OtcGetOpenLimitOrderExposure422 | OtcGetOpenLimitOrderExposure500 | OtcGetOpenLimitOrderExposure503>(
  params?: OtcGetOpenLimitOrderExposureParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOpenLimitOrderExposure>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -49497,7 +52723,7 @@ export const getOtcSearchOtcProviderInventoryConfigsQueryKey = (params?: OtcSear
     }
 
 
-export const getOtcSearchOtcProviderInventoryConfigsQueryOptions = <TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError = OtcSearchOtcProviderInventoryConfigs401 | OtcSearchOtcProviderInventoryConfigs422 | OtcSearchOtcProviderInventoryConfigs500 | OtcSearchOtcProviderInventoryConfigs503>(params?: OtcSearchOtcProviderInventoryConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError, TData>>, }
+export const getOtcSearchOtcProviderInventoryConfigsQueryOptions = <TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError = OtcSearchOtcProviderInventoryConfigs400 | OtcSearchOtcProviderInventoryConfigs401 | OtcSearchOtcProviderInventoryConfigs422 | OtcSearchOtcProviderInventoryConfigs500 | OtcSearchOtcProviderInventoryConfigs503>(params?: OtcSearchOtcProviderInventoryConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -49516,10 +52742,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcSearchOtcProviderInventoryConfigsQueryResult = NonNullable<Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>>
-export type OtcSearchOtcProviderInventoryConfigsQueryError = OtcSearchOtcProviderInventoryConfigs401 | OtcSearchOtcProviderInventoryConfigs422 | OtcSearchOtcProviderInventoryConfigs500 | OtcSearchOtcProviderInventoryConfigs503
+export type OtcSearchOtcProviderInventoryConfigsQueryError = OtcSearchOtcProviderInventoryConfigs400 | OtcSearchOtcProviderInventoryConfigs401 | OtcSearchOtcProviderInventoryConfigs422 | OtcSearchOtcProviderInventoryConfigs500 | OtcSearchOtcProviderInventoryConfigs503
 
 
-export function useOtcSearchOtcProviderInventoryConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError = OtcSearchOtcProviderInventoryConfigs401 | OtcSearchOtcProviderInventoryConfigs422 | OtcSearchOtcProviderInventoryConfigs500 | OtcSearchOtcProviderInventoryConfigs503>(
+export function useOtcSearchOtcProviderInventoryConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError = OtcSearchOtcProviderInventoryConfigs400 | OtcSearchOtcProviderInventoryConfigs401 | OtcSearchOtcProviderInventoryConfigs422 | OtcSearchOtcProviderInventoryConfigs500 | OtcSearchOtcProviderInventoryConfigs503>(
  params: undefined |  OtcSearchOtcProviderInventoryConfigsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>,
@@ -49529,7 +52755,7 @@ export function useOtcSearchOtcProviderInventoryConfigs<TData = Awaited<ReturnTy
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcSearchOtcProviderInventoryConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError = OtcSearchOtcProviderInventoryConfigs401 | OtcSearchOtcProviderInventoryConfigs422 | OtcSearchOtcProviderInventoryConfigs500 | OtcSearchOtcProviderInventoryConfigs503>(
+export function useOtcSearchOtcProviderInventoryConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError = OtcSearchOtcProviderInventoryConfigs400 | OtcSearchOtcProviderInventoryConfigs401 | OtcSearchOtcProviderInventoryConfigs422 | OtcSearchOtcProviderInventoryConfigs500 | OtcSearchOtcProviderInventoryConfigs503>(
  params?: OtcSearchOtcProviderInventoryConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>,
@@ -49539,7 +52765,7 @@ export function useOtcSearchOtcProviderInventoryConfigs<TData = Awaited<ReturnTy
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcSearchOtcProviderInventoryConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError = OtcSearchOtcProviderInventoryConfigs401 | OtcSearchOtcProviderInventoryConfigs422 | OtcSearchOtcProviderInventoryConfigs500 | OtcSearchOtcProviderInventoryConfigs503>(
+export function useOtcSearchOtcProviderInventoryConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError = OtcSearchOtcProviderInventoryConfigs400 | OtcSearchOtcProviderInventoryConfigs401 | OtcSearchOtcProviderInventoryConfigs422 | OtcSearchOtcProviderInventoryConfigs500 | OtcSearchOtcProviderInventoryConfigs503>(
  params?: OtcSearchOtcProviderInventoryConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -49547,7 +52773,7 @@ export function useOtcSearchOtcProviderInventoryConfigs<TData = Awaited<ReturnTy
  * @summary Search Otc Provider Inventory Configs
  */
 
-export function useOtcSearchOtcProviderInventoryConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError = OtcSearchOtcProviderInventoryConfigs401 | OtcSearchOtcProviderInventoryConfigs422 | OtcSearchOtcProviderInventoryConfigs500 | OtcSearchOtcProviderInventoryConfigs503>(
+export function useOtcSearchOtcProviderInventoryConfigs<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError = OtcSearchOtcProviderInventoryConfigs400 | OtcSearchOtcProviderInventoryConfigs401 | OtcSearchOtcProviderInventoryConfigs422 | OtcSearchOtcProviderInventoryConfigs500 | OtcSearchOtcProviderInventoryConfigs503>(
  params?: OtcSearchOtcProviderInventoryConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcProviderInventoryConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -49587,7 +52813,7 @@ export const otcCreateOtcProviderInventoryConfig = (
 
 export const getOtcCreateOtcProviderInventoryConfigMutationKey = () => ['otcCreateOtcProviderInventoryConfig'] as const;
 
-export const getOtcCreateOtcProviderInventoryConfigMutationOptions = <TError = OtcCreateOtcProviderInventoryConfig401 | OtcCreateOtcProviderInventoryConfig422 | OtcCreateOtcProviderInventoryConfig500 | OtcCreateOtcProviderInventoryConfig503,
+export const getOtcCreateOtcProviderInventoryConfigMutationOptions = <TError = OtcCreateOtcProviderInventoryConfig400 | OtcCreateOtcProviderInventoryConfig401 | OtcCreateOtcProviderInventoryConfig422 | OtcCreateOtcProviderInventoryConfig500 | OtcCreateOtcProviderInventoryConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,OtcCreateOtcProviderInventoryConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,OtcCreateOtcProviderInventoryConfigMutationVariables, TContext> => {
 
@@ -49616,13 +52842,13 @@ const {mutation: mutationOptions} = options ?
 
     export type OtcCreateOtcProviderInventoryConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>>
     export type OtcCreateOtcProviderInventoryConfigMutationBody = CreateOTCProviderInventoryConfigRestInputDTOV1
-    export type OtcCreateOtcProviderInventoryConfigMutationError = OtcCreateOtcProviderInventoryConfig401 | OtcCreateOtcProviderInventoryConfig422 | OtcCreateOtcProviderInventoryConfig500 | OtcCreateOtcProviderInventoryConfig503
+    export type OtcCreateOtcProviderInventoryConfigMutationError = OtcCreateOtcProviderInventoryConfig400 | OtcCreateOtcProviderInventoryConfig401 | OtcCreateOtcProviderInventoryConfig422 | OtcCreateOtcProviderInventoryConfig500 | OtcCreateOtcProviderInventoryConfig503
     export type OtcCreateOtcProviderInventoryConfigMutationVariables = {data: CreateOTCProviderInventoryConfigRestInputDTOV1}
 
     /**
  * @summary Create Otc Provider Inventory Config
  */
-export const useOtcCreateOtcProviderInventoryConfig = <TError = OtcCreateOtcProviderInventoryConfig401 | OtcCreateOtcProviderInventoryConfig422 | OtcCreateOtcProviderInventoryConfig500 | OtcCreateOtcProviderInventoryConfig503,
+export const useOtcCreateOtcProviderInventoryConfig = <TError = OtcCreateOtcProviderInventoryConfig400 | OtcCreateOtcProviderInventoryConfig401 | OtcCreateOtcProviderInventoryConfig422 | OtcCreateOtcProviderInventoryConfig500 | OtcCreateOtcProviderInventoryConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>, TError,OtcCreateOtcProviderInventoryConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcCreateOtcProviderInventoryConfig>>,
@@ -49656,7 +52882,7 @@ export const otcUpdateOtcProviderInventoryConfig = (
 
 export const getOtcUpdateOtcProviderInventoryConfigMutationKey = () => ['otcUpdateOtcProviderInventoryConfig'] as const;
 
-export const getOtcUpdateOtcProviderInventoryConfigMutationOptions = <TError = OtcUpdateOtcProviderInventoryConfig401 | OtcUpdateOtcProviderInventoryConfig404 | OtcUpdateOtcProviderInventoryConfig422 | OtcUpdateOtcProviderInventoryConfig500 | OtcUpdateOtcProviderInventoryConfig503,
+export const getOtcUpdateOtcProviderInventoryConfigMutationOptions = <TError = OtcUpdateOtcProviderInventoryConfig400 | OtcUpdateOtcProviderInventoryConfig401 | OtcUpdateOtcProviderInventoryConfig404 | OtcUpdateOtcProviderInventoryConfig422 | OtcUpdateOtcProviderInventoryConfig500 | OtcUpdateOtcProviderInventoryConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,OtcUpdateOtcProviderInventoryConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,OtcUpdateOtcProviderInventoryConfigMutationVariables, TContext> => {
 
@@ -49685,13 +52911,13 @@ const {mutation: mutationOptions} = options ?
 
     export type OtcUpdateOtcProviderInventoryConfigMutationResult = NonNullable<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>>
     export type OtcUpdateOtcProviderInventoryConfigMutationBody = UpdateOTCProviderInventoryConfigRestInputDTOV1
-    export type OtcUpdateOtcProviderInventoryConfigMutationError = OtcUpdateOtcProviderInventoryConfig401 | OtcUpdateOtcProviderInventoryConfig404 | OtcUpdateOtcProviderInventoryConfig422 | OtcUpdateOtcProviderInventoryConfig500 | OtcUpdateOtcProviderInventoryConfig503
+    export type OtcUpdateOtcProviderInventoryConfigMutationError = OtcUpdateOtcProviderInventoryConfig400 | OtcUpdateOtcProviderInventoryConfig401 | OtcUpdateOtcProviderInventoryConfig404 | OtcUpdateOtcProviderInventoryConfig422 | OtcUpdateOtcProviderInventoryConfig500 | OtcUpdateOtcProviderInventoryConfig503
     export type OtcUpdateOtcProviderInventoryConfigMutationVariables = {otcProviderInventoryConfigUuid: string;data: UpdateOTCProviderInventoryConfigRestInputDTOV1}
 
     /**
  * @summary Update Otc Provider Inventory Config
  */
-export const useOtcUpdateOtcProviderInventoryConfig = <TError = OtcUpdateOtcProviderInventoryConfig401 | OtcUpdateOtcProviderInventoryConfig404 | OtcUpdateOtcProviderInventoryConfig422 | OtcUpdateOtcProviderInventoryConfig500 | OtcUpdateOtcProviderInventoryConfig503,
+export const useOtcUpdateOtcProviderInventoryConfig = <TError = OtcUpdateOtcProviderInventoryConfig400 | OtcUpdateOtcProviderInventoryConfig401 | OtcUpdateOtcProviderInventoryConfig404 | OtcUpdateOtcProviderInventoryConfig422 | OtcUpdateOtcProviderInventoryConfig500 | OtcUpdateOtcProviderInventoryConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>, TError,OtcUpdateOtcProviderInventoryConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcUpdateOtcProviderInventoryConfig>>,
@@ -49728,7 +52954,7 @@ export const getOtcSearchOtcProviderInventoryMovementsQueryKey = (params?: OtcSe
     }
 
 
-export const getOtcSearchOtcProviderInventoryMovementsQueryOptions = <TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError = OtcSearchOtcProviderInventoryMovements401 | OtcSearchOtcProviderInventoryMovements422 | OtcSearchOtcProviderInventoryMovements500 | OtcSearchOtcProviderInventoryMovements503>(params?: OtcSearchOtcProviderInventoryMovementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError, TData>>, }
+export const getOtcSearchOtcProviderInventoryMovementsQueryOptions = <TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError = OtcSearchOtcProviderInventoryMovements400 | OtcSearchOtcProviderInventoryMovements401 | OtcSearchOtcProviderInventoryMovements422 | OtcSearchOtcProviderInventoryMovements500 | OtcSearchOtcProviderInventoryMovements503>(params?: OtcSearchOtcProviderInventoryMovementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -49747,10 +52973,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcSearchOtcProviderInventoryMovementsQueryResult = NonNullable<Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>>
-export type OtcSearchOtcProviderInventoryMovementsQueryError = OtcSearchOtcProviderInventoryMovements401 | OtcSearchOtcProviderInventoryMovements422 | OtcSearchOtcProviderInventoryMovements500 | OtcSearchOtcProviderInventoryMovements503
+export type OtcSearchOtcProviderInventoryMovementsQueryError = OtcSearchOtcProviderInventoryMovements400 | OtcSearchOtcProviderInventoryMovements401 | OtcSearchOtcProviderInventoryMovements422 | OtcSearchOtcProviderInventoryMovements500 | OtcSearchOtcProviderInventoryMovements503
 
 
-export function useOtcSearchOtcProviderInventoryMovements<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError = OtcSearchOtcProviderInventoryMovements401 | OtcSearchOtcProviderInventoryMovements422 | OtcSearchOtcProviderInventoryMovements500 | OtcSearchOtcProviderInventoryMovements503>(
+export function useOtcSearchOtcProviderInventoryMovements<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError = OtcSearchOtcProviderInventoryMovements400 | OtcSearchOtcProviderInventoryMovements401 | OtcSearchOtcProviderInventoryMovements422 | OtcSearchOtcProviderInventoryMovements500 | OtcSearchOtcProviderInventoryMovements503>(
  params: undefined |  OtcSearchOtcProviderInventoryMovementsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>,
@@ -49760,7 +52986,7 @@ export function useOtcSearchOtcProviderInventoryMovements<TData = Awaited<Return
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcSearchOtcProviderInventoryMovements<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError = OtcSearchOtcProviderInventoryMovements401 | OtcSearchOtcProviderInventoryMovements422 | OtcSearchOtcProviderInventoryMovements500 | OtcSearchOtcProviderInventoryMovements503>(
+export function useOtcSearchOtcProviderInventoryMovements<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError = OtcSearchOtcProviderInventoryMovements400 | OtcSearchOtcProviderInventoryMovements401 | OtcSearchOtcProviderInventoryMovements422 | OtcSearchOtcProviderInventoryMovements500 | OtcSearchOtcProviderInventoryMovements503>(
  params?: OtcSearchOtcProviderInventoryMovementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>,
@@ -49770,7 +52996,7 @@ export function useOtcSearchOtcProviderInventoryMovements<TData = Awaited<Return
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcSearchOtcProviderInventoryMovements<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError = OtcSearchOtcProviderInventoryMovements401 | OtcSearchOtcProviderInventoryMovements422 | OtcSearchOtcProviderInventoryMovements500 | OtcSearchOtcProviderInventoryMovements503>(
+export function useOtcSearchOtcProviderInventoryMovements<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError = OtcSearchOtcProviderInventoryMovements400 | OtcSearchOtcProviderInventoryMovements401 | OtcSearchOtcProviderInventoryMovements422 | OtcSearchOtcProviderInventoryMovements500 | OtcSearchOtcProviderInventoryMovements503>(
  params?: OtcSearchOtcProviderInventoryMovementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -49778,7 +53004,7 @@ export function useOtcSearchOtcProviderInventoryMovements<TData = Awaited<Return
  * @summary Search Otc Provider Inventory Movements
  */
 
-export function useOtcSearchOtcProviderInventoryMovements<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError = OtcSearchOtcProviderInventoryMovements401 | OtcSearchOtcProviderInventoryMovements422 | OtcSearchOtcProviderInventoryMovements500 | OtcSearchOtcProviderInventoryMovements503>(
+export function useOtcSearchOtcProviderInventoryMovements<TData = Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError = OtcSearchOtcProviderInventoryMovements400 | OtcSearchOtcProviderInventoryMovements401 | OtcSearchOtcProviderInventoryMovements422 | OtcSearchOtcProviderInventoryMovements500 | OtcSearchOtcProviderInventoryMovements503>(
  params?: OtcSearchOtcProviderInventoryMovementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcSearchOtcProviderInventoryMovements>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -49822,7 +53048,7 @@ export const getOtcGetOtcProviderInventoryBalanceQueryKey = (params?: OtcGetOtcP
     }
 
 
-export const getOtcGetOtcProviderInventoryBalanceQueryOptions = <TData = Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError = OtcGetOtcProviderInventoryBalance401 | OtcGetOtcProviderInventoryBalance422 | OtcGetOtcProviderInventoryBalance500 | OtcGetOtcProviderInventoryBalance503>(params: OtcGetOtcProviderInventoryBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError, TData>>, }
+export const getOtcGetOtcProviderInventoryBalanceQueryOptions = <TData = Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError = OtcGetOtcProviderInventoryBalance400 | OtcGetOtcProviderInventoryBalance401 | OtcGetOtcProviderInventoryBalance422 | OtcGetOtcProviderInventoryBalance500 | OtcGetOtcProviderInventoryBalance503>(params: OtcGetOtcProviderInventoryBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -49841,10 +53067,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcGetOtcProviderInventoryBalanceQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>>
-export type OtcGetOtcProviderInventoryBalanceQueryError = OtcGetOtcProviderInventoryBalance401 | OtcGetOtcProviderInventoryBalance422 | OtcGetOtcProviderInventoryBalance500 | OtcGetOtcProviderInventoryBalance503
+export type OtcGetOtcProviderInventoryBalanceQueryError = OtcGetOtcProviderInventoryBalance400 | OtcGetOtcProviderInventoryBalance401 | OtcGetOtcProviderInventoryBalance422 | OtcGetOtcProviderInventoryBalance500 | OtcGetOtcProviderInventoryBalance503
 
 
-export function useOtcGetOtcProviderInventoryBalance<TData = Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError = OtcGetOtcProviderInventoryBalance401 | OtcGetOtcProviderInventoryBalance422 | OtcGetOtcProviderInventoryBalance500 | OtcGetOtcProviderInventoryBalance503>(
+export function useOtcGetOtcProviderInventoryBalance<TData = Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError = OtcGetOtcProviderInventoryBalance400 | OtcGetOtcProviderInventoryBalance401 | OtcGetOtcProviderInventoryBalance422 | OtcGetOtcProviderInventoryBalance500 | OtcGetOtcProviderInventoryBalance503>(
  params: OtcGetOtcProviderInventoryBalanceParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>,
@@ -49854,7 +53080,7 @@ export function useOtcGetOtcProviderInventoryBalance<TData = Awaited<ReturnType<
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetOtcProviderInventoryBalance<TData = Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError = OtcGetOtcProviderInventoryBalance401 | OtcGetOtcProviderInventoryBalance422 | OtcGetOtcProviderInventoryBalance500 | OtcGetOtcProviderInventoryBalance503>(
+export function useOtcGetOtcProviderInventoryBalance<TData = Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError = OtcGetOtcProviderInventoryBalance400 | OtcGetOtcProviderInventoryBalance401 | OtcGetOtcProviderInventoryBalance422 | OtcGetOtcProviderInventoryBalance500 | OtcGetOtcProviderInventoryBalance503>(
  params: OtcGetOtcProviderInventoryBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>,
@@ -49864,7 +53090,7 @@ export function useOtcGetOtcProviderInventoryBalance<TData = Awaited<ReturnType<
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetOtcProviderInventoryBalance<TData = Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError = OtcGetOtcProviderInventoryBalance401 | OtcGetOtcProviderInventoryBalance422 | OtcGetOtcProviderInventoryBalance500 | OtcGetOtcProviderInventoryBalance503>(
+export function useOtcGetOtcProviderInventoryBalance<TData = Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError = OtcGetOtcProviderInventoryBalance400 | OtcGetOtcProviderInventoryBalance401 | OtcGetOtcProviderInventoryBalance422 | OtcGetOtcProviderInventoryBalance500 | OtcGetOtcProviderInventoryBalance503>(
  params: OtcGetOtcProviderInventoryBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -49872,7 +53098,7 @@ export function useOtcGetOtcProviderInventoryBalance<TData = Awaited<ReturnType<
  * @summary Get Otc Provider Inventory Balance
  */
 
-export function useOtcGetOtcProviderInventoryBalance<TData = Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError = OtcGetOtcProviderInventoryBalance401 | OtcGetOtcProviderInventoryBalance422 | OtcGetOtcProviderInventoryBalance500 | OtcGetOtcProviderInventoryBalance503>(
+export function useOtcGetOtcProviderInventoryBalance<TData = Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError = OtcGetOtcProviderInventoryBalance400 | OtcGetOtcProviderInventoryBalance401 | OtcGetOtcProviderInventoryBalance422 | OtcGetOtcProviderInventoryBalance500 | OtcGetOtcProviderInventoryBalance503>(
  params: OtcGetOtcProviderInventoryBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetOtcProviderInventoryBalance>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -49916,7 +53142,7 @@ export const getOtcPreviewTopupQueryKey = (params?: OtcPreviewTopupParams,) => {
     }
 
 
-export const getOtcPreviewTopupQueryOptions = <TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(params: OtcPreviewTopupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>>, }
+export const getOtcPreviewTopupQueryOptions = <TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup400 | OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(params: OtcPreviewTopupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -49935,10 +53161,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcPreviewTopupQueryResult = NonNullable<Awaited<ReturnType<typeof otcPreviewTopup>>>
-export type OtcPreviewTopupQueryError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503
+export type OtcPreviewTopupQueryError = OtcPreviewTopup400 | OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503
 
 
-export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
+export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup400 | OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
  params: OtcPreviewTopupParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcPreviewTopup>>,
@@ -49948,7 +53174,7 @@ export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewT
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
+export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup400 | OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
  params: OtcPreviewTopupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcPreviewTopup>>,
@@ -49958,7 +53184,7 @@ export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewT
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
+export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup400 | OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
  params: OtcPreviewTopupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -49966,7 +53192,7 @@ export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewT
  * @summary Preview Topup
  */
 
-export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
+export function useOtcPreviewTopup<TData = Awaited<ReturnType<typeof otcPreviewTopup>>, TError = OtcPreviewTopup400 | OtcPreviewTopup401 | OtcPreviewTopup422 | OtcPreviewTopup500 | OtcPreviewTopup503>(
  params: OtcPreviewTopupParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewTopup>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -50010,7 +53236,7 @@ export const getOtcPreviewWithdrawalQueryKey = (params?: OtcPreviewWithdrawalPar
     }
 
 
-export const getOtcPreviewWithdrawalQueryOptions = <TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(params: OtcPreviewWithdrawalParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>>, }
+export const getOtcPreviewWithdrawalQueryOptions = <TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal400 | OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(params: OtcPreviewWithdrawalParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -50029,10 +53255,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcPreviewWithdrawalQueryResult = NonNullable<Awaited<ReturnType<typeof otcPreviewWithdrawal>>>
-export type OtcPreviewWithdrawalQueryError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503
+export type OtcPreviewWithdrawalQueryError = OtcPreviewWithdrawal400 | OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503
 
 
-export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
+export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal400 | OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
  params: OtcPreviewWithdrawalParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcPreviewWithdrawal>>,
@@ -50042,7 +53268,7 @@ export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPre
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
+export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal400 | OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
  params: OtcPreviewWithdrawalParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcPreviewWithdrawal>>,
@@ -50052,7 +53278,7 @@ export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPre
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
+export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal400 | OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
  params: OtcPreviewWithdrawalParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -50060,7 +53286,7 @@ export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPre
  * @summary Preview Withdrawal
  */
 
-export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
+export function useOtcPreviewWithdrawal<TData = Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError = OtcPreviewWithdrawal400 | OtcPreviewWithdrawal401 | OtcPreviewWithdrawal422 | OtcPreviewWithdrawal500 | OtcPreviewWithdrawal503>(
  params: OtcPreviewWithdrawalParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcPreviewWithdrawal>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -50100,7 +53326,7 @@ export const otcRecordTopup = (
 
 export const getOtcRecordTopupMutationKey = () => ['otcRecordTopup'] as const;
 
-export const getOtcRecordTopupMutationOptions = <TError = OtcRecordTopup401 | OtcRecordTopup422 | OtcRecordTopup500 | OtcRecordTopup503,
+export const getOtcRecordTopupMutationOptions = <TError = OtcRecordTopup400 | OtcRecordTopup401 | OtcRecordTopup422 | OtcRecordTopup500 | OtcRecordTopup503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,OtcRecordTopupMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,OtcRecordTopupMutationVariables, TContext> => {
 
@@ -50129,13 +53355,13 @@ const {mutation: mutationOptions} = options ?
 
     export type OtcRecordTopupMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordTopup>>>
     export type OtcRecordTopupMutationBody = RecordInventoryMovementRestInputDTOV1
-    export type OtcRecordTopupMutationError = OtcRecordTopup401 | OtcRecordTopup422 | OtcRecordTopup500 | OtcRecordTopup503
+    export type OtcRecordTopupMutationError = OtcRecordTopup400 | OtcRecordTopup401 | OtcRecordTopup422 | OtcRecordTopup500 | OtcRecordTopup503
     export type OtcRecordTopupMutationVariables = {data: RecordInventoryMovementRestInputDTOV1}
 
     /**
  * @summary Record Topup
  */
-export const useOtcRecordTopup = <TError = OtcRecordTopup401 | OtcRecordTopup422 | OtcRecordTopup500 | OtcRecordTopup503,
+export const useOtcRecordTopup = <TError = OtcRecordTopup400 | OtcRecordTopup401 | OtcRecordTopup422 | OtcRecordTopup500 | OtcRecordTopup503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordTopup>>, TError,OtcRecordTopupMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcRecordTopup>>,
@@ -50168,7 +53394,7 @@ export const otcRecordWithdrawal = (
 
 export const getOtcRecordWithdrawalMutationKey = () => ['otcRecordWithdrawal'] as const;
 
-export const getOtcRecordWithdrawalMutationOptions = <TError = OtcRecordWithdrawal401 | OtcRecordWithdrawal422 | OtcRecordWithdrawal500 | OtcRecordWithdrawal503,
+export const getOtcRecordWithdrawalMutationOptions = <TError = OtcRecordWithdrawal400 | OtcRecordWithdrawal401 | OtcRecordWithdrawal422 | OtcRecordWithdrawal500 | OtcRecordWithdrawal503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,OtcRecordWithdrawalMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,OtcRecordWithdrawalMutationVariables, TContext> => {
 
@@ -50197,13 +53423,13 @@ const {mutation: mutationOptions} = options ?
 
     export type OtcRecordWithdrawalMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordWithdrawal>>>
     export type OtcRecordWithdrawalMutationBody = RecordInventoryMovementRestInputDTOV1
-    export type OtcRecordWithdrawalMutationError = OtcRecordWithdrawal401 | OtcRecordWithdrawal422 | OtcRecordWithdrawal500 | OtcRecordWithdrawal503
+    export type OtcRecordWithdrawalMutationError = OtcRecordWithdrawal400 | OtcRecordWithdrawal401 | OtcRecordWithdrawal422 | OtcRecordWithdrawal500 | OtcRecordWithdrawal503
     export type OtcRecordWithdrawalMutationVariables = {data: RecordInventoryMovementRestInputDTOV1}
 
     /**
  * @summary Record Withdrawal
  */
-export const useOtcRecordWithdrawal = <TError = OtcRecordWithdrawal401 | OtcRecordWithdrawal422 | OtcRecordWithdrawal500 | OtcRecordWithdrawal503,
+export const useOtcRecordWithdrawal = <TError = OtcRecordWithdrawal400 | OtcRecordWithdrawal401 | OtcRecordWithdrawal422 | OtcRecordWithdrawal500 | OtcRecordWithdrawal503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordWithdrawal>>, TError,OtcRecordWithdrawalMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcRecordWithdrawal>>,
@@ -50236,7 +53462,7 @@ export const otcRecordCorrection = (
 
 export const getOtcRecordCorrectionMutationKey = () => ['otcRecordCorrection'] as const;
 
-export const getOtcRecordCorrectionMutationOptions = <TError = OtcRecordCorrection401 | OtcRecordCorrection422 | OtcRecordCorrection500 | OtcRecordCorrection503,
+export const getOtcRecordCorrectionMutationOptions = <TError = OtcRecordCorrection400 | OtcRecordCorrection401 | OtcRecordCorrection422 | OtcRecordCorrection500 | OtcRecordCorrection503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,OtcRecordCorrectionMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,OtcRecordCorrectionMutationVariables, TContext> => {
 
@@ -50265,13 +53491,13 @@ const {mutation: mutationOptions} = options ?
 
     export type OtcRecordCorrectionMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordCorrection>>>
     export type OtcRecordCorrectionMutationBody = RecordInventoryMovementRestInputDTOV1
-    export type OtcRecordCorrectionMutationError = OtcRecordCorrection401 | OtcRecordCorrection422 | OtcRecordCorrection500 | OtcRecordCorrection503
+    export type OtcRecordCorrectionMutationError = OtcRecordCorrection400 | OtcRecordCorrection401 | OtcRecordCorrection422 | OtcRecordCorrection500 | OtcRecordCorrection503
     export type OtcRecordCorrectionMutationVariables = {data: RecordInventoryMovementRestInputDTOV1}
 
     /**
  * @summary Record Correction
  */
-export const useOtcRecordCorrection = <TError = OtcRecordCorrection401 | OtcRecordCorrection422 | OtcRecordCorrection500 | OtcRecordCorrection503,
+export const useOtcRecordCorrection = <TError = OtcRecordCorrection400 | OtcRecordCorrection401 | OtcRecordCorrection422 | OtcRecordCorrection500 | OtcRecordCorrection503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordCorrection>>, TError,OtcRecordCorrectionMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcRecordCorrection>>,
@@ -50304,7 +53530,7 @@ export const otcRecordInitialSeed = (
 
 export const getOtcRecordInitialSeedMutationKey = () => ['otcRecordInitialSeed'] as const;
 
-export const getOtcRecordInitialSeedMutationOptions = <TError = OtcRecordInitialSeed401 | OtcRecordInitialSeed422 | OtcRecordInitialSeed500 | OtcRecordInitialSeed503,
+export const getOtcRecordInitialSeedMutationOptions = <TError = OtcRecordInitialSeed400 | OtcRecordInitialSeed401 | OtcRecordInitialSeed422 | OtcRecordInitialSeed500 | OtcRecordInitialSeed503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,OtcRecordInitialSeedMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,OtcRecordInitialSeedMutationVariables, TContext> => {
 
@@ -50333,13 +53559,13 @@ const {mutation: mutationOptions} = options ?
 
     export type OtcRecordInitialSeedMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordInitialSeed>>>
     export type OtcRecordInitialSeedMutationBody = RecordInventoryMovementRestInputDTOV1
-    export type OtcRecordInitialSeedMutationError = OtcRecordInitialSeed401 | OtcRecordInitialSeed422 | OtcRecordInitialSeed500 | OtcRecordInitialSeed503
+    export type OtcRecordInitialSeedMutationError = OtcRecordInitialSeed400 | OtcRecordInitialSeed401 | OtcRecordInitialSeed422 | OtcRecordInitialSeed500 | OtcRecordInitialSeed503
     export type OtcRecordInitialSeedMutationVariables = {data: RecordInventoryMovementRestInputDTOV1}
 
     /**
  * @summary Record Initial Seed
  */
-export const useOtcRecordInitialSeed = <TError = OtcRecordInitialSeed401 | OtcRecordInitialSeed422 | OtcRecordInitialSeed500 | OtcRecordInitialSeed503,
+export const useOtcRecordInitialSeed = <TError = OtcRecordInitialSeed400 | OtcRecordInitialSeed401 | OtcRecordInitialSeed422 | OtcRecordInitialSeed500 | OtcRecordInitialSeed503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordInitialSeed>>, TError,OtcRecordInitialSeedMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcRecordInitialSeed>>,
@@ -50376,7 +53602,7 @@ export const otcRecordManualTradeFill = (
 
 export const getOtcRecordManualTradeFillMutationKey = () => ['otcRecordManualTradeFill'] as const;
 
-export const getOtcRecordManualTradeFillMutationOptions = <TError = OtcRecordManualTradeFill401 | OtcRecordManualTradeFill404 | OtcRecordManualTradeFill422 | OtcRecordManualTradeFill500 | OtcRecordManualTradeFill503,
+export const getOtcRecordManualTradeFillMutationOptions = <TError = OtcRecordManualTradeFill400 | OtcRecordManualTradeFill401 | OtcRecordManualTradeFill404 | OtcRecordManualTradeFill422 | OtcRecordManualTradeFill500 | OtcRecordManualTradeFill503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordManualTradeFill>>, TError,OtcRecordManualTradeFillMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof otcRecordManualTradeFill>>, TError,OtcRecordManualTradeFillMutationVariables, TContext> => {
 
@@ -50405,13 +53631,13 @@ const {mutation: mutationOptions} = options ?
 
     export type OtcRecordManualTradeFillMutationResult = NonNullable<Awaited<ReturnType<typeof otcRecordManualTradeFill>>>
     export type OtcRecordManualTradeFillMutationBody = RecordManualTradeFillRestInputDTOV1
-    export type OtcRecordManualTradeFillMutationError = OtcRecordManualTradeFill401 | OtcRecordManualTradeFill404 | OtcRecordManualTradeFill422 | OtcRecordManualTradeFill500 | OtcRecordManualTradeFill503
+    export type OtcRecordManualTradeFillMutationError = OtcRecordManualTradeFill400 | OtcRecordManualTradeFill401 | OtcRecordManualTradeFill404 | OtcRecordManualTradeFill422 | OtcRecordManualTradeFill500 | OtcRecordManualTradeFill503
     export type OtcRecordManualTradeFillMutationVariables = {data: RecordManualTradeFillRestInputDTOV1}
 
     /**
  * @summary Record Manual Trade Fill
  */
-export const useOtcRecordManualTradeFill = <TError = OtcRecordManualTradeFill401 | OtcRecordManualTradeFill404 | OtcRecordManualTradeFill422 | OtcRecordManualTradeFill500 | OtcRecordManualTradeFill503,
+export const useOtcRecordManualTradeFill = <TError = OtcRecordManualTradeFill400 | OtcRecordManualTradeFill401 | OtcRecordManualTradeFill404 | OtcRecordManualTradeFill422 | OtcRecordManualTradeFill500 | OtcRecordManualTradeFill503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof otcRecordManualTradeFill>>, TError,OtcRecordManualTradeFillMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof otcRecordManualTradeFill>>,
@@ -50448,7 +53674,7 @@ export const getOtcGetInventoryDashboardQueryKey = (params?: OtcGetInventoryDash
     }
 
 
-export const getOtcGetInventoryDashboardQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(params?: OtcGetInventoryDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
+export const getOtcGetInventoryDashboardQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard400 | OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(params?: OtcGetInventoryDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -50467,10 +53693,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcGetInventoryDashboardQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetInventoryDashboard>>>
-export type OtcGetInventoryDashboardQueryError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503
+export type OtcGetInventoryDashboardQueryError = OtcGetInventoryDashboard400 | OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503
 
 
-export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
+export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard400 | OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
  params: undefined |  OtcGetInventoryDashboardParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetInventoryDashboard>>,
@@ -50480,7 +53706,7 @@ export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof ot
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
+export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard400 | OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
  params?: OtcGetInventoryDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetInventoryDashboard>>,
@@ -50490,7 +53716,7 @@ export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof ot
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
+export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard400 | OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
  params?: OtcGetInventoryDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -50498,7 +53724,7 @@ export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof ot
  * @summary Get Inventory Dashboard
  */
 
-export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
+export function useOtcGetInventoryDashboard<TData = Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError = OtcGetInventoryDashboard400 | OtcGetInventoryDashboard401 | OtcGetInventoryDashboard422 | OtcGetInventoryDashboard500 | OtcGetInventoryDashboard503>(
  params?: OtcGetInventoryDashboardParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDashboard>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -50542,7 +53768,7 @@ export const getOtcGetCurrencyInventoryBalanceComparisonQueryKey = (params?: Otc
     }
 
 
-export const getOtcGetCurrencyInventoryBalanceComparisonQueryOptions = <TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(params: OtcGetCurrencyInventoryBalanceComparisonParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>>, }
+export const getOtcGetCurrencyInventoryBalanceComparisonQueryOptions = <TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison400 | OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(params: OtcGetCurrencyInventoryBalanceComparisonParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -50561,10 +53787,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcGetCurrencyInventoryBalanceComparisonQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>>
-export type OtcGetCurrencyInventoryBalanceComparisonQueryError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503
+export type OtcGetCurrencyInventoryBalanceComparisonQueryError = OtcGetCurrencyInventoryBalanceComparison400 | OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503
 
 
-export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
+export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison400 | OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
  params: OtcGetCurrencyInventoryBalanceComparisonParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>,
@@ -50574,7 +53800,7 @@ export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<Retu
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
+export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison400 | OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
  params: OtcGetCurrencyInventoryBalanceComparisonParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>,
@@ -50584,7 +53810,7 @@ export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<Retu
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
+export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison400 | OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
  params: OtcGetCurrencyInventoryBalanceComparisonParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -50592,7 +53818,7 @@ export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<Retu
  * @summary Get Currency Inventory Balance Comparison
  */
 
-export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
+export function useOtcGetCurrencyInventoryBalanceComparison<TData = Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError = OtcGetCurrencyInventoryBalanceComparison400 | OtcGetCurrencyInventoryBalanceComparison401 | OtcGetCurrencyInventoryBalanceComparison422 | OtcGetCurrencyInventoryBalanceComparison500 | OtcGetCurrencyInventoryBalanceComparison503>(
  params: OtcGetCurrencyInventoryBalanceComparisonParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetCurrencyInventoryBalanceComparison>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -50636,7 +53862,7 @@ export const getOtcGetInventoryAlertsQueryKey = (params?: OtcGetInventoryAlertsP
     }
 
 
-export const getOtcGetInventoryAlertsQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError = OtcGetInventoryAlerts401 | OtcGetInventoryAlerts422 | OtcGetInventoryAlerts500 | OtcGetInventoryAlerts503>(params?: OtcGetInventoryAlertsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError, TData>>, }
+export const getOtcGetInventoryAlertsQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError = OtcGetInventoryAlerts400 | OtcGetInventoryAlerts401 | OtcGetInventoryAlerts422 | OtcGetInventoryAlerts500 | OtcGetInventoryAlerts503>(params?: OtcGetInventoryAlertsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -50655,10 +53881,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcGetInventoryAlertsQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetInventoryAlerts>>>
-export type OtcGetInventoryAlertsQueryError = OtcGetInventoryAlerts401 | OtcGetInventoryAlerts422 | OtcGetInventoryAlerts500 | OtcGetInventoryAlerts503
+export type OtcGetInventoryAlertsQueryError = OtcGetInventoryAlerts400 | OtcGetInventoryAlerts401 | OtcGetInventoryAlerts422 | OtcGetInventoryAlerts500 | OtcGetInventoryAlerts503
 
 
-export function useOtcGetInventoryAlerts<TData = Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError = OtcGetInventoryAlerts401 | OtcGetInventoryAlerts422 | OtcGetInventoryAlerts500 | OtcGetInventoryAlerts503>(
+export function useOtcGetInventoryAlerts<TData = Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError = OtcGetInventoryAlerts400 | OtcGetInventoryAlerts401 | OtcGetInventoryAlerts422 | OtcGetInventoryAlerts500 | OtcGetInventoryAlerts503>(
  params: undefined |  OtcGetInventoryAlertsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetInventoryAlerts>>,
@@ -50668,7 +53894,7 @@ export function useOtcGetInventoryAlerts<TData = Awaited<ReturnType<typeof otcGe
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetInventoryAlerts<TData = Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError = OtcGetInventoryAlerts401 | OtcGetInventoryAlerts422 | OtcGetInventoryAlerts500 | OtcGetInventoryAlerts503>(
+export function useOtcGetInventoryAlerts<TData = Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError = OtcGetInventoryAlerts400 | OtcGetInventoryAlerts401 | OtcGetInventoryAlerts422 | OtcGetInventoryAlerts500 | OtcGetInventoryAlerts503>(
  params?: OtcGetInventoryAlertsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetInventoryAlerts>>,
@@ -50678,7 +53904,7 @@ export function useOtcGetInventoryAlerts<TData = Awaited<ReturnType<typeof otcGe
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetInventoryAlerts<TData = Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError = OtcGetInventoryAlerts401 | OtcGetInventoryAlerts422 | OtcGetInventoryAlerts500 | OtcGetInventoryAlerts503>(
+export function useOtcGetInventoryAlerts<TData = Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError = OtcGetInventoryAlerts400 | OtcGetInventoryAlerts401 | OtcGetInventoryAlerts422 | OtcGetInventoryAlerts500 | OtcGetInventoryAlerts503>(
  params?: OtcGetInventoryAlertsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -50686,7 +53912,7 @@ export function useOtcGetInventoryAlerts<TData = Awaited<ReturnType<typeof otcGe
  * @summary Get Inventory Alerts
  */
 
-export function useOtcGetInventoryAlerts<TData = Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError = OtcGetInventoryAlerts401 | OtcGetInventoryAlerts422 | OtcGetInventoryAlerts500 | OtcGetInventoryAlerts503>(
+export function useOtcGetInventoryAlerts<TData = Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError = OtcGetInventoryAlerts400 | OtcGetInventoryAlerts401 | OtcGetInventoryAlerts422 | OtcGetInventoryAlerts500 | OtcGetInventoryAlerts503>(
  params?: OtcGetInventoryAlertsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryAlerts>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -50730,7 +53956,7 @@ export const getOtcGetInventoryDigestQueryKey = (params?: OtcGetInventoryDigestP
     }
 
 
-export const getOtcGetInventoryDigestQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError = OtcGetInventoryDigest401 | OtcGetInventoryDigest422 | OtcGetInventoryDigest500 | OtcGetInventoryDigest503>(params: OtcGetInventoryDigestParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError, TData>>, }
+export const getOtcGetInventoryDigestQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError = OtcGetInventoryDigest400 | OtcGetInventoryDigest401 | OtcGetInventoryDigest422 | OtcGetInventoryDigest500 | OtcGetInventoryDigest503>(params: OtcGetInventoryDigestParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -50749,10 +53975,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcGetInventoryDigestQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetInventoryDigest>>>
-export type OtcGetInventoryDigestQueryError = OtcGetInventoryDigest401 | OtcGetInventoryDigest422 | OtcGetInventoryDigest500 | OtcGetInventoryDigest503
+export type OtcGetInventoryDigestQueryError = OtcGetInventoryDigest400 | OtcGetInventoryDigest401 | OtcGetInventoryDigest422 | OtcGetInventoryDigest500 | OtcGetInventoryDigest503
 
 
-export function useOtcGetInventoryDigest<TData = Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError = OtcGetInventoryDigest401 | OtcGetInventoryDigest422 | OtcGetInventoryDigest500 | OtcGetInventoryDigest503>(
+export function useOtcGetInventoryDigest<TData = Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError = OtcGetInventoryDigest400 | OtcGetInventoryDigest401 | OtcGetInventoryDigest422 | OtcGetInventoryDigest500 | OtcGetInventoryDigest503>(
  params: OtcGetInventoryDigestParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetInventoryDigest>>,
@@ -50762,7 +53988,7 @@ export function useOtcGetInventoryDigest<TData = Awaited<ReturnType<typeof otcGe
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetInventoryDigest<TData = Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError = OtcGetInventoryDigest401 | OtcGetInventoryDigest422 | OtcGetInventoryDigest500 | OtcGetInventoryDigest503>(
+export function useOtcGetInventoryDigest<TData = Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError = OtcGetInventoryDigest400 | OtcGetInventoryDigest401 | OtcGetInventoryDigest422 | OtcGetInventoryDigest500 | OtcGetInventoryDigest503>(
  params: OtcGetInventoryDigestParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetInventoryDigest>>,
@@ -50772,7 +53998,7 @@ export function useOtcGetInventoryDigest<TData = Awaited<ReturnType<typeof otcGe
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetInventoryDigest<TData = Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError = OtcGetInventoryDigest401 | OtcGetInventoryDigest422 | OtcGetInventoryDigest500 | OtcGetInventoryDigest503>(
+export function useOtcGetInventoryDigest<TData = Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError = OtcGetInventoryDigest400 | OtcGetInventoryDigest401 | OtcGetInventoryDigest422 | OtcGetInventoryDigest500 | OtcGetInventoryDigest503>(
  params: OtcGetInventoryDigestParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -50780,7 +54006,7 @@ export function useOtcGetInventoryDigest<TData = Awaited<ReturnType<typeof otcGe
  * @summary Get Inventory Digest
  */
 
-export function useOtcGetInventoryDigest<TData = Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError = OtcGetInventoryDigest401 | OtcGetInventoryDigest422 | OtcGetInventoryDigest500 | OtcGetInventoryDigest503>(
+export function useOtcGetInventoryDigest<TData = Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError = OtcGetInventoryDigest400 | OtcGetInventoryDigest401 | OtcGetInventoryDigest422 | OtcGetInventoryDigest500 | OtcGetInventoryDigest503>(
  params: OtcGetInventoryDigestParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryDigest>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -50824,7 +54050,7 @@ export const getOtcGetInventoryPnlReportQueryKey = (params?: OtcGetInventoryPnlR
     }
 
 
-export const getOtcGetInventoryPnlReportQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError = OtcGetInventoryPnlReport401 | OtcGetInventoryPnlReport422 | OtcGetInventoryPnlReport500 | OtcGetInventoryPnlReport503>(params: OtcGetInventoryPnlReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError, TData>>, }
+export const getOtcGetInventoryPnlReportQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError = OtcGetInventoryPnlReport400 | OtcGetInventoryPnlReport401 | OtcGetInventoryPnlReport422 | OtcGetInventoryPnlReport500 | OtcGetInventoryPnlReport503>(params: OtcGetInventoryPnlReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -50843,10 +54069,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcGetInventoryPnlReportQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetInventoryPnlReport>>>
-export type OtcGetInventoryPnlReportQueryError = OtcGetInventoryPnlReport401 | OtcGetInventoryPnlReport422 | OtcGetInventoryPnlReport500 | OtcGetInventoryPnlReport503
+export type OtcGetInventoryPnlReportQueryError = OtcGetInventoryPnlReport400 | OtcGetInventoryPnlReport401 | OtcGetInventoryPnlReport422 | OtcGetInventoryPnlReport500 | OtcGetInventoryPnlReport503
 
 
-export function useOtcGetInventoryPnlReport<TData = Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError = OtcGetInventoryPnlReport401 | OtcGetInventoryPnlReport422 | OtcGetInventoryPnlReport500 | OtcGetInventoryPnlReport503>(
+export function useOtcGetInventoryPnlReport<TData = Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError = OtcGetInventoryPnlReport400 | OtcGetInventoryPnlReport401 | OtcGetInventoryPnlReport422 | OtcGetInventoryPnlReport500 | OtcGetInventoryPnlReport503>(
  params: OtcGetInventoryPnlReportParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetInventoryPnlReport>>,
@@ -50856,7 +54082,7 @@ export function useOtcGetInventoryPnlReport<TData = Awaited<ReturnType<typeof ot
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetInventoryPnlReport<TData = Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError = OtcGetInventoryPnlReport401 | OtcGetInventoryPnlReport422 | OtcGetInventoryPnlReport500 | OtcGetInventoryPnlReport503>(
+export function useOtcGetInventoryPnlReport<TData = Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError = OtcGetInventoryPnlReport400 | OtcGetInventoryPnlReport401 | OtcGetInventoryPnlReport422 | OtcGetInventoryPnlReport500 | OtcGetInventoryPnlReport503>(
  params: OtcGetInventoryPnlReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetInventoryPnlReport>>,
@@ -50866,7 +54092,7 @@ export function useOtcGetInventoryPnlReport<TData = Awaited<ReturnType<typeof ot
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetInventoryPnlReport<TData = Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError = OtcGetInventoryPnlReport401 | OtcGetInventoryPnlReport422 | OtcGetInventoryPnlReport500 | OtcGetInventoryPnlReport503>(
+export function useOtcGetInventoryPnlReport<TData = Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError = OtcGetInventoryPnlReport400 | OtcGetInventoryPnlReport401 | OtcGetInventoryPnlReport422 | OtcGetInventoryPnlReport500 | OtcGetInventoryPnlReport503>(
  params: OtcGetInventoryPnlReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -50874,7 +54100,7 @@ export function useOtcGetInventoryPnlReport<TData = Awaited<ReturnType<typeof ot
  * @summary Get Inventory Pnl Report
  */
 
-export function useOtcGetInventoryPnlReport<TData = Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError = OtcGetInventoryPnlReport401 | OtcGetInventoryPnlReport422 | OtcGetInventoryPnlReport500 | OtcGetInventoryPnlReport503>(
+export function useOtcGetInventoryPnlReport<TData = Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError = OtcGetInventoryPnlReport400 | OtcGetInventoryPnlReport401 | OtcGetInventoryPnlReport422 | OtcGetInventoryPnlReport500 | OtcGetInventoryPnlReport503>(
  params: OtcGetInventoryPnlReportParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlReport>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -50921,7 +54147,7 @@ export const getOtcGetInventoryPnlTransactionsQueryKey = (params?: OtcGetInvento
     }
 
 
-export const getOtcGetInventoryPnlTransactionsQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(params?: OtcGetInventoryPnlTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>>, }
+export const getOtcGetInventoryPnlTransactionsQueryOptions = <TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions400 | OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(params?: OtcGetInventoryPnlTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -50940,10 +54166,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcGetInventoryPnlTransactionsQueryResult = NonNullable<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>>
-export type OtcGetInventoryPnlTransactionsQueryError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503
+export type OtcGetInventoryPnlTransactionsQueryError = OtcGetInventoryPnlTransactions400 | OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503
 
 
-export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
+export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions400 | OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
  params: undefined |  OtcGetInventoryPnlTransactionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>,
@@ -50953,7 +54179,7 @@ export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typ
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
+export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions400 | OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
  params?: OtcGetInventoryPnlTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>,
@@ -50963,7 +54189,7 @@ export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typ
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
+export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions400 | OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
  params?: OtcGetInventoryPnlTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -50971,7 +54197,7 @@ export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typ
  * @summary Get Inventory Pnl Transactions
  */
 
-export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
+export function useOtcGetInventoryPnlTransactions<TData = Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError = OtcGetInventoryPnlTransactions400 | OtcGetInventoryPnlTransactions401 | OtcGetInventoryPnlTransactions422 | OtcGetInventoryPnlTransactions500 | OtcGetInventoryPnlTransactions503>(
  params?: OtcGetInventoryPnlTransactionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcGetInventoryPnlTransactions>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -51016,7 +54242,7 @@ export const getOtcExportInventoryPnlTransactionsCsvQueryKey = (params?: OtcExpo
     }
 
 
-export const getOtcExportInventoryPnlTransactionsCsvQueryOptions = <TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(params?: OtcExportInventoryPnlTransactionsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>>, }
+export const getOtcExportInventoryPnlTransactionsCsvQueryOptions = <TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv400 | OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(params?: OtcExportInventoryPnlTransactionsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -51035,10 +54261,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcExportInventoryPnlTransactionsCsvQueryResult = NonNullable<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>>
-export type OtcExportInventoryPnlTransactionsCsvQueryError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503
+export type OtcExportInventoryPnlTransactionsCsvQueryError = OtcExportInventoryPnlTransactionsCsv400 | OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503
 
 
-export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
+export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv400 | OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
  params: undefined |  OtcExportInventoryPnlTransactionsCsvParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>,
@@ -51048,7 +54274,7 @@ export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnTy
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
+export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv400 | OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
  params?: OtcExportInventoryPnlTransactionsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>,
@@ -51058,7 +54284,7 @@ export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnTy
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
+export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv400 | OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
  params?: OtcExportInventoryPnlTransactionsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -51066,7 +54292,7 @@ export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnTy
  * @summary Export Inventory Pnl Transactions Csv
  */
 
-export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
+export function useOtcExportInventoryPnlTransactionsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError = OtcExportInventoryPnlTransactionsCsv400 | OtcExportInventoryPnlTransactionsCsv401 | OtcExportInventoryPnlTransactionsCsv422 | OtcExportInventoryPnlTransactionsCsv500 | OtcExportInventoryPnlTransactionsCsv503>(
  params?: OtcExportInventoryPnlTransactionsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryPnlTransactionsCsv>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -51111,7 +54337,7 @@ export const getOtcExportInventoryMovementsCsvQueryKey = (params?: OtcExportInve
     }
 
 
-export const getOtcExportInventoryMovementsCsvQueryOptions = <TData = Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError = OtcExportInventoryMovementsCsv401 | OtcExportInventoryMovementsCsv422 | OtcExportInventoryMovementsCsv500 | OtcExportInventoryMovementsCsv503>(params?: OtcExportInventoryMovementsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError, TData>>, }
+export const getOtcExportInventoryMovementsCsvQueryOptions = <TData = Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError = OtcExportInventoryMovementsCsv400 | OtcExportInventoryMovementsCsv401 | OtcExportInventoryMovementsCsv422 | OtcExportInventoryMovementsCsv500 | OtcExportInventoryMovementsCsv503>(params?: OtcExportInventoryMovementsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -51130,10 +54356,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type OtcExportInventoryMovementsCsvQueryResult = NonNullable<Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>>
-export type OtcExportInventoryMovementsCsvQueryError = OtcExportInventoryMovementsCsv401 | OtcExportInventoryMovementsCsv422 | OtcExportInventoryMovementsCsv500 | OtcExportInventoryMovementsCsv503
+export type OtcExportInventoryMovementsCsvQueryError = OtcExportInventoryMovementsCsv400 | OtcExportInventoryMovementsCsv401 | OtcExportInventoryMovementsCsv422 | OtcExportInventoryMovementsCsv500 | OtcExportInventoryMovementsCsv503
 
 
-export function useOtcExportInventoryMovementsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError = OtcExportInventoryMovementsCsv401 | OtcExportInventoryMovementsCsv422 | OtcExportInventoryMovementsCsv500 | OtcExportInventoryMovementsCsv503>(
+export function useOtcExportInventoryMovementsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError = OtcExportInventoryMovementsCsv400 | OtcExportInventoryMovementsCsv401 | OtcExportInventoryMovementsCsv422 | OtcExportInventoryMovementsCsv500 | OtcExportInventoryMovementsCsv503>(
  params: undefined |  OtcExportInventoryMovementsCsvParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>,
@@ -51143,7 +54369,7 @@ export function useOtcExportInventoryMovementsCsv<TData = Awaited<ReturnType<typ
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcExportInventoryMovementsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError = OtcExportInventoryMovementsCsv401 | OtcExportInventoryMovementsCsv422 | OtcExportInventoryMovementsCsv500 | OtcExportInventoryMovementsCsv503>(
+export function useOtcExportInventoryMovementsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError = OtcExportInventoryMovementsCsv400 | OtcExportInventoryMovementsCsv401 | OtcExportInventoryMovementsCsv422 | OtcExportInventoryMovementsCsv500 | OtcExportInventoryMovementsCsv503>(
  params?: OtcExportInventoryMovementsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>,
@@ -51153,7 +54379,7 @@ export function useOtcExportInventoryMovementsCsv<TData = Awaited<ReturnType<typ
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useOtcExportInventoryMovementsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError = OtcExportInventoryMovementsCsv401 | OtcExportInventoryMovementsCsv422 | OtcExportInventoryMovementsCsv500 | OtcExportInventoryMovementsCsv503>(
+export function useOtcExportInventoryMovementsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError = OtcExportInventoryMovementsCsv400 | OtcExportInventoryMovementsCsv401 | OtcExportInventoryMovementsCsv422 | OtcExportInventoryMovementsCsv500 | OtcExportInventoryMovementsCsv503>(
  params?: OtcExportInventoryMovementsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -51161,7 +54387,7 @@ export function useOtcExportInventoryMovementsCsv<TData = Awaited<ReturnType<typ
  * @summary Export Inventory Movements Csv
  */
 
-export function useOtcExportInventoryMovementsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError = OtcExportInventoryMovementsCsv401 | OtcExportInventoryMovementsCsv422 | OtcExportInventoryMovementsCsv500 | OtcExportInventoryMovementsCsv503>(
+export function useOtcExportInventoryMovementsCsv<TData = Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError = OtcExportInventoryMovementsCsv400 | OtcExportInventoryMovementsCsv401 | OtcExportInventoryMovementsCsv422 | OtcExportInventoryMovementsCsv500 | OtcExportInventoryMovementsCsv503>(
  params?: OtcExportInventoryMovementsCsvParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof otcExportInventoryMovementsCsv>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -51205,7 +54431,7 @@ export const getLedgerSearchPlatformAccountsQueryKey = (params?: LedgerSearchPla
     }
 
 
-export const getLedgerSearchPlatformAccountsQueryOptions = <TData = Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError = LedgerSearchPlatformAccounts401 | LedgerSearchPlatformAccounts422 | LedgerSearchPlatformAccounts500 | LedgerSearchPlatformAccounts503>(params?: LedgerSearchPlatformAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError, TData>>, }
+export const getLedgerSearchPlatformAccountsQueryOptions = <TData = Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError = LedgerSearchPlatformAccounts400 | LedgerSearchPlatformAccounts401 | LedgerSearchPlatformAccounts422 | LedgerSearchPlatformAccounts500 | LedgerSearchPlatformAccounts503>(params?: LedgerSearchPlatformAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -51224,10 +54450,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type LedgerSearchPlatformAccountsQueryResult = NonNullable<Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>>
-export type LedgerSearchPlatformAccountsQueryError = LedgerSearchPlatformAccounts401 | LedgerSearchPlatformAccounts422 | LedgerSearchPlatformAccounts500 | LedgerSearchPlatformAccounts503
+export type LedgerSearchPlatformAccountsQueryError = LedgerSearchPlatformAccounts400 | LedgerSearchPlatformAccounts401 | LedgerSearchPlatformAccounts422 | LedgerSearchPlatformAccounts500 | LedgerSearchPlatformAccounts503
 
 
-export function useLedgerSearchPlatformAccounts<TData = Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError = LedgerSearchPlatformAccounts401 | LedgerSearchPlatformAccounts422 | LedgerSearchPlatformAccounts500 | LedgerSearchPlatformAccounts503>(
+export function useLedgerSearchPlatformAccounts<TData = Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError = LedgerSearchPlatformAccounts400 | LedgerSearchPlatformAccounts401 | LedgerSearchPlatformAccounts422 | LedgerSearchPlatformAccounts500 | LedgerSearchPlatformAccounts503>(
  params: undefined |  LedgerSearchPlatformAccountsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>,
@@ -51237,7 +54463,7 @@ export function useLedgerSearchPlatformAccounts<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerSearchPlatformAccounts<TData = Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError = LedgerSearchPlatformAccounts401 | LedgerSearchPlatformAccounts422 | LedgerSearchPlatformAccounts500 | LedgerSearchPlatformAccounts503>(
+export function useLedgerSearchPlatformAccounts<TData = Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError = LedgerSearchPlatformAccounts400 | LedgerSearchPlatformAccounts401 | LedgerSearchPlatformAccounts422 | LedgerSearchPlatformAccounts500 | LedgerSearchPlatformAccounts503>(
  params?: LedgerSearchPlatformAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>,
@@ -51247,7 +54473,7 @@ export function useLedgerSearchPlatformAccounts<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerSearchPlatformAccounts<TData = Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError = LedgerSearchPlatformAccounts401 | LedgerSearchPlatformAccounts422 | LedgerSearchPlatformAccounts500 | LedgerSearchPlatformAccounts503>(
+export function useLedgerSearchPlatformAccounts<TData = Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError = LedgerSearchPlatformAccounts400 | LedgerSearchPlatformAccounts401 | LedgerSearchPlatformAccounts422 | LedgerSearchPlatformAccounts500 | LedgerSearchPlatformAccounts503>(
  params?: LedgerSearchPlatformAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -51255,7 +54481,7 @@ export function useLedgerSearchPlatformAccounts<TData = Awaited<ReturnType<typeo
  * @summary Search Platform Accounts
  */
 
-export function useLedgerSearchPlatformAccounts<TData = Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError = LedgerSearchPlatformAccounts401 | LedgerSearchPlatformAccounts422 | LedgerSearchPlatformAccounts500 | LedgerSearchPlatformAccounts503>(
+export function useLedgerSearchPlatformAccounts<TData = Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError = LedgerSearchPlatformAccounts400 | LedgerSearchPlatformAccounts401 | LedgerSearchPlatformAccounts422 | LedgerSearchPlatformAccounts500 | LedgerSearchPlatformAccounts503>(
  params?: LedgerSearchPlatformAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchPlatformAccounts>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -51302,7 +54528,7 @@ export const getLedgerGetTotalUserWalletBalanceQueryKey = (params?: LedgerGetTot
     }
 
 
-export const getLedgerGetTotalUserWalletBalanceQueryOptions = <TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(params: LedgerGetTotalUserWalletBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>>, }
+export const getLedgerGetTotalUserWalletBalanceQueryOptions = <TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance400 | LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(params: LedgerGetTotalUserWalletBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -51321,10 +54547,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type LedgerGetTotalUserWalletBalanceQueryResult = NonNullable<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>>
-export type LedgerGetTotalUserWalletBalanceQueryError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503
+export type LedgerGetTotalUserWalletBalanceQueryError = LedgerGetTotalUserWalletBalance400 | LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503
 
 
-export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
+export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance400 | LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
  params: LedgerGetTotalUserWalletBalanceParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>,
@@ -51334,7 +54560,7 @@ export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<ty
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
+export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance400 | LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
  params: LedgerGetTotalUserWalletBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>,
@@ -51344,7 +54570,7 @@ export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<ty
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
+export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance400 | LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
  params: LedgerGetTotalUserWalletBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -51352,7 +54578,7 @@ export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<ty
  * @summary Get Total User Wallet Balance
  */
 
-export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
+export function useLedgerGetTotalUserWalletBalance<TData = Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError = LedgerGetTotalUserWalletBalance400 | LedgerGetTotalUserWalletBalance401 | LedgerGetTotalUserWalletBalance422 | LedgerGetTotalUserWalletBalance500 | LedgerGetTotalUserWalletBalance503>(
  params: LedgerGetTotalUserWalletBalanceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetTotalUserWalletBalance>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -51395,7 +54621,7 @@ export const getLedgerGetAccountQueryKey = (accountUuid: string,) => {
     }
 
 
-export const getLedgerGetAccountQueryOptions = <TData = Awaited<ReturnType<typeof ledgerGetAccount>>, TError = LedgerGetAccount401 | LedgerGetAccount404 | LedgerGetAccount422 | LedgerGetAccount500 | LedgerGetAccount503>(accountUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetAccount>>, TError, TData>>, }
+export const getLedgerGetAccountQueryOptions = <TData = Awaited<ReturnType<typeof ledgerGetAccount>>, TError = LedgerGetAccount400 | LedgerGetAccount401 | LedgerGetAccount404 | LedgerGetAccount422 | LedgerGetAccount500 | LedgerGetAccount503>(accountUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetAccount>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -51414,10 +54640,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type LedgerGetAccountQueryResult = NonNullable<Awaited<ReturnType<typeof ledgerGetAccount>>>
-export type LedgerGetAccountQueryError = LedgerGetAccount401 | LedgerGetAccount404 | LedgerGetAccount422 | LedgerGetAccount500 | LedgerGetAccount503
+export type LedgerGetAccountQueryError = LedgerGetAccount400 | LedgerGetAccount401 | LedgerGetAccount404 | LedgerGetAccount422 | LedgerGetAccount500 | LedgerGetAccount503
 
 
-export function useLedgerGetAccount<TData = Awaited<ReturnType<typeof ledgerGetAccount>>, TError = LedgerGetAccount401 | LedgerGetAccount404 | LedgerGetAccount422 | LedgerGetAccount500 | LedgerGetAccount503>(
+export function useLedgerGetAccount<TData = Awaited<ReturnType<typeof ledgerGetAccount>>, TError = LedgerGetAccount400 | LedgerGetAccount401 | LedgerGetAccount404 | LedgerGetAccount422 | LedgerGetAccount500 | LedgerGetAccount503>(
  accountUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetAccount>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof ledgerGetAccount>>,
@@ -51427,7 +54653,7 @@ export function useLedgerGetAccount<TData = Awaited<ReturnType<typeof ledgerGetA
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerGetAccount<TData = Awaited<ReturnType<typeof ledgerGetAccount>>, TError = LedgerGetAccount401 | LedgerGetAccount404 | LedgerGetAccount422 | LedgerGetAccount500 | LedgerGetAccount503>(
+export function useLedgerGetAccount<TData = Awaited<ReturnType<typeof ledgerGetAccount>>, TError = LedgerGetAccount400 | LedgerGetAccount401 | LedgerGetAccount404 | LedgerGetAccount422 | LedgerGetAccount500 | LedgerGetAccount503>(
  accountUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetAccount>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof ledgerGetAccount>>,
@@ -51437,7 +54663,7 @@ export function useLedgerGetAccount<TData = Awaited<ReturnType<typeof ledgerGetA
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerGetAccount<TData = Awaited<ReturnType<typeof ledgerGetAccount>>, TError = LedgerGetAccount401 | LedgerGetAccount404 | LedgerGetAccount422 | LedgerGetAccount500 | LedgerGetAccount503>(
+export function useLedgerGetAccount<TData = Awaited<ReturnType<typeof ledgerGetAccount>>, TError = LedgerGetAccount400 | LedgerGetAccount401 | LedgerGetAccount404 | LedgerGetAccount422 | LedgerGetAccount500 | LedgerGetAccount503>(
  accountUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetAccount>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -51445,7 +54671,7 @@ export function useLedgerGetAccount<TData = Awaited<ReturnType<typeof ledgerGetA
  * @summary Get Account
  */
 
-export function useLedgerGetAccount<TData = Awaited<ReturnType<typeof ledgerGetAccount>>, TError = LedgerGetAccount401 | LedgerGetAccount404 | LedgerGetAccount422 | LedgerGetAccount500 | LedgerGetAccount503>(
+export function useLedgerGetAccount<TData = Awaited<ReturnType<typeof ledgerGetAccount>>, TError = LedgerGetAccount400 | LedgerGetAccount401 | LedgerGetAccount404 | LedgerGetAccount422 | LedgerGetAccount500 | LedgerGetAccount503>(
  accountUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetAccount>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -51629,7 +54855,7 @@ export const getLedgerSearchUserAccountsQueryKey = (userUuid: string,
     }
 
 
-export const getLedgerSearchUserAccountsQueryOptions = <TData = Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError = LedgerSearchUserAccounts401 | LedgerSearchUserAccounts422 | LedgerSearchUserAccounts500 | LedgerSearchUserAccounts503>(userUuid: string,
+export const getLedgerSearchUserAccountsQueryOptions = <TData = Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError = LedgerSearchUserAccounts400 | LedgerSearchUserAccounts401 | LedgerSearchUserAccounts422 | LedgerSearchUserAccounts500 | LedgerSearchUserAccounts503>(userUuid: string,
     params?: LedgerSearchUserAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError, TData>>, }
 ) => {
 
@@ -51649,10 +54875,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type LedgerSearchUserAccountsQueryResult = NonNullable<Awaited<ReturnType<typeof ledgerSearchUserAccounts>>>
-export type LedgerSearchUserAccountsQueryError = LedgerSearchUserAccounts401 | LedgerSearchUserAccounts422 | LedgerSearchUserAccounts500 | LedgerSearchUserAccounts503
+export type LedgerSearchUserAccountsQueryError = LedgerSearchUserAccounts400 | LedgerSearchUserAccounts401 | LedgerSearchUserAccounts422 | LedgerSearchUserAccounts500 | LedgerSearchUserAccounts503
 
 
-export function useLedgerSearchUserAccounts<TData = Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError = LedgerSearchUserAccounts401 | LedgerSearchUserAccounts422 | LedgerSearchUserAccounts500 | LedgerSearchUserAccounts503>(
+export function useLedgerSearchUserAccounts<TData = Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError = LedgerSearchUserAccounts400 | LedgerSearchUserAccounts401 | LedgerSearchUserAccounts422 | LedgerSearchUserAccounts500 | LedgerSearchUserAccounts503>(
  userUuid: string,
     params: undefined |  LedgerSearchUserAccountsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -51663,7 +54889,7 @@ export function useLedgerSearchUserAccounts<TData = Awaited<ReturnType<typeof le
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerSearchUserAccounts<TData = Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError = LedgerSearchUserAccounts401 | LedgerSearchUserAccounts422 | LedgerSearchUserAccounts500 | LedgerSearchUserAccounts503>(
+export function useLedgerSearchUserAccounts<TData = Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError = LedgerSearchUserAccounts400 | LedgerSearchUserAccounts401 | LedgerSearchUserAccounts422 | LedgerSearchUserAccounts500 | LedgerSearchUserAccounts503>(
  userUuid: string,
     params?: LedgerSearchUserAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -51674,7 +54900,7 @@ export function useLedgerSearchUserAccounts<TData = Awaited<ReturnType<typeof le
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerSearchUserAccounts<TData = Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError = LedgerSearchUserAccounts401 | LedgerSearchUserAccounts422 | LedgerSearchUserAccounts500 | LedgerSearchUserAccounts503>(
+export function useLedgerSearchUserAccounts<TData = Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError = LedgerSearchUserAccounts400 | LedgerSearchUserAccounts401 | LedgerSearchUserAccounts422 | LedgerSearchUserAccounts500 | LedgerSearchUserAccounts503>(
  userUuid: string,
     params?: LedgerSearchUserAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -51683,7 +54909,7 @@ export function useLedgerSearchUserAccounts<TData = Awaited<ReturnType<typeof le
  * @summary Search User Accounts
  */
 
-export function useLedgerSearchUserAccounts<TData = Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError = LedgerSearchUserAccounts401 | LedgerSearchUserAccounts422 | LedgerSearchUserAccounts500 | LedgerSearchUserAccounts503>(
+export function useLedgerSearchUserAccounts<TData = Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError = LedgerSearchUserAccounts400 | LedgerSearchUserAccounts401 | LedgerSearchUserAccounts422 | LedgerSearchUserAccounts500 | LedgerSearchUserAccounts503>(
  userUuid: string,
     params?: LedgerSearchUserAccountsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchUserAccounts>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -51725,7 +54951,7 @@ export const ledgerCreateUserAccount = (
 
 export const getLedgerCreateUserAccountMutationKey = () => ['ledgerCreateUserAccount'] as const;
 
-export const getLedgerCreateUserAccountMutationOptions = <TError = LedgerCreateUserAccount401 | LedgerCreateUserAccount409 | LedgerCreateUserAccount422 | LedgerCreateUserAccount500 | LedgerCreateUserAccount503,
+export const getLedgerCreateUserAccountMutationOptions = <TError = LedgerCreateUserAccount400 | LedgerCreateUserAccount401 | LedgerCreateUserAccount409 | LedgerCreateUserAccount422 | LedgerCreateUserAccount500 | LedgerCreateUserAccount503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,LedgerCreateUserAccountMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,LedgerCreateUserAccountMutationVariables, TContext> => {
 
@@ -51754,13 +54980,13 @@ const {mutation: mutationOptions} = options ?
 
     export type LedgerCreateUserAccountMutationResult = NonNullable<Awaited<ReturnType<typeof ledgerCreateUserAccount>>>
     export type LedgerCreateUserAccountMutationBody = CreateAccountRestInputDTOV1
-    export type LedgerCreateUserAccountMutationError = LedgerCreateUserAccount401 | LedgerCreateUserAccount409 | LedgerCreateUserAccount422 | LedgerCreateUserAccount500 | LedgerCreateUserAccount503
+    export type LedgerCreateUserAccountMutationError = LedgerCreateUserAccount400 | LedgerCreateUserAccount401 | LedgerCreateUserAccount409 | LedgerCreateUserAccount422 | LedgerCreateUserAccount500 | LedgerCreateUserAccount503
     export type LedgerCreateUserAccountMutationVariables = {userUuid: string;data: CreateAccountRestInputDTOV1}
 
     /**
  * @summary Create User Account
  */
-export const useLedgerCreateUserAccount = <TError = LedgerCreateUserAccount401 | LedgerCreateUserAccount409 | LedgerCreateUserAccount422 | LedgerCreateUserAccount500 | LedgerCreateUserAccount503,
+export const useLedgerCreateUserAccount = <TError = LedgerCreateUserAccount400 | LedgerCreateUserAccount401 | LedgerCreateUserAccount409 | LedgerCreateUserAccount422 | LedgerCreateUserAccount500 | LedgerCreateUserAccount503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof ledgerCreateUserAccount>>, TError,LedgerCreateUserAccountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof ledgerCreateUserAccount>>,
@@ -52038,7 +55264,7 @@ export const getLedgerSearchJournalEntriesQueryKey = (params?: LedgerSearchJourn
     }
 
 
-export const getLedgerSearchJournalEntriesQueryOptions = <TData = Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError = LedgerSearchJournalEntries401 | LedgerSearchJournalEntries422 | LedgerSearchJournalEntries500 | LedgerSearchJournalEntries503>(params?: LedgerSearchJournalEntriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError, TData>>, }
+export const getLedgerSearchJournalEntriesQueryOptions = <TData = Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError = LedgerSearchJournalEntries400 | LedgerSearchJournalEntries401 | LedgerSearchJournalEntries422 | LedgerSearchJournalEntries500 | LedgerSearchJournalEntries503>(params?: LedgerSearchJournalEntriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -52057,10 +55283,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type LedgerSearchJournalEntriesQueryResult = NonNullable<Awaited<ReturnType<typeof ledgerSearchJournalEntries>>>
-export type LedgerSearchJournalEntriesQueryError = LedgerSearchJournalEntries401 | LedgerSearchJournalEntries422 | LedgerSearchJournalEntries500 | LedgerSearchJournalEntries503
+export type LedgerSearchJournalEntriesQueryError = LedgerSearchJournalEntries400 | LedgerSearchJournalEntries401 | LedgerSearchJournalEntries422 | LedgerSearchJournalEntries500 | LedgerSearchJournalEntries503
 
 
-export function useLedgerSearchJournalEntries<TData = Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError = LedgerSearchJournalEntries401 | LedgerSearchJournalEntries422 | LedgerSearchJournalEntries500 | LedgerSearchJournalEntries503>(
+export function useLedgerSearchJournalEntries<TData = Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError = LedgerSearchJournalEntries400 | LedgerSearchJournalEntries401 | LedgerSearchJournalEntries422 | LedgerSearchJournalEntries500 | LedgerSearchJournalEntries503>(
  params: undefined |  LedgerSearchJournalEntriesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof ledgerSearchJournalEntries>>,
@@ -52070,7 +55296,7 @@ export function useLedgerSearchJournalEntries<TData = Awaited<ReturnType<typeof 
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerSearchJournalEntries<TData = Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError = LedgerSearchJournalEntries401 | LedgerSearchJournalEntries422 | LedgerSearchJournalEntries500 | LedgerSearchJournalEntries503>(
+export function useLedgerSearchJournalEntries<TData = Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError = LedgerSearchJournalEntries400 | LedgerSearchJournalEntries401 | LedgerSearchJournalEntries422 | LedgerSearchJournalEntries500 | LedgerSearchJournalEntries503>(
  params?: LedgerSearchJournalEntriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof ledgerSearchJournalEntries>>,
@@ -52080,7 +55306,7 @@ export function useLedgerSearchJournalEntries<TData = Awaited<ReturnType<typeof 
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerSearchJournalEntries<TData = Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError = LedgerSearchJournalEntries401 | LedgerSearchJournalEntries422 | LedgerSearchJournalEntries500 | LedgerSearchJournalEntries503>(
+export function useLedgerSearchJournalEntries<TData = Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError = LedgerSearchJournalEntries400 | LedgerSearchJournalEntries401 | LedgerSearchJournalEntries422 | LedgerSearchJournalEntries500 | LedgerSearchJournalEntries503>(
  params?: LedgerSearchJournalEntriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -52088,7 +55314,7 @@ export function useLedgerSearchJournalEntries<TData = Awaited<ReturnType<typeof 
  * @summary Search Journal Entries
  */
 
-export function useLedgerSearchJournalEntries<TData = Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError = LedgerSearchJournalEntries401 | LedgerSearchJournalEntries422 | LedgerSearchJournalEntries500 | LedgerSearchJournalEntries503>(
+export function useLedgerSearchJournalEntries<TData = Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError = LedgerSearchJournalEntries400 | LedgerSearchJournalEntries401 | LedgerSearchJournalEntries422 | LedgerSearchJournalEntries500 | LedgerSearchJournalEntries503>(
  params?: LedgerSearchJournalEntriesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchJournalEntries>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -52131,7 +55357,7 @@ export const getLedgerGetJournalEntryQueryKey = (journalEntryUuid: string,) => {
     }
 
 
-export const getLedgerGetJournalEntryQueryOptions = <TData = Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError = LedgerGetJournalEntry401 | LedgerGetJournalEntry404 | LedgerGetJournalEntry422 | LedgerGetJournalEntry500 | LedgerGetJournalEntry503>(journalEntryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError, TData>>, }
+export const getLedgerGetJournalEntryQueryOptions = <TData = Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError = LedgerGetJournalEntry400 | LedgerGetJournalEntry401 | LedgerGetJournalEntry404 | LedgerGetJournalEntry422 | LedgerGetJournalEntry500 | LedgerGetJournalEntry503>(journalEntryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -52150,10 +55376,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type LedgerGetJournalEntryQueryResult = NonNullable<Awaited<ReturnType<typeof ledgerGetJournalEntry>>>
-export type LedgerGetJournalEntryQueryError = LedgerGetJournalEntry401 | LedgerGetJournalEntry404 | LedgerGetJournalEntry422 | LedgerGetJournalEntry500 | LedgerGetJournalEntry503
+export type LedgerGetJournalEntryQueryError = LedgerGetJournalEntry400 | LedgerGetJournalEntry401 | LedgerGetJournalEntry404 | LedgerGetJournalEntry422 | LedgerGetJournalEntry500 | LedgerGetJournalEntry503
 
 
-export function useLedgerGetJournalEntry<TData = Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError = LedgerGetJournalEntry401 | LedgerGetJournalEntry404 | LedgerGetJournalEntry422 | LedgerGetJournalEntry500 | LedgerGetJournalEntry503>(
+export function useLedgerGetJournalEntry<TData = Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError = LedgerGetJournalEntry400 | LedgerGetJournalEntry401 | LedgerGetJournalEntry404 | LedgerGetJournalEntry422 | LedgerGetJournalEntry500 | LedgerGetJournalEntry503>(
  journalEntryUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof ledgerGetJournalEntry>>,
@@ -52163,7 +55389,7 @@ export function useLedgerGetJournalEntry<TData = Awaited<ReturnType<typeof ledge
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerGetJournalEntry<TData = Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError = LedgerGetJournalEntry401 | LedgerGetJournalEntry404 | LedgerGetJournalEntry422 | LedgerGetJournalEntry500 | LedgerGetJournalEntry503>(
+export function useLedgerGetJournalEntry<TData = Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError = LedgerGetJournalEntry400 | LedgerGetJournalEntry401 | LedgerGetJournalEntry404 | LedgerGetJournalEntry422 | LedgerGetJournalEntry500 | LedgerGetJournalEntry503>(
  journalEntryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof ledgerGetJournalEntry>>,
@@ -52173,7 +55399,7 @@ export function useLedgerGetJournalEntry<TData = Awaited<ReturnType<typeof ledge
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerGetJournalEntry<TData = Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError = LedgerGetJournalEntry401 | LedgerGetJournalEntry404 | LedgerGetJournalEntry422 | LedgerGetJournalEntry500 | LedgerGetJournalEntry503>(
+export function useLedgerGetJournalEntry<TData = Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError = LedgerGetJournalEntry400 | LedgerGetJournalEntry401 | LedgerGetJournalEntry404 | LedgerGetJournalEntry422 | LedgerGetJournalEntry500 | LedgerGetJournalEntry503>(
  journalEntryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -52181,7 +55407,7 @@ export function useLedgerGetJournalEntry<TData = Awaited<ReturnType<typeof ledge
  * @summary Get Journal Entry
  */
 
-export function useLedgerGetJournalEntry<TData = Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError = LedgerGetJournalEntry401 | LedgerGetJournalEntry404 | LedgerGetJournalEntry422 | LedgerGetJournalEntry500 | LedgerGetJournalEntry503>(
+export function useLedgerGetJournalEntry<TData = Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError = LedgerGetJournalEntry400 | LedgerGetJournalEntry401 | LedgerGetJournalEntry404 | LedgerGetJournalEntry422 | LedgerGetJournalEntry500 | LedgerGetJournalEntry503>(
  journalEntryUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetJournalEntry>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -52293,7 +55519,7 @@ export const getLedgerSearchInternalTransfersQueryKey = (params?: LedgerSearchIn
     }
 
 
-export const getLedgerSearchInternalTransfersQueryOptions = <TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(params?: LedgerSearchInternalTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError, TData>>, }
+export const getLedgerSearchInternalTransfersQueryOptions = <TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers400 | LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(params?: LedgerSearchInternalTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -52312,10 +55538,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type LedgerSearchInternalTransfersQueryResult = NonNullable<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>>
-export type LedgerSearchInternalTransfersQueryError = LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503
+export type LedgerSearchInternalTransfersQueryError = LedgerSearchInternalTransfers400 | LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503
 
 
-export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(
+export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers400 | LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(
  params: undefined |  LedgerSearchInternalTransfersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>,
@@ -52325,7 +55551,7 @@ export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(
+export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers400 | LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(
  params?: LedgerSearchInternalTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>,
@@ -52335,7 +55561,7 @@ export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(
+export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers400 | LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(
  params?: LedgerSearchInternalTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -52343,7 +55569,7 @@ export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<type
  * @summary Search Internal Transfers
  */
 
-export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(
+export function useLedgerSearchInternalTransfers<TData = Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError = LedgerSearchInternalTransfers400 | LedgerSearchInternalTransfers401 | LedgerSearchInternalTransfers422 | LedgerSearchInternalTransfers500 | LedgerSearchInternalTransfers503>(
  params?: LedgerSearchInternalTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerSearchInternalTransfers>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -52386,7 +55612,7 @@ export const getLedgerGetInternalTransferQueryKey = (internalTransferUuid: strin
     }
 
 
-export const getLedgerGetInternalTransferQueryOptions = <TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(internalTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError, TData>>, }
+export const getLedgerGetInternalTransferQueryOptions = <TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer400 | LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(internalTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -52405,10 +55631,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type LedgerGetInternalTransferQueryResult = NonNullable<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>>
-export type LedgerGetInternalTransferQueryError = LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503
+export type LedgerGetInternalTransferQueryError = LedgerGetInternalTransfer400 | LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503
 
 
-export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(
+export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer400 | LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(
  internalTransferUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof ledgerGetInternalTransfer>>,
@@ -52418,7 +55644,7 @@ export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof l
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(
+export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer400 | LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(
  internalTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof ledgerGetInternalTransfer>>,
@@ -52428,7 +55654,7 @@ export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof l
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(
+export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer400 | LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(
  internalTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -52436,7 +55662,7 @@ export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof l
  * @summary Get Internal Transfer
  */
 
-export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(
+export function useLedgerGetInternalTransfer<TData = Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError = LedgerGetInternalTransfer400 | LedgerGetInternalTransfer401 | LedgerGetInternalTransfer404 | LedgerGetInternalTransfer422 | LedgerGetInternalTransfer500 | LedgerGetInternalTransfer503>(
  internalTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ledgerGetInternalTransfer>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -52480,7 +55706,7 @@ export const getAdminAdminSearchFilesQueryKey = (params?: AdminAdminSearchFilesP
     }
 
 
-export const getAdminAdminSearchFilesQueryOptions = <TData = Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError = AdminAdminSearchFiles401 | AdminAdminSearchFiles422 | AdminAdminSearchFiles500 | AdminAdminSearchFiles503>(params?: AdminAdminSearchFilesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError, TData>>, }
+export const getAdminAdminSearchFilesQueryOptions = <TData = Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError = AdminAdminSearchFiles400 | AdminAdminSearchFiles401 | AdminAdminSearchFiles422 | AdminAdminSearchFiles500 | AdminAdminSearchFiles503>(params?: AdminAdminSearchFilesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -52499,10 +55725,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type AdminAdminSearchFilesQueryResult = NonNullable<Awaited<ReturnType<typeof adminAdminSearchFiles>>>
-export type AdminAdminSearchFilesQueryError = AdminAdminSearchFiles401 | AdminAdminSearchFiles422 | AdminAdminSearchFiles500 | AdminAdminSearchFiles503
+export type AdminAdminSearchFilesQueryError = AdminAdminSearchFiles400 | AdminAdminSearchFiles401 | AdminAdminSearchFiles422 | AdminAdminSearchFiles500 | AdminAdminSearchFiles503
 
 
-export function useAdminAdminSearchFiles<TData = Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError = AdminAdminSearchFiles401 | AdminAdminSearchFiles422 | AdminAdminSearchFiles500 | AdminAdminSearchFiles503>(
+export function useAdminAdminSearchFiles<TData = Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError = AdminAdminSearchFiles400 | AdminAdminSearchFiles401 | AdminAdminSearchFiles422 | AdminAdminSearchFiles500 | AdminAdminSearchFiles503>(
  params: undefined |  AdminAdminSearchFilesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminAdminSearchFiles>>,
@@ -52512,7 +55738,7 @@ export function useAdminAdminSearchFiles<TData = Awaited<ReturnType<typeof admin
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminAdminSearchFiles<TData = Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError = AdminAdminSearchFiles401 | AdminAdminSearchFiles422 | AdminAdminSearchFiles500 | AdminAdminSearchFiles503>(
+export function useAdminAdminSearchFiles<TData = Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError = AdminAdminSearchFiles400 | AdminAdminSearchFiles401 | AdminAdminSearchFiles422 | AdminAdminSearchFiles500 | AdminAdminSearchFiles503>(
  params?: AdminAdminSearchFilesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminAdminSearchFiles>>,
@@ -52522,7 +55748,7 @@ export function useAdminAdminSearchFiles<TData = Awaited<ReturnType<typeof admin
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminAdminSearchFiles<TData = Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError = AdminAdminSearchFiles401 | AdminAdminSearchFiles422 | AdminAdminSearchFiles500 | AdminAdminSearchFiles503>(
+export function useAdminAdminSearchFiles<TData = Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError = AdminAdminSearchFiles400 | AdminAdminSearchFiles401 | AdminAdminSearchFiles422 | AdminAdminSearchFiles500 | AdminAdminSearchFiles503>(
  params?: AdminAdminSearchFilesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -52530,7 +55756,7 @@ export function useAdminAdminSearchFiles<TData = Awaited<ReturnType<typeof admin
  * @summary Admin Search Files
  */
 
-export function useAdminAdminSearchFiles<TData = Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError = AdminAdminSearchFiles401 | AdminAdminSearchFiles422 | AdminAdminSearchFiles500 | AdminAdminSearchFiles503>(
+export function useAdminAdminSearchFiles<TData = Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError = AdminAdminSearchFiles400 | AdminAdminSearchFiles401 | AdminAdminSearchFiles422 | AdminAdminSearchFiles500 | AdminAdminSearchFiles503>(
  params?: AdminAdminSearchFilesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminAdminSearchFiles>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -52573,7 +55799,7 @@ export const getAdminAdminGetFileQueryKey = (fileUuid: string,) => {
     }
 
 
-export const getAdminAdminGetFileQueryOptions = <TData = Awaited<ReturnType<typeof adminAdminGetFile>>, TError = AdminAdminGetFile401 | AdminAdminGetFile404 | AdminAdminGetFile422 | AdminAdminGetFile500 | AdminAdminGetFile503>(fileUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminAdminGetFile>>, TError, TData>>, }
+export const getAdminAdminGetFileQueryOptions = <TData = Awaited<ReturnType<typeof adminAdminGetFile>>, TError = AdminAdminGetFile400 | AdminAdminGetFile401 | AdminAdminGetFile404 | AdminAdminGetFile422 | AdminAdminGetFile500 | AdminAdminGetFile503>(fileUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminAdminGetFile>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -52592,10 +55818,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type AdminAdminGetFileQueryResult = NonNullable<Awaited<ReturnType<typeof adminAdminGetFile>>>
-export type AdminAdminGetFileQueryError = AdminAdminGetFile401 | AdminAdminGetFile404 | AdminAdminGetFile422 | AdminAdminGetFile500 | AdminAdminGetFile503
+export type AdminAdminGetFileQueryError = AdminAdminGetFile400 | AdminAdminGetFile401 | AdminAdminGetFile404 | AdminAdminGetFile422 | AdminAdminGetFile500 | AdminAdminGetFile503
 
 
-export function useAdminAdminGetFile<TData = Awaited<ReturnType<typeof adminAdminGetFile>>, TError = AdminAdminGetFile401 | AdminAdminGetFile404 | AdminAdminGetFile422 | AdminAdminGetFile500 | AdminAdminGetFile503>(
+export function useAdminAdminGetFile<TData = Awaited<ReturnType<typeof adminAdminGetFile>>, TError = AdminAdminGetFile400 | AdminAdminGetFile401 | AdminAdminGetFile404 | AdminAdminGetFile422 | AdminAdminGetFile500 | AdminAdminGetFile503>(
  fileUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminAdminGetFile>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminAdminGetFile>>,
@@ -52605,7 +55831,7 @@ export function useAdminAdminGetFile<TData = Awaited<ReturnType<typeof adminAdmi
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminAdminGetFile<TData = Awaited<ReturnType<typeof adminAdminGetFile>>, TError = AdminAdminGetFile401 | AdminAdminGetFile404 | AdminAdminGetFile422 | AdminAdminGetFile500 | AdminAdminGetFile503>(
+export function useAdminAdminGetFile<TData = Awaited<ReturnType<typeof adminAdminGetFile>>, TError = AdminAdminGetFile400 | AdminAdminGetFile401 | AdminAdminGetFile404 | AdminAdminGetFile422 | AdminAdminGetFile500 | AdminAdminGetFile503>(
  fileUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminAdminGetFile>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminAdminGetFile>>,
@@ -52615,7 +55841,7 @@ export function useAdminAdminGetFile<TData = Awaited<ReturnType<typeof adminAdmi
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminAdminGetFile<TData = Awaited<ReturnType<typeof adminAdminGetFile>>, TError = AdminAdminGetFile401 | AdminAdminGetFile404 | AdminAdminGetFile422 | AdminAdminGetFile500 | AdminAdminGetFile503>(
+export function useAdminAdminGetFile<TData = Awaited<ReturnType<typeof adminAdminGetFile>>, TError = AdminAdminGetFile400 | AdminAdminGetFile401 | AdminAdminGetFile404 | AdminAdminGetFile422 | AdminAdminGetFile500 | AdminAdminGetFile503>(
  fileUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminAdminGetFile>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -52623,7 +55849,7 @@ export function useAdminAdminGetFile<TData = Awaited<ReturnType<typeof adminAdmi
  * @summary Admin Get File
  */
 
-export function useAdminAdminGetFile<TData = Awaited<ReturnType<typeof adminAdminGetFile>>, TError = AdminAdminGetFile401 | AdminAdminGetFile404 | AdminAdminGetFile422 | AdminAdminGetFile500 | AdminAdminGetFile503>(
+export function useAdminAdminGetFile<TData = Awaited<ReturnType<typeof adminAdminGetFile>>, TError = AdminAdminGetFile400 | AdminAdminGetFile401 | AdminAdminGetFile404 | AdminAdminGetFile422 | AdminAdminGetFile500 | AdminAdminGetFile503>(
  fileUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminAdminGetFile>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -52681,7 +55907,7 @@ if(bodyAdminAdminUploadStorageOnly.purpose_type !== undefined) {
 
 export const getAdminAdminUploadStorageOnlyMutationKey = () => ['adminAdminUploadStorageOnly'] as const;
 
-export const getAdminAdminUploadStorageOnlyMutationOptions = <TError = AdminAdminUploadStorageOnly401 | AdminAdminUploadStorageOnly422 | AdminAdminUploadStorageOnly500 | AdminAdminUploadStorageOnly503,
+export const getAdminAdminUploadStorageOnlyMutationOptions = <TError = AdminAdminUploadStorageOnly400 | AdminAdminUploadStorageOnly401 | AdminAdminUploadStorageOnly422 | AdminAdminUploadStorageOnly500 | AdminAdminUploadStorageOnly503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,AdminAdminUploadStorageOnlyMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,AdminAdminUploadStorageOnlyMutationVariables, TContext> => {
 
@@ -52710,13 +55936,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminAdminUploadStorageOnlyMutationResult = NonNullable<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>>
     export type AdminAdminUploadStorageOnlyMutationBody = BodyAdminAdminUploadStorageOnly
-    export type AdminAdminUploadStorageOnlyMutationError = AdminAdminUploadStorageOnly401 | AdminAdminUploadStorageOnly422 | AdminAdminUploadStorageOnly500 | AdminAdminUploadStorageOnly503
+    export type AdminAdminUploadStorageOnlyMutationError = AdminAdminUploadStorageOnly400 | AdminAdminUploadStorageOnly401 | AdminAdminUploadStorageOnly422 | AdminAdminUploadStorageOnly500 | AdminAdminUploadStorageOnly503
     export type AdminAdminUploadStorageOnlyMutationVariables = {data: BodyAdminAdminUploadStorageOnly}
 
     /**
  * @summary Admin Upload Storage Only
  */
-export const useAdminAdminUploadStorageOnly = <TError = AdminAdminUploadStorageOnly401 | AdminAdminUploadStorageOnly422 | AdminAdminUploadStorageOnly500 | AdminAdminUploadStorageOnly503,
+export const useAdminAdminUploadStorageOnly = <TError = AdminAdminUploadStorageOnly400 | AdminAdminUploadStorageOnly401 | AdminAdminUploadStorageOnly422 | AdminAdminUploadStorageOnly500 | AdminAdminUploadStorageOnly503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>, TError,AdminAdminUploadStorageOnlyMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminAdminUploadStorageOnly>>,
@@ -52753,7 +55979,7 @@ export const getContactSearchContactMessagesQueryKey = (params?: ContactSearchCo
     }
 
 
-export const getContactSearchContactMessagesQueryOptions = <TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(params?: ContactSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>>, }
+export const getContactSearchContactMessagesQueryOptions = <TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages400 | ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(params?: ContactSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -52772,10 +55998,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ContactSearchContactMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof contactSearchContactMessages>>>
-export type ContactSearchContactMessagesQueryError = ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503
+export type ContactSearchContactMessagesQueryError = ContactSearchContactMessages400 | ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503
 
 
-export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
+export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages400 | ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
  params: undefined |  ContactSearchContactMessagesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof contactSearchContactMessages>>,
@@ -52785,7 +56011,7 @@ export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
+export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages400 | ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
  params?: ContactSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof contactSearchContactMessages>>,
@@ -52795,7 +56021,7 @@ export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
+export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages400 | ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
  params?: ContactSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -52803,7 +56029,7 @@ export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeo
  * @summary Search Contact Messages
  */
 
-export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
+export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages400 | ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
  params?: ContactSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -52846,7 +56072,7 @@ export const getContactGetContactMessageStatusCountsQueryKey = () => {
     }
 
 
-export const getContactGetContactMessageStatusCountsQueryOptions = <TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>>, }
+export const getContactGetContactMessageStatusCountsQueryOptions = <TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts400 | ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -52865,10 +56091,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ContactGetContactMessageStatusCountsQueryResult = NonNullable<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>>
-export type ContactGetContactMessageStatusCountsQueryError = ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503
+export type ContactGetContactMessageStatusCountsQueryError = ContactGetContactMessageStatusCounts400 | ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503
 
 
-export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
+export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts400 | ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>,
@@ -52878,7 +56104,7 @@ export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnTy
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
+export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts400 | ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>,
@@ -52888,7 +56114,7 @@ export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnTy
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
+export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts400 | ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -52896,7 +56122,7 @@ export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnTy
  * @summary Get Contact Message Status Counts
  */
 
-export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
+export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts400 | ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -52939,7 +56165,7 @@ export const getContactGetContactMessageQueryKey = (contactMessageUuid: string,)
     }
 
 
-export const getContactGetContactMessageQueryOptions = <TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>>, }
+export const getContactGetContactMessageQueryOptions = <TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage400 | ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -52958,10 +56184,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ContactGetContactMessageQueryResult = NonNullable<Awaited<ReturnType<typeof contactGetContactMessage>>>
-export type ContactGetContactMessageQueryError = ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503
+export type ContactGetContactMessageQueryError = ContactGetContactMessage400 | ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503
 
 
-export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
+export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage400 | ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
  contactMessageUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof contactGetContactMessage>>,
@@ -52971,7 +56197,7 @@ export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof co
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
+export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage400 | ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
  contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof contactGetContactMessage>>,
@@ -52981,7 +56207,7 @@ export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof co
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
+export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage400 | ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
  contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -52989,7 +56215,7 @@ export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof co
  * @summary Get Contact Message
  */
 
-export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
+export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage400 | ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
  contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -53030,7 +56256,7 @@ export const contactUpdateContactMessage = (
 
 export const getContactUpdateContactMessageMutationKey = () => ['contactUpdateContactMessage'] as const;
 
-export const getContactUpdateContactMessageMutationOptions = <TError = ContactUpdateContactMessage401 | ContactUpdateContactMessage404 | ContactUpdateContactMessage422 | ContactUpdateContactMessage500 | ContactUpdateContactMessage503,
+export const getContactUpdateContactMessageMutationOptions = <TError = ContactUpdateContactMessage400 | ContactUpdateContactMessage401 | ContactUpdateContactMessage404 | ContactUpdateContactMessage422 | ContactUpdateContactMessage500 | ContactUpdateContactMessage503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contactUpdateContactMessage>>, TError,ContactUpdateContactMessageMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof contactUpdateContactMessage>>, TError,ContactUpdateContactMessageMutationVariables, TContext> => {
 
@@ -53059,13 +56285,13 @@ const {mutation: mutationOptions} = options ?
 
     export type ContactUpdateContactMessageMutationResult = NonNullable<Awaited<ReturnType<typeof contactUpdateContactMessage>>>
     export type ContactUpdateContactMessageMutationBody = UpdateContactMessageRestInputDTOV1
-    export type ContactUpdateContactMessageMutationError = ContactUpdateContactMessage401 | ContactUpdateContactMessage404 | ContactUpdateContactMessage422 | ContactUpdateContactMessage500 | ContactUpdateContactMessage503
+    export type ContactUpdateContactMessageMutationError = ContactUpdateContactMessage400 | ContactUpdateContactMessage401 | ContactUpdateContactMessage404 | ContactUpdateContactMessage422 | ContactUpdateContactMessage500 | ContactUpdateContactMessage503
     export type ContactUpdateContactMessageMutationVariables = {contactMessageUuid: string;data: UpdateContactMessageRestInputDTOV1}
 
     /**
  * @summary Update Contact Message
  */
-export const useContactUpdateContactMessage = <TError = ContactUpdateContactMessage401 | ContactUpdateContactMessage404 | ContactUpdateContactMessage422 | ContactUpdateContactMessage500 | ContactUpdateContactMessage503,
+export const useContactUpdateContactMessage = <TError = ContactUpdateContactMessage400 | ContactUpdateContactMessage401 | ContactUpdateContactMessage404 | ContactUpdateContactMessage422 | ContactUpdateContactMessage500 | ContactUpdateContactMessage503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contactUpdateContactMessage>>, TError,ContactUpdateContactMessageMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contactUpdateContactMessage>>,
@@ -56649,7 +59875,7 @@ export const getReportSearchManualTradesQueryKey = (params?: ReportSearchManualT
     }
 
 
-export const getReportSearchManualTradesQueryOptions = <TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(params?: ReportSearchManualTradesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchManualTrades>>, TError, TData>>, }
+export const getReportSearchManualTradesQueryOptions = <TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades400 | ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(params?: ReportSearchManualTradesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchManualTrades>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -56668,10 +59894,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ReportSearchManualTradesQueryResult = NonNullable<Awaited<ReturnType<typeof reportSearchManualTrades>>>
-export type ReportSearchManualTradesQueryError = ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503
+export type ReportSearchManualTradesQueryError = ReportSearchManualTrades400 | ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503
 
 
-export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(
+export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades400 | ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(
  params: undefined |  ReportSearchManualTradesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchManualTrades>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof reportSearchManualTrades>>,
@@ -56681,7 +59907,7 @@ export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof re
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(
+export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades400 | ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(
  params?: ReportSearchManualTradesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchManualTrades>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof reportSearchManualTrades>>,
@@ -56691,7 +59917,7 @@ export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof re
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(
+export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades400 | ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(
  params?: ReportSearchManualTradesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchManualTrades>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -56699,7 +59925,7 @@ export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof re
  * @summary Search Manual Trades
  */
 
-export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(
+export function useReportSearchManualTrades<TData = Awaited<ReturnType<typeof reportSearchManualTrades>>, TError = ReportSearchManualTrades400 | ReportSearchManualTrades401 | ReportSearchManualTrades422 | ReportSearchManualTrades500 | ReportSearchManualTrades503>(
  params?: ReportSearchManualTradesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchManualTrades>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -56739,7 +59965,7 @@ export const reportCreateManualTrade = (
 
 export const getReportCreateManualTradeMutationKey = () => ['reportCreateManualTrade'] as const;
 
-export const getReportCreateManualTradeMutationOptions = <TError = ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503,
+export const getReportCreateManualTradeMutationOptions = <TError = ReportCreateManualTrade400 | ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,ReportCreateManualTradeMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,ReportCreateManualTradeMutationVariables, TContext> => {
 
@@ -56768,13 +59994,13 @@ const {mutation: mutationOptions} = options ?
 
     export type ReportCreateManualTradeMutationResult = NonNullable<Awaited<ReturnType<typeof reportCreateManualTrade>>>
     export type ReportCreateManualTradeMutationBody = CreateManualTradeRestInputDTOV1
-    export type ReportCreateManualTradeMutationError = ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503
+    export type ReportCreateManualTradeMutationError = ReportCreateManualTrade400 | ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503
     export type ReportCreateManualTradeMutationVariables = {data: CreateManualTradeRestInputDTOV1}
 
     /**
  * @summary Create Manual Trade
  */
-export const useReportCreateManualTrade = <TError = ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503,
+export const useReportCreateManualTrade = <TError = ReportCreateManualTrade400 | ReportCreateManualTrade401 | ReportCreateManualTrade409 | ReportCreateManualTrade422 | ReportCreateManualTrade500 | ReportCreateManualTrade503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportCreateManualTrade>>, TError,ReportCreateManualTradeMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof reportCreateManualTrade>>,
@@ -56810,7 +60036,7 @@ export const getReportGetManualTradeQueryKey = (manualTradeUuid: string,) => {
     }
 
 
-export const getReportGetManualTradeQueryOptions = <TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(manualTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportGetManualTrade>>, TError, TData>>, }
+export const getReportGetManualTradeQueryOptions = <TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade400 | ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(manualTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportGetManualTrade>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -56829,10 +60055,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ReportGetManualTradeQueryResult = NonNullable<Awaited<ReturnType<typeof reportGetManualTrade>>>
-export type ReportGetManualTradeQueryError = ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503
+export type ReportGetManualTradeQueryError = ReportGetManualTrade400 | ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503
 
 
-export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(
+export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade400 | ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(
  manualTradeUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportGetManualTrade>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof reportGetManualTrade>>,
@@ -56842,7 +60068,7 @@ export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof report
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(
+export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade400 | ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(
  manualTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportGetManualTrade>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof reportGetManualTrade>>,
@@ -56852,7 +60078,7 @@ export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof report
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(
+export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade400 | ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(
  manualTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportGetManualTrade>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -56860,7 +60086,7 @@ export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof report
  * @summary Get Manual Trade
  */
 
-export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(
+export function useReportGetManualTrade<TData = Awaited<ReturnType<typeof reportGetManualTrade>>, TError = ReportGetManualTrade400 | ReportGetManualTrade401 | ReportGetManualTrade404 | ReportGetManualTrade422 | ReportGetManualTrade500 | ReportGetManualTrade503>(
  manualTradeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportGetManualTrade>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -56901,7 +60127,7 @@ export const reportUpdateManualTrade = (
 
 export const getReportUpdateManualTradeMutationKey = () => ['reportUpdateManualTrade'] as const;
 
-export const getReportUpdateManualTradeMutationOptions = <TError = ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503,
+export const getReportUpdateManualTradeMutationOptions = <TError = ReportUpdateManualTrade400 | ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,ReportUpdateManualTradeMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,ReportUpdateManualTradeMutationVariables, TContext> => {
 
@@ -56930,13 +60156,13 @@ const {mutation: mutationOptions} = options ?
 
     export type ReportUpdateManualTradeMutationResult = NonNullable<Awaited<ReturnType<typeof reportUpdateManualTrade>>>
     export type ReportUpdateManualTradeMutationBody = UpdateManualTradeRestInputDTOV1
-    export type ReportUpdateManualTradeMutationError = ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503
+    export type ReportUpdateManualTradeMutationError = ReportUpdateManualTrade400 | ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503
     export type ReportUpdateManualTradeMutationVariables = {manualTradeUuid: string;data: UpdateManualTradeRestInputDTOV1}
 
     /**
  * @summary Update Manual Trade
  */
-export const useReportUpdateManualTrade = <TError = ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503,
+export const useReportUpdateManualTrade = <TError = ReportUpdateManualTrade400 | ReportUpdateManualTrade401 | ReportUpdateManualTrade404 | ReportUpdateManualTrade422 | ReportUpdateManualTrade500 | ReportUpdateManualTrade503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportUpdateManualTrade>>, TError,ReportUpdateManualTradeMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof reportUpdateManualTrade>>,
@@ -56979,7 +60205,7 @@ export const getReportSearchUserPayoutsQueryKey = (userUuid: string,
     }
 
 
-export const getReportSearchUserPayoutsQueryOptions = <TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(userUuid: string,
+export const getReportSearchUserPayoutsQueryOptions = <TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts400 | ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(userUuid: string,
     params?: ReportSearchUserPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>>, }
 ) => {
 
@@ -56999,10 +60225,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ReportSearchUserPayoutsQueryResult = NonNullable<Awaited<ReturnType<typeof reportSearchUserPayouts>>>
-export type ReportSearchUserPayoutsQueryError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503
+export type ReportSearchUserPayoutsQueryError = ReportSearchUserPayouts400 | ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503
 
 
-export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
+export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts400 | ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
  userUuid: string,
     params: undefined |  ReportSearchUserPayoutsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -57013,7 +60239,7 @@ export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof rep
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
+export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts400 | ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
  userUuid: string,
     params?: ReportSearchUserPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -57024,7 +60250,7 @@ export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof rep
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
+export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts400 | ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
  userUuid: string,
     params?: ReportSearchUserPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -57033,7 +60259,7 @@ export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof rep
  * @summary Search User Payouts
  */
 
-export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
+export function useReportSearchUserPayouts<TData = Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError = ReportSearchUserPayouts400 | ReportSearchUserPayouts401 | ReportSearchUserPayouts422 | ReportSearchUserPayouts500 | ReportSearchUserPayouts503>(
  userUuid: string,
     params?: ReportSearchUserPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reportSearchUserPayouts>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -57078,7 +60304,7 @@ export const getWalletSearchAddressesQueryKey = (params?: WalletSearchAddressesP
     }
 
 
-export const getWalletSearchAddressesQueryOptions = <TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(params?: WalletSearchAddressesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletSearchAddresses>>, TError, TData>>, }
+export const getWalletSearchAddressesQueryOptions = <TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses400 | WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(params?: WalletSearchAddressesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletSearchAddresses>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -57097,10 +60323,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type WalletSearchAddressesQueryResult = NonNullable<Awaited<ReturnType<typeof walletSearchAddresses>>>
-export type WalletSearchAddressesQueryError = WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503
+export type WalletSearchAddressesQueryError = WalletSearchAddresses400 | WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503
 
 
-export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(
+export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses400 | WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(
  params: undefined |  WalletSearchAddressesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletSearchAddresses>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof walletSearchAddresses>>,
@@ -57110,7 +60336,7 @@ export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walle
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(
+export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses400 | WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(
  params?: WalletSearchAddressesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletSearchAddresses>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof walletSearchAddresses>>,
@@ -57120,7 +60346,7 @@ export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walle
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(
+export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses400 | WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(
  params?: WalletSearchAddressesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletSearchAddresses>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -57128,7 +60354,7 @@ export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walle
  * @summary Search Addresses
  */
 
-export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(
+export function useWalletSearchAddresses<TData = Awaited<ReturnType<typeof walletSearchAddresses>>, TError = WalletSearchAddresses400 | WalletSearchAddresses401 | WalletSearchAddresses422 | WalletSearchAddresses500 | WalletSearchAddresses503>(
  params?: WalletSearchAddressesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletSearchAddresses>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -57171,7 +60397,7 @@ export const getWalletGetAddressQueryKey = (currencyAddressUuid: string,) => {
     }
 
 
-export const getWalletGetAddressQueryOptions = <TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(currencyAddressUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletGetAddress>>, TError, TData>>, }
+export const getWalletGetAddressQueryOptions = <TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress400 | WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(currencyAddressUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletGetAddress>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -57190,10 +60416,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type WalletGetAddressQueryResult = NonNullable<Awaited<ReturnType<typeof walletGetAddress>>>
-export type WalletGetAddressQueryError = WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503
+export type WalletGetAddressQueryError = WalletGetAddress400 | WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503
 
 
-export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(
+export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress400 | WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(
  currencyAddressUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletGetAddress>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof walletGetAddress>>,
@@ -57203,7 +60429,7 @@ export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetA
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(
+export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress400 | WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(
  currencyAddressUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletGetAddress>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof walletGetAddress>>,
@@ -57213,7 +60439,7 @@ export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetA
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(
+export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress400 | WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(
  currencyAddressUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletGetAddress>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -57221,7 +60447,7 @@ export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetA
  * @summary Get Address
  */
 
-export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(
+export function useWalletGetAddress<TData = Awaited<ReturnType<typeof walletGetAddress>>, TError = WalletGetAddress400 | WalletGetAddress401 | WalletGetAddress404 | WalletGetAddress422 | WalletGetAddress500 | WalletGetAddress503>(
  currencyAddressUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof walletGetAddress>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -57265,7 +60491,7 @@ export const getCryptoSearchWithdrawsQueryKey = (params?: CryptoSearchWithdrawsP
     }
 
 
-export const getCryptoSearchWithdrawsQueryOptions = <TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(params?: CryptoSearchWithdrawsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError, TData>>, }
+export const getCryptoSearchWithdrawsQueryOptions = <TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws400 | CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(params?: CryptoSearchWithdrawsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -57284,10 +60510,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type CryptoSearchWithdrawsQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoSearchWithdraws>>>
-export type CryptoSearchWithdrawsQueryError = CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503
+export type CryptoSearchWithdrawsQueryError = CryptoSearchWithdraws400 | CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503
 
 
-export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(
+export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws400 | CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(
  params: undefined |  CryptoSearchWithdrawsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoSearchWithdraws>>,
@@ -57297,7 +60523,7 @@ export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof crypt
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(
+export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws400 | CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(
  params?: CryptoSearchWithdrawsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoSearchWithdraws>>,
@@ -57307,7 +60533,7 @@ export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof crypt
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(
+export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws400 | CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(
  params?: CryptoSearchWithdrawsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -57315,7 +60541,7 @@ export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof crypt
  * @summary Search Withdraws
  */
 
-export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(
+export function useCryptoSearchWithdraws<TData = Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError = CryptoSearchWithdraws400 | CryptoSearchWithdraws401 | CryptoSearchWithdraws422 | CryptoSearchWithdraws500 | CryptoSearchWithdraws503>(
  params?: CryptoSearchWithdrawsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchWithdraws>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -57432,7 +60658,7 @@ export const getCryptoGetWithdrawQueryKey = (cryptoWithdrawUuid: string,) => {
     }
 
 
-export const getCryptoGetWithdrawQueryOptions = <TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(cryptoWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError, TData>>, }
+export const getCryptoGetWithdrawQueryOptions = <TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw400 | CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(cryptoWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -57451,10 +60677,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type CryptoGetWithdrawQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoGetWithdraw>>>
-export type CryptoGetWithdrawQueryError = CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503
+export type CryptoGetWithdrawQueryError = CryptoGetWithdraw400 | CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503
 
 
-export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(
+export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw400 | CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(
  cryptoWithdrawUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoGetWithdraw>>,
@@ -57464,7 +60690,7 @@ export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGet
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(
+export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw400 | CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(
  cryptoWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoGetWithdraw>>,
@@ -57474,7 +60700,7 @@ export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGet
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(
+export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw400 | CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(
  cryptoWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -57482,7 +60708,7 @@ export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGet
  * @summary Get Withdraw
  */
 
-export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(
+export function useCryptoGetWithdraw<TData = Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError = CryptoGetWithdraw400 | CryptoGetWithdraw401 | CryptoGetWithdraw404 | CryptoGetWithdraw422 | CryptoGetWithdraw500 | CryptoGetWithdraw503>(
  cryptoWithdrawUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetWithdraw>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -57806,7 +61032,7 @@ export const getCryptoSearchDepositsQueryKey = (params?: CryptoSearchDepositsPar
     }
 
 
-export const getCryptoSearchDepositsQueryOptions = <TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(params?: CryptoSearchDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError, TData>>, }
+export const getCryptoSearchDepositsQueryOptions = <TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits400 | CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(params?: CryptoSearchDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -57825,10 +61051,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type CryptoSearchDepositsQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoSearchDeposits>>>
-export type CryptoSearchDepositsQueryError = CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503
+export type CryptoSearchDepositsQueryError = CryptoSearchDeposits400 | CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503
 
 
-export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(
+export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits400 | CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(
  params: undefined |  CryptoSearchDepositsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoSearchDeposits>>,
@@ -57838,7 +61064,7 @@ export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof crypto
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(
+export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits400 | CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(
  params?: CryptoSearchDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoSearchDeposits>>,
@@ -57848,7 +61074,7 @@ export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof crypto
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(
+export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits400 | CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(
  params?: CryptoSearchDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -57856,7 +61082,7 @@ export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof crypto
  * @summary Search Deposits
  */
 
-export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(
+export function useCryptoSearchDeposits<TData = Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError = CryptoSearchDeposits400 | CryptoSearchDeposits401 | CryptoSearchDeposits422 | CryptoSearchDeposits500 | CryptoSearchDeposits503>(
  params?: CryptoSearchDepositsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchDeposits>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -57899,7 +61125,7 @@ export const getCryptoGetDepositQueryKey = (cryptoDepositUuid: string,) => {
     }
 
 
-export const getCryptoGetDepositQueryOptions = <TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(cryptoDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetDeposit>>, TError, TData>>, }
+export const getCryptoGetDepositQueryOptions = <TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit400 | CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(cryptoDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetDeposit>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -57918,10 +61144,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type CryptoGetDepositQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoGetDeposit>>>
-export type CryptoGetDepositQueryError = CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503
+export type CryptoGetDepositQueryError = CryptoGetDeposit400 | CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503
 
 
-export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(
+export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit400 | CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(
  cryptoDepositUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetDeposit>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoGetDeposit>>,
@@ -57931,7 +61157,7 @@ export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetD
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(
+export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit400 | CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(
  cryptoDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetDeposit>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoGetDeposit>>,
@@ -57941,7 +61167,7 @@ export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetD
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(
+export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit400 | CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(
  cryptoDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetDeposit>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -57949,7 +61175,7 @@ export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetD
  * @summary Get Deposit
  */
 
-export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(
+export function useCryptoGetDeposit<TData = Awaited<ReturnType<typeof cryptoGetDeposit>>, TError = CryptoGetDeposit400 | CryptoGetDeposit401 | CryptoGetDeposit404 | CryptoGetDeposit422 | CryptoGetDeposit500 | CryptoGetDeposit503>(
  cryptoDepositUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetDeposit>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -58131,7 +61357,7 @@ export const getCryptoSearchNetworkCurrencyConfigsQueryKey = (params?: CryptoSea
     }
 
 
-export const getCryptoSearchNetworkCurrencyConfigsQueryOptions = <TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(params?: CryptoSearchNetworkCurrencyConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError, TData>>, }
+export const getCryptoSearchNetworkCurrencyConfigsQueryOptions = <TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs400 | CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(params?: CryptoSearchNetworkCurrencyConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -58150,10 +61376,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type CryptoSearchNetworkCurrencyConfigsQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>>
-export type CryptoSearchNetworkCurrencyConfigsQueryError = CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503
+export type CryptoSearchNetworkCurrencyConfigsQueryError = CryptoSearchNetworkCurrencyConfigs400 | CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503
 
 
-export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(
+export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs400 | CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(
  params: undefined |  CryptoSearchNetworkCurrencyConfigsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>,
@@ -58163,7 +61389,7 @@ export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(
+export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs400 | CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(
  params?: CryptoSearchNetworkCurrencyConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>,
@@ -58173,7 +61399,7 @@ export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(
+export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs400 | CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(
  params?: CryptoSearchNetworkCurrencyConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -58181,7 +61407,7 @@ export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType
  * @summary Search Network Currency Configs
  */
 
-export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(
+export function useCryptoSearchNetworkCurrencyConfigs<TData = Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError = CryptoSearchNetworkCurrencyConfigs400 | CryptoSearchNetworkCurrencyConfigs401 | CryptoSearchNetworkCurrencyConfigs422 | CryptoSearchNetworkCurrencyConfigs500 | CryptoSearchNetworkCurrencyConfigs503>(
  params?: CryptoSearchNetworkCurrencyConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchNetworkCurrencyConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -58292,7 +61518,7 @@ export const getCryptoGetNetworkCurrencyConfigQueryKey = (networkCurrencyConfigU
     }
 
 
-export const getCryptoGetNetworkCurrencyConfigQueryOptions = <TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(networkCurrencyConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError, TData>>, }
+export const getCryptoGetNetworkCurrencyConfigQueryOptions = <TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig400 | CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(networkCurrencyConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -58311,10 +61537,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type CryptoGetNetworkCurrencyConfigQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>>
-export type CryptoGetNetworkCurrencyConfigQueryError = CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503
+export type CryptoGetNetworkCurrencyConfigQueryError = CryptoGetNetworkCurrencyConfig400 | CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503
 
 
-export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(
+export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig400 | CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(
  networkCurrencyConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>,
@@ -58324,7 +61550,7 @@ export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typ
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(
+export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig400 | CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(
  networkCurrencyConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>,
@@ -58334,7 +61560,7 @@ export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typ
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(
+export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig400 | CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(
  networkCurrencyConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -58342,7 +61568,7 @@ export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typ
  * @summary Get Network Currency Config
  */
 
-export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(
+export function useCryptoGetNetworkCurrencyConfig<TData = Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError = CryptoGetNetworkCurrencyConfig400 | CryptoGetNetworkCurrencyConfig401 | CryptoGetNetworkCurrencyConfig404 | CryptoGetNetworkCurrencyConfig422 | CryptoGetNetworkCurrencyConfig500 | CryptoGetNetworkCurrencyConfig503>(
  networkCurrencyConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetNetworkCurrencyConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -58455,7 +61681,7 @@ export const getCryptoSearchAggregationsQueryKey = (params?: CryptoSearchAggrega
     }
 
 
-export const getCryptoSearchAggregationsQueryOptions = <TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(params?: CryptoSearchAggregationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError, TData>>, }
+export const getCryptoSearchAggregationsQueryOptions = <TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations400 | CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(params?: CryptoSearchAggregationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -58474,10 +61700,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type CryptoSearchAggregationsQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoSearchAggregations>>>
-export type CryptoSearchAggregationsQueryError = CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503
+export type CryptoSearchAggregationsQueryError = CryptoSearchAggregations400 | CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503
 
 
-export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(
+export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations400 | CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(
  params: undefined |  CryptoSearchAggregationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoSearchAggregations>>,
@@ -58487,7 +61713,7 @@ export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cr
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(
+export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations400 | CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(
  params?: CryptoSearchAggregationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoSearchAggregations>>,
@@ -58497,7 +61723,7 @@ export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cr
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(
+export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations400 | CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(
  params?: CryptoSearchAggregationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -58505,7 +61731,7 @@ export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cr
  * @summary Search Aggregations
  */
 
-export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(
+export function useCryptoSearchAggregations<TData = Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError = CryptoSearchAggregations400 | CryptoSearchAggregations401 | CryptoSearchAggregations422 | CryptoSearchAggregations500 | CryptoSearchAggregations503>(
  params?: CryptoSearchAggregationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoSearchAggregations>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -58548,7 +61774,7 @@ export const getCryptoGetAggregationQueryKey = (cryptoAggregationUuid: string,) 
     }
 
 
-export const getCryptoGetAggregationQueryOptions = <TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(cryptoAggregationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetAggregation>>, TError, TData>>, }
+export const getCryptoGetAggregationQueryOptions = <TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation400 | CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(cryptoAggregationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetAggregation>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -58567,10 +61793,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type CryptoGetAggregationQueryResult = NonNullable<Awaited<ReturnType<typeof cryptoGetAggregation>>>
-export type CryptoGetAggregationQueryError = CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503
+export type CryptoGetAggregationQueryError = CryptoGetAggregation400 | CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503
 
 
-export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(
+export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation400 | CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(
  cryptoAggregationUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetAggregation>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoGetAggregation>>,
@@ -58580,7 +61806,7 @@ export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof crypto
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(
+export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation400 | CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(
  cryptoAggregationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetAggregation>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof cryptoGetAggregation>>,
@@ -58590,7 +61816,7 @@ export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof crypto
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(
+export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation400 | CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(
  cryptoAggregationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetAggregation>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -58598,7 +61824,7 @@ export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof crypto
  * @summary Get Aggregation
  */
 
-export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(
+export function useCryptoGetAggregation<TData = Awaited<ReturnType<typeof cryptoGetAggregation>>, TError = CryptoGetAggregation400 | CryptoGetAggregation401 | CryptoGetAggregation404 | CryptoGetAggregation422 | CryptoGetAggregation500 | CryptoGetAggregation503>(
  cryptoAggregationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cryptoGetAggregation>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -58708,7 +61934,7 @@ export const getMarketingSearchCampaignsQueryKey = (params?: MarketingSearchCamp
     }
 
 
-export const getMarketingSearchCampaignsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(params?: MarketingSearchCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>>, }
+export const getMarketingSearchCampaignsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns400 | MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(params?: MarketingSearchCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -58727,10 +61953,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type MarketingSearchCampaignsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchCampaigns>>>
-export type MarketingSearchCampaignsQueryError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503
+export type MarketingSearchCampaignsQueryError = MarketingSearchCampaigns400 | MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503
 
 
-export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
+export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns400 | MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
  params: undefined |  MarketingSearchCampaignsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingSearchCampaigns>>,
@@ -58740,7 +61966,7 @@ export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof ma
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
+export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns400 | MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
  params?: MarketingSearchCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingSearchCampaigns>>,
@@ -58750,7 +61976,7 @@ export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof ma
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
+export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns400 | MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
  params?: MarketingSearchCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -58758,7 +61984,7 @@ export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof ma
  * @summary Search Campaigns
  */
 
-export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
+export function useMarketingSearchCampaigns<TData = Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError = MarketingSearchCampaigns400 | MarketingSearchCampaigns401 | MarketingSearchCampaigns422 | MarketingSearchCampaigns500 | MarketingSearchCampaigns503>(
  params?: MarketingSearchCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaigns>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -58902,7 +62128,7 @@ export const getMarketingGetCampaignQueryKey = (campaignUuid: string,) => {
     }
 
 
-export const getMarketingGetCampaignQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>>, }
+export const getMarketingGetCampaignQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign400 | MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -58921,10 +62147,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type MarketingGetCampaignQueryResult = NonNullable<Awaited<ReturnType<typeof marketingGetCampaign>>>
-export type MarketingGetCampaignQueryError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503
+export type MarketingGetCampaignQueryError = MarketingGetCampaign400 | MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503
 
 
-export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
+export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign400 | MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
  campaignUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingGetCampaign>>,
@@ -58934,7 +62160,7 @@ export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof market
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
+export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign400 | MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
  campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingGetCampaign>>,
@@ -58944,7 +62170,7 @@ export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof market
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
+export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign400 | MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
  campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -58952,7 +62178,7 @@ export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof market
  * @summary Get Campaign
  */
 
-export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
+export function useMarketingGetCampaign<TData = Awaited<ReturnType<typeof marketingGetCampaign>>, TError = MarketingGetCampaign400 | MarketingGetCampaign401 | MarketingGetCampaign404 | MarketingGetCampaign422 | MarketingGetCampaign500 | MarketingGetCampaign503>(
  campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetCampaign>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -58993,7 +62219,7 @@ export const marketingUpdateCampaign = (
 
 export const getMarketingUpdateCampaignMutationKey = () => ['marketingUpdateCampaign'] as const;
 
-export const getMarketingUpdateCampaignMutationOptions = <TError = MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503,
+export const getMarketingUpdateCampaignMutationOptions = <TError = MarketingUpdateCampaign400 | MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,MarketingUpdateCampaignMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,MarketingUpdateCampaignMutationVariables, TContext> => {
 
@@ -59022,13 +62248,13 @@ const {mutation: mutationOptions} = options ?
 
     export type MarketingUpdateCampaignMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpdateCampaign>>>
     export type MarketingUpdateCampaignMutationBody = UpdateCampaignRestInputDTOV1
-    export type MarketingUpdateCampaignMutationError = MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503
+    export type MarketingUpdateCampaignMutationError = MarketingUpdateCampaign400 | MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503
     export type MarketingUpdateCampaignMutationVariables = {campaignUuid: string;data: UpdateCampaignRestInputDTOV1}
 
     /**
  * @summary Update Campaign
  */
-export const useMarketingUpdateCampaign = <TError = MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503,
+export const useMarketingUpdateCampaign = <TError = MarketingUpdateCampaign400 | MarketingUpdateCampaign401 | MarketingUpdateCampaign404 | MarketingUpdateCampaign409 | MarketingUpdateCampaign422 | MarketingUpdateCampaign500 | MarketingUpdateCampaign503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpdateCampaign>>, TError,MarketingUpdateCampaignMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingUpdateCampaign>>,
@@ -59064,7 +62290,7 @@ formData.append(`audience_file`, bodyMarketingAppendCampaignAudience.audience_fi
 
 export const getMarketingAppendCampaignAudienceMutationKey = () => ['marketingAppendCampaignAudience'] as const;
 
-export const getMarketingAppendCampaignAudienceMutationOptions = <TError = MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503,
+export const getMarketingAppendCampaignAudienceMutationOptions = <TError = MarketingAppendCampaignAudience400 | MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,MarketingAppendCampaignAudienceMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,MarketingAppendCampaignAudienceMutationVariables, TContext> => {
 
@@ -59093,13 +62319,13 @@ const {mutation: mutationOptions} = options ?
 
     export type MarketingAppendCampaignAudienceMutationResult = NonNullable<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>>
     export type MarketingAppendCampaignAudienceMutationBody = BodyMarketingAppendCampaignAudience
-    export type MarketingAppendCampaignAudienceMutationError = MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503
+    export type MarketingAppendCampaignAudienceMutationError = MarketingAppendCampaignAudience400 | MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503
     export type MarketingAppendCampaignAudienceMutationVariables = {campaignUuid: string;data: BodyMarketingAppendCampaignAudience}
 
     /**
  * @summary Append Campaign Audience
  */
-export const useMarketingAppendCampaignAudience = <TError = MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503,
+export const useMarketingAppendCampaignAudience = <TError = MarketingAppendCampaignAudience400 | MarketingAppendCampaignAudience401 | MarketingAppendCampaignAudience404 | MarketingAppendCampaignAudience409 | MarketingAppendCampaignAudience422 | MarketingAppendCampaignAudience500 | MarketingAppendCampaignAudience503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendCampaignAudience>>, TError,MarketingAppendCampaignAudienceMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingAppendCampaignAudience>>,
@@ -59136,7 +62362,7 @@ export const getMarketingSearchGiftCodeCampaignsQueryKey = (params?: MarketingSe
     }
 
 
-export const getMarketingSearchGiftCodeCampaignsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(params?: MarketingSearchGiftCodeCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>>, }
+export const getMarketingSearchGiftCodeCampaignsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns400 | MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(params?: MarketingSearchGiftCodeCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -59155,10 +62381,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type MarketingSearchGiftCodeCampaignsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>>
-export type MarketingSearchGiftCodeCampaignsQueryError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503
+export type MarketingSearchGiftCodeCampaignsQueryError = MarketingSearchGiftCodeCampaigns400 | MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503
 
 
-export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
+export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns400 | MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
  params: undefined |  MarketingSearchGiftCodeCampaignsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>,
@@ -59168,7 +62394,7 @@ export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<t
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
+export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns400 | MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
  params?: MarketingSearchGiftCodeCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>,
@@ -59178,7 +62404,7 @@ export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<t
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
+export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns400 | MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
  params?: MarketingSearchGiftCodeCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -59186,7 +62412,7 @@ export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<t
  * @summary Search Gift Code Campaigns
  */
 
-export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
+export function useMarketingSearchGiftCodeCampaigns<TData = Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError = MarketingSearchGiftCodeCampaigns400 | MarketingSearchGiftCodeCampaigns401 | MarketingSearchGiftCodeCampaigns422 | MarketingSearchGiftCodeCampaigns500 | MarketingSearchGiftCodeCampaigns503>(
  params?: MarketingSearchGiftCodeCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodeCampaigns>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -59229,7 +62455,7 @@ export const getMarketingGetGiftCodeCampaignQueryKey = (campaignUuid: string,) =
     }
 
 
-export const getMarketingGetGiftCodeCampaignQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>>, }
+export const getMarketingGetGiftCodeCampaignQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign400 | MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -59248,10 +62474,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type MarketingGetGiftCodeCampaignQueryResult = NonNullable<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>>
-export type MarketingGetGiftCodeCampaignQueryError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503
+export type MarketingGetGiftCodeCampaignQueryError = MarketingGetGiftCodeCampaign400 | MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503
 
 
-export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
+export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign400 | MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
  campaignUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>,
@@ -59261,7 +62487,7 @@ export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
+export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign400 | MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
  campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>,
@@ -59271,7 +62497,7 @@ export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeo
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
+export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign400 | MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
  campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -59279,7 +62505,7 @@ export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeo
  * @summary Get Gift Code Campaign
  */
 
-export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
+export function useMarketingGetGiftCodeCampaign<TData = Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError = MarketingGetGiftCodeCampaign400 | MarketingGetGiftCodeCampaign401 | MarketingGetGiftCodeCampaign404 | MarketingGetGiftCodeCampaign422 | MarketingGetGiftCodeCampaign500 | MarketingGetGiftCodeCampaign503>(
  campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetGiftCodeCampaign>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -59322,7 +62548,7 @@ export const getMarketingExportGiftCodeCampaignCodesQueryKey = (campaignUuid: st
     }
 
 
-export const getMarketingExportGiftCodeCampaignCodesQueryOptions = <TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>>, }
+export const getMarketingExportGiftCodeCampaignCodesQueryOptions = <TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes400 | MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -59341,10 +62567,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type MarketingExportGiftCodeCampaignCodesQueryResult = NonNullable<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>>
-export type MarketingExportGiftCodeCampaignCodesQueryError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503
+export type MarketingExportGiftCodeCampaignCodesQueryError = MarketingExportGiftCodeCampaignCodes400 | MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503
 
 
-export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
+export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes400 | MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
  campaignUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>,
@@ -59354,7 +62580,7 @@ export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnTy
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
+export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes400 | MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
  campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>,
@@ -59364,7 +62590,7 @@ export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnTy
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
+export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes400 | MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
  campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -59372,7 +62598,7 @@ export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnTy
  * @summary Export Gift Code Campaign Codes
  */
 
-export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
+export function useMarketingExportGiftCodeCampaignCodes<TData = Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError = MarketingExportGiftCodeCampaignCodes400 | MarketingExportGiftCodeCampaignCodes401 | MarketingExportGiftCodeCampaignCodes404 | MarketingExportGiftCodeCampaignCodes422 | MarketingExportGiftCodeCampaignCodes500 | MarketingExportGiftCodeCampaignCodes503>(
  campaignUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingExportGiftCodeCampaignCodes>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -59418,7 +62644,7 @@ export const getMarketingSearchGiftCodesQueryKey = (campaignUuid: string,
     }
 
 
-export const getMarketingSearchGiftCodesQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(campaignUuid: string,
+export const getMarketingSearchGiftCodesQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes400 | MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(campaignUuid: string,
     params?: MarketingSearchGiftCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>>, }
 ) => {
 
@@ -59438,10 +62664,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type MarketingSearchGiftCodesQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchGiftCodes>>>
-export type MarketingSearchGiftCodesQueryError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503
+export type MarketingSearchGiftCodesQueryError = MarketingSearchGiftCodes400 | MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503
 
 
-export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
+export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes400 | MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
  campaignUuid: string,
     params: undefined |  MarketingSearchGiftCodesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -59452,7 +62678,7 @@ export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof ma
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
+export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes400 | MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
  campaignUuid: string,
     params?: MarketingSearchGiftCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -59463,7 +62689,7 @@ export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof ma
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
+export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes400 | MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
  campaignUuid: string,
     params?: MarketingSearchGiftCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -59472,7 +62698,7 @@ export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof ma
  * @summary Search Gift Codes
  */
 
-export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
+export function useMarketingSearchGiftCodes<TData = Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError = MarketingSearchGiftCodes400 | MarketingSearchGiftCodes401 | MarketingSearchGiftCodes404 | MarketingSearchGiftCodes422 | MarketingSearchGiftCodes500 | MarketingSearchGiftCodes503>(
  campaignUuid: string,
     params?: MarketingSearchGiftCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchGiftCodes>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -59519,7 +62745,7 @@ export const getMarketingSearchCampaignPayoutsQueryKey = (campaignUuid: string,
     }
 
 
-export const getMarketingSearchCampaignPayoutsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(campaignUuid: string,
+export const getMarketingSearchCampaignPayoutsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts400 | MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(campaignUuid: string,
     params?: MarketingSearchCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>>, }
 ) => {
 
@@ -59539,10 +62765,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type MarketingSearchCampaignPayoutsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>>
-export type MarketingSearchCampaignPayoutsQueryError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503
+export type MarketingSearchCampaignPayoutsQueryError = MarketingSearchCampaignPayouts400 | MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503
 
 
-export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
+export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts400 | MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
  campaignUuid: string,
     params: undefined |  MarketingSearchCampaignPayoutsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -59553,7 +62779,7 @@ export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typ
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
+export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts400 | MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
  campaignUuid: string,
     params?: MarketingSearchCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -59564,7 +62790,7 @@ export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typ
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
+export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts400 | MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
  campaignUuid: string,
     params?: MarketingSearchCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -59573,7 +62799,7 @@ export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typ
  * @summary Search Campaign Payouts
  */
 
-export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
+export function useMarketingSearchCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError = MarketingSearchCampaignPayouts400 | MarketingSearchCampaignPayouts401 | MarketingSearchCampaignPayouts404 | MarketingSearchCampaignPayouts422 | MarketingSearchCampaignPayouts500 | MarketingSearchCampaignPayouts503>(
  campaignUuid: string,
     params?: MarketingSearchCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchCampaignPayouts>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -59620,7 +62846,7 @@ export const getMarketingSearchUserGiftCodePayoutsQueryKey = (userUuid: string,
     }
 
 
-export const getMarketingSearchUserGiftCodePayoutsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(userUuid: string,
+export const getMarketingSearchUserGiftCodePayoutsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts400 | MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(userUuid: string,
     params?: MarketingSearchUserGiftCodePayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>>, }
 ) => {
 
@@ -59640,10 +62866,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type MarketingSearchUserGiftCodePayoutsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>>
-export type MarketingSearchUserGiftCodePayoutsQueryError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503
+export type MarketingSearchUserGiftCodePayoutsQueryError = MarketingSearchUserGiftCodePayouts400 | MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503
 
 
-export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
+export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts400 | MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
  userUuid: string,
     params: undefined |  MarketingSearchUserGiftCodePayoutsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -59654,7 +62880,7 @@ export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
+export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts400 | MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
  userUuid: string,
     params?: MarketingSearchUserGiftCodePayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -59665,7 +62891,7 @@ export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
+export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts400 | MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
  userUuid: string,
     params?: MarketingSearchUserGiftCodePayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -59674,7 +62900,7 @@ export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType
  * @summary Search User Gift Code Payouts
  */
 
-export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
+export function useMarketingSearchUserGiftCodePayouts<TData = Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError = MarketingSearchUserGiftCodePayouts400 | MarketingSearchUserGiftCodePayouts401 | MarketingSearchUserGiftCodePayouts422 | MarketingSearchUserGiftCodePayouts500 | MarketingSearchUserGiftCodePayouts503>(
  userUuid: string,
     params?: MarketingSearchUserGiftCodePayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchUserGiftCodePayouts>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -59718,7 +62944,7 @@ formData.append(`audience_file`, bodyMarketingAppendGiftCodeCampaignAudience.aud
 
 export const getMarketingAppendGiftCodeCampaignAudienceMutationKey = () => ['marketingAppendGiftCodeCampaignAudience'] as const;
 
-export const getMarketingAppendGiftCodeCampaignAudienceMutationOptions = <TError = MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503,
+export const getMarketingAppendGiftCodeCampaignAudienceMutationOptions = <TError = MarketingAppendGiftCodeCampaignAudience400 | MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,MarketingAppendGiftCodeCampaignAudienceMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,MarketingAppendGiftCodeCampaignAudienceMutationVariables, TContext> => {
 
@@ -59747,13 +62973,13 @@ const {mutation: mutationOptions} = options ?
 
     export type MarketingAppendGiftCodeCampaignAudienceMutationResult = NonNullable<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>>
     export type MarketingAppendGiftCodeCampaignAudienceMutationBody = BodyMarketingAppendGiftCodeCampaignAudience
-    export type MarketingAppendGiftCodeCampaignAudienceMutationError = MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503
+    export type MarketingAppendGiftCodeCampaignAudienceMutationError = MarketingAppendGiftCodeCampaignAudience400 | MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503
     export type MarketingAppendGiftCodeCampaignAudienceMutationVariables = {campaignUuid: string;data: BodyMarketingAppendGiftCodeCampaignAudience}
 
     /**
  * @summary Append Gift Code Campaign Audience
  */
-export const useMarketingAppendGiftCodeCampaignAudience = <TError = MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503,
+export const useMarketingAppendGiftCodeCampaignAudience = <TError = MarketingAppendGiftCodeCampaignAudience400 | MarketingAppendGiftCodeCampaignAudience401 | MarketingAppendGiftCodeCampaignAudience404 | MarketingAppendGiftCodeCampaignAudience409 | MarketingAppendGiftCodeCampaignAudience422 | MarketingAppendGiftCodeCampaignAudience500 | MarketingAppendGiftCodeCampaignAudience503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>, TError,MarketingAppendGiftCodeCampaignAudienceMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingAppendGiftCodeCampaignAudience>>,
@@ -60095,7 +63321,7 @@ export const getMarketingGetPayoutLimitConfigQueryKey = () => {
     }
 
 
-export const getMarketingGetPayoutLimitConfigQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>>, }
+export const getMarketingGetPayoutLimitConfigQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig400 | MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -60114,10 +63340,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type MarketingGetPayoutLimitConfigQueryResult = NonNullable<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>>
-export type MarketingGetPayoutLimitConfigQueryError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503
+export type MarketingGetPayoutLimitConfigQueryError = MarketingGetPayoutLimitConfig400 | MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503
 
 
-export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
+export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig400 | MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>,
@@ -60127,7 +63353,7 @@ export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
+export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig400 | MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>,
@@ -60137,7 +63363,7 @@ export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
+export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig400 | MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -60145,7 +63371,7 @@ export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<type
  * @summary Get Payout Limit Config
  */
 
-export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
+export function useMarketingGetPayoutLimitConfig<TData = Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError = MarketingGetPayoutLimitConfig400 | MarketingGetPayoutLimitConfig401 | MarketingGetPayoutLimitConfig404 | MarketingGetPayoutLimitConfig422 | MarketingGetPayoutLimitConfig500 | MarketingGetPayoutLimitConfig503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetPayoutLimitConfig>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -60185,7 +63411,7 @@ export const marketingUpsertPayoutLimitConfig = (
 
 export const getMarketingUpsertPayoutLimitConfigMutationKey = () => ['marketingUpsertPayoutLimitConfig'] as const;
 
-export const getMarketingUpsertPayoutLimitConfigMutationOptions = <TError = MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503,
+export const getMarketingUpsertPayoutLimitConfigMutationOptions = <TError = MarketingUpsertPayoutLimitConfig400 | MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,MarketingUpsertPayoutLimitConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,MarketingUpsertPayoutLimitConfigMutationVariables, TContext> => {
 
@@ -60214,13 +63440,13 @@ const {mutation: mutationOptions} = options ?
 
     export type MarketingUpsertPayoutLimitConfigMutationResult = NonNullable<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>>
     export type MarketingUpsertPayoutLimitConfigMutationBody = UpsertPayoutLimitConfigRestInputDTOV1
-    export type MarketingUpsertPayoutLimitConfigMutationError = MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503
+    export type MarketingUpsertPayoutLimitConfigMutationError = MarketingUpsertPayoutLimitConfig400 | MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503
     export type MarketingUpsertPayoutLimitConfigMutationVariables = {data: UpsertPayoutLimitConfigRestInputDTOV1}
 
     /**
  * @summary Upsert Payout Limit Config
  */
-export const useMarketingUpsertPayoutLimitConfig = <TError = MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503,
+export const useMarketingUpsertPayoutLimitConfig = <TError = MarketingUpsertPayoutLimitConfig400 | MarketingUpsertPayoutLimitConfig401 | MarketingUpsertPayoutLimitConfig422 | MarketingUpsertPayoutLimitConfig500 | MarketingUpsertPayoutLimitConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>, TError,MarketingUpsertPayoutLimitConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingUpsertPayoutLimitConfig>>,
@@ -60257,7 +63483,7 @@ export const getMarketingSearchManualTransfersQueryKey = (params?: MarketingSear
     }
 
 
-export const getMarketingSearchManualTransfersQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(params?: MarketingSearchManualTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>>, }
+export const getMarketingSearchManualTransfersQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers400 | MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(params?: MarketingSearchManualTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -60276,10 +63502,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type MarketingSearchManualTransfersQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchManualTransfers>>>
-export type MarketingSearchManualTransfersQueryError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503
+export type MarketingSearchManualTransfersQueryError = MarketingSearchManualTransfers400 | MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503
 
 
-export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
+export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers400 | MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
  params: undefined |  MarketingSearchManualTransfersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingSearchManualTransfers>>,
@@ -60289,7 +63515,7 @@ export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typ
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
+export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers400 | MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
  params?: MarketingSearchManualTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingSearchManualTransfers>>,
@@ -60299,7 +63525,7 @@ export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typ
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
+export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers400 | MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
  params?: MarketingSearchManualTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -60307,7 +63533,7 @@ export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typ
  * @summary Search Manual Transfers
  */
 
-export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
+export function useMarketingSearchManualTransfers<TData = Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError = MarketingSearchManualTransfers400 | MarketingSearchManualTransfers401 | MarketingSearchManualTransfers422 | MarketingSearchManualTransfers500 | MarketingSearchManualTransfers503>(
  params?: MarketingSearchManualTransfersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransfers>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -60348,7 +63574,7 @@ export const marketingExecuteManualTransfer = (
 
 export const getMarketingExecuteManualTransferMutationKey = () => ['marketingExecuteManualTransfer'] as const;
 
-export const getMarketingExecuteManualTransferMutationOptions = <TError = MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503,
+export const getMarketingExecuteManualTransferMutationOptions = <TError = MarketingExecuteManualTransfer400 | MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,MarketingExecuteManualTransferMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,MarketingExecuteManualTransferMutationVariables, TContext> => {
 
@@ -60377,13 +63603,13 @@ const {mutation: mutationOptions} = options ?
 
     export type MarketingExecuteManualTransferMutationResult = NonNullable<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>>
     export type MarketingExecuteManualTransferMutationBody = ManualTransferRestInputDTOV1
-    export type MarketingExecuteManualTransferMutationError = MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503
+    export type MarketingExecuteManualTransferMutationError = MarketingExecuteManualTransfer400 | MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503
     export type MarketingExecuteManualTransferMutationVariables = {data: ManualTransferRestInputDTOV1}
 
     /**
  * @summary Execute Manual Transfer
  */
-export const useMarketingExecuteManualTransfer = <TError = MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503,
+export const useMarketingExecuteManualTransfer = <TError = MarketingExecuteManualTransfer400 | MarketingExecuteManualTransfer401 | MarketingExecuteManualTransfer409 | MarketingExecuteManualTransfer422 | MarketingExecuteManualTransfer500 | MarketingExecuteManualTransfer503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingExecuteManualTransfer>>, TError,MarketingExecuteManualTransferMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingExecuteManualTransfer>>,
@@ -60419,7 +63645,7 @@ export const getMarketingGetManualTransferQueryKey = (manualTransferUuid: string
     }
 
 
-export const getMarketingGetManualTransferQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(manualTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>>, }
+export const getMarketingGetManualTransferQueryOptions = <TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer400 | MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(manualTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -60438,10 +63664,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type MarketingGetManualTransferQueryResult = NonNullable<Awaited<ReturnType<typeof marketingGetManualTransfer>>>
-export type MarketingGetManualTransferQueryError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503
+export type MarketingGetManualTransferQueryError = MarketingGetManualTransfer400 | MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503
 
 
-export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
+export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer400 | MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
  manualTransferUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingGetManualTransfer>>,
@@ -60451,7 +63677,7 @@ export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof 
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
+export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer400 | MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
  manualTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof marketingGetManualTransfer>>,
@@ -60461,7 +63687,7 @@ export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof 
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
+export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer400 | MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
  manualTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -60469,7 +63695,7 @@ export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof 
  * @summary Get Manual Transfer
  */
 
-export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
+export function useMarketingGetManualTransfer<TData = Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError = MarketingGetManualTransfer400 | MarketingGetManualTransfer401 | MarketingGetManualTransfer404 | MarketingGetManualTransfer422 | MarketingGetManualTransfer500 | MarketingGetManualTransfer503>(
  manualTransferUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingGetManualTransfer>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -60515,7 +63741,7 @@ export const getMarketingSearchManualTransferRecipientsQueryKey = (manualTransfe
     }
 
 
-export const getMarketingSearchManualTransferRecipientsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(manualTransferUuid: string,
+export const getMarketingSearchManualTransferRecipientsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients400 | MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(manualTransferUuid: string,
     params?: MarketingSearchManualTransferRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>>, }
 ) => {
 
@@ -60535,10 +63761,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type MarketingSearchManualTransferRecipientsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>>
-export type MarketingSearchManualTransferRecipientsQueryError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503
+export type MarketingSearchManualTransferRecipientsQueryError = MarketingSearchManualTransferRecipients400 | MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503
 
 
-export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
+export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients400 | MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
  manualTransferUuid: string,
     params: undefined |  MarketingSearchManualTransferRecipientsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -60549,7 +63775,7 @@ export function useMarketingSearchManualTransferRecipients<TData = Awaited<Retur
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
+export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients400 | MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
  manualTransferUuid: string,
     params?: MarketingSearchManualTransferRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -60560,7 +63786,7 @@ export function useMarketingSearchManualTransferRecipients<TData = Awaited<Retur
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
+export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients400 | MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
  manualTransferUuid: string,
     params?: MarketingSearchManualTransferRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -60569,7 +63795,7 @@ export function useMarketingSearchManualTransferRecipients<TData = Awaited<Retur
  * @summary Search Manual Transfer Recipients
  */
 
-export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
+export function useMarketingSearchManualTransferRecipients<TData = Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError = MarketingSearchManualTransferRecipients400 | MarketingSearchManualTransferRecipients401 | MarketingSearchManualTransferRecipients404 | MarketingSearchManualTransferRecipients422 | MarketingSearchManualTransferRecipients500 | MarketingSearchManualTransferRecipients503>(
  manualTransferUuid: string,
     params?: MarketingSearchManualTransferRecipientsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchManualTransferRecipients>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -60613,7 +63839,7 @@ formData.append(`recipients_file`, bodyMarketingPreviewManualTransferRecipients.
 
 export const getMarketingPreviewManualTransferRecipientsMutationKey = () => ['marketingPreviewManualTransferRecipients'] as const;
 
-export const getMarketingPreviewManualTransferRecipientsMutationOptions = <TError = MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503,
+export const getMarketingPreviewManualTransferRecipientsMutationOptions = <TError = MarketingPreviewManualTransferRecipients400 | MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,MarketingPreviewManualTransferRecipientsMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,MarketingPreviewManualTransferRecipientsMutationVariables, TContext> => {
 
@@ -60642,13 +63868,13 @@ const {mutation: mutationOptions} = options ?
 
     export type MarketingPreviewManualTransferRecipientsMutationResult = NonNullable<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>>
     export type MarketingPreviewManualTransferRecipientsMutationBody = BodyMarketingPreviewManualTransferRecipients
-    export type MarketingPreviewManualTransferRecipientsMutationError = MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503
+    export type MarketingPreviewManualTransferRecipientsMutationError = MarketingPreviewManualTransferRecipients400 | MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503
     export type MarketingPreviewManualTransferRecipientsMutationVariables = {data: BodyMarketingPreviewManualTransferRecipients}
 
     /**
  * @summary Preview Manual Transfer Recipients
  */
-export const useMarketingPreviewManualTransferRecipients = <TError = MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503,
+export const useMarketingPreviewManualTransferRecipients = <TError = MarketingPreviewManualTransferRecipients400 | MarketingPreviewManualTransferRecipients401 | MarketingPreviewManualTransferRecipients409 | MarketingPreviewManualTransferRecipients422 | MarketingPreviewManualTransferRecipients500 | MarketingPreviewManualTransferRecipients503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>, TError,MarketingPreviewManualTransferRecipientsMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingPreviewManualTransferRecipients>>,
@@ -60682,7 +63908,7 @@ export const marketingConfirmManualTransfer = (
 
 export const getMarketingConfirmManualTransferMutationKey = () => ['marketingConfirmManualTransfer'] as const;
 
-export const getMarketingConfirmManualTransferMutationOptions = <TError = MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503,
+export const getMarketingConfirmManualTransferMutationOptions = <TError = MarketingConfirmManualTransfer400 | MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,MarketingConfirmManualTransferMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,MarketingConfirmManualTransferMutationVariables, TContext> => {
 
@@ -60711,13 +63937,13 @@ const {mutation: mutationOptions} = options ?
 
     export type MarketingConfirmManualTransferMutationResult = NonNullable<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>>
     export type MarketingConfirmManualTransferMutationBody = ManualTransferRestInputDTOV1
-    export type MarketingConfirmManualTransferMutationError = MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503
+    export type MarketingConfirmManualTransferMutationError = MarketingConfirmManualTransfer400 | MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503
     export type MarketingConfirmManualTransferMutationVariables = {data: ManualTransferRestInputDTOV1}
 
     /**
  * @summary Confirm Manual Transfer
  */
-export const useMarketingConfirmManualTransfer = <TError = MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503,
+export const useMarketingConfirmManualTransfer = <TError = MarketingConfirmManualTransfer400 | MarketingConfirmManualTransfer401 | MarketingConfirmManualTransfer409 | MarketingConfirmManualTransfer422 | MarketingConfirmManualTransfer500 | MarketingConfirmManualTransfer503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof marketingConfirmManualTransfer>>, TError,MarketingConfirmManualTransferMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof marketingConfirmManualTransfer>>,
@@ -60756,7 +63982,7 @@ export const getMarketingSearchReferralCampaignPayoutsQueryKey = (campaignUuid: 
     }
 
 
-export const getMarketingSearchReferralCampaignPayoutsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(campaignUuid: string,
+export const getMarketingSearchReferralCampaignPayoutsQueryOptions = <TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts400 | MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(campaignUuid: string,
     params?: MarketingSearchReferralCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>>, }
 ) => {
 
@@ -60776,10 +64002,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type MarketingSearchReferralCampaignPayoutsQueryResult = NonNullable<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>>
-export type MarketingSearchReferralCampaignPayoutsQueryError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503
+export type MarketingSearchReferralCampaignPayoutsQueryError = MarketingSearchReferralCampaignPayouts400 | MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503
 
 
-export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
+export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts400 | MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
  campaignUuid: string,
     params: undefined |  MarketingSearchReferralCampaignPayoutsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -60790,7 +64016,7 @@ export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<Return
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
+export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts400 | MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
  campaignUuid: string,
     params?: MarketingSearchReferralCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -60801,7 +64027,7 @@ export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<Return
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
+export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts400 | MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
  campaignUuid: string,
     params?: MarketingSearchReferralCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -60810,7 +64036,7 @@ export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<Return
  * @summary Search Referral Campaign Payouts
  */
 
-export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
+export function useMarketingSearchReferralCampaignPayouts<TData = Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError = MarketingSearchReferralCampaignPayouts400 | MarketingSearchReferralCampaignPayouts401 | MarketingSearchReferralCampaignPayouts422 | MarketingSearchReferralCampaignPayouts500 | MarketingSearchReferralCampaignPayouts503>(
  campaignUuid: string,
     params?: MarketingSearchReferralCampaignPayoutsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof marketingSearchReferralCampaignPayouts>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -60857,7 +64083,7 @@ export const getTreasuryListTreasuryPositionsQueryKey = () => {
     }
 
 
-export const getTreasuryListTreasuryPositionsQueryOptions = <TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>>, }
+export const getTreasuryListTreasuryPositionsQueryOptions = <TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions400 | TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -60876,10 +64102,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type TreasuryListTreasuryPositionsQueryResult = NonNullable<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>>
-export type TreasuryListTreasuryPositionsQueryError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503
+export type TreasuryListTreasuryPositionsQueryError = TreasuryListTreasuryPositions400 | TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503
 
 
-export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
+export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions400 | TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof treasuryListTreasuryPositions>>,
@@ -60889,7 +64115,7 @@ export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
+export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions400 | TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof treasuryListTreasuryPositions>>,
@@ -60899,7 +64125,7 @@ export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
+export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions400 | TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -60907,7 +64133,7 @@ export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<type
  * @summary List Treasury Positions
  */
 
-export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
+export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError = TreasuryListTreasuryPositions400 | TreasuryListTreasuryPositions401 | TreasuryListTreasuryPositions422 | TreasuryListTreasuryPositions500 | TreasuryListTreasuryPositions503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof treasuryListTreasuryPositions>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
