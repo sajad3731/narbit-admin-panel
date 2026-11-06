@@ -25,21 +25,21 @@ export function sortOrderCorrection(
   if (order === undefined) return undefined;
 
   // اگر already SortOrderType باشد
-  if (order === SortOrderType.ascending || order === SortOrderType.descending) {
+  if (order === SortOrderType.ASCENDING || order === SortOrderType.DESCENDING) {
     // اگر toLowerCase true باشد، همانی را برمی‌گردانیم
     if (toLowerCase) return order;
     // اگر نه، آن را به EnhancedSortOrder مپ می‌کنیم
-    return order === SortOrderType.ascending ? 'ASCENDING' : 'DESCENDING';
+    return order === SortOrderType.ASCENDING ? 'ASCENDING' : 'DESCENDING';
   }
 
   if (order === 'asc') {
     const upper: EnhancedSortOrder = 'ASCENDING';
-    return toLowerCase ? SortOrderType.ascending : upper;
+    return toLowerCase ? SortOrderType.ASCENDING : upper;
   }
 
   if (order === 'desc') {
     const upper: EnhancedSortOrder = 'DESCENDING';
-    return toLowerCase ? SortOrderType.descending : upper;
+    return toLowerCase ? SortOrderType.DESCENDING : upper;
   }
 
   throw new Error(

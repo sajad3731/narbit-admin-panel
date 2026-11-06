@@ -437,8 +437,8 @@
       .sm-hide   { display:none !important; }
 
       /* hero — rebalance towards the text, which needs the room more */
-      .hero-text   { width:60% !important; padding:14px 12px 14px 0 !important; }
-      .hero-img    { width:40% !important; }
+      .hero-text   { width:58% !important; padding:14px 12px 14px 0 !important; }
+      .hero-img    { width:42% !important; }
       .sm-title    { font-size:16px !important; line-height:22px !important; letter-spacing:0 !important; }
       .sm-subtitle { font-size:11px !important; line-height:17px !important; margin-top:6px !important; }
 
@@ -452,85 +452,10 @@
       .app-icon    { margin-bottom:5px !important; }
 
       {% if HERO_SRC %}
-      /* ------------------------------------------------------------------
-         THE ILLUSTRATION BECOMES A BACKGROUND ON MOBILE.
-
-         The PNG has a fixed 3:2 ratio; the text column's height does not —
-         it grows with the title, the subtitle, and the OTP pill. Whenever
-         text wins, a centred <img> leaves the cell's flat peach above and
-         below it. That is not harmless padding: the PNG carries its OWN
-         gradient, so the mismatch reads as a discoloured rectangle floating
-         inside the hero. Measured at 375px: 28px of it on withdraw-success,
-         58px on OTP.
-
-         As a background the illustration fills whatever height the text
-         dictates and the seam disappears.
-
-         Desktop is untouched: the <img> still renders at its natural size
-         and Outlook, which ignores background-image on a td, never reaches
-         this breakpoint anyway.
-
-         THE BACKGROUND GOES ON THE WHOLE HERO, NOT ON THE IMAGE CELL, and
-         the sides of the PNG are not interchangeable:
-
-           left / top / bottom edges  gradient. Cropping or abutting these
-                                      shows a hard edge.
-           right edge, from x=521/600  a flat #FFCFB3 strip, the same colour
-                                      as the hero. Free to crop or to abut.
-
-         `auto 100%` scales the PNG to exactly the hero's height, so top and
-         bottom always land flush — no vertical seam at any text length.
-         `left center` anchors the gradient edge, so nothing is ever cropped
-         off the left and the artwork is unreachable however tall the text
-         grows. Whatever the PNG does not cover on the right is filled by the
-         hero's own background-color, which the PNG's right edge already
-         matches exactly — so that join is invisible without having to land
-         on any particular pixel.
-
-         Both earlier attempts put the background on the .hero-img CELL, and
-         both failed on the same cause — the cell's width is a percentage of
-         the viewport while its height is set by the text, so the two are
-         independent and no single rule holds for every subtitle length:
-
-           cover + right anchor   couples the horizontal crop to text height.
-                                  A longer subtitle makes the cell taller,
-                                  cover then scales by height, and the excess
-                                  is cropped off the LEFT — through the
-                                  artwork. At 375px that removed 125px of a
-                                  600px PNG, eating the wallet and the status
-                                  badge on the four multi-line templates.
-
-           auto 100% + left       artwork safe, but the crop lands wherever
-                                  W/H puts it. It has to land past x=521 to
-                                  be flat, i.e. W ≥ 1.30 × H — and at 375px
-                                  the cell is 158×133, so it does not. Hard
-                                  vertical seam mid-hero.
-
-         Spanning the hero removes the coupling: the flat colour to the right
-         of the PNG is now the hero's own background rather than a
-         neighbouring cell, so there is no boundary to align in the first
-         place. The cells only reserve space, so they must not paint over it.
-         ------------------------------------------------------------------ */
-      .hero-box {
-        background-image:url('{{ HERO_SRC }}') !important;
-        background-size:auto 100% !important;
-        background-position:left center !important;
-        background-repeat:no-repeat !important;
-      }
-      {% if HERO_BG_SRC %}
-      /* Gmail dark mode: the flat hero-bg image under the illustration, so
-         the hero's colour around it is an image too and stays peach. A
-         SEPARATE rule, so a client that rejects multiple backgrounds drops
-         only this one and keeps the illustration from the rule above. */
-      .hero-box {
-        background-image:url('{{ HERO_SRC }}'), url('{{ HERO_BG_SRC }}') !important;
-        background-size:auto 100%, auto !important;
-        background-position:left center, 0 0 !important;
-        background-repeat:no-repeat, repeat !important;
-      }
-      {% endif %}
-      .hero-text, .hero-img { background-color:transparent !important; background-image:none !important; }
-      .hero-img img { display:none !important; }
+      /* Fluid illustration on mobile — Gmail mobile strips CSS background-image
+         in media queries, so the <img> tag must remain visible and scale fluidly. */
+      .hero-img { width:42% !important; padding:0 !important; vertical-align:middle !important; }
+      .hero-img img { display:block !important; width:100% !important; max-width:200px !important; height:auto !important; }
       {% endif %}
 
       /* OTP pill — at full size it forces the hero ~58px taller than the
