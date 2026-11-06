@@ -57,7 +57,7 @@ export const CLIENT_TOKENS: Record<ClientScheme, ClientTokens> = {
   },
 };
 
-/** Inline-alert tones, as the panel's notices use them (border / tint / text / icon). */
+/** Variant tones for the modal's icon badge and the admin's own swatches. */
 export type ClientTone = { border: string; bg: string; text: string; icon: string };
 
 const TONES: Record<ClientScheme, Record<string, ClientTone>> = {
@@ -124,6 +124,31 @@ const TONES: Record<ClientScheme, Record<string, ClientTone>> = {
 
 export const clientTone = (scheme: ClientScheme, variant: string): ClientTone =>
   TONES[scheme][variant] ?? TONES[scheme].INFO;
+
+/** The Library's `Alert-RTL`: a 16% tint with text, icon and button in one colour. */
+export type ClientAlertTone = { bg: string; fg: string };
+
+// INFO, WARNING and ERROR (`destructive`) are the Library's own values. It has no
+// SUCCESS or PROMO, so those two follow the same recipe in green and brand orange.
+const ALERT_TONES: Record<ClientScheme, Record<string, ClientAlertTone>> = {
+  light: {
+    INFO: { bg: 'rgba(59, 130, 246, 0.16)', fg: '#2563eb' },
+    SUCCESS: { bg: 'rgba(34, 197, 94, 0.16)', fg: '#16a34a' },
+    WARNING: { bg: 'rgba(234, 179, 8, 0.16)', fg: '#ca8a04' },
+    ERROR: { bg: 'rgba(239, 68, 68, 0.16)', fg: '#dc2626' },
+    PROMO: { bg: 'rgba(255, 92, 0, 0.16)', fg: '#ea580c' },
+  },
+  dark: {
+    INFO: { bg: 'rgba(59, 130, 246, 0.16)', fg: '#93c5fd' },
+    SUCCESS: { bg: 'rgba(34, 197, 94, 0.16)', fg: '#86efac' },
+    WARNING: { bg: 'rgba(234, 179, 8, 0.16)', fg: '#ffbe99' },
+    ERROR: { bg: 'rgba(239, 68, 68, 0.16)', fg: '#fca5a5' },
+    PROMO: { bg: 'rgba(255, 92, 0, 0.16)', fg: '#ff8a3d' },
+  },
+};
+
+export const clientAlertTone = (scheme: ClientScheme, variant: string): ClientAlertTone =>
+  ALERT_TONES[scheme][variant] ?? ALERT_TONES[scheme].INFO;
 
 export const CLIENT_FONT = "'IRANYekanXVF', 'IRANYekanXFaNum', Tahoma, system-ui, sans-serif";
 

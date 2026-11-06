@@ -7,7 +7,13 @@ import { Box } from '@mui/material';
 
 import { SafeMarkdown } from '../editor/safe-markdown';
 import { AnnouncementIcon } from '../editor/announcement-icon';
-import { CLIENT_FONT, clientTone, CLIENT_TOKENS, CLIENT_DIALOG_SHADOW } from './client-tokens';
+import {
+  CLIENT_FONT,
+  clientTone,
+  CLIENT_TOKENS,
+  clientAlertTone,
+  CLIENT_DIALOG_SHADOW,
+} from './client-tokens';
 
 // ----------------------------------------------------------------------
 // The announcement drawn the way the user panel draws it: inline alert,
@@ -37,40 +43,40 @@ type Props = {
 
 // ----------------------------------------------------------------------
 
-const Body: FC<{ markdown: string; empty: string; color: string; center?: boolean }> = ({
-  markdown,
-  empty,
-  color,
-  center,
-}) =>
-  markdown.trim() ? (
+const Body: FC<{
+  markdown: string;
+  empty: string;
+  color: string;
+  center?: boolean;
+  /** The alert's `text-xs/normal` instead of the dialog's 12/20 medium. */
+  dense?: boolean;
+}> = ({ markdown, empty, color, center, dense }) => {
+  const lineHeight = dense ? '16px' : '20px';
+
+  return markdown.trim() ? (
     <SafeMarkdown
       markdown={markdown}
       sx={{
         font: 'inherit',
         fontSize: 12,
-        lineHeight: '20px',
-        fontWeight: 500,
+        lineHeight,
+        fontWeight: dense ? 400 : 500,
         color,
         textAlign: center ? 'center' : 'start',
         '& ul, & ol': { m: 0, paddingInlineStart: '18px', textAlign: 'start' },
       }}
     />
   ) : (
-    <Box sx={{ fontSize: 12, lineHeight: '20px', color, opacity: 0.6, fontStyle: 'italic' }}>
-      {empty}
-    </Box>
+    <Box sx={{ fontSize: 12, lineHeight, color, opacity: 0.6, fontStyle: 'italic' }}>{empty}</Box>
   );
-
-type ButtonSize = 'sm' | 'lg';
+};
 
 const ClientButton: FC<{
   styleType: string;
   promo: boolean;
   scheme: ClientScheme;
-  size: ButtonSize;
   children: ReactNode;
-}> = ({ styleType, promo, scheme, size, children }) => {
+}> = ({ styleType, promo, scheme, children }) => {
   const tk = CLIENT_TOKENS[scheme];
   const look =
     styleType === 'TEXT'
@@ -92,9 +98,9 @@ const ClientButton: FC<{
         borderRadius: '8px',
         fontWeight: 500,
         textUnderlineOffset: '4px',
-        ...(size === 'lg'
-          ? { height: 56, px: '32px', fontSize: 14 }
-          : { height: 36, px: '12px', fontSize: 12 }),
+        height: 56,
+        px: '32px',
+        fontSize: 14,
         ...look,
       }}
     >
@@ -116,9 +122,34 @@ const CloseGlyph: FC<{ color: string; size: number; label: string }> = ({ color,
 
 // ---------------------------------------------------------------------- Alert
 
-/** `PasskeyNotice`-style alert: tinted, `rounded-xl`, icon at the start. */
+/** 32px button filled with 16% of the alert's colour; `TEXT` stays a plain link. */
+const AlertAction: FC<{ styleType: string; children: ReactNode }> = ({ styleType, children }) => (
+  <Box
+    component="span"
+    sx={{
+      flexShrink: 0,
+      alignSelf: 'center',
+      display: 'inline-flex',
+      alignItems: 'center',
+      height: 32,
+      px: '12px',
+      borderRadius: '6px',
+      fontSize: 12,
+      lineHeight: '16px',
+      fontWeight: 700,
+      whiteSpace: 'nowrap',
+      ...(styleType === 'TEXT'
+        ? { px: '4px', textDecoration: 'underline', textUnderlineOffset: '4px' }
+        : { bgcolor: 'color-mix(in srgb, currentColor 16%, transparent)' }),
+    }}
+  >
+    {children}
+  </Box>
+);
+
+/** The Library's `Alert-RTL`: borderless tint, one colour, action and close at the end. */
 export const ClientAlert: FC<Props> = ({ content, scheme, labels }) => {
-  const tone = clientTone(scheme, content.variant);
+  const tone = clientAlertTone(scheme, content.variant);
 
   return (
     <Box
@@ -129,47 +160,60 @@ export const ClientAlert: FC<Props> = ({ content, scheme, labels }) => {
         fontFamily: CLIENT_FONT,
         width: '100%',
         display: 'flex',
+        alignItems: 'flex-start',
         gap: '12px',
         p: '16px',
-        borderRadius: '12px',
-        border: `1px solid ${tone.border}`,
+        borderRadius: '8px',
         bgcolor: tone.bg,
-        color: tone.text,
+        color: tone.fg,
+        backdropFilter: 'blur(12px)',
         textAlign: 'start',
       }}
     >
       {content.iconKey && (
-        <Box sx={{ color: tone.icon, display: 'flex', pt: '2px', flexShrink: 0 }}>
+        <Box sx={{ display: 'flex', mt: '2px', flexShrink: 0 }}>
           <AnnouncementIcon iconKey={content.iconKey} size={16} />
         </Box>
       )}
-      <Box sx={{ flex: 1, minWidth: 0 }}>
+      <Box
+        sx={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}
+      >
         {content.title && (
           <Box
-            component="h5"
-            sx={{ m: 0, mb: '6px', fontSize: 14, fontWeight: 500, lineHeight: 1.25 }}
+            component="p"
+            sx={{
+              m: 0,
+              fontSize: 14,
+              lineHeight: '20px',
+              fontWeight: 700,
+              wordBreak: 'break-word',
+            }}
           >
             {content.title}
           </Box>
         )}
-        <Body markdown={content.description} empty={labels.emptyBody} color="inherit" />
-        {content.actions.length > 0 && (
-          <Box sx={{ display: 'flex', gap: '8px', mt: '12px', flexWrap: 'wrap' }}>
-            {content.actions.map((action, i) => (
-              <ClientButton
-                key={i}
-                size="sm"
-                scheme={scheme}
-                styleType={action.style_type}
-                promo={content.variant === 'PROMO'}
-              >
-                {action.label || labels.button}
-              </ClientButton>
-            ))}
-          </Box>
-        )}
+        <Body markdown={content.description} empty={labels.emptyBody} color="inherit" dense />
       </Box>
-      {content.dismissible && <CloseGlyph color="currentColor" size={16} label={labels.close} />}
+      {content.actions.map((action, i) => (
+        <AlertAction key={i} styleType={action.style_type}>
+          {action.label || labels.button}
+        </AlertAction>
+      ))}
+      {content.dismissible && (
+        <Box
+          sx={{
+            flexShrink: 0,
+            alignSelf: 'center',
+            display: 'grid',
+            placeItems: 'center',
+            width: 24,
+            height: 24,
+            mx: '-4px',
+          }}
+        >
+          <CloseGlyph color="currentColor" size={16} label={labels.close} />
+        </Box>
+      )}
     </Box>
   );
 };
@@ -279,7 +323,6 @@ const ModalBody: FC<Props & { stackButtons: boolean }> = ({
           {content.actions.map((action, i) => (
             <ClientButton
               key={i}
-              size="lg"
               scheme={scheme}
               styleType={action.style_type}
               promo={content.variant === 'PROMO'}
