@@ -32,7 +32,7 @@ export const mapSearchAnnouncementsInput = (
   page: tablePageCorrection(input.page),
   page_size: input.rowsPerPage,
   sort_field: input.orderBy === 'priority' ? 'PRIORITY' : 'CREATED_AT',
-  sort_order: input.order === 'asc' ? SortOrderType.ascending : SortOrderType.descending,
+  sort_order: input.order === 'asc' ? SortOrderType.ASCENDING : SortOrderType.DESCENDING,
   announcement_types: input.announcementTypes?.length ? input.announcementTypes : undefined,
   status_types: input.statusTypes?.length ? input.statusTypes : undefined,
   created_at_from: toApiDateTime(input.createdFrom as never, 'start') ?? undefined,
