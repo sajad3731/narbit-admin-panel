@@ -6,6 +6,7 @@ const ROOTS = {
   CONFIGS: '/configs',
   BANNERS: '/banners',
   MARKETING: '/marketing',
+  ANNOUNCEMENTS: '/announcements',
 };
 
 // ----------------------------------------------------------------------
@@ -62,6 +63,12 @@ export const paths = {
   banners: {
     root: `${ROOTS.BANNERS}`,
     details: `${ROOTS.BANNERS}/:id`,
+  },
+  // ANNOUNCEMENTS
+  announcements: {
+    root: `${ROOTS.ANNOUNCEMENTS}`,
+    create: `${ROOTS.ANNOUNCEMENTS}/create`,
+    edit: `${ROOTS.ANNOUNCEMENTS}/:id`,
   },
   // MARKETING
   marketing: {

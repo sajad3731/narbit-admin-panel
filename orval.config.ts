@@ -2,7 +2,8 @@ import { defineConfig } from 'orval';
 
 export default defineConfig({
   backofficeApi: {
-    input: 'https://example.com/openapi.json',
+    // Override with OPENAPI_URL to generate from a local backend, e.g. http://localhost:8100/openapi.json
+    input: process.env.OPENAPI_URL || 'https://example.com/openapi.json',
     output: {
       mode: 'single',
       target: './generated-api.ts',

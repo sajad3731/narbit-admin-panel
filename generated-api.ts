@@ -107,7 +107,6 @@ export interface CurrencyMeta {
   code: string;
   english_name: string;
   persian_name: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   precision: string;
   can_be_quote_currency?: boolean;
   color_palette?: string | null;
@@ -190,7 +189,6 @@ export interface AddressOutputDTOV1 {
   virtual_machine_type: VirtualMachineType;
   network_type: NetworkType;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   observed_balance: string;
   balance_observed_at?: string | null;
   memo_tag?: string | null;
@@ -273,7 +271,6 @@ export interface AggregationOutputDTOV1 {
   output_transaction_uuid?: string | null;
   currency_type: CurrencyType;
   is_token: boolean;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   planned_amount: string;
   actual_amount?: string | null;
   gas_topup_amount?: string | null;
@@ -286,6 +283,458 @@ export interface AggregationOutputDTOV1 {
   updated_at?: string | null;
   explorer_transaction_url?: string | null;
   readonly currency_type_meta: CurrencyMeta;
+}
+
+export type AnnouncementActionInputDTOV1CommandParams = { [key: string]: unknown } | null;
+
+/**
+ * Visual style of an announcement action button.
+ */
+export type AnnouncementActionStyleType = typeof AnnouncementActionStyleType[keyof typeof AnnouncementActionStyleType];
+
+
+export const AnnouncementActionStyleType = {
+  PRIMARY: 'PRIMARY',
+  SECONDARY: 'SECONDARY',
+  TEXT: 'TEXT',
+} as const;
+
+/**
+ * Command a client runs when an announcement action button is pressed.
+ */
+export type AnnouncementCommandType = typeof AnnouncementCommandType[keyof typeof AnnouncementCommandType];
+
+
+export const AnnouncementCommandType = {
+  NAVIGATE: 'NAVIGATE',
+  OPEN_EXTERNAL_LINK: 'OPEN_EXTERNAL_LINK',
+  OPEN_SUPPORT: 'OPEN_SUPPORT',
+  DISMISS: 'DISMISS',
+} as const;
+
+export interface AnnouncementActionInputDTOV1 {
+  action_order: number;
+  /**
+     * @minLength 1
+     * @maxLength 50
+     */
+  label: string;
+  style_type: AnnouncementActionStyleType;
+  command_type: AnnouncementCommandType;
+  command_params?: AnnouncementActionInputDTOV1CommandParams;
+}
+
+export type AnnouncementActionOutputDTOV1CommandParams = { [key: string]: unknown } | null;
+
+export interface AnnouncementActionOutputDTOV1 {
+  announcement_action_uuid: string;
+  action_order: number;
+  label: string;
+  style_type: AnnouncementActionStyleType;
+  command_type: AnnouncementCommandType;
+  command_params?: AnnouncementActionOutputDTOV1CommandParams;
+}
+
+export type AnnouncementAudienceRunOutputDTOV1RuleSnapshot = { [key: string]: unknown };
+
+/**
+ * Status of a single audience resolution run.
+ */
+export type AnnouncementAudienceRunStatusType = typeof AnnouncementAudienceRunStatusType[keyof typeof AnnouncementAudienceRunStatusType];
+
+
+export const AnnouncementAudienceRunStatusType = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  READY: 'READY',
+  FAILED: 'FAILED',
+} as const;
+
+export interface AnnouncementAudienceRunOutputDTOV1 {
+  announcement_audience_run_uuid: string;
+  announcement_uuid: string;
+  status_type: AnnouncementAudienceRunStatusType;
+  rule_snapshot: AnnouncementAudienceRunOutputDTOV1RuleSnapshot;
+  matched_count?: number | null;
+  added_count?: number | null;
+  removed_count?: number | null;
+  error_message?: string | null;
+  requested_by_admin: string;
+  started_at?: string | null;
+  finished_at?: string | null;
+  created_at: string;
+}
+
+/**
+ * State of an announcement's stored audience snapshot.
+ */
+export type AnnouncementAudienceStatusType = typeof AnnouncementAudienceStatusType[keyof typeof AnnouncementAudienceStatusType];
+
+
+export const AnnouncementAudienceStatusType = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  READY: 'READY',
+  STALE: 'STALE',
+  FAILED: 'FAILED',
+} as const;
+
+/**
+ * Who an announcement targets: everyone, an uploaded list, or a rule tree.
+ */
+export type AnnouncementAudienceType = typeof AnnouncementAudienceType[keyof typeof AnnouncementAudienceType];
+
+
+export const AnnouncementAudienceType = {
+  ALL: 'ALL',
+  SPECIFIC_USERS: 'SPECIFIC_USERS',
+  RULE: 'RULE',
+} as const;
+
+export interface AnnouncementAudienceUserOutputDTOV1 {
+  user_uuid: string;
+  created_at: string;
+}
+
+export interface AnnouncementCatalogOptionOutputDTOV1 {
+  value: string;
+  label: string;
+}
+
+/**
+ * Visual variant (color/tone) of an announcement.
+ */
+export type AnnouncementVariantType = typeof AnnouncementVariantType[keyof typeof AnnouncementVariantType];
+
+
+export const AnnouncementVariantType = {
+  INFO: 'INFO',
+  SUCCESS: 'SUCCESS',
+  WARNING: 'WARNING',
+  ERROR: 'ERROR',
+  PROMO: 'PROMO',
+} as const;
+
+/**
+ * Icon key from the icon set shared by the admin and user panels.
+ */
+export type AnnouncementIconType = typeof AnnouncementIconType[keyof typeof AnnouncementIconType];
+
+
+export const AnnouncementIconType = {
+  INFO: 'INFO',
+  CHECK: 'CHECK',
+  WARNING: 'WARNING',
+  ERROR: 'ERROR',
+  GIFT: 'GIFT',
+  BELL: 'BELL',
+  SHIELD: 'SHIELD',
+  WALLET: 'WALLET',
+  DEPOSIT: 'DEPOSIT',
+  WITHDRAW: 'WITHDRAW',
+  KYC: 'KYC',
+  SUPPORT: 'SUPPORT',
+} as const;
+
+export type AnnouncementCommandCatalogItemOutputDTOV1ParamsSchema = {[key: string]: string};
+
+export interface AnnouncementCommandCatalogItemOutputDTOV1 {
+  command_type: AnnouncementCommandType;
+  params_schema: AnnouncementCommandCatalogItemOutputDTOV1ParamsSchema;
+}
+
+/**
+ * Where an alert is inserted relative to its DOM anchor element.
+ */
+export type AnnouncementPlacementType = typeof AnnouncementPlacementType[keyof typeof AnnouncementPlacementType];
+
+
+export const AnnouncementPlacementType = {
+  BEFORE: 'BEFORE',
+  AFTER: 'AFTER',
+  PREPEND: 'PREPEND',
+  APPEND: 'APPEND',
+} as const;
+
+export interface AnnouncementCatalogOutputDTOV1 {
+  variant_types: AnnouncementVariantType[];
+  icon_keys: AnnouncementIconType[];
+  command_types: AnnouncementCommandCatalogItemOutputDTOV1[];
+  placement_types: AnnouncementPlacementType[];
+}
+
+/**
+ * Shape of an announcement: inline alert banner or modal dialog.
+ */
+export type AnnouncementType = typeof AnnouncementType[keyof typeof AnnouncementType];
+
+
+export const AnnouncementType = {
+  ALERT: 'ALERT',
+  MODAL: 'MODAL',
+} as const;
+
+/**
+ * Lifecycle status of an announcement.
+ */
+export type AnnouncementStatusType = typeof AnnouncementStatusType[keyof typeof AnnouncementStatusType];
+
+
+export const AnnouncementStatusType = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  EXPIRED: 'EXPIRED',
+} as const;
+
+/**
+ * How often a user sees an announcement (enforced by the client).
+ */
+export type AnnouncementDisplayFrequencyType = typeof AnnouncementDisplayFrequencyType[keyof typeof AnnouncementDisplayFrequencyType];
+
+
+export const AnnouncementDisplayFrequencyType = {
+  ONCE: 'ONCE',
+  EVERY_TIME: 'EVERY_TIME',
+} as const;
+
+/**
+ * Whether an announcement shows on every route or only on listed routes.
+ */
+export type AnnouncementRouteScopeType = typeof AnnouncementRouteScopeType[keyof typeof AnnouncementRouteScopeType];
+
+
+export const AnnouncementRouteScopeType = {
+  ALL: 'ALL',
+  SPECIFIC: 'SPECIFIC',
+} as const;
+
+export interface AnnouncementRouteOutputDTOV1 {
+  announcement_route_uuid: string;
+  path_pattern: string;
+  anchor_key?: string | null;
+  placement_type?: AnnouncementPlacementType | null;
+  display_order: number;
+}
+
+export type AnnouncementRuleGroupNodeDTOV1OutputOp = typeof AnnouncementRuleGroupNodeDTOV1OutputOp[keyof typeof AnnouncementRuleGroupNodeDTOV1OutputOp];
+
+
+export const AnnouncementRuleGroupNodeDTOV1OutputOp = {
+  AND: 'AND',
+  OR: 'OR',
+} as const;
+
+/**
+ * Whitelisted user field a rule-tree leaf can test (audience_rule schema v1).
+ *
+ * Values are the lowercase ``field`` identifiers stored in the ``audience_rule`` JSONB tree.
+ */
+export type AnnouncementRuleFieldType = typeof AnnouncementRuleFieldType[keyof typeof AnnouncementRuleFieldType];
+
+
+export const AnnouncementRuleFieldType = {
+  kyc_level: 'kyc_level',
+  user_type: 'user_type',
+  registered_at: 'registered_at',
+  has_referrer: 'has_referrer',
+  currency_balance: 'currency_balance',
+  total_asset_value_toman: 'total_asset_value_toman',
+} as const;
+
+/**
+ * Comparison operator of a rule-tree leaf (audience_rule schema v1).
+ */
+export type AnnouncementRuleOperatorType = typeof AnnouncementRuleOperatorType[keyof typeof AnnouncementRuleOperatorType];
+
+
+export const AnnouncementRuleOperatorType = {
+  EQ: 'EQ',
+  NEQ: 'NEQ',
+  IN: 'IN',
+  GT: 'GT',
+  GTE: 'GTE',
+  LT: 'LT',
+  LTE: 'LTE',
+  BETWEEN: 'BETWEEN',
+} as const;
+
+export type AnnouncementRuleLeafNodeDTOV1Params = { [key: string]: unknown } | null;
+
+export interface AnnouncementRuleLeafNodeDTOV1 {
+  field: AnnouncementRuleFieldType;
+  operator: AnnouncementRuleOperatorType;
+  value: unknown;
+  params?: AnnouncementRuleLeafNodeDTOV1Params;
+}
+
+export interface AnnouncementRuleNotNodeDTOV1Output {
+  op: 'NOT';
+  child: AnnouncementRuleGroupNodeDTOV1Output | AnnouncementRuleNotNodeDTOV1Output | AnnouncementRuleLeafNodeDTOV1;
+}
+
+export interface AnnouncementRuleGroupNodeDTOV1Output {
+  op: AnnouncementRuleGroupNodeDTOV1OutputOp;
+  /** @minItems 1 */
+  children: (AnnouncementRuleGroupNodeDTOV1Output | AnnouncementRuleNotNodeDTOV1Output | AnnouncementRuleLeafNodeDTOV1)[];
+}
+
+export interface AnnouncementDetailOutputDTOV1 {
+  announcement_uuid: string;
+  announcement_type: AnnouncementType;
+  variant_type: AnnouncementVariantType;
+  title?: string | null;
+  description_markdown: string;
+  icon_key?: AnnouncementIconType | null;
+  image_file_uuid?: string | null;
+  is_dismissible: boolean;
+  status_type: AnnouncementStatusType;
+  priority: number;
+  display_frequency_type: AnnouncementDisplayFrequencyType;
+  content_version: number;
+  starts_at?: string | null;
+  expires_at?: string | null;
+  daily_start_time?: string | null;
+  daily_end_time?: string | null;
+  route_scope_type: AnnouncementRouteScopeType;
+  routes: AnnouncementRouteOutputDTOV1[];
+  default_anchor_key?: string | null;
+  default_placement_type?: AnnouncementPlacementType | null;
+  show_on_web: boolean;
+  show_on_mobile_app: boolean;
+  mobile_app_min_version?: string | null;
+  mobile_app_max_version?: string | null;
+  audience_type: AnnouncementAudienceType;
+  audience_rule?: AnnouncementRuleGroupNodeDTOV1Output | AnnouncementRuleNotNodeDTOV1Output | AnnouncementRuleLeafNodeDTOV1 | null;
+  audience_rule_schema_version?: number | null;
+  audience_status_type?: AnnouncementAudienceStatusType | null;
+  audience_count?: number | null;
+  audience_resolved_at?: string | null;
+  actions: AnnouncementActionOutputDTOV1[];
+  version: number;
+  created_at: string;
+  updated_at: string;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
+}
+
+export interface AnnouncementListItemOutputDTOV1 {
+  announcement_uuid: string;
+  announcement_type: AnnouncementType;
+  variant_type: AnnouncementVariantType;
+  title?: string | null;
+  status_type: AnnouncementStatusType;
+  priority: number;
+  starts_at?: string | null;
+  expires_at?: string | null;
+  route_scope_type: AnnouncementRouteScopeType;
+  audience_type: AnnouncementAudienceType;
+  audience_status_type?: AnnouncementAudienceStatusType | null;
+  audience_count?: number | null;
+  audience_resolved_at?: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
+  version: number;
+}
+
+export interface AnnouncementRouteInputDTOV1 {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  path_pattern: string;
+  anchor_key?: string | null;
+  placement_type?: AnnouncementPlacementType | null;
+  /**
+     * @minimum -2147483648
+     * @maximum 2147483647
+     */
+  display_order?: number;
+}
+
+export type AnnouncementRuleCatalogItemOutputDTOV1ValueType = typeof AnnouncementRuleCatalogItemOutputDTOV1ValueType[keyof typeof AnnouncementRuleCatalogItemOutputDTOV1ValueType];
+
+
+export const AnnouncementRuleCatalogItemOutputDTOV1ValueType = {
+  ENUM: 'ENUM',
+  DATETIME: 'DATETIME',
+  BOOLEAN: 'BOOLEAN',
+  DECIMAL: 'DECIMAL',
+} as const;
+
+export type AnnouncementRuleCatalogParamOutputDTOV1ValueType = typeof AnnouncementRuleCatalogParamOutputDTOV1ValueType[keyof typeof AnnouncementRuleCatalogParamOutputDTOV1ValueType];
+
+
+export const AnnouncementRuleCatalogParamOutputDTOV1ValueType = {
+  ENUM: 'ENUM',
+  DATETIME: 'DATETIME',
+  BOOLEAN: 'BOOLEAN',
+  DECIMAL: 'DECIMAL',
+} as const;
+
+export interface AnnouncementRuleCatalogParamOutputDTOV1 {
+  name: string;
+  value_type: AnnouncementRuleCatalogParamOutputDTOV1ValueType;
+  required: boolean;
+  enum_options?: AnnouncementCatalogOptionOutputDTOV1[] | null;
+}
+
+export interface AnnouncementRuleCatalogItemOutputDTOV1 {
+  field: AnnouncementRuleFieldType;
+  label: string;
+  operators: AnnouncementCatalogOptionOutputDTOV1[];
+  value_type: AnnouncementRuleCatalogItemOutputDTOV1ValueType;
+  enum_options?: AnnouncementCatalogOptionOutputDTOV1[] | null;
+  params: AnnouncementRuleCatalogParamOutputDTOV1[];
+}
+
+export interface AnnouncementRuleCatalogOutputDTOV1 {
+  items: AnnouncementRuleCatalogItemOutputDTOV1[];
+}
+
+export type AnnouncementRuleGroupNodeDTOV1InputOp = typeof AnnouncementRuleGroupNodeDTOV1InputOp[keyof typeof AnnouncementRuleGroupNodeDTOV1InputOp];
+
+
+export const AnnouncementRuleGroupNodeDTOV1InputOp = {
+  AND: 'AND',
+  OR: 'OR',
+} as const;
+
+export interface AnnouncementRuleNotNodeDTOV1Input {
+  op: 'NOT';
+  child: AnnouncementRuleGroupNodeDTOV1Input | AnnouncementRuleNotNodeDTOV1Input | AnnouncementRuleLeafNodeDTOV1;
+}
+
+export interface AnnouncementRuleGroupNodeDTOV1Input {
+  op: AnnouncementRuleGroupNodeDTOV1InputOp;
+  /** @minItems 1 */
+  children: (AnnouncementRuleGroupNodeDTOV1Input | AnnouncementRuleNotNodeDTOV1Input | AnnouncementRuleLeafNodeDTOV1)[];
+}
+
+export type AnnouncementSortFieldType = typeof AnnouncementSortFieldType[keyof typeof AnnouncementSortFieldType];
+
+
+export const AnnouncementSortFieldType = {
+  CREATED_AT: 'CREATED_AT',
+  PRIORITY: 'PRIORITY',
+} as const;
+
+export type AnnouncementUnresolvedAudienceRowOutputDTOV1Reason = typeof AnnouncementUnresolvedAudienceRowOutputDTOV1Reason[keyof typeof AnnouncementUnresolvedAudienceRowOutputDTOV1Reason];
+
+
+export const AnnouncementUnresolvedAudienceRowOutputDTOV1Reason = {
+  USER_NOT_FOUND: 'USER_NOT_FOUND',
+  INVALID_UUID: 'INVALID_UUID',
+  EMPTY_IDENTIFIER: 'EMPTY_IDENTIFIER',
+} as const;
+
+export interface AnnouncementUnresolvedAudienceRowOutputDTOV1 {
+  row_number: number;
+  phone_number?: string | null;
+  user_uuid?: string | null;
+  reason: AnnouncementUnresolvedAudienceRowOutputDTOV1Reason;
 }
 
 export interface AppConfigOutputDTOV1 {
@@ -591,6 +1040,24 @@ export interface BodyAdminUpdateUiElement {
   file?: Blob | null;
 }
 
+/**
+ * APPEND adds to the stored list; REPLACE swaps it.
+ */
+export type BodyContentUploadAnnouncementAudienceUsersMode = typeof BodyContentUploadAnnouncementAudienceUsersMode[keyof typeof BodyContentUploadAnnouncementAudienceUsersMode];
+
+
+export const BodyContentUploadAnnouncementAudienceUsersMode = {
+  APPEND: 'APPEND',
+  REPLACE: 'REPLACE',
+} as const;
+
+export interface BodyContentUploadAnnouncementAudienceUsers {
+  /** CSV with a header row and columns phone_number and/or user_uuid. */
+  audience_file: Blob;
+  /** APPEND adds to the stored list; REPLACE swaps it. */
+  mode?: BodyContentUploadAnnouncementAudienceUsersMode;
+}
+
 export interface BodyContentUploadContentFile {
   file: Blob;
   alt_text?: string | null;
@@ -713,6 +1180,8 @@ export const NotificationType = {
   BANK_CARD_REJECTED: 'BANK_CARD_REJECTED',
   BANK_ACCOUNT_ADDED: 'BANK_ACCOUNT_ADDED',
   BANK_ACCOUNT_REJECTED: 'BANK_ACCOUNT_REJECTED',
+  BANK_ACCOUNT_VERIFIED: 'BANK_ACCOUNT_VERIFIED',
+  BANK_ACCOUNT_VERIFICATION_FAILED: 'BANK_ACCOUNT_VERIFICATION_FAILED',
   DEVICE_ADDED: 'DEVICE_ADDED',
   OTC_TRADE_CREATED: 'OTC_TRADE_CREATED',
   OTC_TRADE_COMPLETED: 'OTC_TRADE_COMPLETED',
@@ -772,6 +1241,7 @@ export const NotificationType = {
   FIAT_DEPOSIT_UNMATCHED: 'FIAT_DEPOSIT_UNMATCHED',
   FIAT_REFUND_UNSUPPORTED: 'FIAT_REFUND_UNSUPPORTED',
   FIAT_SETTLEMENT_MISMATCH: 'FIAT_SETTLEMENT_MISMATCH',
+  FIAT_DEPOSIT_REVERSED_BY_BANK: 'FIAT_DEPOSIT_REVERSED_BY_BANK',
   CRYPTO_WITHDRAW_SETTLEMENT_FAILED: 'CRYPTO_WITHDRAW_SETTLEMENT_FAILED',
   CRYPTO_DEPOSIT_VERIFICATION_FAILED: 'CRYPTO_DEPOSIT_VERIFICATION_FAILED',
   CRYPTO_DEPOSIT_REORG_DETECTED: 'CRYPTO_DEPOSIT_REORG_DETECTED',
@@ -988,7 +1458,6 @@ export interface CampaignListItemOutputDTOV1 {
   currency_type: CurrencyType;
   started_at: string;
   ended_at: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   usage_limit_amount: string;
   audience_type: CampaignAudienceType;
   condition_action_type?: CampaignActionType | null;
@@ -1017,10 +1486,8 @@ export interface CampaignPayoutOutputDTOV1 {
   gift_code_uuid?: string | null;
   gift_code?: string | null;
   equivalent_code?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   value_in_irr: string;
   status_type: CampaignPayoutStatusType;
   created_at: string;
@@ -1261,6 +1728,45 @@ export interface CreateAccountRestInputDTOV1 {
   currency_type: CurrencyType;
   account_type: AccountType;
   parent_account_uuid?: string | null;
+}
+
+/**
+ * ``AnnouncementWriteDTO`` of the admin endpoint spec (section 2.3).
+ *
+ * Unknown and server-set fields are refused (422). Cross-field rules (section 6) run in Logic.
+ */
+export interface CreateAnnouncementRestInputDTOV1 {
+  announcement_type: AnnouncementType;
+  variant_type: AnnouncementVariantType;
+  title?: string | null;
+  /** @maxLength 5000 */
+  description_markdown: string;
+  icon_key?: AnnouncementIconType | null;
+  image_file_uuid?: string | null;
+  is_dismissible?: boolean;
+  /**
+     * @minimum -2147483648
+     * @maximum 2147483647
+     */
+  priority?: number;
+  display_frequency_type: AnnouncementDisplayFrequencyType;
+  starts_at?: string | null;
+  expires_at?: string | null;
+  daily_start_time?: string | null;
+  daily_end_time?: string | null;
+  route_scope_type: AnnouncementRouteScopeType;
+  /** @maxItems 100 */
+  routes?: AnnouncementRouteInputDTOV1[];
+  default_anchor_key?: string | null;
+  default_placement_type?: AnnouncementPlacementType | null;
+  show_on_web?: boolean;
+  show_on_mobile_app?: boolean;
+  mobile_app_min_version?: string | null;
+  mobile_app_max_version?: string | null;
+  audience_type: AnnouncementAudienceType;
+  audience_rule?: AnnouncementRuleGroupNodeDTOV1Input | AnnouncementRuleNotNodeDTOV1Input | AnnouncementRuleLeafNodeDTOV1 | null;
+  /** @maxItems 10 */
+  actions?: AnnouncementActionInputDTOV1[];
 }
 
 export interface CreateAppPushConfigRestInputDTOV1 {
@@ -1879,11 +2385,8 @@ export const TreasuryBalanceComparisonStatusType = {
  */
 export interface CurrencyInventoryBalanceComparisonOutputDTOV1 {
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   current_balance_total: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   desired_balance_total: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   difference: string;
   difference_percent: string | null;
   readonly comparison_status: TreasuryBalanceComparisonStatusType;
@@ -1901,9 +2404,7 @@ export interface DepositOutputDTOV1 {
   currency_address_uuid: string;
   blockchain_event_uuid?: string | null;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   value_in_irr: string;
   confirmation_number: number;
   status_type: CryptoDepositStatusType;
@@ -2004,7 +2505,6 @@ export const EventType = {
 export interface ExecuteManualTransferOutputDTOV1 {
   manual_transfer_uuid: string;
   recipient_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_amount: string;
 }
 
@@ -2040,22 +2540,14 @@ export interface FiatConfigOutputDTOV1 {
   fiat_config_uuid: string;
   currency_type: CurrencyType;
   transfer_method_type: TransferMethodType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_deposit_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   deposit_fee_percent: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_deposit_fee_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   maximum_deposit_fee_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_withdraw_amount: string;
   paya_transfer_limit: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   withdraw_fee_percent: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_withdraw_fee_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   maximum_withdraw_fee_amount: string;
   withdraw_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   deposit_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
@@ -2088,6 +2580,7 @@ export const FiatDepositStatusType = {
   WAITING_FOR_ADMIN_APPROVAL: 'WAITING_FOR_ADMIN_APPROVAL',
   ADMIN_APPROVED: 'ADMIN_APPROVED',
   ADMIN_REJECTED: 'ADMIN_REJECTED',
+  REVERSED_BY_BANK: 'REVERSED_BY_BANK',
 } as const;
 
 export interface FiatDepositOutputDTOV1 {
@@ -2100,7 +2593,6 @@ export interface FiatDepositOutputDTOV1 {
   platform_bank_account_config_uuid: string;
   receipt_file_uuid?: string | null;
   receipt_file_url?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   service_fee?: string | null;
   payment_service_fee: string | null;
@@ -2167,7 +2659,6 @@ export interface FiatWithdrawOutputDTOV1 {
   platform_bank_account_config_uuid: string;
   receipt_file_uuid?: string | null;
   receipt_file_url?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   service_fee?: string | null;
   payment_service_fee: string | null;
@@ -2210,9 +2701,7 @@ export interface GetCampaignDetailOutputDTOV1 {
   referee_reward_amount?: string | null;
   reward_amount?: string | null;
   max_reward_amount?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   usage_limit_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   used_amount: string;
   condition_action_type?: CampaignActionType | null;
   notification_type?: NotificationType | null;
@@ -2501,7 +2990,6 @@ export interface GetUserReferralSummaryOutputDTOV1 {
   total_referees: number;
   total_referees_authed: number;
   total_referees_not_authed: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_bonus_received: string;
   referrer?: ReferrerInfoOutputDTOV1 | null;
 }
@@ -2541,11 +3029,8 @@ export interface GiftCodeCampaignDetailOutputDTOV1 {
   gift_code_status_type: GiftCodeStatusType | null;
   status_type: CampaignStatusType;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   reward_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   usage_limit_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   used_amount: string;
   derived_max_redemptions: number;
   code_count: number;
@@ -2577,11 +3062,8 @@ export interface GiftCodeCampaignListItemOutputDTOV1 {
   audience_type: CampaignAudienceType;
   condition_action_type?: CampaignActionType | null;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   reward_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   usage_limit_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   used_amount: string;
   code_count: number;
   started_at: string;
@@ -2636,13 +3118,13 @@ export const IdentifiedDepositStatusType = {
   ASSIGNED: 'ASSIGNED',
   IGNORED: 'IGNORED',
   DUPLICATE: 'DUPLICATE',
+  REVERSED: 'REVERSED',
 } as const;
 
 export interface IdentifiedDepositOutputDTOV1 {
   identified_deposit_uuid: string;
   provider_type: string;
   external_id: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   bank_reference_number: string;
   source_iban: string;
@@ -2699,7 +3181,6 @@ export interface InternalTransferDetailOutputDTO {
   sender_account: InternalTransferAccountSummaryDTO;
   receiver_account: InternalTransferAccountSummaryDTO;
   currency: CurrencyMeta;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   description: string | null;
   status_type: string;
@@ -2718,7 +3199,6 @@ export interface InternalTransferOutputDTO {
   sender_account_uuid: string;
   receiver_account_uuid: string;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   description: string | null;
   status_type: string;
@@ -2746,26 +3226,18 @@ export interface InventoryDashboardRowOutputDTOV1 {
   provider_name: string;
   currency_type: CurrencyType;
   initial_balance: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   desired_balance: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   current_balance: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   delta: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   bought_from_user_volume: string;
   bought_from_user_avg_price: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   sold_to_user_volume: string;
   sold_to_user_avg_price: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   settlement_remainder: string;
   settlement_remainder_avg_price: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   settlement_delta: string;
   topup_reference_price: string | null;
   withdrawal_reference_price: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   settlement_remainder_today: string;
   deviation_percent: string | null;
   enforcement_mode: OTCProviderInventoryEnforcementMode;
@@ -2787,7 +3259,6 @@ export interface InventoryDigestRowOutputDTOV1 {
   provider_name: string;
   currency_type: CurrencyType;
   movement_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   net_signed_amount: string;
   trade_fill_count: number;
   rebalance_topup_count: number;
@@ -2815,23 +3286,17 @@ export interface InventoryDigestOutputDTOV1 {
 export interface InventoryPnlRowOutputDTOV1 {
   provider_name: string;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   trade_fill_volume: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   trade_fill_volume_signed: string;
   booked_avg_unit_price: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   rebalance_volume: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   rebalance_volume_signed: string;
   realized_avg_unit_price: string | null;
   variance_per_unit: string | null;
   total_variance: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   matched_volume: string;
   sold_to_user_avg_price: string | null;
   bought_from_user_avg_price: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   matched_price_profit_or_loss: string;
 }
 
@@ -2855,7 +3320,6 @@ export interface InventoryPnlTransactionOutputDTOV1 {
   currency_type: CurrencyType;
   side_type: TradeSideType;
   occurred_at: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   settlement_amount: string;
   settlement_price: string | null;
   loss_limit_price: string | null;
@@ -2925,7 +3389,6 @@ export const JournalEntryItemReferenceType = {
 export interface JournalEntryItemOutputDTOV1 {
   journal_entry_item_uuid: string;
   journal_entry_uuid: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   status: JournalEntryItemStatusType;
   from_account_uuid: string;
@@ -2990,17 +3453,11 @@ export const NarbitDomainLibModelsTypesUserTypesActivationStatusType = {
 export interface KYCLimitationConfigOutputDTOV1 {
   kyc_limitation_config_uuid: string;
   kyc_level_type: KYCLevelType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   fiat_maximum_deposit_amount_24h_irr: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   fiat_maximum_withdraw_amount_24h_irr: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   fiat_maximum_automatic_withdraw_amount_24h_irr: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   crypto_maximum_deposit_amount_24h_irr: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   crypto_maximum_withdraw_amount_24h_irr: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   crypto_maximum_automatic_withdraw_amount_24h_irr: string;
   fiat_deposit_status_type: NarbitDomainLibModelsTypesUserTypesActivationStatusType;
   fiat_withdraw_status_type: NarbitDomainLibModelsTypesUserTypesActivationStatusType;
@@ -3076,12 +3533,9 @@ export interface ManualTradeOutputDTOV1 {
   user_phone: string;
   created_at: string;
   status_type: ManualTradeStatusType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   unit_price: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   base_amount: string;
   base_currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   quote_amount: string;
   quote_currency_type: CurrencyType;
   value_in_irr: string | null;
@@ -3142,16 +3596,13 @@ export interface ManualTransferConfirmationOutputDTOV1 {
   title: string;
   description: string | null;
   recipient_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount_per_recipient: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_amount: string;
   max_total_amount: string | null;
   manual_transfer_type: ManualTransferType;
   currency_type: CurrencyType;
   notification_type: NotificationType | null;
   sender: ManualTransferUserSummaryOutputDTOV1;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   sender_available_balance: string;
   recipients: ManualTransferUserSummaryOutputDTOV1[];
   warning?: 'MAX_TOTAL_AMOUNT_EXCEEDED' | null;
@@ -3168,10 +3619,8 @@ export interface ManualTransferDetailOutputDTOV1 {
   title: string;
   description: string | null;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount_per_recipient: string;
   recipient_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_amount: string;
   max_total_amount: string | null;
   manual_transfer_type: ManualTransferType;
@@ -3192,10 +3641,8 @@ export interface ManualTransferListItemOutputDTOV1 {
   title: string;
   description?: string | null;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount_per_recipient: string;
   recipient_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_amount: string;
   max_total_amount?: string | null;
   manual_transfer_type: ManualTransferType;
@@ -3213,7 +3660,6 @@ export interface ManualTransferRecipientOutputDTOV1 {
   first_name?: string | null;
   last_name?: string | null;
   phone_number?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   internal_transfer_uuid: string;
   created_at: string;
@@ -3361,26 +3807,18 @@ export interface NetworkCurrencyConfigOutputDTOV1 {
   token_unit: string;
   precision: number;
   gas_usage?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_deposit_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_withdraw_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   withdraw_fee: string;
   required_confirmations: number;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   withdraw_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   deposit_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   aggregation_enabled?: boolean;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   minimum_aggregation_amount?: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   gas_topup_amount?: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   native_reserve_amount?: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   hot_balance_ceiling?: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   admin_approval_threshold_amount?: string;
   explorer_transaction_url_template?: string | null;
   explorer_address_url_template?: string | null;
@@ -3529,7 +3967,6 @@ export interface OTCFeeConfigOutputDTOV1 {
   otc_fee_config_uuid: string;
   base_currency_type: CurrencyType;
   quote_currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   fee_rate: string;
   fee_account_uuid: string;
   is_active: boolean;
@@ -3563,18 +4000,12 @@ export interface OTCMarketConfigOutputDTOV1 {
   quote_currency_type: CurrencyType;
   strategy_type: StrategyType;
   status_type: OTCMarketStatusType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   price_tick_size: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   quote_amount_tick_size: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   base_amount_tick_size: string;
   max_order_attempt_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   min_order_value: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   max_order_value: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   spread_rate: string;
   price_validity_seconds: number;
   display_position: number;
@@ -3614,7 +4045,6 @@ export interface OTCOrderAttemptOutputDTOV1 {
   price_provider_uuid: string;
   status_type: OTCOrderAttemptStatusType;
   external_order_uuid: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   requested_amount: string;
   filled_amount: string | null;
   executed_price: string | null;
@@ -3639,7 +4069,6 @@ export interface OTCProviderInventoryConfigOutputDTOV1 {
   otc_provider_inventory_config_uuid: string;
   provider_name: string;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   desired_balance: string;
   track_movements: boolean;
   enforcement_mode: OTCProviderInventoryEnforcementMode;
@@ -3690,7 +4119,6 @@ export interface OTCProviderInventoryMovementOutputDTOV1 {
   otc_provider_inventory_movement_uuid: string;
   provider_name: string;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   signed_amount: string;
   movement_type: OTCProviderInventoryMovementType;
   unit_price: string | null;
@@ -3750,24 +4178,16 @@ export interface OTCTradeOutputDTOV1 {
   side_type: TradeSideType;
   strategy_type: StrategyType;
   status_type: OTCTradeStatusType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   input_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   expected_output_amount: string;
   output_amount: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   market_price: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   spread_rate: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   applied_price: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   fee_rate: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   fee_amount: string;
   fee_account_uuid: string | null;
   provider_fee_amount: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_value: string;
   value_in_irr: string | null;
   is_parent: boolean;
@@ -3794,11 +4214,8 @@ export interface OpenLimitOrderExposureItemOutputDTOV1 {
   quote_currency_type: CurrencyType;
   side_type: TradeSideType;
   order_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   sum_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   sum_input_amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   best_limit_price: string;
   current_applied_price: string | null;
   best_limit_distance_pct: string | null;
@@ -3838,7 +4255,6 @@ export interface PaymentServiceConfigOutputDTOV1 {
 
 export interface PayoutLimitConfigOutputDTOV1 {
   marketing_payout_limit_config_uuid: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   per_user_social_cap_irr: string;
   created_at: string;
   updated_at: string;
@@ -3861,7 +4277,6 @@ export interface PlatformAccountBalanceRowOutputDTOV1 {
 }
 
 export interface PlatformAccountsTotalBalanceOutputDTOV1 {
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_balance: string;
   rows: PlatformAccountBalanceRowOutputDTOV1[];
   generated_at: string;
@@ -3876,7 +4291,6 @@ export interface PlatformBankAccountBalanceOutputDTOV1 {
   platform_bank_account_config_uuid: string;
   provider_type: FiatProviderType;
   sheba_number: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   balance: string;
   fetched_at: string;
 }
@@ -3930,15 +4344,20 @@ export interface PlatformBankAccountConfigOutputItemDTOV1 {
  */
 export interface PlatformBankVsWalletBalanceComparisonOutputDTOV1 {
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   bank_balance_total: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   wallet_balance_total: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   difference: string;
   difference_percent: string | null;
   generated_at: string;
   readonly comparison_status: TreasuryBalanceComparisonStatusType;
+}
+
+export interface PreviewAnnouncementAudienceOutputDTOV1 {
+  matched_count: number;
+}
+
+export interface PreviewAnnouncementAudienceRestInputDTOV1 {
+  audience_rule: AnnouncementRuleGroupNodeDTOV1Input | AnnouncementRuleNotNodeDTOV1Input | AnnouncementRuleLeafNodeDTOV1;
 }
 
 /**
@@ -3951,9 +4370,7 @@ export interface PlatformBankVsWalletBalanceComparisonOutputDTOV1 {
  * TRADE_FILL history yet -- there is nothing to compare the entered price against.
  */
 export interface PreviewInventoryRebalanceOutputDTOV1 {
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   current_balance: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   balance_after: string;
   reference_avg_price: string | null;
   projected_pnl: string | null;
@@ -4050,7 +4467,6 @@ export interface ReferralConfigWithCountOutputDTOV1 {
   refer_bonus_config_uuid: string;
   referer_uuid: string;
   refer_code: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   referer_bonus_percent: string;
   maximum_referral_fee: number;
   is_default: boolean;
@@ -4175,6 +4591,21 @@ export const SearchAggregationsSortColumnsType = {
   updated_at: 'updated_at',
   planned_amount: 'planned_amount',
 } as const;
+
+export interface SearchAnnouncementAudienceRunsOutputDTOV1 {
+  items: AnnouncementAudienceRunOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchAnnouncementAudienceUsersOutputDTOV1 {
+  items: AnnouncementAudienceUserOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchAnnouncementsOutputDTOV1 {
+  items: AnnouncementListItemOutputDTOV1[];
+  total_count: number;
+}
 
 export interface SearchAppConfigsOutputDTOV1 {
   items: AppConfigOutputDTOV1[];
@@ -4342,7 +4773,6 @@ export interface SearchInventoryPnlTransactionsOutputDTOV1 {
   period_to: string | null;
   items: InventoryPnlTransactionOutputDTOV1[];
   total_count: number;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_profit_or_loss: string;
 }
 
@@ -4633,7 +5063,6 @@ export interface SearchUserCampaignPayoutsItemReportOutputDTO {
   campaign_payout_uuid: string;
   user: SearchUserCampaignPayoutsUserReportOutputDTO;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   created_at: string;
   campaign: SearchUserCampaignPayoutsCampaignReportOutputDTO;
@@ -4669,10 +5098,8 @@ export interface UserGiftCodePayoutOutputDTOV1 {
   equivalent_code?: string | null;
   gift_code_type?: GiftCodeType | null;
   variant_type?: GiftCodeVariantType | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   value_in_irr: string;
   status_type: CampaignPayoutStatusType;
   created_at: string;
@@ -4718,7 +5145,6 @@ export interface UserReferralItemOutputDTOV1 {
   refer_code: string;
   referred_at: string;
   is_authed: boolean;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   bonus_received?: string;
 }
 
@@ -4745,13 +5171,10 @@ export interface WithdrawOutputDTOV1 {
   transfer_type?: CryptoTransferType;
   destination_address: string;
   destination_tag?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   amount: string;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   network_estimated_fee: string;
   network_actual_fee?: string | null;
   service_fee?: string | null;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   value_in_irr: string;
   status_type: CryptoWithdrawStatusType;
   rejection_reason?: string | null;
@@ -4769,10 +5192,7 @@ export interface WithdrawOutputDTOV1 {
   virtual_machine_type?: VirtualMachineType | null;
   network_type?: NetworkType | null;
   explorer_transaction_url?: string | null;
-  /**
-     * `amount - network_estimated_fee` — response-only, never a column (§ACW-1).
-     * @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$
-     */
+  /** `amount - network_estimated_fee` — response-only, never a column (§ACW-1). */
   readonly final_amount: string;
   readonly currency_type_meta: CurrencyMeta;
 }
@@ -4826,7 +5246,6 @@ export interface ToggleUIComponentConfigRestInputDTOV1 {
  */
 export interface TotalUserWalletBalanceOutputDTOV1 {
   currency_type: CurrencyType;
-  /** @pattern ^(?!^[-+.]*$)[+-]?0*\d*\.?\d*$ */
   total_balance: string;
   generated_at: string;
 }
@@ -4884,6 +5303,45 @@ export interface TriggerSyncRestInputDTOV1 {
   from_datetime?: string | null;
   /** Upper bound (inclusive) of the sync window. */
   to_datetime?: string | null;
+}
+
+export interface UpdateAnnouncementRestInputDTOV1 {
+  announcement_type: AnnouncementType;
+  variant_type: AnnouncementVariantType;
+  title?: string | null;
+  /** @maxLength 5000 */
+  description_markdown: string;
+  icon_key?: AnnouncementIconType | null;
+  image_file_uuid?: string | null;
+  is_dismissible?: boolean;
+  /**
+     * @minimum -2147483648
+     * @maximum 2147483647
+     */
+  priority?: number;
+  display_frequency_type: AnnouncementDisplayFrequencyType;
+  starts_at?: string | null;
+  expires_at?: string | null;
+  daily_start_time?: string | null;
+  daily_end_time?: string | null;
+  route_scope_type: AnnouncementRouteScopeType;
+  /** @maxItems 100 */
+  routes?: AnnouncementRouteInputDTOV1[];
+  default_anchor_key?: string | null;
+  default_placement_type?: AnnouncementPlacementType | null;
+  show_on_web?: boolean;
+  show_on_mobile_app?: boolean;
+  mobile_app_min_version?: string | null;
+  mobile_app_max_version?: string | null;
+  audience_type: AnnouncementAudienceType;
+  audience_rule?: AnnouncementRuleGroupNodeDTOV1Input | AnnouncementRuleNotNodeDTOV1Input | AnnouncementRuleLeafNodeDTOV1 | null;
+  /** @maxItems 10 */
+  actions?: AnnouncementActionInputDTOV1[];
+  /**
+     * Optimistic-lock token from the last read; a stale value returns 409.
+     * @minimum 1
+     */
+  version: number;
 }
 
 export interface UpdateAppPushConfigRestInputDTOV1 {
@@ -5202,6 +5660,12 @@ export interface UpdateWebPushConfigRestInputDTOV1 {
   click_url?: string | null;
   tag?: string | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+}
+
+export interface UploadAnnouncementAudienceOutputDTOV1 {
+  added_count: number;
+  audience_count: number;
+  unresolved_rows: AnnouncementUnresolvedAudienceRowOutputDTOV1[];
 }
 
 /**
@@ -25052,6 +25516,1440 @@ export type AdminAdminUploadStorageOnly503 = {
   error?: string;
   /** Detailed error information */
   detail?: AdminAdminUploadStorageOnly503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementRuleCatalog401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementRuleCatalog401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementRuleCatalog401Detail;
+};
+
+export type ContentGetAnnouncementRuleCatalog422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentGetAnnouncementRuleCatalog422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentGetAnnouncementRuleCatalog422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementRuleCatalog500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementRuleCatalog500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementRuleCatalog500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementRuleCatalog503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementRuleCatalog503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementRuleCatalog503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementCatalog401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementCatalog401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementCatalog401Detail;
+};
+
+export type ContentGetAnnouncementCatalog422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentGetAnnouncementCatalog422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentGetAnnouncementCatalog422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementCatalog500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementCatalog500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementCatalog500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementCatalog503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementCatalog503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementCatalog503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPreviewAnnouncementAudienceCount401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPreviewAnnouncementAudienceCount401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPreviewAnnouncementAudienceCount401Detail;
+};
+
+export type ContentPreviewAnnouncementAudienceCount422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentPreviewAnnouncementAudienceCount422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentPreviewAnnouncementAudienceCount422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPreviewAnnouncementAudienceCount500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPreviewAnnouncementAudienceCount500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPreviewAnnouncementAudienceCount500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPreviewAnnouncementAudienceCount503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPreviewAnnouncementAudienceCount503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPreviewAnnouncementAudienceCount503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPreviewAnnouncementAudienceCount504Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPreviewAnnouncementAudienceCount504 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPreviewAnnouncementAudienceCount504Detail;
+};
+
+export type ContentSearchAnnouncementsParams = {
+/**
+ * Filter by announcement type; omit for all.
+ */
+announcement_types?: AnnouncementType[] | null;
+/**
+ * Filter by status; omit for all.
+ */
+status_types?: AnnouncementStatusType[] | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: AnnouncementSortFieldType;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncements401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncements401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncements401Detail;
+};
+
+export type ContentSearchAnnouncements422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentSearchAnnouncements422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentSearchAnnouncements422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncements500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncements500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncements500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncements503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncements503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncements503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentCreateAnnouncement401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentCreateAnnouncement401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentCreateAnnouncement401Detail;
+};
+
+export type ContentCreateAnnouncement422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentCreateAnnouncement422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentCreateAnnouncement422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentCreateAnnouncement500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentCreateAnnouncement500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentCreateAnnouncement500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentCreateAnnouncement503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentCreateAnnouncement503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentCreateAnnouncement503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncement401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncement401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncement401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncement404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncement404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncement404Detail;
+};
+
+export type ContentGetAnnouncement422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentGetAnnouncement422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentGetAnnouncement422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncement500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncement500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncement500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncement503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncement503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncement503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUpdateAnnouncement401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUpdateAnnouncement401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUpdateAnnouncement401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUpdateAnnouncement404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUpdateAnnouncement404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUpdateAnnouncement404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUpdateAnnouncement409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUpdateAnnouncement409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUpdateAnnouncement409Detail;
+};
+
+export type ContentUpdateAnnouncement422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentUpdateAnnouncement422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentUpdateAnnouncement422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUpdateAnnouncement500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUpdateAnnouncement500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUpdateAnnouncement500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUpdateAnnouncement503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUpdateAnnouncement503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUpdateAnnouncement503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeleteAnnouncement401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeleteAnnouncement401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeleteAnnouncement401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeleteAnnouncement404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeleteAnnouncement404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeleteAnnouncement404Detail;
+};
+
+export type ContentDeleteAnnouncement422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentDeleteAnnouncement422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentDeleteAnnouncement422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeleteAnnouncement500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeleteAnnouncement500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeleteAnnouncement500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeleteAnnouncement503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeleteAnnouncement503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeleteAnnouncement503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPublishAnnouncement401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPublishAnnouncement401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPublishAnnouncement401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPublishAnnouncement404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPublishAnnouncement404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPublishAnnouncement404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPublishAnnouncement422Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPublishAnnouncement422 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPublishAnnouncement422Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPublishAnnouncement500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPublishAnnouncement500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPublishAnnouncement500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPublishAnnouncement503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPublishAnnouncement503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPublishAnnouncement503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeactivateAnnouncement401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeactivateAnnouncement401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeactivateAnnouncement401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeactivateAnnouncement404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeactivateAnnouncement404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeactivateAnnouncement404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeactivateAnnouncement422Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeactivateAnnouncement422 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeactivateAnnouncement422Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeactivateAnnouncement500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeactivateAnnouncement500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeactivateAnnouncement500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeactivateAnnouncement503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeactivateAnnouncement503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeactivateAnnouncement503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementAudienceUsers401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUploadAnnouncementAudienceUsers401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementAudienceUsers401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementAudienceUsers404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUploadAnnouncementAudienceUsers404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementAudienceUsers404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementAudienceUsers422Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUploadAnnouncementAudienceUsers422 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementAudienceUsers422Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementAudienceUsers500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUploadAnnouncementAudienceUsers500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementAudienceUsers500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementAudienceUsers503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUploadAnnouncementAudienceUsers503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementAudienceUsers503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentResolveAnnouncementAudience401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentResolveAnnouncementAudience401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentResolveAnnouncementAudience401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentResolveAnnouncementAudience404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentResolveAnnouncementAudience404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentResolveAnnouncementAudience404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentResolveAnnouncementAudience409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentResolveAnnouncementAudience409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentResolveAnnouncementAudience409Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentResolveAnnouncementAudience422Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentResolveAnnouncementAudience422 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentResolveAnnouncementAudience422Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentResolveAnnouncementAudience500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentResolveAnnouncementAudience500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentResolveAnnouncementAudience500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentResolveAnnouncementAudience503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentResolveAnnouncementAudience503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentResolveAnnouncementAudience503Detail;
+};
+
+export type ContentSearchAnnouncementAudienceRunsParams = {
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceRuns401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceRuns401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceRuns401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceRuns404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceRuns404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceRuns404Detail;
+};
+
+export type ContentSearchAnnouncementAudienceRuns422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentSearchAnnouncementAudienceRuns422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentSearchAnnouncementAudienceRuns422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceRuns500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceRuns500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceRuns500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceRuns503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceRuns503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceRuns503Detail;
+};
+
+export type ContentSearchAnnouncementAudienceUsersParams = {
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceUsers401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceUsers401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceUsers401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceUsers404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceUsers404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceUsers404Detail;
+};
+
+export type ContentSearchAnnouncementAudienceUsers422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentSearchAnnouncementAudienceUsers422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentSearchAnnouncementAudienceUsers422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceUsers500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceUsers500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceUsers500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceUsers503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceUsers503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceUsers503Detail;
 };
 
 export type ContactSearchContactMessagesParams = {
@@ -52726,6 +54624,1138 @@ export const useAdminAdminUploadStorageOnly = <TError = AdminAdminUploadStorageO
       > => {
       return useMutation(getAdminAdminUploadStorageOnlyMutationOptions(options), queryClient);
     }
+
+/**
+ * Fields, operators, value types and options the admin rule builder may use (AN-13).
+ * @summary Get Announcement Rule Catalog
+ */
+export const contentGetAnnouncementRuleCatalog = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementRuleCatalogOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/rule-catalog`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentGetAnnouncementRuleCatalogQueryKey = () => {
+    return [
+    `/api/v1/admin/announcements/rule-catalog`
+    ] as const;
+    }
+
+
+export const getContentGetAnnouncementRuleCatalogQueryOptions = <TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContentGetAnnouncementRuleCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>> = ({ signal }) => contentGetAnnouncementRuleCatalog(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContentGetAnnouncementRuleCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>>
+export type ContentGetAnnouncementRuleCatalogQueryError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503
+
+
+export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Announcement Rule Catalog
+ */
+
+export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContentGetAnnouncementRuleCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Variants, icons, commands and placements (AN-14).
+ * @summary Get Announcement Catalog
+ */
+export const contentGetAnnouncementCatalog = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementCatalogOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/catalog`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentGetAnnouncementCatalogQueryKey = () => {
+    return [
+    `/api/v1/admin/announcements/catalog`
+    ] as const;
+    }
+
+
+export const getContentGetAnnouncementCatalogQueryOptions = <TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContentGetAnnouncementCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>> = ({ signal }) => contentGetAnnouncementCatalog(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContentGetAnnouncementCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>>
+export type ContentGetAnnouncementCatalogQueryError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503
+
+
+export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Announcement Catalog
+ */
+
+export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContentGetAnnouncementCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Dry-run a rule tree and return the matched user count; nothing is written (AN-12).
+ * @summary Preview Announcement Audience Count
+ */
+export const contentPreviewAnnouncementAudienceCount = (
+    previewAnnouncementAudienceRestInputDTOV1: PreviewAnnouncementAudienceRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PreviewAnnouncementAudienceOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/audience/preview-count`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: previewAnnouncementAudienceRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentPreviewAnnouncementAudienceCountMutationKey = () => ['contentPreviewAnnouncementAudienceCount'] as const;
+
+export const getContentPreviewAnnouncementAudienceCountMutationOptions = <TError = ContentPreviewAnnouncementAudienceCount401 | ContentPreviewAnnouncementAudienceCount422 | ContentPreviewAnnouncementAudienceCount500 | ContentPreviewAnnouncementAudienceCount503 | ContentPreviewAnnouncementAudienceCount504,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>, TError,ContentPreviewAnnouncementAudienceCountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>, TError,ContentPreviewAnnouncementAudienceCountMutationVariables, TContext> => {
+
+const mutationKey = getContentPreviewAnnouncementAudienceCountMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>, ContentPreviewAnnouncementAudienceCountMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  contentPreviewAnnouncementAudienceCount(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentPreviewAnnouncementAudienceCountMutationResult = NonNullable<Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>>
+    export type ContentPreviewAnnouncementAudienceCountMutationBody = PreviewAnnouncementAudienceRestInputDTOV1
+    export type ContentPreviewAnnouncementAudienceCountMutationError = ContentPreviewAnnouncementAudienceCount401 | ContentPreviewAnnouncementAudienceCount422 | ContentPreviewAnnouncementAudienceCount500 | ContentPreviewAnnouncementAudienceCount503 | ContentPreviewAnnouncementAudienceCount504
+    export type ContentPreviewAnnouncementAudienceCountMutationVariables = {data: PreviewAnnouncementAudienceRestInputDTOV1}
+
+    /**
+ * @summary Preview Announcement Audience Count
+ */
+export const useContentPreviewAnnouncementAudienceCount = <TError = ContentPreviewAnnouncementAudienceCount401 | ContentPreviewAnnouncementAudienceCount422 | ContentPreviewAnnouncementAudienceCount500 | ContentPreviewAnnouncementAudienceCount503 | ContentPreviewAnnouncementAudienceCount504,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>, TError,ContentPreviewAnnouncementAudienceCountMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>,
+        TError,
+        ContentPreviewAnnouncementAudienceCountMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentPreviewAnnouncementAudienceCountMutationOptions(options), queryClient);
+    }
+
+/**
+ * List non-deleted announcements (AN-2).
+ * @summary Search Announcements
+ */
+export const contentSearchAnnouncements = (
+    params?: ContentSearchAnnouncementsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchAnnouncementsOutputDTOV1>(
+      {url: `/api/v1/admin/announcements`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentSearchAnnouncementsQueryKey = (params?: ContentSearchAnnouncementsParams,) => {
+    return [
+    `/api/v1/admin/announcements`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getContentSearchAnnouncementsQueryOptions = <TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(params?: ContentSearchAnnouncementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContentSearchAnnouncementsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contentSearchAnnouncements>>> = ({ signal }) => contentSearchAnnouncements(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContentSearchAnnouncementsQueryResult = NonNullable<Awaited<ReturnType<typeof contentSearchAnnouncements>>>
+export type ContentSearchAnnouncementsQueryError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503
+
+
+export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
+ params: undefined |  ContentSearchAnnouncementsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentSearchAnnouncements>>,
+          TError,
+          Awaited<ReturnType<typeof contentSearchAnnouncements>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
+ params?: ContentSearchAnnouncementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentSearchAnnouncements>>,
+          TError,
+          Awaited<ReturnType<typeof contentSearchAnnouncements>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
+ params?: ContentSearchAnnouncementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Announcements
+ */
+
+export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
+ params?: ContentSearchAnnouncementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContentSearchAnnouncementsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Create a DRAFT announcement with its routes and actions (AN-1).
+ * @summary Create Announcement
+ */
+export const contentCreateAnnouncement = (
+    createAnnouncementRestInputDTOV1: CreateAnnouncementRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementDetailOutputDTOV1>(
+      {url: `/api/v1/admin/announcements`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createAnnouncementRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentCreateAnnouncementMutationKey = () => ['contentCreateAnnouncement'] as const;
+
+export const getContentCreateAnnouncementMutationOptions = <TError = ContentCreateAnnouncement401 | ContentCreateAnnouncement422 | ContentCreateAnnouncement500 | ContentCreateAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateAnnouncement>>, TError,ContentCreateAnnouncementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentCreateAnnouncement>>, TError,ContentCreateAnnouncementMutationVariables, TContext> => {
+
+const mutationKey = getContentCreateAnnouncementMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateAnnouncement>>, ContentCreateAnnouncementMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  contentCreateAnnouncement(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentCreateAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateAnnouncement>>>
+    export type ContentCreateAnnouncementMutationBody = CreateAnnouncementRestInputDTOV1
+    export type ContentCreateAnnouncementMutationError = ContentCreateAnnouncement401 | ContentCreateAnnouncement422 | ContentCreateAnnouncement500 | ContentCreateAnnouncement503
+    export type ContentCreateAnnouncementMutationVariables = {data: CreateAnnouncementRestInputDTOV1}
+
+    /**
+ * @summary Create Announcement
+ */
+export const useContentCreateAnnouncement = <TError = ContentCreateAnnouncement401 | ContentCreateAnnouncement422 | ContentCreateAnnouncement500 | ContentCreateAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateAnnouncement>>, TError,ContentCreateAnnouncementMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentCreateAnnouncement>>,
+        TError,
+        ContentCreateAnnouncementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentCreateAnnouncementMutationOptions(options), queryClient);
+    }
+
+/**
+ * Announcement detail (AN-3).
+ * @summary Get Announcement
+ */
+export const contentGetAnnouncement = (
+    announcementUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementDetailOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentGetAnnouncementQueryKey = (announcementUuid: string,) => {
+    return [
+    `/api/v1/admin/announcements/${announcementUuid}`
+    ] as const;
+    }
+
+
+export const getContentGetAnnouncementQueryOptions = <TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(announcementUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContentGetAnnouncementQueryKey(announcementUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contentGetAnnouncement>>> = ({ signal }) => contentGetAnnouncement(announcementUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: announcementUuid !== null && announcementUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContentGetAnnouncementQueryResult = NonNullable<Awaited<ReturnType<typeof contentGetAnnouncement>>>
+export type ContentGetAnnouncementQueryError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503
+
+
+export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
+ announcementUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentGetAnnouncement>>,
+          TError,
+          Awaited<ReturnType<typeof contentGetAnnouncement>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
+ announcementUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentGetAnnouncement>>,
+          TError,
+          Awaited<ReturnType<typeof contentGetAnnouncement>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
+ announcementUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Announcement
+ */
+
+export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
+ announcementUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContentGetAnnouncementQueryOptions(announcementUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Replace the writable fields in place; a stale ``version`` returns 409 (AN-4).
+ * @summary Update Announcement
+ */
+export const contentUpdateAnnouncement = (
+    announcementUuid: string,
+    updateAnnouncementRestInputDTOV1: UpdateAnnouncementRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementDetailOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateAnnouncementRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentUpdateAnnouncementMutationKey = () => ['contentUpdateAnnouncement'] as const;
+
+export const getContentUpdateAnnouncementMutationOptions = <TError = ContentUpdateAnnouncement401 | ContentUpdateAnnouncement404 | ContentUpdateAnnouncement409 | ContentUpdateAnnouncement422 | ContentUpdateAnnouncement500 | ContentUpdateAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateAnnouncement>>, TError,ContentUpdateAnnouncementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateAnnouncement>>, TError,ContentUpdateAnnouncementMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateAnnouncementMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateAnnouncement>>, ContentUpdateAnnouncementMutationVariables> = (props) => {
+          const {announcementUuid,data} = props ?? {};
+
+          return  contentUpdateAnnouncement(announcementUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentUpdateAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateAnnouncement>>>
+    export type ContentUpdateAnnouncementMutationBody = UpdateAnnouncementRestInputDTOV1
+    export type ContentUpdateAnnouncementMutationError = ContentUpdateAnnouncement401 | ContentUpdateAnnouncement404 | ContentUpdateAnnouncement409 | ContentUpdateAnnouncement422 | ContentUpdateAnnouncement500 | ContentUpdateAnnouncement503
+    export type ContentUpdateAnnouncementMutationVariables = {announcementUuid: string;data: UpdateAnnouncementRestInputDTOV1}
+
+    /**
+ * @summary Update Announcement
+ */
+export const useContentUpdateAnnouncement = <TError = ContentUpdateAnnouncement401 | ContentUpdateAnnouncement404 | ContentUpdateAnnouncement409 | ContentUpdateAnnouncement422 | ContentUpdateAnnouncement500 | ContentUpdateAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateAnnouncement>>, TError,ContentUpdateAnnouncementMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentUpdateAnnouncement>>,
+        TError,
+        ContentUpdateAnnouncementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentUpdateAnnouncementMutationOptions(options), queryClient);
+    }
+
+/**
+ * Soft delete; 200 with an empty body (AN-5).
+ * @summary Delete Announcement
+ */
+export const contentDeleteAnnouncement = (
+    announcementUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentDeleteAnnouncementMutationKey = () => ['contentDeleteAnnouncement'] as const;
+
+export const getContentDeleteAnnouncementMutationOptions = <TError = ContentDeleteAnnouncement401 | ContentDeleteAnnouncement404 | ContentDeleteAnnouncement422 | ContentDeleteAnnouncement500 | ContentDeleteAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentDeleteAnnouncement>>, TError,ContentDeleteAnnouncementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentDeleteAnnouncement>>, TError,ContentDeleteAnnouncementMutationVariables, TContext> => {
+
+const mutationKey = getContentDeleteAnnouncementMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentDeleteAnnouncement>>, ContentDeleteAnnouncementMutationVariables> = (props) => {
+          const {announcementUuid} = props ?? {};
+
+          return  contentDeleteAnnouncement(announcementUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentDeleteAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentDeleteAnnouncement>>>
+
+    export type ContentDeleteAnnouncementMutationError = ContentDeleteAnnouncement401 | ContentDeleteAnnouncement404 | ContentDeleteAnnouncement422 | ContentDeleteAnnouncement500 | ContentDeleteAnnouncement503
+    export type ContentDeleteAnnouncementMutationVariables = {announcementUuid: string}
+
+    /**
+ * @summary Delete Announcement
+ */
+export const useContentDeleteAnnouncement = <TError = ContentDeleteAnnouncement401 | ContentDeleteAnnouncement404 | ContentDeleteAnnouncement422 | ContentDeleteAnnouncement500 | ContentDeleteAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentDeleteAnnouncement>>, TError,ContentDeleteAnnouncementMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentDeleteAnnouncement>>,
+        TError,
+        ContentDeleteAnnouncementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentDeleteAnnouncementMutationOptions(options), queryClient);
+    }
+
+/**
+ * DRAFT/INACTIVE -> ACTIVE. A never-resolved RULE audience gets a run queued and the publish is refused (AN-6).
+ * @summary Publish Announcement
+ */
+export const contentPublishAnnouncement = (
+    announcementUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementDetailOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}/publish`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentPublishAnnouncementMutationKey = () => ['contentPublishAnnouncement'] as const;
+
+export const getContentPublishAnnouncementMutationOptions = <TError = ContentPublishAnnouncement401 | ContentPublishAnnouncement404 | ContentPublishAnnouncement422 | ContentPublishAnnouncement500 | ContentPublishAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentPublishAnnouncement>>, TError,ContentPublishAnnouncementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentPublishAnnouncement>>, TError,ContentPublishAnnouncementMutationVariables, TContext> => {
+
+const mutationKey = getContentPublishAnnouncementMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentPublishAnnouncement>>, ContentPublishAnnouncementMutationVariables> = (props) => {
+          const {announcementUuid} = props ?? {};
+
+          return  contentPublishAnnouncement(announcementUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentPublishAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentPublishAnnouncement>>>
+
+    export type ContentPublishAnnouncementMutationError = ContentPublishAnnouncement401 | ContentPublishAnnouncement404 | ContentPublishAnnouncement422 | ContentPublishAnnouncement500 | ContentPublishAnnouncement503
+    export type ContentPublishAnnouncementMutationVariables = {announcementUuid: string}
+
+    /**
+ * @summary Publish Announcement
+ */
+export const useContentPublishAnnouncement = <TError = ContentPublishAnnouncement401 | ContentPublishAnnouncement404 | ContentPublishAnnouncement422 | ContentPublishAnnouncement500 | ContentPublishAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentPublishAnnouncement>>, TError,ContentPublishAnnouncementMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentPublishAnnouncement>>,
+        TError,
+        ContentPublishAnnouncementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentPublishAnnouncementMutationOptions(options), queryClient);
+    }
+
+/**
+ * ACTIVE/EXPIRED -> INACTIVE (AN-7).
+ * @summary Deactivate Announcement
+ */
+export const contentDeactivateAnnouncement = (
+    announcementUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementDetailOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}/deactivate`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentDeactivateAnnouncementMutationKey = () => ['contentDeactivateAnnouncement'] as const;
+
+export const getContentDeactivateAnnouncementMutationOptions = <TError = ContentDeactivateAnnouncement401 | ContentDeactivateAnnouncement404 | ContentDeactivateAnnouncement422 | ContentDeactivateAnnouncement500 | ContentDeactivateAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentDeactivateAnnouncement>>, TError,ContentDeactivateAnnouncementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentDeactivateAnnouncement>>, TError,ContentDeactivateAnnouncementMutationVariables, TContext> => {
+
+const mutationKey = getContentDeactivateAnnouncementMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentDeactivateAnnouncement>>, ContentDeactivateAnnouncementMutationVariables> = (props) => {
+          const {announcementUuid} = props ?? {};
+
+          return  contentDeactivateAnnouncement(announcementUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentDeactivateAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentDeactivateAnnouncement>>>
+
+    export type ContentDeactivateAnnouncementMutationError = ContentDeactivateAnnouncement401 | ContentDeactivateAnnouncement404 | ContentDeactivateAnnouncement422 | ContentDeactivateAnnouncement500 | ContentDeactivateAnnouncement503
+    export type ContentDeactivateAnnouncementMutationVariables = {announcementUuid: string}
+
+    /**
+ * @summary Deactivate Announcement
+ */
+export const useContentDeactivateAnnouncement = <TError = ContentDeactivateAnnouncement401 | ContentDeactivateAnnouncement404 | ContentDeactivateAnnouncement422 | ContentDeactivateAnnouncement500 | ContentDeactivateAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentDeactivateAnnouncement>>, TError,ContentDeactivateAnnouncementMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentDeactivateAnnouncement>>,
+        TError,
+        ContentDeactivateAnnouncementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentDeactivateAnnouncementMutationOptions(options), queryClient);
+    }
+
+/**
+ * Upload the SPECIFIC_USERS list; unresolved rows are returned (AN-8).
+ * @summary Upload Announcement Audience Users
+ */
+export const contentUploadAnnouncementAudienceUsers = (
+    announcementUuid: string,
+    bodyContentUploadAnnouncementAudienceUsers: BodyContentUploadAnnouncementAudienceUsers,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`audience_file`, bodyContentUploadAnnouncementAudienceUsers.audience_file);
+if(bodyContentUploadAnnouncementAudienceUsers.mode !== undefined) {
+ formData.append(`mode`, bodyContentUploadAnnouncementAudienceUsers.mode);
+ }
+
+      return axiosInstance<UploadAnnouncementAudienceOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}/audience/users`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentUploadAnnouncementAudienceUsersMutationKey = () => ['contentUploadAnnouncementAudienceUsers'] as const;
+
+export const getContentUploadAnnouncementAudienceUsersMutationOptions = <TError = ContentUploadAnnouncementAudienceUsers401 | ContentUploadAnnouncementAudienceUsers404 | ContentUploadAnnouncementAudienceUsers422 | ContentUploadAnnouncementAudienceUsers500 | ContentUploadAnnouncementAudienceUsers503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>, TError,ContentUploadAnnouncementAudienceUsersMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>, TError,ContentUploadAnnouncementAudienceUsersMutationVariables, TContext> => {
+
+const mutationKey = getContentUploadAnnouncementAudienceUsersMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>, ContentUploadAnnouncementAudienceUsersMutationVariables> = (props) => {
+          const {announcementUuid,data} = props ?? {};
+
+          return  contentUploadAnnouncementAudienceUsers(announcementUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentUploadAnnouncementAudienceUsersMutationResult = NonNullable<Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>>
+    export type ContentUploadAnnouncementAudienceUsersMutationBody = BodyContentUploadAnnouncementAudienceUsers
+    export type ContentUploadAnnouncementAudienceUsersMutationError = ContentUploadAnnouncementAudienceUsers401 | ContentUploadAnnouncementAudienceUsers404 | ContentUploadAnnouncementAudienceUsers422 | ContentUploadAnnouncementAudienceUsers500 | ContentUploadAnnouncementAudienceUsers503
+    export type ContentUploadAnnouncementAudienceUsersMutationVariables = {announcementUuid: string;data: BodyContentUploadAnnouncementAudienceUsers}
+
+    /**
+ * @summary Upload Announcement Audience Users
+ */
+export const useContentUploadAnnouncementAudienceUsers = <TError = ContentUploadAnnouncementAudienceUsers401 | ContentUploadAnnouncementAudienceUsers404 | ContentUploadAnnouncementAudienceUsers422 | ContentUploadAnnouncementAudienceUsers500 | ContentUploadAnnouncementAudienceUsers503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>, TError,ContentUploadAnnouncementAudienceUsersMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>,
+        TError,
+        ContentUploadAnnouncementAudienceUsersMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentUploadAnnouncementAudienceUsersMutationOptions(options), queryClient);
+    }
+
+/**
+ * Queue a background audience run; a run already in flight returns 409 (AN-9).
+ * @summary Resolve Announcement Audience
+ */
+export const contentResolveAnnouncementAudience = (
+    announcementUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementAudienceRunOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}/audience/resolve`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentResolveAnnouncementAudienceMutationKey = () => ['contentResolveAnnouncementAudience'] as const;
+
+export const getContentResolveAnnouncementAudienceMutationOptions = <TError = ContentResolveAnnouncementAudience401 | ContentResolveAnnouncementAudience404 | ContentResolveAnnouncementAudience409 | ContentResolveAnnouncementAudience422 | ContentResolveAnnouncementAudience500 | ContentResolveAnnouncementAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>, TError,ContentResolveAnnouncementAudienceMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>, TError,ContentResolveAnnouncementAudienceMutationVariables, TContext> => {
+
+const mutationKey = getContentResolveAnnouncementAudienceMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>, ContentResolveAnnouncementAudienceMutationVariables> = (props) => {
+          const {announcementUuid} = props ?? {};
+
+          return  contentResolveAnnouncementAudience(announcementUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentResolveAnnouncementAudienceMutationResult = NonNullable<Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>>
+
+    export type ContentResolveAnnouncementAudienceMutationError = ContentResolveAnnouncementAudience401 | ContentResolveAnnouncementAudience404 | ContentResolveAnnouncementAudience409 | ContentResolveAnnouncementAudience422 | ContentResolveAnnouncementAudience500 | ContentResolveAnnouncementAudience503
+    export type ContentResolveAnnouncementAudienceMutationVariables = {announcementUuid: string}
+
+    /**
+ * @summary Resolve Announcement Audience
+ */
+export const useContentResolveAnnouncementAudience = <TError = ContentResolveAnnouncementAudience401 | ContentResolveAnnouncementAudience404 | ContentResolveAnnouncementAudience409 | ContentResolveAnnouncementAudience422 | ContentResolveAnnouncementAudience500 | ContentResolveAnnouncementAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>, TError,ContentResolveAnnouncementAudienceMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>,
+        TError,
+        ContentResolveAnnouncementAudienceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentResolveAnnouncementAudienceMutationOptions(options), queryClient);
+    }
+
+/**
+ * Audience run history, newest first (AN-10).
+ * @summary Search Announcement Audience Runs
+ */
+export const contentSearchAnnouncementAudienceRuns = (
+    announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceRunsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchAnnouncementAudienceRunsOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}/audience/runs`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentSearchAnnouncementAudienceRunsQueryKey = (announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceRunsParams,) => {
+    return [
+    `/api/v1/admin/announcements/${announcementUuid}/audience/runs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getContentSearchAnnouncementAudienceRunsQueryOptions = <TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContentSearchAnnouncementAudienceRunsQueryKey(announcementUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>> = ({ signal }) => contentSearchAnnouncementAudienceRuns(announcementUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: announcementUuid !== null && announcementUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContentSearchAnnouncementAudienceRunsQueryResult = NonNullable<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>>
+export type ContentSearchAnnouncementAudienceRunsQueryError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503
+
+
+export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
+ announcementUuid: string,
+    params: undefined |  ContentSearchAnnouncementAudienceRunsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>,
+          TError,
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
+ announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>,
+          TError,
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
+ announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Announcement Audience Runs
+ */
+
+export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
+ announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContentSearchAnnouncementAudienceRunsQueryOptions(announcementUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Users in the stored audience snapshot, newest first (AN-11).
+ * @summary Search Announcement Audience Users
+ */
+export const contentSearchAnnouncementAudienceUsers = (
+    announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceUsersParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchAnnouncementAudienceUsersOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}/audience`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentSearchAnnouncementAudienceUsersQueryKey = (announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceUsersParams,) => {
+    return [
+    `/api/v1/admin/announcements/${announcementUuid}/audience`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getContentSearchAnnouncementAudienceUsersQueryOptions = <TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContentSearchAnnouncementAudienceUsersQueryKey(announcementUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>> = ({ signal }) => contentSearchAnnouncementAudienceUsers(announcementUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: announcementUuid !== null && announcementUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContentSearchAnnouncementAudienceUsersQueryResult = NonNullable<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>>
+export type ContentSearchAnnouncementAudienceUsersQueryError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503
+
+
+export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
+ announcementUuid: string,
+    params: undefined |  ContentSearchAnnouncementAudienceUsersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>,
+          TError,
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
+ announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>,
+          TError,
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
+ announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Announcement Audience Users
+ */
+
+export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
+ announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContentSearchAnnouncementAudienceUsersQueryOptions(announcementUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 /**
  * @summary Search Contact Messages

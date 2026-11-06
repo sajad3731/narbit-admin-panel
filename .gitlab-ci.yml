@@ -16,6 +16,7 @@
 #   VITE_KEYCLOAK_REALM        narbit-dev                             narbit-beta                             narbit
 #   VITE_KEYCLOAK_CLIENT_ID    admin-panel                            admin-panel                             admin-panel
 #   VITE_REDIRECT_URI          https://example.com     https://example.com     https://example.com
+#   VITE_USER_PANEL_ORIGIN     https://example.com     https://example.com     https://example.com
 #
 # RULES:
 #   • VITE_SERVER_URL  -> HOST ONLY. No `/api/v1`, no trailing slash.
@@ -80,6 +81,7 @@ typecheck:
       --build-arg VITE_KEYCLOAK_REALM=$VITE_KEYCLOAK_REALM
       --build-arg VITE_KEYCLOAK_CLIENT_ID=$VITE_KEYCLOAK_CLIENT_ID
       --build-arg VITE_REDIRECT_URI=$VITE_REDIRECT_URI
+      --build-arg VITE_USER_PANEL_ORIGIN=$VITE_USER_PANEL_ORIGIN
       -t $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG .
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG
 
@@ -95,6 +97,7 @@ build:dev:
     VITE_KEYCLOAK_REALM: narbit-dev
     VITE_KEYCLOAK_CLIENT_ID: admin-panel
     VITE_REDIRECT_URI: https://example.com
+    VITE_USER_PANEL_ORIGIN: https://example.com
   needs:
     - typecheck
   only:
@@ -112,6 +115,7 @@ build:beta:
     VITE_KEYCLOAK_REALM: narbit-beta
     VITE_KEYCLOAK_CLIENT_ID: admin-panel
     VITE_REDIRECT_URI: https://example.com
+    VITE_USER_PANEL_ORIGIN: https://example.com
   needs:
     - typecheck
   only:
@@ -126,6 +130,7 @@ build:prod:
     VITE_KEYCLOAK_REALM: narbit
     VITE_KEYCLOAK_CLIENT_ID: admin-panel
     VITE_REDIRECT_URI: https://example.com
+    VITE_USER_PANEL_ORIGIN: https://example.com
   needs:
     - typecheck
   only:

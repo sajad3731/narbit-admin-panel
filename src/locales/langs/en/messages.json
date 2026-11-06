@@ -95,5 +95,15 @@
       "too-many-files": "You can select at most {{max}} files",
       "too-many-files-generic": "Too many files selected"
     }
+  },
+  "announcement": {
+    "created": "Announcement created as a draft",
+    "updated": "Changes saved",
+    "publish-done": "Announcement published",
+    "deactivate-done": "Announcement deactivated",
+    "delete-done": "Announcement deleted",
+    "resolve-started": "Audience resolution started",
+    "audience-uploaded": "{{count}} users added to the list",
+    "reloaded-external": "This announcement was changed elsewhere; the latest version was loaded"
   }
 }
