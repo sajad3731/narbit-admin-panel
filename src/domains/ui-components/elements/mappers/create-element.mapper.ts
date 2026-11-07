@@ -9,7 +9,7 @@ import type {
 
 export interface MappedCreateElementInput {
   id: string;
-  title?: string | null;
+  title: string;
   alt?: string | null;
   link?: string | null;
   file?: Blob | null;

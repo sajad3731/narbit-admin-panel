@@ -11,7 +11,7 @@ import { tablePageCorrection } from '@/utils/table';
 export interface MappedSearchUiComponentsInput {
   page?: number;
   rowsPerPage?: number;
-  uiComponentType: UIComponentType | null;
+  uiComponentType: UIComponentType[] | null;
   isActive: 'enable' | 'disable' | 'all';
   // TODO: need to change "isActive" key type from "enable, disable, all" to boolean
   // isActive?: boolean | null;
