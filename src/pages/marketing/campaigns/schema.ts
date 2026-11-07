@@ -155,8 +155,10 @@ export const campaignDefaults: CampaignFormValues = {
 };
 
 // ----------------------------------------------------------------------
-// Edit — the four things a running campaign may still change. Everything else
-// the dialog shows is read-only, because the endpoint takes nothing else.
+// Edit — what a campaign may still change. Everything else the dialog shows is
+// read-only, because the endpoint takes nothing else. The qualifying action is
+// only editable before `started_at`; past that it is rendered frozen and never
+// sent, so the field is checked only while it is on screen.
 
 export const getCampaignEditSchema = (t: TranslateFn) => {
   const schemaUtils = getSchemaUtils(t);
@@ -164,6 +166,8 @@ export const getCampaignEditSchema = (t: TranslateFn) => {
   return z.object({
     ended_at: schemaUtils.date(),
     usage_limit_amount: schemaUtils.requiredNumberInput({ min: 0 }),
+    hasAction: z.boolean(),
+    condition_action_type: z.union([schemaUtils.enum(CampaignActionType), z.literal('')]),
     sendNotification: z.boolean(),
     notification_type: z.union([schemaUtils.enum(NotificationType), z.literal('')]),
     isActive: z.boolean(),
@@ -175,6 +179,8 @@ export type CampaignEditFormValues = z.input<ReturnType<typeof getCampaignEditSc
 export const campaignEditDefaults: CampaignEditFormValues = {
   ended_at: '',
   usage_limit_amount: '',
+  hasAction: true,
+  condition_action_type: '',
   sendNotification: true,
   notification_type: NotificationType.CAMPAIGN_REWARD_RECEIVED,
   isActive: true,

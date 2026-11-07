@@ -1,4 +1,4 @@
-import type { NotificationType } from '@/api/generated/api';
+import type { CampaignActionType, NotificationType } from '@/api/generated/api';
 import type { FC } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -36,7 +36,11 @@ import {
   getCampaignEditSchema,
   type CampaignEditFormValues,
 } from '../../schema';
-import { CampaignNotificationRow, CampaignSwitchRow } from './campaign-form-fields';
+import {
+  CampaignActionRow,
+  CampaignNotificationRow,
+  CampaignSwitchRow,
+} from './campaign-form-fields';
 
 interface EditCampaignModalProps {
   open: boolean;
@@ -45,11 +49,11 @@ interface EditCampaignModalProps {
 }
 
 /**
- * A running campaign may still change four things: when it ends, its budget,
- * the announcement it makes and whether it is active. Everything else the
- * dialog shows is what the payouts were computed against — rendered disabled
- * from the detail response for context rather than registered as a form field,
- * because the endpoint takes nothing else.
+ * A campaign may still change when it ends, its budget, the announcement it
+ * makes and whether it is active — and, until it starts, the action that
+ * qualifies a referee. Everything else the dialog shows is what the payouts are
+ * computed against — rendered disabled from the detail response for context
+ * rather than registered as a form field, because the endpoint takes nothing else.
  */
 export const EditCampaignModal: FC<EditCampaignModalProps> = ({ open, onClose, campaignId }) => {
   const { t } = useTranslate('common');
@@ -83,12 +87,17 @@ export const EditCampaignModal: FC<EditCampaignModalProps> = ({ open, onClose, c
       // only shape both the jalali and dayjs adapters read the same way.
       ended_at: new Date(campaign.ended_at),
       usage_limit_amount: campaign.usage_limit_amount,
+      hasAction: true,
+      condition_action_type: campaign.condition_action_type ?? '',
       sendNotification: !!campaign.notification_type,
       notification_type: campaign.notification_type ?? '',
       isActive: campaign.status_type === CampaignStatusType.ACTIVE,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, campaign]);
+
+  // The endpoint accepts a new qualifying action only before the campaign starts.
+  const isStarted = !!campaign && !dayjs(campaign.started_at).isAfter(dayjs());
 
   const onSubmit = methods.handleSubmit(async (values) => {
     if (!campaign) return;
@@ -105,6 +114,10 @@ export const EditCampaignModal: FC<EditCampaignModalProps> = ({ open, onClose, c
           notification_type: values.sendNotification
             ? ((values.notification_type || null) as NotificationType | null)
             : null,
+          ...(!isStarted &&
+            values.condition_action_type && {
+              condition_action_type: values.condition_action_type as CampaignActionType,
+            }),
         },
       });
 
@@ -217,18 +230,20 @@ export const EditCampaignModal: FC<EditCampaignModalProps> = ({ open, onClose, c
                   value={transformValue(campaign.used_amount)}
                 />
               </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  disabled
-                  fullWidth
-                  label={t('gift.action')}
-                  value={
-                    campaign.condition_action_type
-                      ? t(`gift.actions.${campaign.condition_action_type}`)
-                      : t('gift.no-action')
-                  }
-                />
-              </Grid>
+              {isStarted && (
+                <Grid size={{ xs: 12, sm: 6 }}>
+                  <TextField
+                    disabled
+                    fullWidth
+                    label={t('gift.action')}
+                    value={
+                      campaign.condition_action_type
+                        ? t(`gift.actions.${campaign.condition_action_type}`)
+                        : t('gift.no-action')
+                    }
+                  />
+                </Grid>
+              )}
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
                   disabled
@@ -254,6 +269,7 @@ export const EditCampaignModal: FC<EditCampaignModalProps> = ({ open, onClose, c
                   required
                 />
               </Grid>
+              {!isStarted && <CampaignActionRow />}
               <CampaignNotificationRow />
               <CampaignSwitchRow name="isActive" label={t('status')} />
             </Grid>
