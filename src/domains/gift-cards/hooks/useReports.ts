@@ -1,27 +1,36 @@
-import type { ReportRangeParams } from '../api/types';
+import type {
+  CardServiceReportGiftCardMarginsParams,
+  CardServiceReportGiftCardOrdersPerDayParams,
+} from '@/api/generated/api';
 
 import { useQuery } from '@tanstack/react-query';
 
-import { getMarginReport, getOrdersPerDay, getQueueAge } from '../api/endpoints';
+import {
+  cardServiceReportGiftCardMargins,
+  cardServiceReportGiftCardOrdersPerDay,
+  cardServiceReportGiftCardQueueAge,
+} from '@/api/generated/api';
+
 import { giftCardKeys } from './keys';
 
 // ----------------------------------------------------------------------
 
-export const useOrdersPerDay = (params: ReportRangeParams) =>
+export const useOrdersPerDay = (params: CardServiceReportGiftCardOrdersPerDayParams) =>
   useQuery({
     queryKey: giftCardKeys.reports('orders-per-day', params),
-    queryFn: ({ signal }) => getOrdersPerDay(params, signal),
+    queryFn: ({ signal }) => cardServiceReportGiftCardOrdersPerDay(params, signal),
   });
 
-export const useMarginReport = (params: ReportRangeParams) =>
+export const useMarginReport = (params: CardServiceReportGiftCardMarginsParams) =>
   useQuery({
     queryKey: giftCardKeys.reports('margin', params),
-    queryFn: ({ signal }) => getMarginReport(params, signal),
+    queryFn: ({ signal }) => cardServiceReportGiftCardMargins(params, signal),
   });
 
-export const useQueueAge = () =>
+export const useQueueAge = (enabled = true) =>
   useQuery({
     queryKey: giftCardKeys.reports('queue-age'),
-    queryFn: ({ signal }) => getQueueAge(signal),
+    queryFn: ({ signal }) => cardServiceReportGiftCardQueueAge(signal),
+    enabled,
     staleTime: 0,
   });

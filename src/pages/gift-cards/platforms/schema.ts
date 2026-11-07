@@ -1,8 +1,8 @@
 import type {
-  CatalogueStatusType,
   GiftCardCategoryType,
-  GiftCardProductDTO,
-} from '@/domains/gift-cards/api/types';
+  GiftCardProductOutputDTOV1,
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType as CatalogueStatusType,
+} from '@/api/generated/api';
 import type { TranslateFn } from '@/types/schema.types';
 
 import Decimal from 'decimal.js';
@@ -13,13 +13,13 @@ import { DEFAULT_FEE_RATE_PERCENT, DEFAULT_MAX_QUANTITY } from '@/domains/gift-c
 // ----------------------------------------------------------------------
 
 export interface BrandFiltersValues extends Record<string, unknown> {
-  search: string;
+  name: string;
   category_types: GiftCardCategoryType[];
   status_types: CatalogueStatusType[];
 }
 
 export const brandFiltersDefaults: BrandFiltersValues = {
-  search: '',
+  name: '',
   category_types: [],
   status_types: [],
 };
@@ -85,7 +85,7 @@ export const productDefaults: ProductFormValues = {
 };
 
 /** The form edits a percentage; the API stores a rate (0.025). */
-export const feeRateToPercent = (rate: GiftCardProductDTO['fee_rate']) =>
+export const feeRateToPercent = (rate: GiftCardProductOutputDTOV1['fee_rate']) =>
   new Decimal(rate).times(100).toString();
 
 export const percentToFeeRate = (percent: string) => new Decimal(percent).dividedBy(100).toString();

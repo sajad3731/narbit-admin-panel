@@ -1,4 +1,4 @@
-import type { GiftCardOrderDTO } from '../api/types';
+import type { GiftCardOrderDetailOutputDTOV1 } from '@/api/generated/api';
 
 import Decimal from 'decimal.js';
 
@@ -18,7 +18,10 @@ export interface PartialDelivery {
  * computes the real figures; this only tells the operator what they are confirming.
  */
 export const getPartialDelivery = (
-  order: Pick<GiftCardOrderDTO, 'quantity' | 'unit_price_usdt' | 'fee_rate' | 'total_usdt'>,
+  order: Pick<
+    GiftCardOrderDetailOutputDTOV1,
+    'quantity' | 'unit_price_usdt' | 'fee_rate' | 'total_usdt'
+  >,
   delivered: number
 ): PartialDelivery => {
   const price = new Decimal(order.unit_price_usdt).times(delivered);

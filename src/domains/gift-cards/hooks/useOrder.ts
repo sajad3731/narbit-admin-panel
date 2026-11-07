@@ -1,21 +1,23 @@
-import type { CompleteOrderInput, CodeInput } from '../api/types';
+import type {
+  CompleteGiftCardOrderRestInputDTOV1,
+  GiftCardCodeRestInputDTOV1,
+} from '@/api/generated/api';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
+import { cardServiceGetGiftCardOrder } from '@/api/generated/api';
 import { useTranslate } from '@/locales';
 
 import {
   addCode,
   claimOrder,
   completeOrder,
-  getOrder,
-  getOrderEvents,
   rejectOrder,
   releaseOrder,
   voidCode,
 } from '../api/endpoints';
-import { isOrderConflict } from '../utils/api-errors';
+import { getMessage, getStatus, isDuplicateCodeError, isOrderConflict } from '../utils/api-errors';
 import { giftCardKeys } from './keys';
 
 // ----------------------------------------------------------------------
@@ -23,15 +25,7 @@ import { giftCardKeys } from './keys';
 export const useOrder = (id?: string) =>
   useQuery({
     queryKey: giftCardKeys.order(id),
-    queryFn: ({ signal }) => getOrder(id!, signal),
-    enabled: Boolean(id),
-    staleTime: 0,
-  });
-
-export const useOrderEvents = (id?: string) =>
-  useQuery({
-    queryKey: [...giftCardKeys.order(id), 'events'],
-    queryFn: ({ signal }) => getOrderEvents(id!, signal),
+    queryFn: ({ signal }) => cardServiceGetGiftCardOrder(id!, signal),
     enabled: Boolean(id),
     staleTime: 0,
   });
@@ -39,10 +33,13 @@ export const useOrderEvents = (id?: string) =>
 // ----------------------------------------------------------------------
 
 /**
- * Shared by every order command. Success or failure, the order may have moved, so
- * it is always reloaded; a conflict also says why. `gcTime: 0` drops the mutation
- * from the cache as soon as it settles: the variables of complete and add-code hold
- * plain codes, and the default would keep them in memory for five minutes.
+ * Shared by every order command. Success or failure, the order may have moved, so it
+ * is always reloaded; a conflict also says why. A duplicate code is left to the form,
+ * and any other 409 (these requests silence them) gets the server's own wording.
+ *
+ * `gcTime: 0` drops the mutation from the cache as soon as it settles: the variables
+ * of complete and add-code hold plain codes, and the default would keep them in memory
+ * for five minutes.
  */
 const useOrderMutation = <TVariables, TData>(
   orderId: string | undefined,
@@ -56,7 +53,11 @@ const useOrderMutation = <TVariables, TData>(
     mutationFn,
     gcTime: 0,
     onError: (error) => {
-      if (isOrderConflict(error)) toast.warning(t(conflictMessage));
+      if (isOrderConflict(error)) {
+        toast.warning(t(conflictMessage));
+      } else if (getStatus(error) === 409 && !isDuplicateCodeError(error)) {
+        toast.error(getMessage(error) ?? t('errors.default'));
+      }
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: giftCardKeys.order(orderId) });
@@ -66,31 +67,23 @@ const useOrderMutation = <TVariables, TData>(
 };
 
 export const useClaimOrder = (orderId?: string) =>
-  useOrderMutation(
-    orderId,
-    ({ id, version }: { id: string; version: number }) => claimOrder(id, version),
-    'gift-card.claim-lost'
-  );
+  useOrderMutation(orderId, claimOrder, 'gift-card.claim-lost');
 
 export const useReleaseOrder = (orderId: string) =>
-  useOrderMutation(orderId, (version: number) => releaseOrder(orderId, version));
+  useOrderMutation(orderId, () => releaseOrder(orderId));
 
 export const useRejectOrder = (orderId: string) =>
-  useOrderMutation(orderId, ({ version, reason }: { version: number; reason: string }) =>
-    rejectOrder(orderId, version, reason)
-  );
+  useOrderMutation(orderId, (reason: string) => rejectOrder(orderId, reason));
 
 export const useCompleteOrder = (orderId: string) =>
-  useOrderMutation(orderId, (input: CompleteOrderInput) => completeOrder(orderId, input));
+  useOrderMutation(orderId, (input: CompleteGiftCardOrderRestInputDTOV1) =>
+    completeOrder(orderId, input)
+  );
 
 export const useVoidCode = (orderId: string) =>
-  useOrderMutation(
-    orderId,
-    ({ codeId, version, reason }: { codeId: string; version: number; reason: string }) =>
-      voidCode(codeId, version, reason)
+  useOrderMutation(orderId, ({ codeId, reason }: { codeId: string; reason: string }) =>
+    voidCode(codeId, reason)
   );
 
 export const useAddCode = (orderId: string) =>
-  useOrderMutation(orderId, ({ version, code }: { version: number; code: CodeInput }) =>
-    addCode(orderId, version, code)
-  );
+  useOrderMutation(orderId, (code: GiftCardCodeRestInputDTOV1) => addCode(orderId, code));

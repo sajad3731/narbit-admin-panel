@@ -1,4 +1,4 @@
-import type { QueueItemDTO } from '@/domains/gift-cards/api/types';
+import type { CardServiceQueueItemOutputDTOV1 } from '@/api/generated/api';
 import type { FC } from 'react';
 
 import { useEffect, useState } from 'react';
@@ -7,6 +7,7 @@ import { Typography } from '@mui/material';
 
 import { OPEN_STATUSES, SLA_WARNING_RATIO } from '@/domains/gift-cards/constants';
 import { useTranslate } from '@/locales';
+import { toJalali } from '@/utils/date';
 
 // ----------------------------------------------------------------------
 
@@ -31,13 +32,13 @@ const severity = (minutes: number, slaMinutes: number) => {
 };
 
 interface AgeCellProps {
-  row: Pick<QueueItemDTO, 'created_at' | 'completed_at' | 'status_type'>;
+  row: Pick<CardServiceQueueItemOutputDTOV1, 'created_at' | 'status_type'>;
   slaMinutes: number;
 }
 
 /**
  * Ticks on its own so the whole table does not re-render. Only an open order runs
- * against the SLA; a finished one shows how long it took, uncoloured.
+ * against the SLA; a finished one has no age, so it shows when it was placed.
  */
 export const AgeCell: FC<AgeCellProps> = ({ row, slaMinutes }) => {
   const { t } = useTranslate('common');
@@ -45,8 +46,15 @@ export const AgeCell: FC<AgeCellProps> = ({ row, slaMinutes }) => {
   const open = OPEN_STATUSES.includes(row.status_type);
   const now = useNow(open);
 
-  const end = !open && row.completed_at ? Date.parse(row.completed_at) : now;
-  const minutes = Math.max(0, Math.floor((end - Date.parse(row.created_at)) / 60_000));
+  if (!open) {
+    return (
+      <Typography variant="body2" noWrap className="ss02" sx={{ color: 'text.secondary' }}>
+        {toJalali(row.created_at, 'YYYY/MM/DD HH:mm')}
+      </Typography>
+    );
+  }
+
+  const minutes = Math.max(0, Math.floor((now - Date.parse(row.created_at)) / 60_000));
   const hours = Math.floor(minutes / 60);
 
   return (
@@ -55,8 +63,8 @@ export const AgeCell: FC<AgeCellProps> = ({ row, slaMinutes }) => {
       noWrap
       className="ss02"
       sx={{
-        color: open ? severity(minutes, slaMinutes) : 'text.secondary',
-        fontWeight: open && minutes >= slaMinutes ? 600 : 400,
+        color: severity(minutes, slaMinutes),
+        fontWeight: minutes >= slaMinutes ? 600 : 400,
       }}
     >
       {hours

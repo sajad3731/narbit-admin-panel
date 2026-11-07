@@ -105,6 +105,7 @@
     "rejected": "Order rejected and refunded.",
     "duplicate-code": "This code is already on another order.",
     "code-added": "Replacement code added.",
-    "code-voided": "Code voided."
+    "code-voided": "Code voided.",
+    "duplicate-code-unknown-row": "One of these codes is already on another order. The server does not say which row, so check them with the provider."
   }
 }

@@ -1,16 +1,16 @@
 import type { UseTableReturn } from '@/components/table';
-import type { SearchParams } from '@/domains/gift-cards/api/types';
 import type { SearchConfig } from '@/utils/search';
 
+import { SortOrderType } from '@/api/generated/api';
 import { paths } from '@/routes/paths';
 import { fNumber } from '@/utils/number';
 import { tablePageCorrection } from '@/utils/table';
 
 // ----------------------------------------------------------------------
 
-/** Free text goes to the single `search` param, unlike the typed user searches. */
-export const freeTextSearch: SearchConfig<'search'> = {
-  fields: [{ apiKey: 'search', regex: /[\s\S]*/ }],
+/** Free text goes to the single `name` param, unlike the typed user searches. */
+export const nameSearch: SearchConfig<'name'> = {
+  fields: [{ apiKey: 'name', regex: /[\s\S]*/ }],
   minCharsToDetect: 1,
 };
 
@@ -23,14 +23,13 @@ export const toSearchParams = <T extends TableParams>({
   order,
   orderBy,
   ...filters
-}: T) =>
-  ({
-    ...filters,
-    page: tablePageCorrection(page),
-    page_size: rowsPerPage,
-    sort_field: orderBy,
-    sort_order: order === 'desc' ? 'DESC' : 'ASC',
-  }) satisfies SearchParams & Record<string, unknown>;
+}: T) => ({
+  ...filters,
+  page: tablePageCorrection(page),
+  page_size: rowsPerPage,
+  sort_field: orderBy,
+  sort_order: order === 'desc' ? SortOrderType.DESCENDING : SortOrderType.ASCENDING,
+});
 
 export const fUsdt = (value: string | null | undefined) =>
   value === null || value === undefined ? '-' : `${fNumber(value)} USDT`;

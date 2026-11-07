@@ -1,4 +1,4 @@
-import type { GiftCardOrderDTO } from '@/domains/gift-cards/api/types';
+import type { GiftCardOrderDetailOutputDTOV1 } from '@/api/generated/api';
 import type { FC } from 'react';
 import type { AddCodeFormValues } from '../schema';
 
@@ -24,7 +24,7 @@ import { CodeRowFields } from './code-row-fields';
 
 interface AddCodeDialogProps {
   open: boolean;
-  order: GiftCardOrderDTO;
+  order: GiftCardOrderDetailOutputDTOV1;
   onClose: () => void;
 }
 
@@ -50,13 +50,10 @@ export const AddCodeDialog: FC<AddCodeDialogProps> = ({ open, order, onClose }) 
   const onSubmit = methods.handleSubmit(async (values) => {
     try {
       await add.mutateAsync({
-        version: order.version,
-        code: {
-          code: values.code.trim(),
-          pin: values.pin.trim() || null,
-          link: values.link.trim() || null,
-          expires_at: values.expires_at ? toApiDateTime(values.expires_at as never, 'end') : null,
-        },
+        code: values.code.trim(),
+        pin: values.pin.trim() || null,
+        link: values.link.trim() || null,
+        expires_at: values.expires_at ? toApiDateTime(values.expires_at as never, 'end') : null,
       });
       toast.success(tMessages('gift-card.code-added'));
       close();

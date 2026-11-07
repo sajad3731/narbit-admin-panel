@@ -1,5 +1,8 @@
 import type { TableHeadCellProps } from '@/components/table';
-import type { GiftCardBrandDTO, SearchBrandsParams } from '@/domains/gift-cards/api/types';
+import type {
+  CardServiceSearchGiftCardBrandsParams,
+  GiftCardBrandOutputDTOV1,
+} from '@/api/generated/api';
 import type { FC } from 'react';
 import type { BrandFiltersValues } from './schema';
 
@@ -39,7 +42,7 @@ import {
   useSearchBrands,
   useSetBrandStatus,
 } from '@/domains/gift-cards/hooks/useCatalogue';
-import { GC_PERM } from '@/domains/gift-cards/permissions';
+import { PERM } from '@/auth/permissions.generated';
 import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { useTranslate } from '@/locales';
@@ -49,7 +52,7 @@ import { paths } from '@/routes/paths';
 import { DeleteConfirm } from '../components/delete-confirm';
 import { RowActions } from '../components/row-actions';
 import { StatusSwitch } from '../components/status-switch';
-import { freeTextSearch, toSearchParams } from '../utils';
+import { nameSearch, toSearchParams } from '../utils';
 import { BrandFormDialog } from './components/brand-form-dialog';
 import { brandFiltersDefaults } from './schema';
 
@@ -63,7 +66,7 @@ const BrandFilters: FC = () => {
   return (
     <Grid container spacing={2} sx={{ p: 2, alignItems: 'center' }}>
       <Grid size={{ xs: 12, md: 4 }}>
-        <Field.Text name="search" label={t('gift-card.fields.search')} clearable fullWidth />
+        <Field.Text name="name" label={t('gift-card.fields.search')} clearable fullWidth />
       </Grid>
       <Grid size={{ xs: 6, md: 3 }}>
         <Field.MultiSelect
@@ -112,31 +115,33 @@ const PlatformsPage: FC = () => {
   const { push } = useRouter();
   const table = useTable({
     defaultRowsPerPage: 25,
-    defaultOrderBy: 'display_position',
+    defaultOrderBy: 'DISPLAY_POSITION',
     defaultOrder: 'asc',
   });
 
   const methods = useForm<BrandFiltersValues>({ defaultValues: brandFiltersDefaults });
   const filters = useTableSearchParams<
-    SearchBrandsParams & Partial<typeof table>,
+    CardServiceSearchGiftCardBrandsParams & Partial<typeof table>,
     BrandFiltersValues,
-    'search'
+    'name'
   >({
     control: methods.control,
-    searchField: 'search',
-    searchConfig: freeTextSearch,
+    searchField: 'name',
+    searchConfig: nameSearch,
     filterFields: ['category_types', 'status_types'],
     table,
   });
 
-  const { data, isPending } = useSearchBrands(toSearchParams(filters) as SearchBrandsParams);
+  const { data, isPending } = useSearchBrands(
+    toSearchParams(filters) as CardServiceSearchGiftCardBrandsParams
+  );
   const rows = data?.items ?? [];
 
   const setStatus = useSetBrandStatus();
   const remove = useDeleteBrand();
 
-  const [form, setForm] = useState<{ brand: GiftCardBrandDTO | null } | null>(null);
-  const [deleting, setDeleting] = useState<GiftCardBrandDTO | null>(null);
+  const [form, setForm] = useState<{ brand: GiftCardBrandOutputDTOV1 | null } | null>(null);
+  const [deleting, setDeleting] = useState<GiftCardBrandOutputDTOV1 | null>(null);
 
   const confirmDelete = async () => {
     if (!deleting) return;
@@ -152,8 +157,7 @@ const PlatformsPage: FC = () => {
   const TABLE_HEAD: TableHeadCellProps<string>[] = [
     { label: t('gift-card.fields.platform') },
     { label: t('gift-card.fields.category') },
-    { label: t('gift-card.fields.regions-count'), align: 'center' },
-    { label: t('gift-card.fields.position'), id: 'display_position', align: 'center' },
+    { label: t('gift-card.fields.position'), id: 'DISPLAY_POSITION', align: 'center' },
     { label: t('gift-card.fields.enabled'), align: 'center', width: 88 },
     { label: t('action'), align: 'center', width: 120 },
     { width: 48 },
@@ -166,7 +170,7 @@ const PlatformsPage: FC = () => {
         sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}
       >
         <Typography variant="h4">{t('gift-card.platforms.title')}</Typography>
-        <Can perm={GC_PERM.createBrand}>
+        <Can perm={PERM.cardServiceCreateGiftCardBrand}>
           <Button
             variant="contained"
             startIcon={<CirclePlus size={18} />}
@@ -229,15 +233,12 @@ const PlatformsPage: FC = () => {
                       </TableCell>
                       <TableCell>{t(`gift-card.category.${brand.category_type}`)}</TableCell>
                       <TableCell align="center" className="ss02">
-                        {brand.product_count}
-                      </TableCell>
-                      <TableCell align="center" className="ss02">
                         {brand.display_position}
                       </TableCell>
                       <TableCell align="center">
                         <StatusSwitch
                           status={brand.status_type}
-                          perm={GC_PERM.updateBrand}
+                          perm={PERM.cardServiceSetGiftCardBrandStatus}
                           disabled={setStatus.isPending}
                           onChange={(status_type) =>
                             setStatus.mutate({ id: brand.gift_card_brand_uuid, status_type })
@@ -246,8 +247,8 @@ const PlatformsPage: FC = () => {
                       </TableCell>
                       <TableCell align="center">
                         <RowActions
-                          editPerm={GC_PERM.updateBrand}
-                          deletePerm={GC_PERM.deleteBrand}
+                          editPerm={PERM.cardServiceUpdateGiftCardBrand}
+                          deletePerm={PERM.cardServiceDeleteGiftCardBrand}
                           onEdit={() => setForm({ brand })}
                           onDelete={() => setDeleting(brand)}
                         />

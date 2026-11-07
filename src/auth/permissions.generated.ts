@@ -43,6 +43,68 @@ export const PERM = {
   apiRouterTypeOTCGetCurrencies: 'otc:get:api-v1-admin-configs-currencies',
   /** GET /api/v1/admin/configs/kyc-rejection-types */
   apiRouterTypeUSERGetKycRejectionTypes: 'user:get:api-v1-admin-configs-kyc-rejection-types',
+  /** POST /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid}/codes */
+  cardServiceAddGiftCardCode: 'card_service:post:api-v1-admin-card-services-gift-card-orders-gift_card_order_uuid-codes',
+  /** POST /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid}/claim */
+  cardServiceClaimGiftCardOrder: 'card_service:post:api-v1-admin-card-services-gift-card-orders-gift_card_order_uuid-claim',
+  /** POST /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid}/complete */
+  cardServiceCompleteGiftCardOrder: 'card_service:post:api-v1-admin-card-services-gift-card-orders-gift_card_order_uuid-complete',
+  /** POST /api/v1/admin/card-services/gift-card-brands */
+  cardServiceCreateGiftCardBrand: 'card_service:post:api-v1-admin-card-services-gift-card-brands',
+  /** POST /api/v1/admin/card-services/gift-card-denominations */
+  cardServiceCreateGiftCardDenomination: 'card_service:post:api-v1-admin-card-services-gift-card-denominations',
+  /** POST /api/v1/admin/card-services/gift-card-products */
+  cardServiceCreateGiftCardProduct: 'card_service:post:api-v1-admin-card-services-gift-card-products',
+  /** DELETE /api/v1/admin/card-services/gift-card-brands/{gift_card_brand_uuid} */
+  cardServiceDeleteGiftCardBrand: 'card_service:delete:api-v1-admin-card-services-gift-card-brands-gift_card_brand_uuid',
+  /** DELETE /api/v1/admin/card-services/gift-card-denominations/{gift_card_denomination_uuid} */
+  cardServiceDeleteGiftCardDenomination: 'card_service:delete:api-v1-admin-card-services-gift-card-denominations-gift_card_denomination_uuid',
+  /** DELETE /api/v1/admin/card-services/gift-card-products/{gift_card_product_uuid} */
+  cardServiceDeleteGiftCardProduct: 'card_service:delete:api-v1-admin-card-services-gift-card-products-gift_card_product_uuid',
+  /** GET /api/v1/admin/card-services/gift-card-brands/{gift_card_brand_uuid} */
+  cardServiceGetGiftCardBrand: 'card_service:get:api-v1-admin-card-services-gift-card-brands-gift_card_brand_uuid',
+  /** GET /api/v1/admin/card-services/gift-card-denominations/{gift_card_denomination_uuid} */
+  cardServiceGetGiftCardDenomination: 'card_service:get:api-v1-admin-card-services-gift-card-denominations-gift_card_denomination_uuid',
+  /** GET /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid} */
+  cardServiceGetGiftCardOrder: 'card_service:get:api-v1-admin-card-services-gift-card-orders-gift_card_order_uuid',
+  /** GET /api/v1/admin/card-services/gift-card-products/{gift_card_product_uuid} */
+  cardServiceGetGiftCardProduct: 'card_service:get:api-v1-admin-card-services-gift-card-products-gift_card_product_uuid',
+  /** POST /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid}/reject */
+  cardServiceRejectGiftCardOrder: 'card_service:post:api-v1-admin-card-services-gift-card-orders-gift_card_order_uuid-reject',
+  /** POST /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid}/release */
+  cardServiceReleaseGiftCardOrder: 'card_service:post:api-v1-admin-card-services-gift-card-orders-gift_card_order_uuid-release',
+  /** GET /api/v1/admin/card-services/reports/gift-card-margins */
+  cardServiceReportGiftCardMargins: 'card_service:get:api-v1-admin-card-services-reports-gift-card-margins',
+  /** GET /api/v1/admin/card-services/reports/gift-card-orders-per-day */
+  cardServiceReportGiftCardOrdersPerDay: 'card_service:get:api-v1-admin-card-services-reports-gift-card-orders-per-day',
+  /** GET /api/v1/admin/card-services/reports/gift-card-queue-age */
+  cardServiceReportGiftCardQueueAge: 'card_service:get:api-v1-admin-card-services-reports-gift-card-queue-age',
+  /** POST /api/v1/admin/card-services/gift-card-codes/{gift_card_code_uuid}/reveal */
+  cardServiceRevealGiftCardCode: 'card_service:post:api-v1-admin-card-services-gift-card-codes-gift_card_code_uuid-reveal',
+  /** GET /api/v1/admin/card-services/queue */
+  cardServiceSearchCardServiceQueue: 'card_service:get:api-v1-admin-card-services-queue',
+  /** GET /api/v1/admin/card-services/gift-card-brands */
+  cardServiceSearchGiftCardBrands: 'card_service:get:api-v1-admin-card-services-gift-card-brands',
+  /** GET /api/v1/admin/card-services/gift-card-denominations */
+  cardServiceSearchGiftCardDenominations: 'card_service:get:api-v1-admin-card-services-gift-card-denominations',
+  /** GET /api/v1/admin/card-services/gift-card-products */
+  cardServiceSearchGiftCardProducts: 'card_service:get:api-v1-admin-card-services-gift-card-products',
+  /** PATCH /api/v1/admin/card-services/gift-card-brands/{gift_card_brand_uuid}/status */
+  cardServiceSetGiftCardBrandStatus: 'card_service:patch:api-v1-admin-card-services-gift-card-brands-gift_card_brand_uuid-status',
+  /** PATCH /api/v1/admin/card-services/gift-card-denominations/{gift_card_denomination_uuid}/status */
+  cardServiceSetGiftCardDenominationStatus: 'card_service:patch:api-v1-admin-card-services-gift-card-denominations-gift_card_denomination_uuid-status',
+  /** PATCH /api/v1/admin/card-services/gift-card-products/{gift_card_product_uuid}/status */
+  cardServiceSetGiftCardProductStatus: 'card_service:patch:api-v1-admin-card-services-gift-card-products-gift_card_product_uuid-status',
+  /** PUT /api/v1/admin/card-services/gift-card-brands/{gift_card_brand_uuid} */
+  cardServiceUpdateGiftCardBrand: 'card_service:put:api-v1-admin-card-services-gift-card-brands-gift_card_brand_uuid',
+  /** PUT /api/v1/admin/card-services/gift-card-denominations/{gift_card_denomination_uuid} */
+  cardServiceUpdateGiftCardDenomination: 'card_service:put:api-v1-admin-card-services-gift-card-denominations-gift_card_denomination_uuid',
+  /** PUT /api/v1/admin/card-services/gift-card-products/{gift_card_product_uuid} */
+  cardServiceUpdateGiftCardProduct: 'card_service:put:api-v1-admin-card-services-gift-card-products-gift_card_product_uuid',
+  /** POST /api/v1/admin/card-services/gift-card-brands/logo */
+  cardServiceUploadGiftCardBrandLogo: 'card_service:post:api-v1-admin-card-services-gift-card-brands-logo',
+  /** POST /api/v1/admin/card-services/gift-card-codes/{gift_card_code_uuid}/void */
+  cardServiceVoidGiftCardCode: 'card_service:post:api-v1-admin-card-services-gift-card-codes-gift_card_code_uuid-void',
   /** GET /api/v1/admin/contact-messages/{contact_message_uuid} */
   contactGetContactMessage: 'contact:get:api-v1-admin-contact-messages-contact_message_uuid',
   /** GET /api/v1/admin/contact-messages/status-counts */

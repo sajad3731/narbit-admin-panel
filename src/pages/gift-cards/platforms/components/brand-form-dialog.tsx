@@ -1,4 +1,4 @@
-import type { GiftCardBrandDTO, GiftCardCategoryType } from '@/domains/gift-cards/api/types';
+import type { GiftCardBrandOutputDTOV1, GiftCardCategoryType } from '@/api/generated/api';
 import type { FC } from 'react';
 import type { BrandFormValues } from '../schema';
 
@@ -32,7 +32,7 @@ import { brandDefaults, getBrandSchema } from '../schema';
 interface BrandFormDialogProps {
   open: boolean;
   /** Null to create. */
-  brand: GiftCardBrandDTO | null;
+  brand: GiftCardBrandOutputDTOV1 | null;
   onClose: () => void;
 }
 
@@ -69,8 +69,16 @@ export const BrandFormDialog: FC<BrandFormDialogProps> = ({ open, brand, onClose
 
   const onSubmit = methods.handleSubmit(async ({ logo, ...values }) => {
     try {
-      let logoFileUuid = brand?.logo_file_uuid ?? null;
-      if (logo instanceof File) logoFileUuid = (await upload.mutateAsync(logo)).file_uuid;
+      const logoFileUuid =
+        logo instanceof File
+          ? (await upload.mutateAsync(logo)).logo_file_uuid
+          : brand?.logo_file_uuid;
+
+      // The API requires a logo; an edit keeps the current one unless replaced.
+      if (!logoFileUuid) {
+        methods.setError('logo', { message: t('gift-card.validation.required') });
+        return;
+      }
 
       await save.mutateAsync({
         id: brand?.gift_card_brand_uuid,
@@ -98,7 +106,10 @@ export const BrandFormDialog: FC<BrandFormDialogProps> = ({ open, brand, onClose
           <Grid container spacing={2} sx={{ pt: 1 }}>
             <Grid size={12}>
               <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
-                <Field.UploadAvatar name="logo" accept={{ 'image/*': [] }} />
+                <Field.UploadAvatar
+                  name="logo"
+                  accept={{ 'image/png': [], 'image/jpeg': [], 'image/gif': [] }}
+                />
                 <Typography variant="caption" sx={{ color: 'text.secondary' }}>
                   {t('gift-card.fields.logo')}
                 </Typography>

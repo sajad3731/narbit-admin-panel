@@ -12,7 +12,6 @@ import { SplashScreen } from '@/components/loading-screen';
 
 import { AuthGuard, PermGuard } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
-import { GC_PERM } from '@/domains/gift-cards/permissions';
 
 import { usePathname } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
@@ -266,27 +265,27 @@ export const dashboardRoutes: RouteObject[] = [
       // CARD SERVICES domain — gift cards
       {
         path: paths.giftCards.platforms,
-        element: guard(GC_PERM.searchBrands, <GiftCardPlatformsPage />),
+        element: guard(PERM.cardServiceSearchGiftCardBrands, <GiftCardPlatformsPage />),
       },
       {
         path: paths.giftCards.regions,
-        element: guard(GC_PERM.searchProducts, <GiftCardRegionsPage />),
+        element: guard(PERM.cardServiceSearchGiftCardProducts, <GiftCardRegionsPage />),
       },
       {
         path: paths.giftCards.amounts,
-        element: guard(GC_PERM.searchDenominations, <GiftCardAmountsPage />),
+        element: guard(PERM.cardServiceSearchGiftCardDenominations, <GiftCardAmountsPage />),
       },
       {
         path: paths.giftCards.queue,
-        element: guard(GC_PERM.searchQueue, <GiftCardQueuePage />),
+        element: guard(PERM.cardServiceSearchCardServiceQueue, <GiftCardQueuePage />),
       },
       {
         path: paths.giftCards.order,
-        element: guard(GC_PERM.getOrder, <GiftCardOrderPage />),
+        element: guard(PERM.cardServiceGetGiftCardOrder, <GiftCardOrderPage />),
       },
       {
         path: paths.giftCards.reports,
-        element: guard(GC_PERM.viewReports, <GiftCardReportsPage />),
+        element: guard(PERM.cardServiceReportGiftCardOrdersPerDay, <GiftCardReportsPage />),
       },
 
       // CONTENT domain

@@ -1,4 +1,4 @@
-import type { ServiceRequestStatusType } from '@/domains/gift-cards/api/types';
+import type { ServiceRequestStatusType } from '@/api/generated/api';
 import type { FC } from 'react';
 
 import { Chip } from '@mui/material';

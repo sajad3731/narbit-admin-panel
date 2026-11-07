@@ -6,7 +6,6 @@ import { useTranslate } from '@/locales';
 
 import { useRoles } from '@/auth/context/use-roles';
 import { PERM } from '@/auth/permissions.generated';
-import { GC_PERM } from '@/domains/gift-cards/permissions';
 
 // ----------------------------------------------------------------------
 
@@ -195,17 +194,17 @@ export const UseNavData = () => {
             {
               title: t('header.items.gift-cards.queue'),
               path: paths.giftCards.queue,
-              perm: GC_PERM.searchQueue,
+              perm: PERM.cardServiceSearchCardServiceQueue,
             },
             {
               title: t('header.items.gift-cards.platforms'),
               path: paths.giftCards.platforms,
-              perm: GC_PERM.searchBrands,
+              perm: PERM.cardServiceSearchGiftCardBrands,
             },
             {
               title: t('header.items.gift-cards.reports'),
               path: paths.giftCards.reports,
-              perm: GC_PERM.viewReports,
+              perm: PERM.cardServiceReportGiftCardOrdersPerDay,
             },
           ],
         },

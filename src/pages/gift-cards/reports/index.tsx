@@ -1,8 +1,12 @@
 import type { TableHeadCellProps } from '@/components/table';
-import type { QueueAgeBucketDTO } from '@/domains/gift-cards/api/types';
+import type {
+  GiftCardOrdersPerDayItemOutputDTOV1,
+  ServiceRequestStatusType,
+} from '@/api/generated/api';
 import type { FC } from 'react';
 
 import dayjs from 'dayjs';
+import { useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 
 import {
@@ -32,6 +36,7 @@ import {
 import { useTranslate } from '@/locales';
 import { toApiDateTime, toJalali } from '@/utils/date';
 
+import { StatusChip } from '../components/status-chip';
 import { fUsdt } from '../utils';
 
 // ----------------------------------------------------------------------
@@ -59,16 +64,15 @@ const Stat: FC<{ label: string; value: string | number }> = ({ label, value }) =
 const QueueAgeSection: FC = () => {
   const { t } = useTranslate('common');
   const { data, isPending } = useQueueAge();
+  const rows = data?.items ?? [];
 
-  const bucketLabel = ({ from_minutes, to_minutes }: QueueAgeBucketDTO) =>
-    to_minutes === null
-      ? t('gift-card.reports.bucket-over', { from: from_minutes })
-      : t('gift-card.reports.bucket', { from: from_minutes, to: to_minutes });
+  const openCount = rows.reduce((sum, row) => sum + row.order_count, 0);
 
   const TABLE_HEAD: TableHeadCellProps<string>[] = [
-    { label: t('gift-card.fields.age') },
-    { label: t('gift-card.status.PENDING'), align: 'center' },
-    { label: t('gift-card.status.IN_PROGRESS'), align: 'center' },
+    { label: t('gift-card.fields.status') },
+    { label: t('gift-card.fields.orders'), align: 'center' },
+    { label: t('gift-card.reports.oldest') },
+    { label: t('gift-card.reports.average-age'), align: 'center' },
   ];
 
   return (
@@ -77,12 +81,12 @@ const QueueAgeSection: FC = () => {
       <Grid container spacing={2}>
         <Grid size={{ xs: 12, md: 4 }}>
           <Stack spacing={2} sx={{ height: 1 }}>
-            <Stat label={t('gift-card.reports.open-count')} value={data?.open_count ?? '-'} />
+            <Stat label={t('gift-card.reports.open-count')} value={data ? openCount : '-'} />
             <Stat
-              label={t('gift-card.reports.oldest')}
-              value={
-                (data?.oldest_created_at && toJalali(data.oldest_created_at, 'MM/DD HH:mm')) || '-'
-              }
+              label={t('gift-card.reports.sla-breached', {
+                minutes: data?.sla_alert_minutes ?? '-',
+              })}
+              value={data?.sla_breached_count ?? '-'}
             />
           </Stack>
         </Grid>
@@ -92,15 +96,25 @@ const QueueAgeSection: FC = () => {
               <TableHeadCustom headCells={TABLE_HEAD} />
               <TableBody>
                 {isPending ? (
-                  <TableSkeleton rowCount={4} cellCount={TABLE_HEAD.length} />
+                  <TableSkeleton rowCount={2} cellCount={TABLE_HEAD.length} />
                 ) : (
-                  data?.buckets.map((bucket) => (
-                    <TableRow key={bucket.from_minutes} className="ss02">
-                      <TableCell>{bucketLabel(bucket)}</TableCell>
-                      <TableCell align="center">{bucket.pending_count}</TableCell>
-                      <TableCell align="center">{bucket.in_progress_count}</TableCell>
-                    </TableRow>
-                  ))
+                  <>
+                    {rows.map((row) => (
+                      <TableRow key={row.status_type} className="ss02">
+                        <TableCell>
+                          <StatusChip status={row.status_type} />
+                        </TableCell>
+                        <TableCell align="center">{row.order_count}</TableCell>
+                        <TableCell>{toJalali(row.oldest_created_at, 'MM/DD HH:mm')}</TableCell>
+                        <TableCell align="center">
+                          {t('gift-card.queue.age-minutes', {
+                            minutes: Math.round(row.average_age_seconds / 60),
+                          })}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    <TableNoData notFound={!rows.length} />
+                  </>
                 )}
               </TableBody>
             </Table>
@@ -113,6 +127,17 @@ const QueueAgeSection: FC = () => {
 
 // ----------------------------------------------------------------------
 
+/** The API sends one row per day and status; the table wants one row per day. */
+const pivotByDay = (items: GiftCardOrdersPerDayItemOutputDTOV1[]) => {
+  const days = new Map<string, Partial<Record<ServiceRequestStatusType, number>>>();
+  items.forEach(({ day, status_type, order_count }) => {
+    days.set(day, { ...days.get(day), [status_type]: order_count });
+  });
+  return [...days.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([day, counts]) => ({ day, counts }));
+};
+
 /** Plain tables: the panel has no chart library, and ops read these figures exactly. */
 const ReportsPage: FC = () => {
   const { t } = useTranslate('common');
@@ -120,15 +145,16 @@ const ReportsPage: FC = () => {
   const methods = useForm<RangeValues>({ defaultValues: { from: null, to: null } });
   const [from, to] = useWatch({ control: methods.control, name: ['from', 'to'] });
 
-  const range = {
-    from: toApiDateTime((from ?? dayjs().subtract(DEFAULT_RANGE_DAYS, 'day')) as never, 'start'),
-    to: toApiDateTime((to ?? dayjs()) as never, 'end'),
-  };
+  const rangeFrom = toApiDateTime(
+    (from ?? dayjs().subtract(DEFAULT_RANGE_DAYS, 'day')) as never,
+    'start'
+  );
+  const rangeTo = toApiDateTime((to ?? dayjs()) as never, 'end');
 
-  const perDay = useOrdersPerDay(range);
-  const margin = useMarginReport(range);
+  const perDay = useOrdersPerDay({ created_at_from: rangeFrom, created_at_to: rangeTo });
+  const margin = useMarginReport({ completed_at_from: rangeFrom, completed_at_to: rangeTo });
 
-  const dayRows = perDay.data?.items ?? [];
+  const dayRows = useMemo(() => pivotByDay(perDay.data?.items ?? []), [perDay.data]);
   const marginRows = margin.data?.items ?? [];
 
   const DAY_HEAD: TableHeadCellProps<string>[] = [
@@ -144,6 +170,8 @@ const ReportsPage: FC = () => {
     { label: t('gift-card.fields.platform') },
     { label: t('gift-card.fields.country-code') },
     { label: t('gift-card.fields.orders'), align: 'center' },
+    { label: t('gift-card.fields.settled') },
+    { label: t('gift-card.fields.refunded') },
     { label: t('gift-card.fields.revenue') },
     { label: t('gift-card.fields.cost') },
     { label: t('gift-card.fields.margin') },
@@ -183,16 +211,16 @@ const ReportsPage: FC = () => {
                 <TableSkeleton rowCount={5} cellCount={DAY_HEAD.length} />
               ) : (
                 <>
-                  {dayRows.map((row) => (
-                    <TableRow key={row.date} className="ss02">
-                      <TableCell>{toJalali(row.date, 'YYYY/MM/DD')}</TableCell>
+                  {dayRows.map(({ day, counts }) => (
+                    <TableRow key={day} className="ss02">
+                      <TableCell>{toJalali(day, 'YYYY/MM/DD')}</TableCell>
                       {SERVICE_REQUEST_STATUSES.map((status) => (
                         <TableCell key={status} align="center">
-                          {row.counts[status] ?? 0}
+                          {counts[status] ?? 0}
                         </TableCell>
                       ))}
                       <TableCell align="center">
-                        {Object.values(row.counts).reduce((sum, n) => sum + (n ?? 0), 0)}
+                        {Object.values(counts).reduce((sum, n) => sum + (n ?? 0), 0)}
                       </TableCell>
                     </TableRow>
                   ))}
@@ -211,7 +239,7 @@ const ReportsPage: FC = () => {
           slotProps={{ title: { variant: 'h6' } }}
         />
         <Scrollbar>
-          <Table sx={{ minWidth: 860 }}>
+          <Table sx={{ minWidth: 1040 }}>
             <TableHeadCustom headCells={MARGIN_HEAD} />
             <TableBody>
               {margin.isPending ? (
@@ -225,7 +253,9 @@ const ReportsPage: FC = () => {
                         {row.country_code}
                       </TableCell>
                       <TableCell align="center">{row.order_count}</TableCell>
-                      <TableCell>{fUsdt(row.revenue_usdt)}</TableCell>
+                      <TableCell>{fUsdt(row.settled_usdt)}</TableCell>
+                      <TableCell>{fUsdt(row.refunded_usdt)}</TableCell>
+                      <TableCell>{fUsdt(row.revenue_fees_usdt)}</TableCell>
                       <TableCell>{fUsdt(row.cost_usdt)}</TableCell>
                       <TableCell>{fUsdt(row.margin_usdt)}</TableCell>
                       <TableCell align="center">{row.orders_without_cost}</TableCell>

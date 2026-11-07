@@ -1,4 +1,4 @@
-import type { GiftCardOrderDTO } from '@/domains/gift-cards/api/types';
+import type { GiftCardOrderDetailOutputDTOV1 } from '@/api/generated/api';
 import type { FC } from 'react';
 import type { CompleteFormValues } from '../schema';
 
@@ -27,11 +27,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Field, Form } from '@/components/hook-form';
 
 import { useCompleteOrder } from '@/domains/gift-cards/hooks/useOrder';
-import {
-  getDuplicateRows,
-  getMessage,
-  isDuplicateCodeError,
-} from '@/domains/gift-cards/utils/api-errors';
+import { getDuplicateRows, isDuplicateCodeError } from '@/domains/gift-cards/utils/api-errors';
 import { getPartialDelivery } from '@/domains/gift-cards/utils/partial-delivery';
 import { useTranslate } from '@/locales';
 import { toApiDateTime } from '@/utils/date';
@@ -50,7 +46,7 @@ const toText = (value: string) => value.trim() || null;
  * storage, and the form is wiped as soon as the server has them. The mutation is
  * reset for the same reason, since it remembers its variables.
  */
-export const CompleteForm: FC<{ order: GiftCardOrderDTO }> = ({ order }) => {
+export const CompleteForm: FC<{ order: GiftCardOrderDetailOutputDTOV1 }> = ({ order }) => {
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
 
@@ -83,7 +79,6 @@ export const CompleteForm: FC<{ order: GiftCardOrderDTO }> = ({ order }) => {
     setConfirmPartial(false);
     try {
       await complete.mutateAsync({
-        version: order.version,
         codes: values.codes.map((row) => ({
           code: row.code.trim(),
           pin: toText(row.pin),
@@ -101,12 +96,16 @@ export const CompleteForm: FC<{ order: GiftCardOrderDTO }> = ({ order }) => {
     } catch (error) {
       if (!isDuplicateCodeError(error)) return;
 
+      // The server names no row yet, so a lone row is the only one it can mean.
       const rows = getDuplicateRows(error);
-      const message = tMessages('gift-card.duplicate-code');
-      rows.forEach((row) => {
-        methods.setError(`codes.${row}.code`, { type: 'server', message });
+      const target = rows.length ? rows : rowCount === 1 ? [0] : [];
+      target.forEach((row) => {
+        methods.setError(`codes.${row}.code`, {
+          type: 'server',
+          message: tMessages('gift-card.duplicate-code'),
+        });
       });
-      if (!rows.length) toast.error(getMessage(error) ?? message);
+      if (!target.length) toast.error(tMessages('gift-card.duplicate-code-unknown-row'));
     }
   });
 

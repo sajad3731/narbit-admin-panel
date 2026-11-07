@@ -11,13 +11,13 @@ import { LoadingSection } from '@/components/loading-section';
 
 import { useAuthContext } from '@/auth/context/use-auth-context';
 import { Can } from '@/auth/guard';
+import { PERM } from '@/auth/permissions.generated';
 import {
   useClaimOrder,
   useOrder,
   useRejectOrder,
   useReleaseOrder,
 } from '@/domains/gift-cards/hooks/useOrder';
-import { GC_PERM } from '@/domains/gift-cards/permissions';
 import { useTranslate } from '@/locales';
 import { NotFound } from '@/pages/error/404';
 import { useParams, useRouter } from '@/routes/hooks';
@@ -61,7 +61,7 @@ const OrderPage: FC = () => {
 
   const onRelease = async () => {
     try {
-      await release.mutateAsync(order.version);
+      await release.mutateAsync(undefined);
       toast.success(tMessages('gift-card.released'));
       push(paths.giftCards.queue);
     } catch {
@@ -71,7 +71,7 @@ const OrderPage: FC = () => {
 
   const onReject = async (reason: string) => {
     try {
-      await reject.mutateAsync({ version: order.version, reason });
+      await reject.mutateAsync(reason);
       toast.success(tMessages('gift-card.rejected'));
     } catch {
       // conflicts reload the order; the rest are toasted by the interceptor
@@ -91,11 +91,11 @@ const OrderPage: FC = () => {
           <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
             <StatusChip status={order.status_type} />
             {order.status_type === 'PENDING' && (
-              <Can perm={GC_PERM.claimOrder}>
+              <Can perm={PERM.cardServiceClaimGiftCardOrder}>
                 <Button
                   variant="contained"
                   loading={claim.isPending}
-                  onClick={() => claim.mutate({ id, version: order.version })}
+                  onClick={() => claim.mutate(id)}
                 >
                   {t('gift-card.actions.claim')}
                 </Button>
@@ -103,12 +103,12 @@ const OrderPage: FC = () => {
             )}
             {inProgress && isMine && (
               <>
-                <Can perm={GC_PERM.releaseOrder}>
+                <Can perm={PERM.cardServiceReleaseGiftCardOrder}>
                   <Button variant="outlined" color="inherit" onClick={() => setAskRelease(true)}>
                     {t('gift-card.actions.release')}
                   </Button>
                 </Can>
-                <Can perm={GC_PERM.rejectOrder}>
+                <Can perm={PERM.cardServiceRejectGiftCardOrder}>
                   <Button variant="outlined" color="error" onClick={() => setAskReject(true)}>
                     {t('gift-card.actions.reject')}
                   </Button>
@@ -128,13 +128,13 @@ const OrderPage: FC = () => {
       <OrderSummary order={order} />
 
       {inProgress && isMine && (
-        <Can perm={GC_PERM.completeOrder}>
+        <Can perm={PERM.cardServiceCompleteGiftCardOrder}>
           <CompleteForm order={order} />
         </Can>
       )}
       {hasCodes && <CodesCard order={order} />}
 
-      <OrderTimeline orderId={id} />
+      <OrderTimeline events={order.events} />
 
       <ConfirmDialog
         open={askRelease}

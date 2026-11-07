@@ -1,24 +1,33 @@
+import type { ServiceRequestStatusType } from '@/api/generated/api';
 import type { ChipProps } from '@mui/material/Chip';
 
-import { CatalogueStatusType, GiftCardCategoryType, ServiceRequestStatusType } from './api/types';
+// Imported as values: each is a const object listing the enum's members.
+import {
+  GiftCardCategoryType,
+  NarbitDomainLibModelsTypesAuthTypesActivationStatusType as CatalogueStatusType,
+  ServiceRequestStatusType as ServiceRequestStatus,
+} from '@/api/generated/api';
 
 // ----------------------------------------------------------------------
 
-/** Spec §1 default for `CARD_SERVICES__SLA_ALERT_MINUTES`. */
+/** Spec §1 default for `CARD_SERVICES__SLA_ALERT_MINUTES`, used without the reports role. */
 export const DEFAULT_SLA_MINUTES = 60;
 /** The age turns amber at this share of the SLA, ahead of the red breach. */
 export const SLA_WARNING_RATIO = 0.75;
 export const QUEUE_POLL_MS = 30_000;
+export const QUEUE_KIND_GIFT_CARD = 'GIFT_CARD';
 export const REVEAL_VISIBLE_SECONDS = 60;
 export const DEFAULT_FEE_RATE_PERCENT = '2.5';
 export const DEFAULT_MAX_QUANTITY = 10;
+/** The API's page-size ceiling; regions and amounts are short lists shown whole. */
+export const MAX_PAGE_SIZE = 100;
 
 export const OPEN_STATUSES: ServiceRequestStatusType[] = [
-  ServiceRequestStatusType.PENDING,
-  ServiceRequestStatusType.IN_PROGRESS,
+  ServiceRequestStatus.PENDING,
+  ServiceRequestStatus.IN_PROGRESS,
 ];
 
-export const SERVICE_REQUEST_STATUSES = Object.values(ServiceRequestStatusType);
+export const SERVICE_REQUEST_STATUSES = Object.values(ServiceRequestStatus);
 export const CATEGORIES = Object.values(GiftCardCategoryType);
 export const CATALOGUE_STATUSES = Object.values(CatalogueStatusType);
 

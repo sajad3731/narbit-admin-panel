@@ -1,4 +1,4 @@
-import type { GiftCardProductDTO } from '@/domains/gift-cards/api/types';
+import type { GiftCardProductOutputDTOV1 } from '@/api/generated/api';
 import type { FC } from 'react';
 import type { ProductFormValues } from '../../schema';
 
@@ -28,7 +28,7 @@ interface RegionFormDialogProps {
   open: boolean;
   brandId: string;
   /** Null to create. */
-  product: GiftCardProductDTO | null;
+  product: GiftCardProductOutputDTOV1 | null;
   onClose: () => void;
 }
 

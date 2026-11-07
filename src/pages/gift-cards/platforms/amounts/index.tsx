@@ -1,5 +1,5 @@
 import type { TableHeadCellProps } from '@/components/table';
-import type { GiftCardDenominationDTO } from '@/domains/gift-cards/api/types';
+import type { GiftCardDenominationOutputDTOV1 } from '@/api/generated/api';
 import type { FC } from 'react';
 
 import { CirclePlus } from 'lucide-react';
@@ -20,7 +20,7 @@ import {
   useProduct,
   useSetDenominationStatus,
 } from '@/domains/gift-cards/hooks/useCatalogue';
-import { GC_PERM } from '@/domains/gift-cards/permissions';
+import { PERM } from '@/auth/permissions.generated';
 import { useTranslate } from '@/locales';
 import { useParams } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
@@ -47,8 +47,10 @@ const AmountsPage: FC = () => {
   const setStatus = useSetDenominationStatus();
   const remove = useDeleteDenomination();
 
-  const [form, setForm] = useState<{ denomination: GiftCardDenominationDTO | null } | null>(null);
-  const [deleting, setDeleting] = useState<GiftCardDenominationDTO | null>(null);
+  const [form, setForm] = useState<{ denomination: GiftCardDenominationOutputDTOV1 | null } | null>(
+    null
+  );
+  const [deleting, setDeleting] = useState<GiftCardDenominationOutputDTOV1 | null>(null);
 
   const confirmDelete = async () => {
     if (!deleting) return;
@@ -61,7 +63,7 @@ const AmountsPage: FC = () => {
     }
   };
 
-  const faceValue = (row: GiftCardDenominationDTO) =>
+  const faceValue = (row: GiftCardDenominationOutputDTOV1) =>
     `${fNumber(row.face_value)} ${product?.currency_code ?? ''}`.trim();
 
   const TABLE_HEAD: TableHeadCellProps<string>[] = [
@@ -89,7 +91,7 @@ const AmountsPage: FC = () => {
           { name: product?.country_code ?? '' },
         ]}
         action={
-          <Can perm={GC_PERM.createDenomination}>
+          <Can perm={PERM.cardServiceCreateGiftCardDenomination}>
             <Button
               variant="contained"
               startIcon={<CirclePlus size={18} />}
@@ -126,7 +128,7 @@ const AmountsPage: FC = () => {
                       <TableCell align="center">
                         <StatusSwitch
                           status={row.status_type}
-                          perm={GC_PERM.updateDenomination}
+                          perm={PERM.cardServiceSetGiftCardDenominationStatus}
                           disabled={setStatus.isPending}
                           onChange={(status_type) =>
                             setStatus.mutate({ id: row.gift_card_denomination_uuid, status_type })
@@ -135,8 +137,8 @@ const AmountsPage: FC = () => {
                       </TableCell>
                       <TableCell align="center">
                         <RowActions
-                          editPerm={GC_PERM.updateDenomination}
-                          deletePerm={GC_PERM.deleteDenomination}
+                          editPerm={PERM.cardServiceUpdateGiftCardDenomination}
+                          deletePerm={PERM.cardServiceDeleteGiftCardDenomination}
                           onEdit={() => setForm({ denomination: row })}
                           onDelete={() => setDeleting(row)}
                         />

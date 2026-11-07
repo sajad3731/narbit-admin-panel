@@ -1,4 +1,4 @@
-import type { GiftCardOrderDTO } from '@/domains/gift-cards/api/types';
+import type { GiftCardOrderDetailOutputDTOV1 } from '@/api/generated/api';
 import type { FC, ReactNode } from 'react';
 
 import { Alert, Card, CardContent, CardHeader, Chip, Divider, Grid, Stack } from '@mui/material';
@@ -29,7 +29,7 @@ const Section: FC<{ title: string; children: ReactNode }> = ({ title, children }
 
 const dateTime = (value: string | null) => (value ? toJalali(value, 'YYYY/MM/DD HH:mm') : '-');
 
-export const OrderSummary: FC<{ order: GiftCardOrderDTO }> = ({ order }) => {
+export const OrderSummary: FC<{ order: GiftCardOrderDetailOutputDTOV1 }> = ({ order }) => {
   const { t } = useTranslate('common');
   const { user } = order;
 
@@ -70,17 +70,25 @@ export const OrderSummary: FC<{ order: GiftCardOrderDTO }> = ({ order }) => {
             label={t('gift-card.fields.user')}
             value={
               <UsernameLink
-                id={user.user_uuid}
-                firstName={user.first_name ?? undefined}
-                lastName={user.last_name ?? undefined}
+                id={order.user_uuid}
+                firstName={user?.first_name ?? undefined}
+                lastName={user?.last_name ?? undefined}
               />
             }
           />
-          <DetailRow label={t('gift-card.fields.phone')} value={user.phone_number ?? '-'} />
+          <DetailRow label={t('gift-card.fields.phone')} value={user?.phone_number ?? '-'} />
           <DetailRow
             label={t('gift-card.fields.kyc-level')}
             value={
-              <Chip size="small" variant="outlined" label={t(`kyc-level.${user.kyc_level_type}`)} />
+              user ? (
+                <Chip
+                  size="small"
+                  variant="outlined"
+                  label={t(`kyc-level.${user.kyc_level_type}`)}
+                />
+              ) : (
+                '-'
+              )
             }
           />
         </Section>

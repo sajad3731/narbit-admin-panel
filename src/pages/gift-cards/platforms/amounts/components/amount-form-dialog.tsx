@@ -1,4 +1,4 @@
-import type { GiftCardDenominationDTO } from '@/domains/gift-cards/api/types';
+import type { GiftCardDenominationOutputDTOV1 } from '@/api/generated/api';
 import type { FC } from 'react';
 import type { DenominationFormValues } from '../../schema';
 
@@ -32,7 +32,7 @@ interface AmountFormDialogProps {
   productId: string;
   currencyCode?: string;
   /** Null to create. */
-  denomination: GiftCardDenominationDTO | null;
+  denomination: GiftCardDenominationOutputDTOV1 | null;
   onClose: () => void;
 }
 

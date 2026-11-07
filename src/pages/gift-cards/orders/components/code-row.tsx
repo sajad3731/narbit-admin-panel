@@ -1,4 +1,7 @@
-import type { GiftCardCodeDTO, RevealedCodeDTO } from '@/domains/gift-cards/api/types';
+import type {
+  GiftCardCodeMaskedOutputDTOV1,
+  RevealGiftCardCodeOutputDTOV1,
+} from '@/api/generated/api';
 import type { FC } from 'react';
 
 import { Ban, Eye } from 'lucide-react';
@@ -9,7 +12,8 @@ import { Button, Chip, LinearProgress, Stack, Typography } from '@mui/material';
 import { Can } from '@/auth/guard';
 import { revealCode } from '@/domains/gift-cards/api/endpoints';
 import { REVEAL_VISIBLE_SECONDS } from '@/domains/gift-cards/constants';
-import { GC_PERM } from '@/domains/gift-cards/permissions';
+import { PERM } from '@/auth/permissions.generated';
+import { REVEAL_PERMS } from '@/domains/gift-cards/permissions';
 import { useTranslate } from '@/locales';
 import { toJalali } from '@/utils/date';
 
@@ -19,7 +23,7 @@ import { ReasonDialog } from './reason-dialog';
 
 /** Holds the plain code in this row's state only, for 60 seconds, then forgets it. */
 const useRevealedCode = () => {
-  const [revealed, setRevealed] = useState<RevealedCodeDTO | null>(null);
+  const [revealed, setRevealed] = useState<RevealGiftCardCodeOutputDTOV1 | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(0);
 
   useEffect(() => {
@@ -43,7 +47,7 @@ const useRevealedCode = () => {
 // ----------------------------------------------------------------------
 
 interface CodeRowProps {
-  code: GiftCardCodeDTO;
+  code: GiftCardCodeMaskedOutputDTOV1;
   onVoid: () => void;
 }
 
@@ -54,7 +58,7 @@ export const CodeRow: FC<CodeRowProps> = ({ code, onVoid }) => {
   const [askReason, setAskReason] = useState(false);
   const [revealing, setRevealing] = useState(false);
 
-  const voided = !!code.voided_at;
+  const voided = code.is_voided;
 
   const onReveal = async (reason: string) => {
     setRevealing(true);
@@ -92,7 +96,7 @@ export const CodeRow: FC<CodeRowProps> = ({ code, onVoid }) => {
           {code.has_pin && (
             <Chip size="small" variant="outlined" label={t('gift-card.fields.pin')} />
           )}
-          {code.has_link && (
+          {code.has_redemption_link && (
             <Chip size="small" variant="outlined" label={t('gift-card.fields.link')} />
           )}
           {code.expires_at && (
@@ -104,7 +108,7 @@ export const CodeRow: FC<CodeRowProps> = ({ code, onVoid }) => {
 
         {!voided && (
           <Stack direction="row" spacing={1}>
-            <Can perm={GC_PERM.revealCode}>
+            <Can allOf={REVEAL_PERMS}>
               <Button
                 size="small"
                 color="inherit"
@@ -115,7 +119,7 @@ export const CodeRow: FC<CodeRowProps> = ({ code, onVoid }) => {
                 {t('gift-card.actions.reveal')}
               </Button>
             </Can>
-            <Can perm={GC_PERM.voidCode}>
+            <Can perm={PERM.cardServiceVoidGiftCardCode}>
               <Button size="small" color="error" startIcon={<Ban size={16} />} onClick={onVoid}>
                 {t('gift-card.actions.void')}
               </Button>
@@ -151,13 +155,13 @@ export const CodeRow: FC<CodeRowProps> = ({ code, onVoid }) => {
               PIN: {revealed.pin}
             </Typography>
           )}
-          {revealed.link && (
+          {revealed.redemption_link && (
             <Typography
               variant="body2"
               dir="ltr"
               sx={{ wordBreak: 'break-all', textAlign: 'start' }}
             >
-              {revealed.link}
+              {revealed.redemption_link}
             </Typography>
           )}
           <LinearProgress

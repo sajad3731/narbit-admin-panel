@@ -1,5 +1,5 @@
 import type { TableHeadCellProps } from '@/components/table';
-import type { GiftCardProductDTO } from '@/domains/gift-cards/api/types';
+import type { GiftCardProductOutputDTOV1 } from '@/api/generated/api';
 import type { FC } from 'react';
 
 import { ChevronLeft, CirclePlus } from 'lucide-react';
@@ -29,7 +29,7 @@ import {
   useProducts,
   useSetProductStatus,
 } from '@/domains/gift-cards/hooks/useCatalogue';
-import { GC_PERM } from '@/domains/gift-cards/permissions';
+import { PERM } from '@/auth/permissions.generated';
 import { useTranslate } from '@/locales';
 import { useParams, useRouter } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
@@ -56,8 +56,8 @@ const RegionsPage: FC = () => {
   const setStatus = useSetProductStatus();
   const remove = useDeleteProduct();
 
-  const [form, setForm] = useState<{ product: GiftCardProductDTO | null } | null>(null);
-  const [deleting, setDeleting] = useState<GiftCardProductDTO | null>(null);
+  const [form, setForm] = useState<{ product: GiftCardProductOutputDTOV1 | null } | null>(null);
+  const [deleting, setDeleting] = useState<GiftCardProductOutputDTOV1 | null>(null);
 
   const confirmDelete = async () => {
     if (!deleting) return;
@@ -75,7 +75,6 @@ const RegionsPage: FC = () => {
     { label: t('gift-card.fields.currency-code') },
     { label: t('gift-card.fields.region-warning') },
     { label: t('gift-card.fields.fee-percent'), align: 'center' },
-    { label: t('gift-card.fields.amounts-count'), align: 'center' },
     { label: t('gift-card.fields.enabled'), align: 'center', width: 88 },
     { label: t('action'), align: 'center', width: 120 },
     { width: 48 },
@@ -90,7 +89,7 @@ const RegionsPage: FC = () => {
           { name: brand?.name_fa ?? '' },
         ]}
         action={
-          <Can perm={GC_PERM.createProduct}>
+          <Can perm={PERM.cardServiceCreateGiftCardProduct}>
             <Button
               variant="contained"
               startIcon={<CirclePlus size={18} />}
@@ -143,13 +142,10 @@ const RegionsPage: FC = () => {
                       <TableCell align="center" className="ss02">
                         {fNumber(feeRateToPercent(product.fee_rate))}٪
                       </TableCell>
-                      <TableCell align="center" className="ss02">
-                        {product.denomination_count}
-                      </TableCell>
                       <TableCell align="center">
                         <StatusSwitch
                           status={product.status_type}
-                          perm={GC_PERM.updateProduct}
+                          perm={PERM.cardServiceSetGiftCardProductStatus}
                           disabled={setStatus.isPending}
                           onChange={(status_type) =>
                             setStatus.mutate({ id: product.gift_card_product_uuid, status_type })
@@ -158,8 +154,8 @@ const RegionsPage: FC = () => {
                       </TableCell>
                       <TableCell align="center">
                         <RowActions
-                          editPerm={GC_PERM.updateProduct}
-                          deletePerm={GC_PERM.deleteProduct}
+                          editPerm={PERM.cardServiceUpdateGiftCardProduct}
+                          deletePerm={PERM.cardServiceDeleteGiftCardProduct}
                           onEdit={() => setForm({ product })}
                           onDelete={() => setDeleting(product)}
                         />

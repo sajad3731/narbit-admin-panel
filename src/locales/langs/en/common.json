@@ -1278,12 +1278,12 @@
       "title": "Reports",
       "queue-age": "Open queue age",
       "open-count": "Open orders",
-      "oldest": "Oldest open order",
-      "bucket": "{{from}} to {{to}} min",
-      "bucket-over": "Over {{from}} min",
+      "oldest": "Oldest order",
       "orders-per-day": "Orders per day",
       "margin": "Revenue, cost and margin",
-      "margin-help": "Per platform and region. Orders with no recorded cost overstate the margin."
+      "margin-help": "Per platform and region, by finish time. Orders with no recorded cost overstate the margin.",
+      "sla-breached": "Orders past the {{minutes}} min SLA",
+      "average-age": "Average wait"
     },
     "fields": {
       "search": "Search by name",
@@ -1297,8 +1297,6 @@
       "status": "Status",
       "enabled": "Enabled",
       "platform": "Platform",
-      "regions-count": "Regions",
-      "amounts-count": "Amounts",
       "country-code": "Country",
       "country-code-help": "Two letters, e.g. US",
       "currency-code": "Currency",
@@ -1337,7 +1335,7 @@
       "date": "Date",
       "total-orders": "Total",
       "orders": "Orders",
-      "revenue": "Revenue",
+      "revenue": "Fee revenue",
       "margin": "Margin",
       "without-cost": "No cost"
     },
@@ -1387,7 +1385,8 @@
       "PARTIALLY_COMPLETED": "Partially completed",
       "REJECTED": "Rejected",
       "CODE_ADDED": "Code added",
-      "CODE_VOIDED": "Code voided"
+      "CODE_VOIDED": "Code voided",
+      "CODE_REVEALED": "Code revealed"
     },
     "actor": {
       "USER": "User",

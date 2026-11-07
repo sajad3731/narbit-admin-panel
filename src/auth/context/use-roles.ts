@@ -4,14 +4,13 @@ import type { Domain } from '@/auth/roles';
 import { useMemo } from 'react';
 
 import { hasDomainRead, hasDomainWrite } from '@/auth/roles';
-import { GIFT_CARD_MOCK_ROLES } from '@/domains/gift-cards/permissions';
 
 import { useAuthContext } from './use-auth-context';
 
 export const useRoles = () => {
   const { roles } = useAuthContext();
 
-  const roleSet = useMemo(() => new Set<string>([...roles, ...GIFT_CARD_MOCK_ROLES]), [roles]);
+  const roleSet = useMemo(() => new Set(roles), [roles]);
 
   return useMemo(
     () => ({
