@@ -43,33 +43,30 @@ type Props = {
 
 // ----------------------------------------------------------------------
 
-const Body: FC<{
-  markdown: string;
-  empty: string;
-  color: string;
-  center?: boolean;
-  /** The alert's `text-xs/normal` instead of the dialog's 12/20 medium. */
-  dense?: boolean;
-}> = ({ markdown, empty, color, center, dense }) => {
-  const lineHeight = dense ? '16px' : '20px';
-
-  return markdown.trim() ? (
+const Body: FC<{ markdown: string; empty: string; color: string; center?: boolean }> = ({
+  markdown,
+  empty,
+  color,
+  center,
+}) =>
+  markdown.trim() ? (
     <SafeMarkdown
       markdown={markdown}
       sx={{
         font: 'inherit',
         fontSize: 12,
-        lineHeight,
-        fontWeight: dense ? 400 : 500,
+        lineHeight: '20px',
+        fontWeight: 500,
         color,
         textAlign: center ? 'center' : 'start',
         '& ul, & ol': { m: 0, paddingInlineStart: '18px', textAlign: 'start' },
       }}
     />
   ) : (
-    <Box sx={{ fontSize: 12, lineHeight, color, opacity: 0.6, fontStyle: 'italic' }}>{empty}</Box>
+    <Box sx={{ fontSize: 12, lineHeight: '20px', color, opacity: 0.6, fontStyle: 'italic' }}>
+      {empty}
+    </Box>
   );
-};
 
 const ClientButton: FC<{
   styleType: string;
@@ -122,8 +119,24 @@ const CloseGlyph: FC<{ color: string; size: number; label: string }> = ({ color,
 
 // ---------------------------------------------------------------------- Alert
 
-/** 32px button filled with 16% of the alert's colour; `TEXT` stays a plain link. */
-const AlertAction: FC<{ styleType: string; children: ReactNode }> = ({ styleType, children }) => (
+const ALERT_MIX = (percent: number) => `color-mix(in srgb, currentColor ${percent}%, transparent)`;
+
+/** The panel's `AnnouncementMarkdown`, which keeps a single line break folded. */
+const alertMarkdownSx = {
+  font: 'inherit',
+  fontSize: 12,
+  lineHeight: '16px',
+  fontWeight: 400,
+  color: 'inherit',
+  textAlign: 'inherit',
+  '& p, & li': { whiteSpace: 'normal' },
+  '& > * + *': { mt: '8px' },
+  '& ul, & ol': { paddingInlineStart: '20px' },
+  '& a': { fontWeight: 500, textUnderlineOffset: '4px' },
+};
+
+/** 32px, filled with the alert's colour. Alerts have one look, whatever the `style_type`. */
+const AlertAction: FC<{ children: ReactNode }> = ({ children }) => (
   <Box
     component="span"
     sx={{
@@ -138,18 +151,53 @@ const AlertAction: FC<{ styleType: string; children: ReactNode }> = ({ styleType
       lineHeight: '16px',
       fontWeight: 700,
       whiteSpace: 'nowrap',
-      ...(styleType === 'TEXT'
-        ? { px: '4px', textDecoration: 'underline', textUnderlineOffset: '4px' }
-        : { bgcolor: 'color-mix(in srgb, currentColor 16%, transparent)' }),
+      cursor: 'pointer',
+      bgcolor: ALERT_MIX(16),
+      transition: 'background-color 150ms',
+      '&:hover': { bgcolor: ALERT_MIX(24) },
+      '&:active': { bgcolor: ALERT_MIX(30) },
     }}
   >
     {children}
   </Box>
 );
 
-/** The Library's `Alert-RTL`: borderless tint, one colour, action and close at the end. */
+/** 16px icon in a 24px hit area; the icon stays on the 16px padding edge. */
+const AlertClose: FC<{ label: string }> = ({ label }) => (
+  <Box
+    component="span"
+    role="img"
+    aria-label={label}
+    sx={{
+      flexShrink: 0,
+      alignSelf: 'center',
+      display: 'grid',
+      placeItems: 'center',
+      width: 24,
+      height: 24,
+      mx: '-4px',
+      borderRadius: '4px',
+      opacity: 0.7,
+      cursor: 'pointer',
+      transition: 'opacity 150ms, background-color 150ms',
+      '&:hover': { opacity: 1, bgcolor: ALERT_MIX(16) },
+    }}
+  >
+    <X size={16} aria-hidden style={{ display: 'block' }} />
+  </Box>
+);
+
+/**
+ * The panel's `AnnouncementAlert` on the Library's `Alert-RTL`. With a title and
+ * a description the row aligns to the top and the icon drops onto the title
+ * line; with only one of them everything centres.
+ */
 export const ClientAlert: FC<Props> = ({ content, scheme, labels }) => {
   const tone = clientAlertTone(scheme, content.variant);
+  const iconKey = content.iconKey?.trim().toUpperCase();
+  const hasDescription = !!content.description.trim();
+  const hasBoth = !!content.title && hasDescription;
+  const action = content.actions[0];
 
   return (
     <Box
@@ -159,61 +207,57 @@ export const ClientAlert: FC<Props> = ({ content, scheme, labels }) => {
       sx={{
         fontFamily: CLIENT_FONT,
         width: '100%',
+        boxSizing: 'border-box',
         display: 'flex',
-        alignItems: 'flex-start',
+        alignItems: hasBoth ? 'flex-start' : 'center',
         gap: '12px',
         p: '16px',
         borderRadius: '8px',
         bgcolor: tone.bg,
         color: tone.fg,
         backdropFilter: 'blur(12px)',
-        textAlign: 'start',
+        textAlign: 'right',
       }}
     >
-      {content.iconKey && (
-        <Box sx={{ display: 'flex', mt: '2px', flexShrink: 0 }}>
-          <AnnouncementIcon iconKey={content.iconKey} size={16} />
+      {iconKey && (
+        <Box
+          component="span"
+          aria-hidden
+          sx={{ flexShrink: 0, display: 'flex', mt: hasBoth ? '2px' : 0 }}
+        >
+          <AnnouncementIcon iconKey={iconKey} size={16} />
         </Box>
       )}
       <Box
-        sx={{ flex: '1 1 0', minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}
+        sx={{
+          flex: '1 1 0',
+          minWidth: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '4px',
+          overflowWrap: 'break-word',
+        }}
       >
         {content.title && (
-          <Box
-            component="p"
-            sx={{
-              m: 0,
-              fontSize: 14,
-              lineHeight: '20px',
-              fontWeight: 700,
-              wordBreak: 'break-word',
-            }}
-          >
+          <Box component="p" sx={{ m: 0, fontSize: 14, lineHeight: '20px', fontWeight: 700 }}>
             {content.title}
           </Box>
         )}
-        <Body markdown={content.description} empty={labels.emptyBody} color="inherit" dense />
+        {hasDescription ? (
+          <Box dir="auto" sx={{ unicodeBidi: 'isolate' }}>
+            <SafeMarkdown markdown={content.description} sx={alertMarkdownSx} />
+          </Box>
+        ) : (
+          // Only while the draft has nothing to show at all; the panel has no such line.
+          !content.title && (
+            <Box sx={{ fontSize: 12, lineHeight: '16px', opacity: 0.6, fontStyle: 'italic' }}>
+              {labels.emptyBody}
+            </Box>
+          )
+        )}
       </Box>
-      {content.actions.map((action, i) => (
-        <AlertAction key={i} styleType={action.style_type}>
-          {action.label || labels.button}
-        </AlertAction>
-      ))}
-      {content.dismissible && (
-        <Box
-          sx={{
-            flexShrink: 0,
-            alignSelf: 'center',
-            display: 'grid',
-            placeItems: 'center',
-            width: 24,
-            height: 24,
-            mx: '-4px',
-          }}
-        >
-          <CloseGlyph color="currentColor" size={16} label={labels.close} />
-        </Box>
-      )}
+      {action && <AlertAction>{action.label || labels.button}</AlertAction>}
+      {content.dismissible && <AlertClose label={labels.close} />}
     </Box>
   );
 };
