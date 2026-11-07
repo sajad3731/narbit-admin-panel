@@ -34,8 +34,9 @@ export const useOrder = (id?: string) =>
 
 /**
  * Shared by every order command. Success or failure, the order may have moved, so it
- * is always reloaded; a conflict also says why. A duplicate code is left to the form,
- * and any other 409 (these requests silence them) gets the server's own wording.
+ * is always reloaded; a conflict also says why. A duplicate code is left to the form.
+ * Any other 409, and any 404, which the axios interceptor never toasts (say a ledger
+ * account missing at settlement), gets the server's own wording.
  *
  * `gcTime: 0` drops the mutation from the cache as soon as it settles: the variables
  * of complete and add-code hold plain codes, and the default would keep them in memory
@@ -53,9 +54,11 @@ const useOrderMutation = <TVariables, TData>(
     mutationFn,
     gcTime: 0,
     onError: (error) => {
+      const status = getStatus(error);
+
       if (isOrderConflict(error)) {
         toast.warning(t(conflictMessage));
-      } else if (getStatus(error) === 409 && !isDuplicateCodeError(error)) {
+      } else if (status === 404 || (status === 409 && !isDuplicateCodeError(error))) {
         toast.error(getMessage(error) ?? t('errors.default'));
       }
     },

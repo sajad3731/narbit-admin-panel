@@ -32,7 +32,7 @@ export const isDuplicateCodeError = (error: unknown) =>
 
 export const getMessage = (error: unknown): string | null => {
   const detail = detailOf(error);
-  const message = detail?.message_fa ?? detail?.message_en;
+  const message = detail?.message_fa ?? detail?.message ?? detail?.message_en;
   return typeof message === 'string' && message ? message : null;
 };
 

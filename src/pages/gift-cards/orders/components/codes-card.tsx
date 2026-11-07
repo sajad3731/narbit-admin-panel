@@ -13,6 +13,7 @@ import { Button, Card, CardContent, CardHeader, Divider, Stack } from '@mui/mate
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 import { useVoidCode } from '@/domains/gift-cards/hooks/useOrder';
+import { isOrderConflict } from '@/domains/gift-cards/utils/api-errors';
 import { useTranslate } from '@/locales';
 
 import { AddCodeDialog } from './add-code-dialog';
@@ -47,9 +48,9 @@ export const CodesCard: FC<{ order: GiftCardOrderDetailOutputDTOV1 }> = ({ order
       await voidCode.mutateAsync({ codeId: voiding.gift_card_code_uuid, reason });
       toast.success(tMessages('gift-card.code-voided'));
       setVoiding(null);
-    } catch {
-      // conflicts reload the order; the rest are toasted by the interceptor
-      setVoiding(null);
+    } catch (error) {
+      // After a conflict the void no longer applies; otherwise the reason is kept to retry.
+      if (isOrderConflict(error)) setVoiding(null);
     }
   };
 

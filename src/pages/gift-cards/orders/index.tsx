@@ -18,6 +18,7 @@ import {
   useRejectOrder,
   useReleaseOrder,
 } from '@/domains/gift-cards/hooks/useOrder';
+import { isOrderConflict } from '@/domains/gift-cards/utils/api-errors';
 import { useTranslate } from '@/locales';
 import { NotFound } from '@/pages/error/404';
 import { useParams, useRouter } from '@/routes/hooks';
@@ -73,10 +74,11 @@ const OrderPage: FC = () => {
     try {
       await reject.mutateAsync(reason);
       toast.success(tMessages('gift-card.rejected'));
-    } catch {
-      // conflicts reload the order; the rest are toasted by the interceptor
+      setAskReject(false);
+    } catch (error) {
+      // After a conflict the reject no longer applies; otherwise the reason is kept to retry.
+      if (isOrderConflict(error)) setAskReject(false);
     }
-    setAskReject(false);
   };
 
   return (

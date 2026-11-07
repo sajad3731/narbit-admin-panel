@@ -7,6 +7,7 @@ import type {
 } from '@/api/generated/api';
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 
 import {
   cardServiceCreateGiftCardBrand,
@@ -28,8 +29,10 @@ import {
   cardServiceUpdateGiftCardProduct,
   cardServiceUploadGiftCardBrandLogo,
 } from '@/api/generated/api';
+import { useTranslate } from '@/locales';
 
 import { MAX_PAGE_SIZE } from '../constants';
+import { getMessage, getStatus } from '../utils/api-errors';
 import { giftCardKeys } from './keys';
 
 // ----------------------------------------------------------------------
@@ -95,10 +98,15 @@ const useCatalogueMutation = <TVariables, TData>(
   mutationFn: (variables: TVariables) => Promise<TData>
 ) => {
   const queryClient = useQueryClient();
+  const { t } = useTranslate('messages');
 
   return useMutation({
     mutationFn,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: giftCardKeys.catalogue }),
+    // The axios interceptor never toasts a 404: here the row was deleted meanwhile.
+    onError: (error) => {
+      if (getStatus(error) === 404) toast.error(getMessage(error) ?? t('errors.default'));
+    },
   });
 };
 

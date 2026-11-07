@@ -6,6 +6,7 @@ import type { FC } from 'react';
 
 import { Ban, Eye } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
 import { Button, Chip, LinearProgress, Stack, Typography } from '@mui/material';
 
@@ -14,6 +15,7 @@ import { revealCode } from '@/domains/gift-cards/api/endpoints';
 import { REVEAL_VISIBLE_SECONDS } from '@/domains/gift-cards/constants';
 import { PERM } from '@/auth/permissions.generated';
 import { REVEAL_PERMS } from '@/domains/gift-cards/permissions';
+import { getMessage, getStatus } from '@/domains/gift-cards/utils/api-errors';
 import { useTranslate } from '@/locales';
 
 import { fDateTime } from '../../utils';
@@ -54,6 +56,7 @@ interface CodeRowProps {
 
 export const CodeRow: FC<CodeRowProps> = ({ code, onVoid }) => {
   const { t } = useTranslate('common');
+  const { t: tMessages } = useTranslate('messages');
   const { revealed, secondsLeft, show } = useRevealedCode();
 
   const [askReason, setAskReason] = useState(false);
@@ -66,8 +69,9 @@ export const CodeRow: FC<CodeRowProps> = ({ code, onVoid }) => {
     try {
       show(await revealCode(code.gift_card_code_uuid, reason));
       setAskReason(false);
-    } catch {
-      // the axios interceptor toasts
+    } catch (error) {
+      // Every other failure is toasted by the axios interceptor, which skips a 404.
+      if (getStatus(error) === 404) toast.error(getMessage(error) ?? tMessages('errors.default'));
     } finally {
       setRevealing(false);
     }
