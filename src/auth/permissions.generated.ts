@@ -44,13 +44,13 @@ export const PERM = {
   /** GET /api/v1/admin/configs/kyc-rejection-types */
   apiRouterTypeUSERGetKycRejectionTypes: 'user:get:api-v1-admin-configs-kyc-rejection-types',
   /** GET /api/v1/admin/contact-messages/{contact_message_uuid} */
-  contactGetContactMessage: 'contact:get:api-v1-admin-contact-messages-contact_message_uuid',
+  cONTACTGetContactMessage: 'contact:get:api-v1-admin-contact-messages-contact_message_uuid',
   /** GET /api/v1/admin/contact-messages/status-counts */
-  contactGetContactMessageStatusCounts: 'contact:get:api-v1-admin-contact-messages-status-counts',
+  cONTACTGetContactMessageStatusCounts: 'contact:get:api-v1-admin-contact-messages-status-counts',
   /** GET /api/v1/admin/contact-messages */
-  contactSearchContactMessages: 'contact:get:api-v1-admin-contact-messages',
+  cONTACTSearchContactMessages: 'contact:get:api-v1-admin-contact-messages',
   /** PATCH /api/v1/admin/contact-messages/{contact_message_uuid} */
-  contactUpdateContactMessage: 'contact:patch:api-v1-admin-contact-messages-contact_message_uuid',
+  cONTACTUpdateContactMessage: 'contact:patch:api-v1-admin-contact-messages-contact_message_uuid',
   /** POST /api/v1/admin/content/articles */
   contentCreateCoinArticle: 'content:post:api-v1-admin-content-articles',
   /** POST /api/v1/admin/content/categories */
@@ -347,12 +347,16 @@ export const PERM = {
   notificationCreateNotificationConfig: 'notification:post:api-v1-admin-notification-configs',
   /** POST /api/v1/admin/notification-configs/sms */
   notificationCreateSmsConfig: 'notification:post:api-v1-admin-notification-configs-sms',
+  /** POST /api/v1/admin/notification-configs/telegram */
+  notificationCreateTelegramConfig: 'notification:post:api-v1-admin-notification-configs-telegram',
   /** POST /api/v1/admin/notification-configs/web-push */
   notificationCreateWebPushConfig: 'notification:post:api-v1-admin-notification-configs-web-push',
   /** PATCH /api/v1/admin/notification-configs/{notification_config_uuid}/deactivate */
   notificationDeactivateNotificationConfig: 'notification:patch:api-v1-admin-notification-configs-notification_config_uuid-deactivate',
   /** DELETE /api/v1/admin/notification-configs/mattermost/{mattermost_config_uuid} */
   notificationDeleteMattermostConfig: 'notification:delete:api-v1-admin-notification-configs-mattermost-mattermost_config_uuid',
+  /** DELETE /api/v1/admin/notification-configs/telegram/{telegram_config_uuid} */
+  notificationDeleteTelegramConfig: 'notification:delete:api-v1-admin-notification-configs-telegram-telegram_config_uuid',
   /** GET /api/v1/admin/notification-configs/app-push/{app_push_config_uuid} */
   notificationGetAppPushConfig: 'notification:get:api-v1-admin-notification-configs-app-push-app_push_config_uuid',
   /** GET /api/v1/admin/notification-configs/email/{email_config_uuid} */
@@ -363,6 +367,8 @@ export const PERM = {
   notificationGetNotificationConfig: 'notification:get:api-v1-admin-notification-configs-notification_config_uuid',
   /** GET /api/v1/admin/notification-configs/sms/{sms_config_uuid} */
   notificationGetSmsConfig: 'notification:get:api-v1-admin-notification-configs-sms-sms_config_uuid',
+  /** GET /api/v1/admin/notification-configs/telegram/{telegram_config_uuid} */
+  notificationGetTelegramConfig: 'notification:get:api-v1-admin-notification-configs-telegram-telegram_config_uuid',
   /** GET /api/v1/admin/notification-configs/web-push/{web_push_config_uuid} */
   notificationGetWebPushConfig: 'notification:get:api-v1-admin-notification-configs-web-push-web_push_config_uuid',
   /** GET /api/v1/admin/notification-configs */
@@ -371,6 +377,8 @@ export const PERM = {
   notificationSearchNotifications: 'notification:get:api-v1-admin-notifications',
   /** POST /api/v1/admin/notification-configs/mattermost/{mattermost_config_uuid}/test */
   notificationSendMattermostConfigTest: 'notification:post:api-v1-admin-notification-configs-mattermost-mattermost_config_uuid-test',
+  /** POST /api/v1/admin/notification-configs/telegram/{telegram_config_uuid}/test */
+  notificationSendTelegramConfigTest: 'notification:post:api-v1-admin-notification-configs-telegram-telegram_config_uuid-test',
   /** PUT /api/v1/admin/notification-configs/app-push/{app_push_config_uuid} */
   notificationUpdateAppPushConfig: 'notification:put:api-v1-admin-notification-configs-app-push-app_push_config_uuid',
   /** PUT /api/v1/admin/notification-configs/email/{email_config_uuid} */
@@ -381,6 +389,8 @@ export const PERM = {
   notificationUpdateNotificationConfig: 'notification:put:api-v1-admin-notification-configs-notification_config_uuid',
   /** PUT /api/v1/admin/notification-configs/sms/{sms_config_uuid} */
   notificationUpdateSmsConfig: 'notification:put:api-v1-admin-notification-configs-sms-sms_config_uuid',
+  /** PUT /api/v1/admin/notification-configs/telegram/{telegram_config_uuid} */
+  notificationUpdateTelegramConfig: 'notification:put:api-v1-admin-notification-configs-telegram-telegram_config_uuid',
   /** PUT /api/v1/admin/notification-configs/web-push/{web_push_config_uuid} */
   notificationUpdateWebPushConfig: 'notification:put:api-v1-admin-notification-configs-web-push-web_push_config_uuid',
   /** POST /api/v1/admin/otc/trades/{otc_trade_uuid}/cancel */
