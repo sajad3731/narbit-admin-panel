@@ -1,8 +1,10 @@
+import type { CardServiceUserOutputDTOV1 } from '@/api/generated/api';
 import type { UseTableReturn } from '@/components/table';
 import type { SearchConfig } from '@/utils/search';
 
 import { SortOrderType } from '@/api/generated/api';
 import { paths } from '@/routes/paths';
+import { toJalali } from '@/utils/date';
 import { fNumber } from '@/utils/number';
 import { tablePageCorrection } from '@/utils/table';
 
@@ -31,7 +33,22 @@ export const toSearchParams = <T extends TableParams>({
   sort_order: order === 'desc' ? SortOrderType.DESCENDING : SortOrderType.ASCENDING,
 });
 
+const HAS_TIMEZONE = /(z|[+-]\d{2}(:?\d{2})?)$/i;
+
+/**
+ * Card-service timestamps come back as naive UTC (`2026-11-07T02:48:22`), which dayjs
+ * would read as local time and show 3:30 early in Tehran.
+ */
+export const fDateTime = (value: string | null | undefined, format = 'YYYY/MM/DD HH:mm') => {
+  if (!value) return '-';
+  return toJalali(HAS_TIMEZONE.test(value) ? value : `${value}Z`, format) ?? '-';
+};
+
 export const fUsdt = (value: string | null | undefined) =>
   value === null || value === undefined ? '-' : `${fNumber(value)} USDT`;
+
+/** Many users have no name on record; the phone keeps the row identifiable and linked. */
+export const displayPhone = (user?: CardServiceUserOutputDTOV1 | null) =>
+  user && !user.first_name && !user.last_name ? user.phone_number : undefined;
 
 export const orderPath = (id: string) => paths.giftCards.order.replace(':id', id);

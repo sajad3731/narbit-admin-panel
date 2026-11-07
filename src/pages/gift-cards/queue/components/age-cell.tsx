@@ -7,7 +7,8 @@ import { Typography } from '@mui/material';
 
 import { OPEN_STATUSES, SLA_WARNING_RATIO } from '@/domains/gift-cards/constants';
 import { useTranslate } from '@/locales';
-import { toJalali } from '@/utils/date';
+
+import { fDateTime } from '../../utils';
 
 // ----------------------------------------------------------------------
 
@@ -32,7 +33,9 @@ const severity = (minutes: number, slaMinutes: number) => {
 };
 
 interface AgeCellProps {
-  row: Pick<CardServiceQueueItemOutputDTOV1, 'created_at' | 'status_type'>;
+  row: Pick<CardServiceQueueItemOutputDTOV1, 'age_seconds' | 'created_at' | 'status_type'>;
+  /** When `row` was fetched: `age_seconds` is the server's answer as of that moment. */
+  fetchedAt: number;
   slaMinutes: number;
 }
 
@@ -40,7 +43,7 @@ interface AgeCellProps {
  * Ticks on its own so the whole table does not re-render. Only an open order runs
  * against the SLA; a finished one has no age, so it shows when it was placed.
  */
-export const AgeCell: FC<AgeCellProps> = ({ row, slaMinutes }) => {
+export const AgeCell: FC<AgeCellProps> = ({ row, fetchedAt, slaMinutes }) => {
   const { t } = useTranslate('common');
 
   const open = OPEN_STATUSES.includes(row.status_type);
@@ -49,12 +52,13 @@ export const AgeCell: FC<AgeCellProps> = ({ row, slaMinutes }) => {
   if (!open) {
     return (
       <Typography variant="body2" noWrap className="ss02" sx={{ color: 'text.secondary' }}>
-        {toJalali(row.created_at, 'YYYY/MM/DD HH:mm')}
+        {fDateTime(row.created_at)}
       </Typography>
     );
   }
 
-  const minutes = Math.max(0, Math.floor((now - Date.parse(row.created_at)) / 60_000));
+  const seconds = row.age_seconds + Math.max(0, now - fetchedAt) / 1000;
+  const minutes = Math.floor(seconds / 60);
   const hours = Math.floor(minutes / 60);
 
   return (

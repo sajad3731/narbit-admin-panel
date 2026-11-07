@@ -15,7 +15,8 @@ import { REVEAL_VISIBLE_SECONDS } from '@/domains/gift-cards/constants';
 import { PERM } from '@/auth/permissions.generated';
 import { REVEAL_PERMS } from '@/domains/gift-cards/permissions';
 import { useTranslate } from '@/locales';
-import { toJalali } from '@/utils/date';
+
+import { fDateTime } from '../../utils';
 
 import { ReasonDialog } from './reason-dialog';
 
@@ -101,7 +102,7 @@ export const CodeRow: FC<CodeRowProps> = ({ code, onVoid }) => {
           )}
           {code.expires_at && (
             <Typography variant="caption" className="ss02" sx={{ color: 'text.secondary' }}>
-              {t('gift-card.codes.expires', { date: toJalali(code.expires_at, 'YYYY/MM/DD') })}
+              {t('gift-card.codes.expires', { date: fDateTime(code.expires_at, 'YYYY/MM/DD') })}
             </Typography>
           )}
         </Stack>

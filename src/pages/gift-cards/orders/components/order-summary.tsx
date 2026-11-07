@@ -7,10 +7,9 @@ import { DetailRow } from '@/components/detail-row';
 import { UsernameLink } from '@/components/username-link';
 
 import { useTranslate } from '@/locales';
-import { toJalali } from '@/utils/date';
 import { fNumber } from '@/utils/number';
 
-import { fUsdt } from '../../utils';
+import { displayPhone, fDateTime, fUsdt } from '../../utils';
 
 // ----------------------------------------------------------------------
 
@@ -26,8 +25,6 @@ const Section: FC<{ title: string; children: ReactNode }> = ({ title, children }
     </Card>
   </Grid>
 );
-
-const dateTime = (value: string | null) => (value ? toJalali(value, 'YYYY/MM/DD HH:mm') : '-');
 
 export const OrderSummary: FC<{ order: GiftCardOrderDetailOutputDTOV1 }> = ({ order }) => {
   const { t } = useTranslate('common');
@@ -53,11 +50,11 @@ export const OrderSummary: FC<{ order: GiftCardOrderDetailOutputDTOV1 }> = ({ or
             label={t('gift-card.fields.delivered')}
             value={`${order.delivered_quantity} / ${order.quantity}`}
           />
-          <DetailRow label={t('gift-card.fields.created-at')} value={dateTime(order.created_at)} />
-          <DetailRow label={t('gift-card.fields.claimed-at')} value={dateTime(order.claimed_at)} />
+          <DetailRow label={t('gift-card.fields.created-at')} value={fDateTime(order.created_at)} />
+          <DetailRow label={t('gift-card.fields.claimed-at')} value={fDateTime(order.claimed_at)} />
           <DetailRow
             label={t('gift-card.fields.completed-at')}
-            value={dateTime(order.completed_at)}
+            value={fDateTime(order.completed_at)}
           />
           <DetailRow
             label={t('gift-card.fields.assigned-admin')}
@@ -71,6 +68,7 @@ export const OrderSummary: FC<{ order: GiftCardOrderDetailOutputDTOV1 }> = ({ or
             value={
               <UsernameLink
                 id={order.user_uuid}
+                username={displayPhone(user)}
                 firstName={user?.first_name ?? undefined}
                 lastName={user?.last_name ?? undefined}
               />

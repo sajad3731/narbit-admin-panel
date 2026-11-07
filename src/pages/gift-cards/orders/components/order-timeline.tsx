@@ -4,7 +4,8 @@ import type { FC } from 'react';
 import { Box, Card, CardContent, CardHeader, Stack, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
-import { toJalali } from '@/utils/date';
+
+import { fDateTime } from '../../utils';
 
 // ----------------------------------------------------------------------
 
@@ -46,7 +47,7 @@ export const OrderTimeline: FC<{ events: ServiceRequestEventOutputDTOV1[] }> = (
                   {t(`gift-card.event.${event.event_type}`)}
                 </Typography>
                 <Typography variant="caption" className="ss02" sx={{ color: 'text.secondary' }}>
-                  {toJalali(event.created_at, 'YYYY/MM/DD HH:mm')}
+                  {fDateTime(event.created_at)}
                   {' · '}
                   {event.actor_admin_username ?? t(`gift-card.actor.${event.actor_type}`)}
                 </Typography>

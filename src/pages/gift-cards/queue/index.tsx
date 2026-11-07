@@ -48,7 +48,7 @@ import { toApiDateTime } from '@/utils/date';
 import { fNumber } from '@/utils/number';
 
 import { StatusChip } from '../components/status-chip';
-import { fUsdt, orderPath, toSearchParams } from '../utils';
+import { displayPhone, fUsdt, orderPath, toSearchParams } from '../utils';
 import { AgeCell } from './components/age-cell';
 import { QueueFilters } from './components/queue-filters';
 import { queueFiltersDefaults } from './schema';
@@ -77,7 +77,7 @@ const QueuePage: FC = () => {
     table,
   });
 
-  const { data, isPending } = useQueue({
+  const { data, isPending, dataUpdatedAt } = useQueue({
     ...toSearchParams(filters),
     kinds: [QUEUE_KIND_GIFT_CARD],
     created_at_from: toApiDateTime(created_at_from as never, 'start'),
@@ -158,12 +158,13 @@ const QueuePage: FC = () => {
                         </Link>
                       </TableCell>
                       <TableCell>
-                        <AgeCell row={row} slaMinutes={slaMinutes} />
+                        <AgeCell row={row} fetchedAt={dataUpdatedAt} slaMinutes={slaMinutes} />
                       </TableCell>
                       <TableCell>
                         <Stack spacing={0.5} sx={{ alignItems: 'flex-start' }}>
                           <UsernameLink
                             id={row.user?.user_uuid}
+                            username={displayPhone(row.user)}
                             firstName={row.user?.first_name ?? undefined}
                             lastName={row.user?.last_name ?? undefined}
                           />

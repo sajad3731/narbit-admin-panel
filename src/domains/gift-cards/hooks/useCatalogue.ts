@@ -34,10 +34,17 @@ import { giftCardKeys } from './keys';
 
 // ----------------------------------------------------------------------
 
+/**
+ * Sent explicitly: without it the searches also return archived rows, i.e. deleted
+ * items and every old version of a re-priced amount.
+ */
+const LIVE_ROWS_ONLY = { include_archived: false };
+
 export const useSearchBrands = (params: CardServiceSearchGiftCardBrandsParams) =>
   useQuery({
     queryKey: giftCardKeys.brands(params),
-    queryFn: ({ signal }) => cardServiceSearchGiftCardBrands(params, signal),
+    queryFn: ({ signal }) =>
+      cardServiceSearchGiftCardBrands({ ...params, ...LIVE_ROWS_ONLY }, signal),
     placeholderData: keepPreviousData,
   });
 
@@ -53,7 +60,7 @@ export const useProducts = (brandId?: string) =>
     queryKey: giftCardKeys.products(brandId),
     queryFn: ({ signal }) =>
       cardServiceSearchGiftCardProducts(
-        { gift_card_brand_uuids: [brandId!], page_size: MAX_PAGE_SIZE },
+        { gift_card_brand_uuids: [brandId!], page_size: MAX_PAGE_SIZE, ...LIVE_ROWS_ONLY },
         signal
       ),
     enabled: Boolean(brandId),
@@ -71,7 +78,7 @@ export const useDenominations = (productId?: string) =>
     queryKey: giftCardKeys.denominations(productId),
     queryFn: ({ signal }) =>
       cardServiceSearchGiftCardDenominations(
-        { gift_card_product_uuids: [productId!], page_size: MAX_PAGE_SIZE },
+        { gift_card_product_uuids: [productId!], page_size: MAX_PAGE_SIZE, ...LIVE_ROWS_ONLY },
         signal
       ),
     enabled: Boolean(productId),
@@ -79,7 +86,11 @@ export const useDenominations = (productId?: string) =>
 
 // ----------------------------------------------------------------------
 
-/** A catalogue write can change any list above, so all of them refetch. */
+/**
+ * A catalogue write can change any list above, so all of them refetch. Generated
+ * functions are always wrapped: react-query passes a context second, where they
+ * expect a signal.
+ */
 const useCatalogueMutation = <TVariables, TData>(
   mutationFn: (variables: TVariables) => Promise<TData>
 ) => {
@@ -106,7 +117,8 @@ export const useSetBrandStatus = () =>
     cardServiceSetGiftCardBrandStatus(id, { status_type })
   );
 
-export const useDeleteBrand = () => useCatalogueMutation(cardServiceDeleteGiftCardBrand);
+export const useDeleteBrand = () =>
+  useCatalogueMutation((id: string) => cardServiceDeleteGiftCardBrand(id));
 
 export const useSaveProduct = (brandId: string) =>
   useCatalogueMutation(
@@ -121,7 +133,8 @@ export const useSetProductStatus = () =>
     cardServiceSetGiftCardProductStatus(id, { status_type })
   );
 
-export const useDeleteProduct = () => useCatalogueMutation(cardServiceDeleteGiftCardProduct);
+export const useDeleteProduct = () =>
+  useCatalogueMutation((id: string) => cardServiceDeleteGiftCardProduct(id));
 
 export const useSaveDenomination = (productId: string) =>
   useCatalogueMutation(
@@ -137,4 +150,4 @@ export const useSetDenominationStatus = () =>
   );
 
 export const useDeleteDenomination = () =>
-  useCatalogueMutation(cardServiceDeleteGiftCardDenomination);
+  useCatalogueMutation((id: string) => cardServiceDeleteGiftCardDenomination(id));

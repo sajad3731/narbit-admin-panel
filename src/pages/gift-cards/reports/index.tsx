@@ -37,7 +37,7 @@ import { useTranslate } from '@/locales';
 import { toApiDateTime, toJalali } from '@/utils/date';
 
 import { StatusChip } from '../components/status-chip';
-import { fUsdt } from '../utils';
+import { fDateTime, fUsdt } from '../utils';
 
 // ----------------------------------------------------------------------
 
@@ -105,7 +105,7 @@ const QueueAgeSection: FC = () => {
                           <StatusChip status={row.status_type} />
                         </TableCell>
                         <TableCell align="center">{row.order_count}</TableCell>
-                        <TableCell>{toJalali(row.oldest_created_at, 'MM/DD HH:mm')}</TableCell>
+                        <TableCell>{fDateTime(row.oldest_created_at, 'MM/DD HH:mm')}</TableCell>
                         <TableCell align="center">
                           {t('gift-card.queue.age-minutes', {
                             minutes: Math.round(row.average_age_seconds / 60),
