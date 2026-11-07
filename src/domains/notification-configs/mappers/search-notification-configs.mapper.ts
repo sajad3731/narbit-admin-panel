@@ -50,9 +50,10 @@ export interface MappedSearchNotificationConfigs {
   isAppPushActive: boolean;
   isWebPushActive: boolean;
   isMattermostActive: boolean;
+  isTelegramActive: boolean;
   category: CategoryType;
   variables?: TemplateVariable[];
-  /** Which Mattermost channel an OPS alert routes to; null on every other type. */
+  /** Which Mattermost channel / Telegram chat an OPS alert routes to; null on every other type. */
   severity: SeverityType | null;
 }
 
@@ -69,6 +70,7 @@ export const mapSearchNotificationConfigs = (
   isAppPushActive: config.app_push_config?.status_type === 'ACTIVE',
   isWebPushActive: config.web_push_config?.status_type === 'ACTIVE',
   isMattermostActive: config.mattermost_config?.status_type === 'ACTIVE',
+  isTelegramActive: config.telegram_config?.status_type === 'ACTIVE',
   category: config.notification_type_meta.category_type,
   variables: config.notification_type_meta.variables,
   severity: config.notification_type_meta.severity ?? null,

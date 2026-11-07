@@ -26,6 +26,7 @@ export const getNotificationConfigFormSchema = (t: TranslateFn) =>
       webPushId: z.string().optional().nullable(),
       appPushId: z.string().optional().nullable(),
       mattermostId: z.string().optional().nullable(),
+      telegramId: z.string().optional().nullable(),
       shouldPersist: z.boolean().optional(),
     })
     .superRefine((values, ctx) => {
@@ -54,6 +55,7 @@ export const notificationConfigDefaultValues: NotificationConfigFormValues = {
   webPushId: '',
   appPushId: '',
   mattermostId: '',
+  telegramId: '',
   shouldPersist: false,
 };
 
@@ -184,6 +186,37 @@ export const mattermostDefaultValues: MattermostFormValues = {
   id: undefined,
   webhook_url: '',
   channel: '',
+  message: '',
+  status: false,
+};
+
+// -------------------- TELEGRAM -------------------- //
+
+export const getTelegramFormSchema = (t: TranslateFn) =>
+  z
+    .object({
+      id: z.string().optional(),
+      chat_id: z.string().optional(),
+      /** Forum topic id inside a supergroup — whole digits only. */
+      message_thread_id: z
+        .string()
+        .regex(/^\d*$/, { message: t('digits-only') })
+        .optional(),
+      message: z.string().optional(),
+      status: z.boolean().optional(),
+    })
+    .superRefine((values, ctx) => {
+      if (values.status && isEditorContentEmpty(values.message)) {
+        ctx.addIssue({ code: 'custom', path: ['message'], message: t('field-required') });
+      }
+    });
+
+export type TelegramFormValues = z.infer<ReturnType<typeof getTelegramFormSchema>>;
+
+export const telegramDefaultValues: TelegramFormValues = {
+  id: undefined,
+  chat_id: '',
+  message_thread_id: '',
   message: '',
   status: false,
 };

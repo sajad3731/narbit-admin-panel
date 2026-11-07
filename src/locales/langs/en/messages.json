@@ -66,6 +66,7 @@
     "save-success": "Notification settings saved",
     "partial-save-warning": "{{count}} channel(s) failed, but save continued",
     "mattermost-test-success": "Test message sent to Mattermost",
+    "telegram-test-success": "Test message sent to Telegram",
     "form-invalid": "Some fields are invalid. Fix the highlighted fields and try again."
   },
   "manual-transfer": {

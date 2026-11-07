@@ -86,6 +86,10 @@ export const SearchNotificationConfigsTableRow: FC<SearchNotificationConfigsTabl
       <TableCell align="center">
         <TChip {...BooleanChipMapper[row.isMattermostActive.toString()]} />
       </TableCell>
+      {/* تلگرام */}
+      <TableCell align="center">
+        <TChip {...BooleanChipMapper[row.isTelegramActive.toString()]} />
+      </TableCell>
     </TableRow>
   );
 };
