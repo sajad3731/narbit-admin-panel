@@ -12,6 +12,7 @@ import { SplashScreen } from '@/components/loading-screen';
 
 import { AuthGuard, PermGuard } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
+import { GC_PERM } from '@/domains/gift-cards/permissions';
 
 import { usePathname } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
@@ -62,6 +63,14 @@ const ManualTradePage = lazyWithRetry(() => import('@/pages/financial/manual-tra
 const GiftCodesPage = lazyWithRetry(() => import('@/pages/marketing/gift-codes'));
 const ManualTransfersPage = lazyWithRetry(() => import('@/pages/marketing/manual-transfers'));
 const CampaignsPage = lazyWithRetry(() => import('@/pages/marketing/campaigns'));
+
+// Gift cards
+const GiftCardPlatformsPage = lazyWithRetry(() => import('@/pages/gift-cards/platforms'));
+const GiftCardRegionsPage = lazyWithRetry(() => import('@/pages/gift-cards/platforms/regions'));
+const GiftCardAmountsPage = lazyWithRetry(() => import('@/pages/gift-cards/platforms/amounts'));
+const GiftCardQueuePage = lazyWithRetry(() => import('@/pages/gift-cards/queue'));
+const GiftCardOrderPage = lazyWithRetry(() => import('@/pages/gift-cards/orders'));
+const GiftCardReportsPage = lazyWithRetry(() => import('@/pages/gift-cards/reports'));
 
 // ----------------------------------------------------------------------
 
@@ -252,6 +261,32 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: paths.marketing.manualTransfers,
         element: guard(PERM.marketingSearchManualTransfers, <ManualTransfersPage />),
+      },
+
+      // CARD SERVICES domain — gift cards
+      {
+        path: paths.giftCards.platforms,
+        element: guard(GC_PERM.searchBrands, <GiftCardPlatformsPage />),
+      },
+      {
+        path: paths.giftCards.regions,
+        element: guard(GC_PERM.searchProducts, <GiftCardRegionsPage />),
+      },
+      {
+        path: paths.giftCards.amounts,
+        element: guard(GC_PERM.searchDenominations, <GiftCardAmountsPage />),
+      },
+      {
+        path: paths.giftCards.queue,
+        element: guard(GC_PERM.searchQueue, <GiftCardQueuePage />),
+      },
+      {
+        path: paths.giftCards.order,
+        element: guard(GC_PERM.getOrder, <GiftCardOrderPage />),
+      },
+      {
+        path: paths.giftCards.reports,
+        element: guard(GC_PERM.viewReports, <GiftCardReportsPage />),
       },
 
       // CONTENT domain

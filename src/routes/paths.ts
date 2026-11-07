@@ -6,6 +6,7 @@ const ROOTS = {
   CONFIGS: '/configs',
   BANNERS: '/banners',
   MARKETING: '/marketing',
+  GIFT_CARDS: '/gift-cards',
 };
 
 // ----------------------------------------------------------------------
@@ -69,6 +70,16 @@ export const paths = {
     giftCodes: `${ROOTS.MARKETING}/gift-codes`,
     campaigns: `${ROOTS.MARKETING}/campaigns`,
     manualTransfers: `${ROOTS.MARKETING}/manual-transfers`,
+  },
+  // GIFT CARDS
+  giftCards: {
+    root: `${ROOTS.GIFT_CARDS}`,
+    platforms: `${ROOTS.GIFT_CARDS}/platforms`,
+    regions: `${ROOTS.GIFT_CARDS}/platforms/:id`,
+    amounts: `${ROOTS.GIFT_CARDS}/platforms/:id/regions/:regionId`,
+    queue: `${ROOTS.GIFT_CARDS}/queue`,
+    order: `${ROOTS.GIFT_CARDS}/queue/:id`,
+    reports: `${ROOTS.GIFT_CARDS}/reports`,
   },
   // CONTENT
   content: {

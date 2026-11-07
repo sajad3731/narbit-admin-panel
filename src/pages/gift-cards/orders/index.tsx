@@ -1,0 +1,165 @@
+import type { FC } from 'react';
+
+import { useState } from 'react';
+import { toast } from 'sonner';
+
+import { Alert, Button, Stack } from '@mui/material';
+
+import { ConfirmDialog } from '@/components/confirm-dialog';
+import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
+import { LoadingSection } from '@/components/loading-section';
+
+import { useAuthContext } from '@/auth/context/use-auth-context';
+import { Can } from '@/auth/guard';
+import {
+  useClaimOrder,
+  useOrder,
+  useRejectOrder,
+  useReleaseOrder,
+} from '@/domains/gift-cards/hooks/useOrder';
+import { GC_PERM } from '@/domains/gift-cards/permissions';
+import { useTranslate } from '@/locales';
+import { NotFound } from '@/pages/error/404';
+import { useParams, useRouter } from '@/routes/hooks';
+import { paths } from '@/routes/paths';
+
+import { StatusChip } from '../components/status-chip';
+import { CodesCard } from './components/codes-card';
+import { CompleteForm } from './components/complete-form';
+import { OrderSummary } from './components/order-summary';
+import { OrderTimeline } from './components/order-timeline';
+import { ReasonDialog } from './components/reason-dialog';
+
+// ----------------------------------------------------------------------
+
+/**
+ * What an operator can do follows the order: claim while PENDING; complete, release
+ * or reject while it is theirs; void, replace or reveal once it is finished.
+ */
+const OrderPage: FC = () => {
+  const { t } = useTranslate('common');
+  const { t: tMessages } = useTranslate('messages');
+  const { push } = useRouter();
+  const { user } = useAuthContext();
+  const { id = '' } = useParams();
+
+  const { data: order, isPending, isError } = useOrder(id);
+
+  const claim = useClaimOrder(id);
+  const release = useReleaseOrder(id);
+  const reject = useRejectOrder(id);
+
+  const [askRelease, setAskRelease] = useState(false);
+  const [askReject, setAskReject] = useState(false);
+
+  if (isPending) return <LoadingSection show />;
+  if (isError || !order) return <NotFound />;
+
+  const isMine = order.assigned_admin === user?.preferred_username;
+  const inProgress = order.status_type === 'IN_PROGRESS';
+  const hasCodes = order.status_type === 'COMPLETED' || order.status_type === 'PARTIALLY_COMPLETED';
+
+  const onRelease = async () => {
+    try {
+      await release.mutateAsync(order.version);
+      toast.success(tMessages('gift-card.released'));
+      push(paths.giftCards.queue);
+    } catch {
+      setAskRelease(false);
+    }
+  };
+
+  const onReject = async (reason: string) => {
+    try {
+      await reject.mutateAsync({ version: order.version, reason });
+      toast.success(tMessages('gift-card.rejected'));
+    } catch {
+      // conflicts reload the order; the rest are toasted by the interceptor
+    }
+    setAskReject(false);
+  };
+
+  return (
+    <Stack spacing={3} sx={{ my: 3 }}>
+      <CustomBreadcrumbs
+        heading={t('gift-card.order.title', { number: order.order_number })}
+        links={[
+          { name: t('gift-card.queue.title'), href: paths.giftCards.queue },
+          { name: order.order_number },
+        ]}
+        action={
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+            <StatusChip status={order.status_type} />
+            {order.status_type === 'PENDING' && (
+              <Can perm={GC_PERM.claimOrder}>
+                <Button
+                  variant="contained"
+                  loading={claim.isPending}
+                  onClick={() => claim.mutate({ id, version: order.version })}
+                >
+                  {t('gift-card.actions.claim')}
+                </Button>
+              </Can>
+            )}
+            {inProgress && isMine && (
+              <>
+                <Can perm={GC_PERM.releaseOrder}>
+                  <Button variant="outlined" color="inherit" onClick={() => setAskRelease(true)}>
+                    {t('gift-card.actions.release')}
+                  </Button>
+                </Can>
+                <Can perm={GC_PERM.rejectOrder}>
+                  <Button variant="outlined" color="error" onClick={() => setAskReject(true)}>
+                    {t('gift-card.actions.reject')}
+                  </Button>
+                </Can>
+              </>
+            )}
+          </Stack>
+        }
+      />
+
+      {inProgress && !isMine && (
+        <Alert severity="info">
+          {t('gift-card.order.assigned-to-other', { admin: order.assigned_admin })}
+        </Alert>
+      )}
+
+      <OrderSummary order={order} />
+
+      {inProgress && isMine && (
+        <Can perm={GC_PERM.completeOrder}>
+          <CompleteForm order={order} />
+        </Can>
+      )}
+      {hasCodes && <CodesCard order={order} />}
+
+      <OrderTimeline orderId={id} />
+
+      <ConfirmDialog
+        open={askRelease}
+        title={t('gift-card.order.release-title')}
+        content={t('gift-card.order.release-content')}
+        onClose={() => setAskRelease(false)}
+        action={
+          <Button variant="contained" loading={release.isPending} onClick={() => void onRelease()}>
+            {t('gift-card.actions.release')}
+          </Button>
+        }
+      />
+      <ReasonDialog
+        open={askReject}
+        title={t('gift-card.order.reject-title')}
+        label={t('gift-card.order.reject-label')}
+        helperText={t('gift-card.order.reject-help')}
+        confirmLabel={t('gift-card.actions.reject')}
+        color="error"
+        loading={reject.isPending}
+        onConfirm={(reason) => void onReject(reason)}
+        onClose={() => setAskReject(false)}
+      />
+    </Stack>
+  );
+};
+
+export default OrderPage;

@@ -95,5 +95,16 @@
       "too-many-files": "You can select at most {{max}} files",
       "too-many-files-generic": "Too many files selected"
     }
+  },
+  "gift-card": {
+    "saved": "Saved.",
+    "conflict": "Someone else changed this order. Its latest state has been loaded.",
+    "claim-lost": "Another operator took this order or the user canceled it. Pick the next one.",
+    "completed": "Order completed.",
+    "released": "Order released to the queue.",
+    "rejected": "Order rejected and refunded.",
+    "duplicate-code": "This code is already on another order.",
+    "code-added": "Replacement code added.",
+    "code-voided": "Code voided."
   }
 }

@@ -18,8 +18,12 @@
       "content-descriptions": "Coin descriptions",
       "content-site": "Site content",
       "content-files": "Media files",
-      "inventory": "Inventory",
-      "otc": "OTC settlements"
+      "gift-cards": {
+        "root": "Gift cards",
+        "queue": "Order queue",
+        "platforms": "Platforms",
+        "reports": "Reports"
+      }
     },
     "logout": "Logout"
   },

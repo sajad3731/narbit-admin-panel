@@ -9,6 +9,13 @@ import { expireSession } from '@/auth/utils/keycloak-redirect';
 import { CONFIG } from '@/global-config';
 import { toEnglishDigits, deepToEnglishDigits } from '@/utils/number/digits';
 
+declare module 'axios' {
+  export interface AxiosRequestConfig {
+    /** Statuses the caller handles itself: no toast and no console.error from here. */
+    silentStatuses?: number[];
+  }
+}
+
 // ----------------------------------------------------------------------
 
 // Single source of truth for the API host. `/api/v1` is NOT appended here —
@@ -160,7 +167,7 @@ _axios.interceptors.response.use(
     }
 
     // 3) Status codes handled by the UI itself (e.g. not-found views) — silent.
-    const silentStatusCodes = new Set([404]);
+    const silentStatusCodes = new Set([404, ...(originalRequest?.silentStatuses ?? [])]);
     if (status && silentStatusCodes.has(status)) {
       return Promise.reject(error);
     }
