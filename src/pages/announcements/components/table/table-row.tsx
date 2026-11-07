@@ -19,8 +19,7 @@ import { paths } from '@/routes/paths';
 import { RouterLink } from '@/routes/components';
 
 import { useTranslate } from '@/locales';
-// TODO(announcements-perm): uncomment before push
-// import { PERM } from '@/auth/permissions.generated';
+import { PERM } from '@/auth/permissions.generated';
 import { getPublishBlocker } from '@/domains/announcements/utils/publish-gate';
 import { fTehranDateTime } from '@/domains/announcements/utils/tehran-time';
 
@@ -196,8 +195,7 @@ export const AnnouncementTableRow: FC<Props> = ({ rowNumber, row, onPreview, onC
               <Eye size={16} />
             </IconButton>
           </Tooltip>
-          <Can /* TODO(announcements-perm): uncomment before push — perm={PERM.contentGetAnnouncement} */
-          >
+          <Can perm={PERM.contentGetAnnouncement}>
             <Tooltip title={t('announcement.actions.edit')}>
               <IconButton
                 size="small"
@@ -210,8 +208,7 @@ export const AnnouncementTableRow: FC<Props> = ({ rowNumber, row, onPreview, onC
             </Tooltip>
           </Can>
           {canPublish && (
-            <Can /* TODO(announcements-perm): uncomment before push — perm={PERM.contentPublishAnnouncement} */
-            >
+            <Can perm={PERM.contentPublishAnnouncement}>
               <Tooltip
                 title={
                   publishBlocker
@@ -235,8 +232,7 @@ export const AnnouncementTableRow: FC<Props> = ({ rowNumber, row, onPreview, onC
             </Can>
           )}
           {row.status === 'ACTIVE' && (
-            <Can /* TODO(announcements-perm): uncomment before push — perm={PERM.contentDeactivateAnnouncement} */
-            >
+            <Can perm={PERM.contentDeactivateAnnouncement}>
               <Tooltip title={t('announcement.actions.deactivate')}>
                 <IconButton
                   size="small"
@@ -249,8 +245,7 @@ export const AnnouncementTableRow: FC<Props> = ({ rowNumber, row, onPreview, onC
               </Tooltip>
             </Can>
           )}
-          <Can /* TODO(announcements-perm): uncomment before push — perm={PERM.contentDeleteAnnouncement} */
-          >
+          <Can perm={PERM.contentDeleteAnnouncement}>
             <Tooltip title={t('announcement.actions.delete')}>
               <IconButton
                 size="small"

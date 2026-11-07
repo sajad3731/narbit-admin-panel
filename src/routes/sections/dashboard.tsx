@@ -243,21 +243,15 @@ export const dashboardRoutes: RouteObject[] = [
       // ANNOUNCEMENTS — targeted alerts and modals
       {
         path: paths.announcements.root,
-        // TODO(announcements-perm): uncomment before push
-        // element: guard(PERM.contentSearchAnnouncements, <AnnouncementsPage />),
-        element: <AnnouncementsPage />,
+        element: guard(PERM.contentSearchAnnouncements, <AnnouncementsPage />),
       },
       {
         path: paths.announcements.create,
-        // TODO(announcements-perm): uncomment before push
-        // element: guard(PERM.contentCreateAnnouncement, <CreateAnnouncementPage />),
-        element: <CreateAnnouncementPage />,
+        element: guard(PERM.contentCreateAnnouncement, <CreateAnnouncementPage />),
       },
       {
         path: paths.announcements.edit,
-        // TODO(announcements-perm): uncomment before push
-        // element: guard(PERM.contentGetAnnouncement, <EditAnnouncementPage />),
-        element: <EditAnnouncementPage />,
+        element: guard(PERM.contentGetAnnouncement, <EditAnnouncementPage />),
       },
 
       // MARKETING domain — gift-code campaigns

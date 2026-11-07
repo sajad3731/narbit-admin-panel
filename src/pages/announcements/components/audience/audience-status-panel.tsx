@@ -9,8 +9,7 @@ import { Box, Tab, Tabs, Alert, Paper, Stack, Button, Tooltip, Typography } from
 
 import { useTranslate } from '@/locales';
 import { fRelativeTime, fTehranDateTime } from '@/domains/announcements/utils/tehran-time';
-// TODO(announcements-perm): uncomment before push
-// import { PERM } from '@/auth/permissions.generated';
+import { PERM } from '@/auth/permissions.generated';
 import { isAudienceResolving } from '@/domains/announcements/hooks/useAnnouncement';
 import { useResolveAudience } from '@/domains/announcements/hooks/useAnnouncementAudience';
 
@@ -117,8 +116,7 @@ export const AudienceStatusPanel: FC<Props> = ({ detail, hasUnsavedRule }) => {
             )}
           </Stat>
         </Box>
-        <Can /* TODO(announcements-perm): uncomment before push — perm={PERM.contentResolveAnnouncementAudience} */
-        >
+        <Can perm={PERM.contentResolveAnnouncementAudience}>
           <Tooltip title={blockedReason ?? ''}>
             <span>
               <Button
@@ -161,13 +159,11 @@ export const AudienceStatusPanel: FC<Props> = ({ detail, hasUnsavedRule }) => {
 
       <Box sx={paddedTableSx} role="tabpanel">
         {tab === 'runs' ? (
-          <Can /* TODO(announcements-perm): uncomment before push — perm={PERM.contentSearchAnnouncementAudienceRuns} */
-          >
+          <Can perm={PERM.contentSearchAnnouncementAudienceRuns}>
             <AudienceRunsTable announcementId={detail.announcement_uuid} resolving={resolving} />
           </Can>
         ) : (
-          <Can /* TODO(announcements-perm): uncomment before push — perm={PERM.contentSearchAnnouncementAudienceUsers} */
-          >
+          <Can perm={PERM.contentSearchAnnouncementAudienceUsers}>
             <AudienceUsersTable announcementId={detail.announcement_uuid} />
           </Can>
         )}

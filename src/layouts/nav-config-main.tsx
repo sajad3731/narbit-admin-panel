@@ -163,8 +163,7 @@ export const UseNavData = () => {
       title: t('header.items.announcements'),
       path: paths.announcements.root,
       deepMatch: true,
-      // TODO(announcements-perm): uncomment before push
-      // perm: PERM.contentSearchAnnouncements,
+      perm: PERM.contentSearchAnnouncements,
     },
     {
       title: t('header.items.marketing.root'),

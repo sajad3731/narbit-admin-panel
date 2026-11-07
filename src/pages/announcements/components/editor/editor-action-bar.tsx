@@ -7,8 +7,7 @@ import { Ban, Eye, Info, Save, Send, CircleCheck, CircleDot } from 'lucide-react
 import { Box, Paper, Stack, Button, Tooltip, Typography } from '@mui/material';
 
 import { useTranslate } from '@/locales';
-// TODO(announcements-perm): uncomment before push
-// import { PERM } from '@/auth/permissions.generated';
+import { PERM } from '@/auth/permissions.generated';
 import {
   getPublishBlocker,
   PUBLISHABLE_STATUSES,
@@ -101,8 +100,7 @@ export const EditorActionBar: FC<Props> = ({
   );
 
   const saveButton = (fullWidth: boolean) => (
-    <Can /* TODO(announcements-perm): uncomment before push — perm={detail ? PERM.contentUpdateAnnouncement : PERM.contentCreateAnnouncement} */
-    >
+    <Can perm={detail ? PERM.contentUpdateAnnouncement : PERM.contentCreateAnnouncement}>
       <Tooltip title={t('announcement.save-shortcut')}>
         <span style={fullWidth ? { display: 'block' } : { display: 'flex', flex: 'inherit' }}>
           <Button
@@ -124,8 +122,7 @@ export const EditorActionBar: FC<Props> = ({
 
   const publishButton = (fullWidth: boolean) =>
     canPublish && (
-      <Can /* TODO(announcements-perm): uncomment before push — perm={PERM.contentPublishAnnouncement} */
-      >
+      <Can perm={PERM.contentPublishAnnouncement}>
         <Tooltip title={layout === 'bar' ? (blockerText ?? '') : ''}>
           <Box
             component="span"
@@ -150,8 +147,7 @@ export const EditorActionBar: FC<Props> = ({
 
   const deactivateButton = (fullWidth: boolean) =>
     detail?.status_type === 'ACTIVE' && (
-      <Can /* TODO(announcements-perm): uncomment before push — perm={PERM.contentDeactivateAnnouncement} */
-      >
+      <Can perm={PERM.contentDeactivateAnnouncement}>
         <Button
           fullWidth={fullWidth}
           size={fullWidth ? 'large' : 'medium'}

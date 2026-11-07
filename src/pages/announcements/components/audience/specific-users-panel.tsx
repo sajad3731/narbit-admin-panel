@@ -29,8 +29,7 @@ import {
 import { downloadUsersTemplate } from '@/utils/ui';
 
 import { useTranslate } from '@/locales';
-// TODO(announcements-perm): uncomment before push
-// import { PERM } from '@/auth/permissions.generated';
+import { PERM } from '@/auth/permissions.generated';
 import { AnnouncementAudienceUploadMode as UploadMode } from '@/domains/announcements/api/types';
 import { useUploadAudienceUsers } from '@/domains/announcements/hooks/useAnnouncementAudience';
 
@@ -84,8 +83,7 @@ export const SpecificUsersPanel: FC<Props> = ({ announcementId, audienceCount })
         {t('announcement.audience.count', { count: audienceCount ?? 0 })}
       </Typography>
 
-      <Can /* TODO(announcements-perm): uncomment before push — perm={PERM.contentUploadAnnouncementAudienceUsers} */
-      >
+      <Can perm={PERM.contentUploadAnnouncementAudienceUsers}>
         <Tabs value={source} onChange={(_, next) => setSource(next)}>
           <Tab value="file" label={t('announcement.upload.file')} />
           <Tab value="paste" label={t('announcement.upload.paste')} />
@@ -206,8 +204,7 @@ export const SpecificUsersPanel: FC<Props> = ({ announcementId, audienceCount })
         </AudienceCard>
       )}
 
-      <Can /* TODO(announcements-perm): uncomment before push — perm={PERM.contentSearchAnnouncementAudienceUsers} */
-      >
+      <Can perm={PERM.contentSearchAnnouncementAudienceUsers}>
         <AudienceCard
           title={t('announcement.audience.users')}
           meta={

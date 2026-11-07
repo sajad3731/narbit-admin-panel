@@ -21,8 +21,7 @@ import { RouterLink } from '@/routes/components';
 
 import { hasActiveFormFilters } from '@/utils/params';
 
-// TODO(announcements-perm): uncomment before push
-// import { PERM } from '@/auth/permissions.generated';
+import { PERM } from '@/auth/permissions.generated';
 
 import { Scrollbar } from '@/components/scrollbar';
 import { EmptyContent } from '@/components/empty-content';
@@ -84,8 +83,7 @@ const AnnouncementsPage: FC = () => {
   ];
 
   const createButton = (
-    <Can /* TODO(announcements-perm): uncomment before push — perm={PERM.contentCreateAnnouncement} */
-    >
+    <Can perm={PERM.contentCreateAnnouncement}>
       <Button
         component={RouterLink}
         href={paths.announcements.create}
