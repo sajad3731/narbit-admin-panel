@@ -71,7 +71,9 @@ body,
   flex: 1 1 auto;
   min-height: 100%;
   flex-direction: column;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden makes these scroll containers, which silently
+   * breaks every position: sticky below them. */
+  overflow-x: clip;
 }
 
 img {

@@ -1216,5 +1216,628 @@
   "destination-bank": "destination bank",
   "destination-sheba": "destination sheba",
   "destination-bank-card": "destination bank card number",
-  "invalid-wallet-address":"invalid wallet address"
+  "invalid-wallet-address": "invalid wallet address",
+  "announcement": {
+    "title": "Announcements",
+    "create": "New announcement",
+    "create-draft": "Create draft",
+    "save": "Save changes",
+    "back-to-list": "Back to list",
+    "unsaved": "You have unsaved changes",
+    "all-saved": "All changes saved",
+    "not-found": "This announcement does not exist or was deleted",
+    "no-icon": "No icon",
+    "retry": "Try again",
+    "tehran-time": "All times are Tehran time.",
+    "type": {
+      "ALERT": "Alert",
+      "MODAL": "Modal"
+    },
+    "type-help": {
+      "ALERT": "An inline banner placed at a chosen spot on the page.",
+      "MODAL": "A centered dialog on desktop and a bottom drawer on mobile."
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive",
+      "EXPIRED": "Expired",
+      "NEW": "New"
+    },
+    "audience-status": {
+      "PENDING": "Queued",
+      "RUNNING": "Resolving",
+      "READY": "Ready",
+      "STALE": "Stale",
+      "FAILED": "Failed"
+    },
+    "audience-type": {
+      "ALL": "All signed-in users",
+      "SPECIFIC_USERS": "Specific users",
+      "RULE": "Rule"
+    },
+    "audience-help": {
+      "ALL": "Shown to every user who is signed in.",
+      "SPECIFIC_USERS": "Upload a list of phone numbers or user IDs.",
+      "RULE": "Users are picked by a rule over their data. The list is resolved once, stored, and only refreshed with \"Update audience\"."
+    },
+    "frequency": {
+      "ONCE": "Once",
+      "EVERY_TIME": "Every time"
+    },
+    "frequency-help": "\"Once\" means it is not shown again on that browser after it was seen or closed.",
+    "platform": {
+      "WEB": "Web",
+      "MOBILE_APP": "Mobile app"
+    },
+    "route-scope": {
+      "ALL": "All routes",
+      "SPECIFIC": "Specific routes"
+    },
+    "variant": {
+      "INFO": "Info",
+      "SUCCESS": "Success",
+      "WARNING": "Warning",
+      "ERROR": "Error",
+      "PROMO": "Promo"
+    },
+    "icon": {
+      "INFO": "Info",
+      "CHECK": "Check",
+      "WARNING": "Warning",
+      "ERROR": "Error",
+      "GIFT": "Gift",
+      "BELL": "Bell",
+      "SHIELD": "Shield",
+      "WALLET": "Wallet",
+      "DEPOSIT": "Deposit",
+      "WITHDRAW": "Withdraw",
+      "KYC": "KYC",
+      "SUPPORT": "Support"
+    },
+    "command": {
+      "NAVIGATE": "Go to page",
+      "OPEN_EXTERNAL_LINK": "Open external link",
+      "OPEN_SUPPORT": "Open support",
+      "DISMISS": "Close"
+    },
+    "placement": {
+      "BEFORE": "Before element",
+      "AFTER": "After element",
+      "PREPEND": "Start of element",
+      "APPEND": "End of element"
+    },
+    "anchor-key": {
+      "page-top": "Top of the page (every page)",
+      "dashboard-summary": "Dashboard — account summary",
+      "dashboard-quick-actions": "Dashboard — quick actions",
+      "dashboard-markets": "Dashboard — markets",
+      "kyc-status": "Verification status",
+      "wallet-balance-card": "Wallet — balance card",
+      "wallet-assets-table": "Wallet — assets table",
+      "deposit-form": "Deposit form",
+      "withdraw-form": "Withdraw form",
+      "markets-table": "Markets table",
+      "history-list": "History list",
+      "profile-content": "Profile content"
+    },
+    "style": {
+      "PRIMARY": "Primary",
+      "SECONDARY": "Secondary",
+      "TEXT": "Text"
+    },
+    "operator": {
+      "EQ": "equals",
+      "NEQ": "not equal to",
+      "IN": "is one of",
+      "GT": "greater than",
+      "GTE": "at least",
+      "LT": "less than",
+      "LTE": "at most",
+      "BETWEEN": "between"
+    },
+    "param": {
+      "path": "Page path",
+      "url": "Link URL"
+    },
+    "sections": {
+      "content": "Content",
+      "actions": "Buttons",
+      "schedule": "Schedule",
+      "delivery": "Delivery",
+      "routes": "Pages and position",
+      "audience": "Audience"
+    },
+    "fields": {
+      "type": "Type",
+      "variant": "Variant",
+      "icon": "Icon",
+      "title": "Title",
+      "title-optional": "Title (optional)",
+      "description": "Message",
+      "image": "Image",
+      "dismissible": "Users can close it",
+      "audience": "Audience",
+      "schedule": "Schedule",
+      "priority": "Priority",
+      "action-label": "Button text",
+      "action-style": "Button style",
+      "action-command": "Button action",
+      "starts-at": "Starts at",
+      "expires-at": "Expires at",
+      "daily-start": "Daily window start",
+      "daily-end": "Daily window end",
+      "platforms": "Platforms",
+      "app-min": "Minimum app version",
+      "app-max": "Maximum app version",
+      "frequency": "How often",
+      "path-pattern": "Path",
+      "anchor": "Anchor key",
+      "placement": "Placement",
+      "updated": "Last updated"
+    },
+    "image": {
+      "label": "Image (optional)",
+      "help": "PNG, JPEG or GIF, up to {{max}} MB. Shown at the top of the modal.",
+      "choose": "Choose image",
+      "replace": "Replace image",
+      "remove": "Remove image",
+      "retry": "Try again",
+      "current": "Current modal image",
+      "uploading-label": "Uploading image",
+      "uploading": "Uploading image… {{progress}}%",
+      "alt": "Image description (alt text)",
+      "alt-help": "Read out by screen readers. Sent with the image when you choose it, so write it first; to change it later, choose the image again.",
+      "errors": {
+        "type": "Only PNG, JPEG or GIF images are allowed",
+        "size": "The image must be {{max}} MB or smaller",
+        "upload-failed": "The image could not be uploaded. Try again.",
+        "ANNOUNCEMENT_IMAGE_TYPE_NOT_ALLOWED": "Only PNG, JPEG or GIF images are allowed",
+        "ANNOUNCEMENT_IMAGE_TOO_LARGE": "The image must be 5 MB or smaller",
+        "CONTENT_STORAGE_UNAVAILABLE": "Image storage is unavailable right now. Try again in a few minutes."
+      }
+    },
+    "markdown": {
+      "toolbar": "Text formatting",
+      "bold": "Bold (Ctrl+B)",
+      "italic": "Italic (Ctrl+I)",
+      "strike": "Strikethrough",
+      "list": "List",
+      "link": "Link (Ctrl+K)",
+      "sample": "text",
+      "link-text": "link text",
+      "hint": "Only bold, italic, strikethrough, lists and links are supported.",
+      "helper": "Links must start with https:// or /. HTML is not allowed."
+    },
+    "preview": {
+      "title": "Content preview",
+      "empty": "The message shows up here.",
+      "button": "Button",
+      "expand": "Full preview",
+      "close": "Close",
+      "hint-alert": "As the user panel draws it. Position is set in “Pages and position”.",
+      "hint-dialog": "Centered dialog, shown from 768px wide.",
+      "hint-drawer": "Bottom drawer, shown below 768px wide."
+    },
+    "actions-limit": "Up to {{count}} button(s) for this type",
+    "add-action": "Add button",
+    "remove-action": "Remove button",
+    "no-actions": "No buttons yet.",
+    "action-n": "Button {{n}}",
+    "starts-at-help": "Leave empty to show from publish time.",
+    "expires-at-help": "Expires automatically after this time.",
+    "crosses-midnight": "The end is before the start, so the daily window crosses midnight (e.g. 22:00 to 02:00 the next day).",
+    "app-version-help": "Semantic version, e.g. 1.4.0. Empty means no limit.",
+    "priority-help": "Higher numbers are shown first.",
+    "routes-help": "User panel paths, e.g. /wallet, /markets/:symbol or /wallet/*.",
+    "path-pattern-help": ":param matches one segment, a trailing * matches everything below",
+    "add-route": "Add path",
+    "remove-route": "Remove path",
+    "anchor-help": "Empty means top of page",
+    "pick-position": "Pick position",
+    "modal-position": "A modal is always centered (a bottom drawer on mobile) and has no position.",
+    "default-anchor": {
+      "all": "Position on every page",
+      "fallback": "Default position",
+      "help": "Used when a page's chosen anchor is missing; without it the alert goes to the top of the page."
+    },
+    "picker": {
+      "title": "Pick alert position",
+      "page": "Page to open",
+      "pattern": "Must match {{pattern}}",
+      "any-page": "Any user panel page",
+      "open": "Open",
+      "device": "Viewport",
+      "desktop": "Desktop",
+      "mobile": "Mobile",
+      "reload": "Reload",
+      "done": "Done",
+      "saved": "Position saved:",
+      "frame-error": "The user panel reported an error",
+      "frame-title": "User panel preview",
+      "sign-in": "Sign in to the user panel inside this frame with your own user account, then drag the alert where it should go.",
+      "slow": "The user panel did not answer. Check that its build has preview mode and that its ADMIN_PANEL_ORIGIN is exactly {{admin}}, then reload. Meanwhile, pick the anchor key from the list below.",
+      "need-path": "Enter a real page for this pattern, e.g. /markets/btc-usdt.",
+      "path-invalid": "Path must start with / and contain no spaces or ..",
+      "path-mismatch": "This path does not match {{pattern}}",
+      "no-origin": "The user panel address (VITE_USER_PANEL_ORIGIN) is not configured.",
+      "connected": "Connected to the user panel. Drag the alert onto the spot where it should appear.",
+      "current": "Current position",
+      "top-of-page": "Top of the page (no anchor set)",
+      "how-title": "How to pick",
+      "how-1": "Open a real page of the user panel above.",
+      "how-2": "Sign in inside the frame with your own user account.",
+      "how-3": "Drag the alert onto a highlighted spot; the position is saved here right away.",
+      "manual-title": "Enter the position yourself",
+      "manual-help": "If the alert cannot be dragged in the frame, pick an anchor key from the list (applied right away) or type another one.",
+      "apply": "Use this position",
+      "anchor-invalid": "Lowercase letters, digits and dashes only, e.g. wallet-header"
+    },
+    "rule": {
+      "title": "Audience rule",
+      "AND": "All of",
+      "OR": "Any of",
+      "group-AND": "AND group",
+      "group-OR": "OR group",
+      "combine": "Combine conditions",
+      "not": "NOT",
+      "not-help": "Negate this condition or group",
+      "field": "Field",
+      "operator": "Operator",
+      "value": "Value",
+      "values": "Values",
+      "from": "From",
+      "to": "To",
+      "add-condition": "Add condition",
+      "add-group": "Add group",
+      "move-up": "Move up",
+      "move-down": "Move down",
+      "remove": "Remove",
+      "leaf-count": "Conditions: {{count}} of {{max}}",
+      "depth-count": "Depth: {{depth}} of {{max}}",
+      "leaf-limit": "Condition limit reached",
+      "depth-limit": "This would make the rule too deep",
+      "depth-or-leaf-limit": "Depth or condition limit reached",
+      "catalog-failed": "Could not load the rule fields. Reload the page.",
+      "summary-title": "Rule summary",
+      "default-placeholder": "Default: {{value}}",
+      "suggested-help": "Suggested; you can change it. Leave empty for \"any\".",
+      "market-base": "Base",
+      "market-quote": "Quote",
+      "add-market": "Add market",
+      "campaign-loading": "Loading campaign…",
+      "campaign-ended": "ended",
+      "no-campaigns": "No running campaigns",
+      "date-filter": "Date",
+      "date-none": "Any time",
+      "date-days": "Last N days",
+      "date-range": "Between dates",
+      "days": "days",
+      "days-range": "{{min}} to {{max}} days",
+      "cleared-filters": "Cleared {{names}}: not valid with this choice.",
+      "filters": "Filters ({{count}})",
+      "unit-pick-coin": "pick a coin"
+    },
+    "rule-issue": {
+      "field-required": "Pick a field",
+      "unknown-field": "This field is no longer supported",
+      "operator-invalid": "Pick an operator",
+      "value-required": "Enter a value",
+      "value-invalid": "This value is not valid",
+      "range-order": "The range must start before it ends",
+      "param-required": "Fill in the required filters (marked *)",
+      "group-empty": "A group needs at least one condition",
+      "too-deep": "A rule can be at most {{depth}} levels deep",
+      "too-many-leaves": "At most {{leaves}} conditions",
+      "server": "The server rejected this part of the rule",
+      "param-single": "Pick exactly one with this metric",
+      "param-invalid": "One of the filters is not valid",
+      "date-filter-both": "Use either \"last N days\" or \"between dates\", not both"
+    },
+    "preview-count": {
+      "button": "Preview count",
+      "result": "{{count}} users match this rule",
+      "outdated": "the rule changed since this count",
+      "loading": "Counting… this can take a few seconds.",
+      "timeout": "Counting took too long. Narrow the rule, or save and use \"Update audience\".",
+      "error": "Could not count."
+    },
+    "audience": {
+      "count": "{{count}} users",
+      "resolved-at": "resolved {{date}}",
+      "never-resolved": "Never resolved",
+      "never-resolved-help": "The audience has not been resolved yet; click \"Update audience\" before publishing.",
+      "snapshot": "Stored audience",
+      "update": "Update audience",
+      "save-first": "Save the rule changes first",
+      "resolving": "Resolution in progress",
+      "resolving-help": "The audience is resolved in the background; this panel updates by itself.",
+      "unsaved-rule": "The rule changed. After saving, the stored audience becomes stale and users keep seeing the old list until you update it.",
+      "stale": "The rule changed after the last resolution. Users still get the previous list; click \"Update audience\" to apply the new rule.",
+      "failed": "The last resolution failed. See the run history for details.",
+      "users": "Users in the list",
+      "user": "User",
+      "added-at": "Added",
+      "switch-clears": "Saving clears the stored \"{{from}}\" audience.",
+      "save-before-upload": "Save the announcement before uploading users.",
+      "save-before-resolve": "Once saved, the audience status and resolution appear here.",
+      "resolved-label": "Last resolved",
+      "auto-refresh-help": "Auto-refresh: while the announcement is active, the audience is recalculated every hour. Click \"Update audience\" any time to refresh it now."
+    },
+    "runs": {
+      "title": "Resolution history",
+      "requested": "Requested",
+      "finished": "Finished",
+      "counts": "Result",
+      "count-detail": "{{matched}} users (+{{added}} / −{{removed}})",
+      "trigger": "Trigger",
+      "trigger-type": {
+        "MANUAL": "Manual",
+        "PUBLISH": "Publish",
+        "SCHEDULER": "Scheduled"
+      },
+      "system": "system"
+    },
+    "upload": {
+      "file": "Upload CSV",
+      "paste": "Paste list",
+      "file-help": "Columns phone_number and user_uuid; one per row is enough.",
+      "template": "Download template",
+      "paste-label": "Phone numbers or user IDs, one per line",
+      "paste-help": "{{rows}} rows: {{phones}} phones, {{uuids}} IDs",
+      "mode": "Mode",
+      "APPEND": "Add to the current list",
+      "REPLACE": "Replace the whole list",
+      "submit": "Apply list",
+      "result": "{{added}} users added. Audience total: {{total}}. Unresolved rows: {{unresolved}}",
+      "unresolved": "Rows without a matching user",
+      "row": "Row",
+      "reason": "Reason",
+      "reason-USER_NOT_FOUND": "User not found",
+      "reason-INVALID_UUID": "Invalid ID",
+      "reason-EMPTY_IDENTIFIER": "Empty row",
+      "replace-title": "Replace audience list",
+      "replace-content": "The current list ({{count}} users) is replaced entirely by the new one."
+    },
+    "schedule": {
+      "from": "From {{date}}",
+      "to": "Until {{date}}",
+      "always": "No time limit"
+    },
+    "actions": {
+      "edit": "Edit",
+      "publish": "Publish",
+      "deactivate": "Deactivate",
+      "delete": "Delete",
+      "preview": "Preview"
+    },
+    "confirm": {
+      "publish": {
+        "title": "Publish announcement",
+        "content": "\"{{title}}\" will be shown to its audience."
+      },
+      "deactivate": {
+        "title": "Deactivate announcement",
+        "content": "\"{{title}}\" will stop being shown to users."
+      },
+      "delete": {
+        "title": "Delete announcement",
+        "content": "\"{{title}}\" will be deleted and removed from the list."
+      }
+    },
+    "publish-blocker": {
+      "not-publishable-status": "Only drafts and inactive announcements can be published",
+      "unsaved-changes": "Save your changes first",
+      "audience-resolving": "The audience is still being resolved",
+      "audience-stale": "The rule changed; update the audience first",
+      "audience-never-resolved": "The audience has not been resolved yet",
+      "audience-failed": "The last audience resolution failed",
+      "audience-empty": "No users have been added to the list yet"
+    },
+    "conflict": {
+      "title": "Someone else changed this announcement",
+      "body": "Reload to get their version. Reloading discards your unsaved edits, so copy anything you need first.",
+      "reload": "Reload latest",
+      "keep": "Keep editing"
+    },
+    "errors": {
+      "max-length": "At most {{max}} characters",
+      "markdown-html": "HTML is not allowed; use the formatting buttons",
+      "markdown-link": "Link \"{{url}}\" is not allowed; use https:// or an in-app path starting with /",
+      "image-modal-only": "Images are for modals only",
+      "too-many-actions": "This type allows at most {{max}} button(s)",
+      "param-required": "Required",
+      "path-must-be-relative": "Path must start with /, e.g. /deposit",
+      "url-must-be-https": "URL must start with https://",
+      "daily-both": "Set both the start and end of the daily window",
+      "platform-required": "Pick at least one platform",
+      "semver": "Use a version like 1.2.3",
+      "semver-order": "Maximum version must not be lower than the minimum",
+      "priority-int": "Priority must be a whole number",
+      "routes-required": "Add at least one path",
+      "route-required": "Enter a path",
+      "route-leading-slash": "Path must start with /",
+      "route-chars": "Only lowercase letters, digits and - _ / : * are allowed",
+      "route-wildcard": "* is only allowed as the last segment, e.g. /wallet/*",
+      "route-too-long": "Path is at most 255 characters",
+      "route-duplicate": "Duplicate path",
+      "anchor-both": "Set the anchor key and placement together",
+      "rule-required": "Build the audience rule",
+      "rule-invalid": "The audience rule is incomplete or invalid; fix the marked items"
+    },
+    "subtitle": "Banners and pop-ups shown to users in the web panel and the mobile app. Write the message, choose where and when it appears and who sees it, then publish.",
+    "title-single": "Announcement",
+    "untitled": "Untitled {{type}}",
+    "by": "by {{name}}",
+    "empty": {
+      "title": "No announcements yet",
+      "description": "Create your first one, or read the short guide to see how alerts and modals work."
+    },
+    "section-help": {
+      "content": "What users read: the type, look, text and picture.",
+      "delivery": "Which platforms show it, how often, and which announcement wins when several apply.",
+      "audience": "Who sees it. Save first to upload a list or resolve a rule."
+    },
+    "summary": {
+      "buttons": "{{count}} button(s)",
+      "no-buttons": "No buttons",
+      "dated": "Date range set",
+      "daily-window": "daily window",
+      "paths": "{{count}} path(s)"
+    },
+    "nav": {
+      "label": "On this page",
+      "has-errors": "Needs attention"
+    },
+    "full-preview": {
+      "title": "Preview",
+      "subtitle": "How users will see it in the user panel, at real size.",
+      "desktop": "Desktop",
+      "tablet": "Tablet",
+      "mobile": "Mobile",
+      "scheme": "Color scheme",
+      "light": "Light",
+      "dark": "Dark",
+      "zoom": "Zoom",
+      "fit": "Fit",
+      "alert-note": "The alert is shown at the top of a sample page. On real pages it goes to the position picked in “Pages and position”.",
+      "dialog-note": "From 768px wide the modal opens as a centered dialog over the dimmed page.",
+      "drawer-note": "Below 768px wide the modal opens as a bottom drawer."
+    },
+    "guide": {
+      "open": "How it works",
+      "label": "Guide",
+      "heading": "Announcements in five steps",
+      "steps": "Guide steps",
+      "step-of": "Step {{n}} of {{total}}",
+      "skip": "Close guide",
+      "back": "Back",
+      "next": "Next",
+      "done": "Got it",
+      "overview": {
+        "nav": "Two kinds",
+        "title": "Alert or modal",
+        "intro": "An announcement is a message shown to signed-in users in the web panel and inside the mobile app. It comes in two kinds.",
+        "p1": "Alert: a banner inside the page, at a position you pick on each page. Good for notices that should stay in view without interrupting.",
+        "p2": "Modal: opens on top of the page — a centered dialog on desktop and a bottom drawer on mobile. Good for news, promotions or anything users must see.",
+        "p3": "Use “Full preview” any time to see it at real size on desktop, tablet and mobile, in light and dark."
+      },
+      "content": {
+        "nav": "Content and buttons",
+        "title": "Write the message",
+        "intro": "The content section decides what users read; the preview on the right updates as you type.",
+        "p1": "Variant sets the color (info, success, warning, error, promo). The icon and title are optional.",
+        "p2": "The message supports bold, italic, strikethrough, lists and links. Links must start with https:// or /.",
+        "p3": "A modal can have an image and up to 2 buttons; an alert can have 1 button.",
+        "p4": "Each button runs an action: go to a page, open a link, open support, or just close."
+      },
+      "placement": {
+        "nav": "Pages and timing",
+        "title": "Choose where and when",
+        "intro": "Show it on every page or only on specific ones, and limit when it appears.",
+        "p1": "Paths look like /wallet, /markets/:symbol (one segment) or /wallet/* (everything below).",
+        "p2": "For an alert, “Pick position” opens the real user panel so you can drag the alert where it belongs.",
+        "p3": "Schedule: start and end dates and an optional daily window, all in Tehran time.",
+        "p4": "Delivery: web, app (with a version range), how often to show it, and priority when several apply."
+      },
+      "audience": {
+        "nav": "Audience",
+        "title": "Choose who sees it",
+        "intro": "Three ways to pick the audience:",
+        "p1": "All signed-in users — nothing else to set up.",
+        "p2": "Specific users — after saving, upload a CSV or paste phone numbers or user IDs.",
+        "p3": "Rule — build conditions on user data, check the count, then save and click “Update audience”. The list is stored and only refreshed when you update it."
+      },
+      "publish": {
+        "nav": "Publish",
+        "title": "Save, publish, stop",
+        "intro": "Nothing reaches users until you publish.",
+        "p1": "“Create draft” saves it without showing it to anyone.",
+        "p2": "“Publish” makes it live. If it is disabled, the reason is shown next to it (for example unsaved changes or an audience still resolving).",
+        "p3": "“Deactivate” stops it right away; you can publish it again later.",
+        "p4": "After its end time it becomes Expired on its own.",
+        "auto": "After the end time"
+      },
+      "sample": {
+        "alert-title": "Identity verification",
+        "alert-body": "Complete verification to raise your withdrawal limit.",
+        "alert-button": "Verify now",
+        "modal-title": "Zero-fee week",
+        "modal-body": "Trade with no fees until Friday. The offer applies to all spot markets.",
+        "modal-button": "Start trading",
+        "later": "Later"
+      }
+    },
+    "save-shortcut": "Ctrl+S / ⌘S",
+    "draft-hint": "Saved as a draft first; publish it when it is ready.",
+    "rule-param": {
+      "metric": "Metric",
+      "currency_type": "Currency",
+      "currency_types": "Currency",
+      "status_types": "Status",
+      "deposit_types": "Deposit type",
+      "withdraw_types": "Withdraw type",
+      "markets": "Market",
+      "side_types": "Side",
+      "order_types": "Order type",
+      "event_types": "Event",
+      "campaign_uuid": "Campaign",
+      "membership": "Membership",
+      "participation_status_types": "Participation status",
+      "created_from": "From",
+      "created_to": "To",
+      "created_within_days": "Days"
+    },
+    "rule-any": {
+      "default": "Any",
+      "status_types": "Any status",
+      "currency_types": "Any currency",
+      "deposit_types": "Any deposit type",
+      "withdraw_types": "Any withdraw type",
+      "markets": "Any market",
+      "side_types": "Buy and sell",
+      "order_types": "Any order type",
+      "event_types": "Any event",
+      "campaign_uuid": "Any campaign",
+      "participation_status_types": "Any status",
+      "created_from": "From the start",
+      "created_to": "Until now"
+    },
+    "rule-bool": {
+      "campaign_membership": {
+        "true": "is in campaign",
+        "false": "is not in campaign"
+      }
+    },
+    "rule-summary": {
+      "operator": {
+        "EQ": "exactly",
+        "NEQ": "not",
+        "GT": "more than",
+        "GTE": "at least",
+        "LT": "less than",
+        "LTE": "at most",
+        "IN": "one of",
+        "BETWEEN": "between"
+      },
+      "unit": {
+        "times": "times",
+        "toman": "toman"
+      },
+      "between": "{{from}} and {{to}}",
+      "within-days": "in the last {{days}} days",
+      "date-between": "from {{from}} to {{to}}",
+      "date-from": "since {{from}}",
+      "date-to": "until {{to}}",
+      "incomplete": "Incomplete condition",
+      "not": "NOT {{text}}",
+      "AND": "AND",
+      "OR": "OR",
+      "any-campaign": "any campaign",
+      "campaign": "campaign \"{{name}}\"",
+      "in-campaign": "{{membership}} of {{campaign}}",
+      "not-in-campaign": "not {{membership}} of {{campaign}}",
+      "amount": "{{value}} {{unit}}"
+    }
+  }
 }

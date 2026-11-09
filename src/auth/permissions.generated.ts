@@ -51,6 +51,8 @@ export const PERM = {
   cONTACTSearchContactMessages: 'contact:get:api-v1-admin-contact-messages',
   /** PATCH /api/v1/admin/contact-messages/{contact_message_uuid} */
   cONTACTUpdateContactMessage: 'contact:patch:api-v1-admin-contact-messages-contact_message_uuid',
+  /** POST /api/v1/admin/announcements */
+  contentCreateAnnouncement: 'content:post:api-v1-admin-announcements',
   /** POST /api/v1/admin/content/articles */
   contentCreateCoinArticle: 'content:post:api-v1-admin-content-articles',
   /** POST /api/v1/admin/content/categories */
@@ -63,8 +65,18 @@ export const PERM = {
   contentCreateCoinFaq: 'content:post:api-v1-admin-content-faqs',
   /** POST /api/v1/admin/content/site */
   contentCreateSiteContent: 'content:post:api-v1-admin-content-site',
+  /** POST /api/v1/admin/announcements/{announcement_uuid}/deactivate */
+  contentDeactivateAnnouncement: 'content:post:api-v1-admin-announcements-announcement_uuid-deactivate',
+  /** DELETE /api/v1/admin/announcements/{announcement_uuid} */
+  contentDeleteAnnouncement: 'content:delete:api-v1-admin-announcements-announcement_uuid',
   /** GET /api/v1/admin/content/descriptions/by-currency/{currency_type} */
   contentGetActiveCoinDescriptionByCurrency: 'content:get:api-v1-admin-content-descriptions-by-currency-currency_type',
+  /** GET /api/v1/admin/announcements/{announcement_uuid} */
+  contentGetAnnouncement: 'content:get:api-v1-admin-announcements-announcement_uuid',
+  /** GET /api/v1/admin/announcements/catalog */
+  contentGetAnnouncementCatalog: 'content:get:api-v1-admin-announcements-catalog',
+  /** GET /api/v1/admin/announcements/rule-catalog */
+  contentGetAnnouncementRuleCatalog: 'content:get:api-v1-admin-announcements-rule-catalog',
   /** GET /api/v1/admin/content/articles/{article_uuid} */
   contentGetCoinArticle: 'content:get:api-v1-admin-content-articles-article_uuid',
   /** GET /api/v1/admin/content/categories/{category_uuid} */
@@ -83,8 +95,14 @@ export const PERM = {
   contentGetSiteContent: 'content:get:api-v1-admin-content-site-site_content_uuid',
   /** GET /api/v1/admin/content/site/by-key/{content_key} */
   contentGetSiteContentByKey: 'content:get:api-v1-admin-content-site-by-key-content_key',
+  /** POST /api/v1/admin/announcements/audience/preview-count */
+  contentPreviewAnnouncementAudienceCount: 'content:post:api-v1-admin-announcements-audience-preview-count',
+  /** POST /api/v1/admin/announcements/{announcement_uuid}/publish */
+  contentPublishAnnouncement: 'content:post:api-v1-admin-announcements-announcement_uuid-publish',
   /** PATCH /api/v1/admin/content/categories/{category_uuid}/memberships/reorder */
   contentReorderCoinCategoryMemberships: 'content:patch:api-v1-admin-content-categories-category_uuid-memberships-reorder',
+  /** POST /api/v1/admin/announcements/{announcement_uuid}/audience/resolve */
+  contentResolveAnnouncementAudience: 'content:post:api-v1-admin-announcements-announcement_uuid-audience-resolve',
   /** POST /api/v1/admin/content/articles/{article_uuid}/restore */
   contentRestoreCoinArticle: 'content:post:api-v1-admin-content-articles-article_uuid-restore',
   /** POST /api/v1/admin/content/categories/{category_uuid}/restore */
@@ -99,6 +117,12 @@ export const PERM = {
   contentRestoreContentFile: 'content:post:api-v1-admin-content-files-file_uuid-restore',
   /** POST /api/v1/admin/content/site/{site_content_uuid}/restore */
   contentRestoreSiteContent: 'content:post:api-v1-admin-content-site-site_content_uuid-restore',
+  /** GET /api/v1/admin/announcements/{announcement_uuid}/audience/runs */
+  contentSearchAnnouncementAudienceRuns: 'content:get:api-v1-admin-announcements-announcement_uuid-audience-runs',
+  /** GET /api/v1/admin/announcements/{announcement_uuid}/audience */
+  contentSearchAnnouncementAudienceUsers: 'content:get:api-v1-admin-announcements-announcement_uuid-audience',
+  /** GET /api/v1/admin/announcements */
+  contentSearchAnnouncements: 'content:get:api-v1-admin-announcements',
   /** GET /api/v1/admin/content/articles */
   contentSearchCoinArticles: 'content:get:api-v1-admin-content-articles',
   /** GET /api/v1/admin/content/categories */
@@ -127,6 +151,8 @@ export const PERM = {
   contentSoftDeleteContentFile: 'content:delete:api-v1-admin-content-files-file_uuid',
   /** DELETE /api/v1/admin/content/site/{site_content_uuid} */
   contentSoftDeleteSiteContent: 'content:delete:api-v1-admin-content-site-site_content_uuid',
+  /** PUT /api/v1/admin/announcements/{announcement_uuid} */
+  contentUpdateAnnouncement: 'content:put:api-v1-admin-announcements-announcement_uuid',
   /** PATCH /api/v1/admin/content/articles/{article_uuid} */
   contentUpdateCoinArticle: 'content:patch:api-v1-admin-content-articles-article_uuid',
   /** PATCH /api/v1/admin/content/categories/{category_uuid} */
@@ -141,6 +167,8 @@ export const PERM = {
   contentUpdateContentFile: 'content:patch:api-v1-admin-content-files-file_uuid',
   /** PATCH /api/v1/admin/content/site/{site_content_uuid} */
   contentUpdateSiteContent: 'content:patch:api-v1-admin-content-site-site_content_uuid',
+  /** POST /api/v1/admin/announcements/{announcement_uuid}/audience/users */
+  contentUploadAnnouncementAudienceUsers: 'content:post:api-v1-admin-announcements-announcement_uuid-audience-users',
   /** POST /api/v1/admin/content/files */
   contentUploadContentFile: 'content:post:api-v1-admin-content-files',
   /** PATCH /api/v1/admin/crypto/deposits/{crypto_deposit_uuid}/approve */

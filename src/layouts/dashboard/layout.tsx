@@ -218,7 +218,8 @@ export function DashboardLayout({
           ...(Array.isArray(sx) ? sx : [sx]),
         ]}
       >
-        <Container maxWidth="xl" sx={{ pb: 5, overflowX: 'hidden' }}>
+        {/* clip, not hidden, so position: sticky inside pages keeps working. */}
+        <Container maxWidth="xl" sx={{ pb: 5, overflowX: 'clip' }}>
           {renderMain()}
         </Container>
       </LayoutSection>

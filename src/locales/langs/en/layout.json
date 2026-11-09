@@ -18,8 +18,7 @@
       "content-descriptions": "Coin descriptions",
       "content-site": "Site content",
       "content-files": "Media files",
-      "inventory": "Inventory",
-      "otc": "OTC settlements"
+      "announcements": "Announcements"
     },
     "logout": "Logout"
   },

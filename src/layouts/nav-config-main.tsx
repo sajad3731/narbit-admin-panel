@@ -160,6 +160,12 @@ export const UseNavData = () => {
       perm: PERM.adminSearchUiComponentConfigs,
     },
     {
+      title: t('header.items.announcements'),
+      path: paths.announcements.root,
+      deepMatch: true,
+      perm: PERM.contentSearchAnnouncements,
+    },
+    {
       title: t('header.items.marketing.root'),
       path: paths.marketing.root,
       // perm: PERM.marketingSearchGiftCodeCampaigns,
