@@ -1,6 +1,6 @@
 import type { ServiceRequestStatusType } from '@/api/generated/api';
 
-import { OPEN_STATUSES } from '@/domains/gift-cards/constants';
+import { ServiceRequestStatusType as ServiceRequestStatus } from '@/api/generated/api';
 
 // ----------------------------------------------------------------------
 
@@ -11,9 +11,9 @@ export interface QueueFiltersValues extends Record<string, unknown> {
   assigned_to_me: boolean;
 }
 
-/** The working view: what still needs an operator. */
+/** The working view: orders nobody has claimed yet. */
 export const queueFiltersDefaults: QueueFiltersValues = {
-  status_types: OPEN_STATUSES,
+  status_types: [ServiceRequestStatus.PENDING],
   created_at_from: null,
   created_at_to: null,
   assigned_to_me: false,

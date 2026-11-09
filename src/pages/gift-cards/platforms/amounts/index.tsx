@@ -26,6 +26,7 @@ import { useParams } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
 import { fNumber } from '@/utils/number';
 
+import { getTableLoadState, staleBodySx, TableFetchingBar } from '../../components/table-fetching';
 import { DeleteConfirm } from '../../components/delete-confirm';
 import { RowActions } from '../../components/row-actions';
 import { StatusSwitch } from '../../components/status-switch';
@@ -41,8 +42,9 @@ const AmountsPage: FC = () => {
 
   const { data: brand } = useBrand(brandId);
   const { data: product } = useProduct(regionId);
-  const { data, isPending } = useDenominations(regionId);
+  const { data, isPending, isFetching, isPlaceholderData } = useDenominations(regionId);
   const rows = data?.items ?? [];
+  const load = getTableLoadState({ isPending, isFetching, isPlaceholderData });
 
   const setStatus = useSetDenominationStatus();
   const remove = useDeleteDenomination();
@@ -106,11 +108,15 @@ const AmountsPage: FC = () => {
       {product?.region_warning_fa && <Alert severity="info">{product.region_warning_fa}</Alert>}
 
       <Paper>
+        <TableFetchingBar active={load.showBar} />
         <Scrollbar>
-          <Table sx={{ minWidth: 720 }}>
+          <Table
+            aria-busy={load.showBar}
+            sx={{ minWidth: 720, fontVariantNumeric: 'tabular-nums' }}
+          >
             <TableHeadCustom headCells={TABLE_HEAD} />
-            <TableBody>
-              {isPending ? (
+            <TableBody sx={staleBodySx(load.stale)}>
+              {load.showSkeleton ? (
                 <TableSkeleton rowCount={3} cellCount={TABLE_HEAD.length} />
               ) : (
                 <>
@@ -129,7 +135,10 @@ const AmountsPage: FC = () => {
                         <StatusSwitch
                           status={row.status_type}
                           perm={PERM.cardServiceSetGiftCardDenominationStatus}
-                          disabled={setStatus.isPending}
+                          disabled={
+                            setStatus.isPending &&
+                            setStatus.variables?.id === row.gift_card_denomination_uuid
+                          }
                           onChange={(status_type) =>
                             setStatus.mutate({ id: row.gift_card_denomination_uuid, status_type })
                           }

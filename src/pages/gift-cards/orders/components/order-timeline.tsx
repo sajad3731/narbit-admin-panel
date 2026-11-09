@@ -9,6 +9,17 @@ import { fDateTime } from '../../utils';
 
 // ----------------------------------------------------------------------
 
+/** Outcomes stand out from routine hand-offs; the label still names every event. */
+const EVENT_COLOR: Partial<Record<ServiceRequestEventOutputDTOV1['event_type'], string>> = {
+  COMPLETED: 'success.main',
+  PARTIALLY_COMPLETED: 'warning.main',
+  REJECTED: 'error.main',
+  CANCELED: 'text.disabled',
+  CODE_VOIDED: 'error.main',
+  CODE_REVEALED: 'warning.main',
+  RELEASED: 'text.disabled',
+};
+
 /** Who did what, from `service_request_events`; the first stop for "I never got my code". */
 export const OrderTimeline: FC<{ events: ServiceRequestEventOutputDTOV1[] }> = ({ events }) => {
   const { t } = useTranslate('common');
@@ -35,7 +46,7 @@ export const OrderTimeline: FC<{ events: ServiceRequestEventOutputDTOV1[] }> = (
                     width: 10,
                     height: 10,
                     borderRadius: '50%',
-                    bgcolor: 'primary.main',
+                    bgcolor: EVENT_COLOR[event.event_type] ?? 'primary.main',
                   }}
                 />
                 {index < events.length - 1 && (

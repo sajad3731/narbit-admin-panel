@@ -4,6 +4,7 @@ import type {
   GiftCardBrandOutputDTOV1,
 } from '@/api/generated/api';
 import type { FC } from 'react';
+import { getTableLoadState, staleBodySx, TableFetchingBar } from '../components/table-fetching';
 import type { BrandFiltersValues } from './schema';
 
 import { ChevronLeft, CirclePlus, Star } from 'lucide-react';
@@ -16,6 +17,7 @@ import {
   Button,
   Chip,
   Grid,
+  Link,
   Paper,
   Stack,
   Table,
@@ -46,6 +48,7 @@ import { PERM } from '@/auth/permissions.generated';
 import { useHasActiveFormFilters } from '@/hooks/use-has-active-form-filters';
 import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { useTranslate } from '@/locales';
+import { RouterLink } from '@/routes/components';
 import { useRouter } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
 
@@ -132,10 +135,11 @@ const PlatformsPage: FC = () => {
     table,
   });
 
-  const { data, isPending } = useSearchBrands(
+  const { data, isPending, isFetching, isPlaceholderData } = useSearchBrands(
     toSearchParams(filters) as CardServiceSearchGiftCardBrandsParams
   );
   const rows = data?.items ?? [];
+  const load = getTableLoadState({ isPending, isFetching, isPlaceholderData });
 
   const setStatus = useSetBrandStatus();
   const remove = useDeleteBrand();
@@ -185,16 +189,20 @@ const PlatformsPage: FC = () => {
         <Form methods={methods}>
           <BrandFilters />
         </Form>
+        <TableFetchingBar active={load.showBar} />
         <Scrollbar>
-          <Table sx={{ minWidth: 860 }}>
+          <Table
+            aria-busy={load.showBar}
+            sx={{ minWidth: 860, fontVariantNumeric: 'tabular-nums' }}
+          >
             <TableHeadCustom
               order={table.order}
               orderBy={table.orderBy}
               headCells={TABLE_HEAD}
               onSort={table.onSort}
             />
-            <TableBody>
-              {isPending ? (
+            <TableBody sx={staleBodySx(load.stale)}>
+              {load.showSkeleton ? (
                 <TableSkeleton rowCount={5} cellCount={TABLE_HEAD.length} />
               ) : (
                 <>
@@ -214,7 +222,18 @@ const PlatformsPage: FC = () => {
                           </Avatar>
                           <Stack>
                             <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
-                              <Typography variant="subtitle2">{brand.name_fa}</Typography>
+                              <Link
+                                component={RouterLink}
+                                href={paths.giftCards.regions.replace(
+                                  ':id',
+                                  brand.gift_card_brand_uuid
+                                )}
+                                variant="subtitle2"
+                                color="inherit"
+                                onClick={(event) => event.stopPropagation()}
+                              >
+                                {brand.name_fa}
+                              </Link>
                               {brand.is_bestseller && (
                                 <Chip
                                   size="small"
@@ -225,7 +244,11 @@ const PlatformsPage: FC = () => {
                                 />
                               )}
                             </Stack>
-                            <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                            <Typography
+                              variant="caption"
+                              translate="no"
+                              sx={{ color: 'text.secondary' }}
+                            >
                               {brand.name}
                             </Typography>
                           </Stack>
@@ -239,7 +262,10 @@ const PlatformsPage: FC = () => {
                         <StatusSwitch
                           status={brand.status_type}
                           perm={PERM.cardServiceSetGiftCardBrandStatus}
-                          disabled={setStatus.isPending}
+                          disabled={
+                            setStatus.isPending &&
+                            setStatus.variables?.id === brand.gift_card_brand_uuid
+                          }
                           onChange={(status_type) =>
                             setStatus.mutate({ id: brand.gift_card_brand_uuid, status_type })
                           }

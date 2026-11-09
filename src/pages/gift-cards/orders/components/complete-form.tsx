@@ -4,12 +4,13 @@ import type { CompleteFormValues } from '../schema';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CirclePlus, ClipboardPaste, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useEffect, useMemo, useState } from 'react';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 
 import {
   Alert,
+  Box,
   Button,
   Card,
   CardContent,
@@ -25,6 +26,7 @@ import {
 
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Field, Form } from '@/components/hook-form';
+import { Label } from '@/components/label';
 
 import { useCompleteOrder } from '@/domains/gift-cards/hooks/useOrder';
 import { getDuplicateRows, isDuplicateCodeError } from '@/domains/gift-cards/utils/api-errors';
@@ -33,7 +35,7 @@ import { useTranslate } from '@/locales';
 import { toApiDateTime } from '@/utils/date';
 
 import { fUsdt } from '../../utils';
-import { completeDefaults, emptyCodeRow, getCompleteSchema } from '../schema';
+import { emptyCodeRow, getCompleteDefaults, getCompleteSchema } from '../schema';
 import { CodeRowFields } from './code-row-fields';
 import { PasteCodesDialog } from './paste-codes-dialog';
 
@@ -50,23 +52,36 @@ export const CompleteForm: FC<{ order: GiftCardOrderDetailOutputDTOV1 }> = ({ or
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
 
+  const defaults = useMemo(() => getCompleteDefaults(order.quantity), [order.quantity]);
   const schema = useMemo(() => getCompleteSchema(t, order.quantity), [t, order.quantity]);
   const methods = useForm<CompleteFormValues>({
     resolver: zodResolver(schema as any),
-    defaultValues: completeDefaults,
+    defaultValues: defaults,
   });
 
   const { fields, append, remove, replace } = useFieldArray({
     control: methods.control,
     name: 'codes',
   });
+  const codes = useWatch({ control: methods.control, name: 'codes' });
 
   const [pasteOpen, setPasteOpen] = useState(false);
   const [confirmPartial, setConfirmPartial] = useState(false);
 
   const complete = useCompleteOrder(order.gift_card_order_uuid);
 
+  // Typed codes live only in this form: closing the tab would lose them, so ask first.
+  const { isDirty } = methods.formState;
+  useEffect(() => {
+    if (!isDirty) return undefined;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [isDirty]);
+
   const rowCount = fields.length;
+  const filledCount = (codes ?? []).filter((row) => row?.code?.trim()).length;
+  const emptyRows = rowCount - filledCount;
   const isPartial = rowCount < order.quantity;
   const partial = getPartialDelivery(order, rowCount);
   const partialText = t('gift-card.complete.partial', {
@@ -90,7 +105,7 @@ export const CompleteForm: FC<{ order: GiftCardOrderDetailOutputDTOV1 }> = ({ or
         provider_reference: toText(values.provider_reference),
         admin_note: toText(values.admin_note),
       });
-      methods.reset(completeDefaults);
+      methods.reset(defaults);
       complete.reset();
       toast.success(tMessages('gift-card.completed'));
     } catch (error) {
@@ -113,22 +128,29 @@ export const CompleteForm: FC<{ order: GiftCardOrderDetailOutputDTOV1 }> = ({ or
     ? methods.handleSubmit(() => setConfirmPartial(true))
     : (submit as () => void);
 
-  const fillRows = (codes: string[]) => {
+  const fillRows = (pasted: string[]) => {
     const rows = methods.getValues('codes');
-    const queue = [...codes];
+    const queue = [...pasted];
     const filled = rows.map((row) =>
       row.code.trim() ? row : { ...row, code: queue.shift() ?? '' }
     );
     replace([...filled, ...queue.map((code) => ({ ...emptyCodeRow, code }))]);
   };
 
-  const emptyRows = methods.getValues('codes').filter((row) => !row.code.trim()).length;
+  const allFilled = filledCount === order.quantity;
 
   return (
     <Card>
       <CardHeader
-        title={t('gift-card.complete.title')}
-        subheader={t('gift-card.complete.subtitle', { quantity: order.quantity })}
+        title={
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+            <span>{t('gift-card.complete.title')}</span>
+            <Label color={allFilled ? 'success' : 'default'} className="ss02">
+              {t('gift-card.complete.progress', { filled: filledCount, quantity: order.quantity })}
+            </Label>
+          </Stack>
+        }
+        subheader={t('gift-card.complete.subtitle')}
         slotProps={{ title: { variant: 'subtitle1' } }}
         action={
           <Button
@@ -145,14 +167,27 @@ export const CompleteForm: FC<{ order: GiftCardOrderDetailOutputDTOV1 }> = ({ or
         <CardContent>
           <Stack spacing={2} divider={<Divider flexItem sx={{ borderStyle: 'dashed' }} />}>
             {fields.map((field, index) => (
-              <Stack key={field.id} direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>
-                <Typography
-                  variant="subtitle2"
+              <Stack key={field.id} direction="row" spacing={1.5} sx={{ alignItems: 'flex-start' }}>
+                <Box
                   className="ss02"
-                  sx={{ width: 24, pt: 2, flexShrink: 0, textAlign: 'center' }}
+                  sx={{
+                    mt: 1.25,
+                    width: 32,
+                    height: 32,
+                    flexShrink: 0,
+                    display: 'grid',
+                    placeItems: 'center',
+                    borderRadius: '50%',
+                    typography: 'subtitle2',
+                    bgcolor: codes?.[index]?.code?.trim()
+                      ? 'success.lighter'
+                      : 'background.neutral',
+                    color: codes?.[index]?.code?.trim() ? 'success.darker' : 'text.secondary',
+                    transition: (theme) => theme.transitions.create(['background-color', 'color']),
+                  }}
                 >
                   {index + 1}
-                </Typography>
+                </Box>
                 <Grid container spacing={1.5} sx={{ flexGrow: 1 }}>
                   <CodeRowFields prefix={`codes.${index}.`} />
                 </Grid>
@@ -172,23 +207,24 @@ export const CompleteForm: FC<{ order: GiftCardOrderDetailOutputDTOV1 }> = ({ or
             ))}
           </Stack>
 
-          <Button
-            sx={{ mt: 2 }}
-            startIcon={<CirclePlus size={18} />}
-            disabled={rowCount >= order.quantity}
-            onClick={() => append(emptyCodeRow)}
-          >
-            {t('gift-card.complete.add-row')}
-          </Button>
-
-          {isPartial && (
-            <Alert severity="warning" sx={{ mt: 2 }} className="ss02">
-              {partialText}
-            </Alert>
+          {rowCount < order.quantity && (
+            <Button
+              sx={{ mt: 2 }}
+              startIcon={<CirclePlus size={18} />}
+              onClick={() => append(emptyCodeRow)}
+            >
+              {t('gift-card.complete.add-row')}
+            </Button>
           )}
 
           <Divider sx={{ my: 3 }} />
 
+          <Stack spacing={0.5} sx={{ mb: 2 }}>
+            <Typography variant="subtitle2">{t('gift-card.complete.purchase-title')}</Typography>
+            <Typography variant="body2" sx={{ color: 'text.secondary' }}>
+              {t('gift-card.complete.purchase-help')}
+            </Typography>
+          </Stack>
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, md: 4 }}>
               <Field.Text
@@ -196,6 +232,7 @@ export const CompleteForm: FC<{ order: GiftCardOrderDetailOutputDTOV1 }> = ({ or
                 type="number"
                 label={t('gift-card.fields.cost')}
                 slotProps={{
+                  htmlInput: { min: 0, step: 'any', dir: 'ltr' },
                   input: { endAdornment: <InputAdornment position="end">USDT</InputAdornment> },
                 }}
               />
@@ -220,9 +257,27 @@ export const CompleteForm: FC<{ order: GiftCardOrderDetailOutputDTOV1 }> = ({ or
             </Grid>
           </Grid>
 
+          {isPartial && (
+            <Alert severity="warning" sx={{ mt: 3 }} className="ss02">
+              {partialText}
+            </Alert>
+          )}
+
           <Stack direction="row" sx={{ mt: 3, justifyContent: 'flex-end' }}>
-            <Button type="submit" variant="contained" size="large" loading={complete.isPending}>
-              {t('gift-card.actions.complete')}
+            <Button
+              type="submit"
+              variant="contained"
+              size="large"
+              color={isPartial ? 'warning' : 'primary'}
+              loading={complete.isPending}
+              className="ss02"
+            >
+              {isPartial
+                ? t('gift-card.complete.submit-partial', {
+                    delivered: rowCount,
+                    quantity: order.quantity,
+                  })
+                : t('gift-card.actions.complete')}
             </Button>
           </Stack>
         </CardContent>

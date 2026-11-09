@@ -106,6 +106,7 @@
     "duplicate-code": "This code is already on another order.",
     "code-added": "Replacement code added.",
     "code-voided": "Code voided.",
-    "duplicate-code-unknown-row": "One of these codes is already on another order. The server does not say which row, so check them with the provider."
+    "duplicate-code-unknown-row": "One of these codes is already on another order. The server does not say which row, so check them with the provider.",
+    "claimed": "Order claimed. It is yours now."
   }
 }

@@ -3,7 +3,7 @@ import type {
   CardServiceReportGiftCardOrdersPerDayParams,
 } from '@/api/generated/api';
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import {
   cardServiceReportGiftCardMargins,
@@ -11,6 +11,7 @@ import {
   cardServiceReportGiftCardQueueAge,
 } from '@/api/generated/api';
 
+import { QUEUE_POLL_MS } from '../constants';
 import { giftCardKeys } from './keys';
 
 // ----------------------------------------------------------------------
@@ -19,12 +20,15 @@ export const useOrdersPerDay = (params: CardServiceReportGiftCardOrdersPerDayPar
   useQuery({
     queryKey: giftCardKeys.reports('orders-per-day', params),
     queryFn: ({ signal }) => cardServiceReportGiftCardOrdersPerDay(params, signal),
+    // A new period keeps the old figures on screen, dimmed, instead of a blank card.
+    placeholderData: keepPreviousData,
   });
 
 export const useMarginReport = (params: CardServiceReportGiftCardMarginsParams) =>
   useQuery({
     queryKey: giftCardKeys.reports('margin', params),
     queryFn: ({ signal }) => cardServiceReportGiftCardMargins(params, signal),
+    placeholderData: keepPreviousData,
   });
 
 export const useQueueAge = (enabled = true) =>
@@ -33,4 +37,7 @@ export const useQueueAge = (enabled = true) =>
     queryFn: ({ signal }) => cardServiceReportGiftCardQueueAge(signal),
     enabled,
     staleTime: 0,
+    // The live part of the reports, and the queue's SLA figures: kept as fresh as the queue.
+    refetchInterval: QUEUE_POLL_MS,
+    refetchIntervalInBackground: false,
   });

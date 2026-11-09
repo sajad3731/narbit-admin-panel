@@ -4,6 +4,7 @@ import {
   ArrowRightLeft,
   Copy,
   CreditCard,
+  Gift,
   IdCard,
   Repeat,
   SquareActivity,
@@ -45,6 +46,7 @@ import { DEFAULT_USER_TAB, USER_TAB } from './constants';
 import { BankAccounts } from './components/bank-accounts';
 import { Events } from './components/events';
 import { GeneralInfo } from './components/general-info';
+import { GiftCardOrders } from './components/gift-card-orders';
 import { GeneralInfoContextProvider } from './components/general-info/components/context';
 import { Referral } from './components/referral';
 import { Trades } from './components/trades';
@@ -134,6 +136,13 @@ const User: FC = () => {
       content: <BankAccounts />,
       icon: <CreditCard />,
       perm: PERM.userSearchBankAccounts,
+    },
+    {
+      value: USER_TAB.GIFT_CARD_ORDERS,
+      label: t('gift-card.user-orders.tab'),
+      content: <GiftCardOrders />,
+      icon: <Gift />,
+      perm: PERM.cardServiceSearchCardServiceQueue,
     },
     {
       value: USER_TAB.ACTIVITIES,

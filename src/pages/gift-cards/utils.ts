@@ -39,10 +39,15 @@ const HAS_TIMEZONE = /(z|[+-]\d{2}(:?\d{2})?)$/i;
  * Card-service timestamps come back as naive UTC (`2026-11-07T02:48:22`), which dayjs
  * would read as local time and show 3:30 early in Tehran.
  */
+const asUtc = (value: string) => (HAS_TIMEZONE.test(value) ? value : `${value}Z`);
+
 export const fDateTime = (value: string | null | undefined, format = 'YYYY/MM/DD HH:mm') => {
   if (!value) return '-';
-  return toJalali(HAS_TIMEZONE.test(value) ? value : `${value}Z`, format) ?? '-';
+  return toJalali(asUtc(value), format) ?? '-';
 };
+
+/** Epoch milliseconds of a card-service timestamp, read as UTC like `fDateTime`. */
+export const toEpoch = (value: string) => new Date(asUtc(value)).getTime();
 
 export const fUsdt = (value: string | null | undefined) =>
   value === null || value === undefined ? '-' : `${fNumber(value)} USDT`;

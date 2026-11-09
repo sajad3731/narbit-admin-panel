@@ -49,13 +49,17 @@ export const getCompleteSchema = (t: TranslateFn, quantity: number) =>
 
 export type CompleteFormValues = z.input<ReturnType<typeof getCompleteSchema>>;
 
-export const completeDefaults: CompleteFormValues = {
-  codes: [emptyCodeRow],
+/**
+ * One empty row per card ordered: a full delivery is the usual case, and a partial one
+ * becomes a deliberate step (removing rows) rather than the form's starting state.
+ */
+export const getCompleteDefaults = (quantity: number): CompleteFormValues => ({
+  codes: Array.from({ length: Math.max(quantity, 1) }, () => ({ ...emptyCodeRow })),
   cost_usdt: '',
   provider_name: '',
   provider_reference: '',
   admin_note: '',
-};
+});
 
 // ----------------------------------------------------------------------
 

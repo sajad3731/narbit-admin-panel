@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import {
   Button,
+  Link,
   Paper,
   Stack,
   Table,
@@ -31,10 +32,12 @@ import {
 } from '@/domains/gift-cards/hooks/useCatalogue';
 import { PERM } from '@/auth/permissions.generated';
 import { useTranslate } from '@/locales';
+import { RouterLink } from '@/routes/components';
 import { useParams, useRouter } from '@/routes/hooks';
 import { paths } from '@/routes/paths';
 import { fNumber } from '@/utils/number';
 
+import { getTableLoadState, staleBodySx, TableFetchingBar } from '../../components/table-fetching';
 import { DeleteConfirm } from '../../components/delete-confirm';
 import { RowActions } from '../../components/row-actions';
 import { StatusSwitch } from '../../components/status-switch';
@@ -50,8 +53,9 @@ const RegionsPage: FC = () => {
   const { id: brandId = '' } = useParams();
 
   const { data: brand } = useBrand(brandId);
-  const { data, isPending } = useProducts(brandId);
+  const { data, isPending, isFetching, isPlaceholderData } = useProducts(brandId);
   const rows = data?.items ?? [];
+  const load = getTableLoadState({ isPending, isFetching, isPlaceholderData });
 
   const setStatus = useSetProductStatus();
   const remove = useDeleteProduct();
@@ -102,11 +106,15 @@ const RegionsPage: FC = () => {
       />
 
       <Paper>
+        <TableFetchingBar active={load.showBar} />
         <Scrollbar>
-          <Table sx={{ minWidth: 860 }}>
+          <Table
+            aria-busy={load.showBar}
+            sx={{ minWidth: 860, fontVariantNumeric: 'tabular-nums' }}
+          >
             <TableHeadCustom headCells={TABLE_HEAD} />
-            <TableBody>
-              {isPending ? (
+            <TableBody sx={staleBodySx(load.stale)}>
+              {load.showSkeleton ? (
                 <TableSkeleton rowCount={3} cellCount={TABLE_HEAD.length} />
               ) : (
                 <>
@@ -126,9 +134,19 @@ const RegionsPage: FC = () => {
                       <TableCell>
                         <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
                           <FlagIcon code={product.country_code} />
-                          <Typography variant="body2" dir="ltr">
+                          <Link
+                            component={RouterLink}
+                            href={paths.giftCards.amounts
+                              .replace(':id', brandId)
+                              .replace(':regionId', product.gift_card_product_uuid)}
+                            variant="subtitle2"
+                            color="inherit"
+                            dir="ltr"
+                            translate="no"
+                            onClick={(event) => event.stopPropagation()}
+                          >
                             {product.country_code}
-                          </Typography>
+                          </Link>
                         </Stack>
                       </TableCell>
                       <TableCell dir="ltr" sx={{ textAlign: 'start' }}>
@@ -146,7 +164,10 @@ const RegionsPage: FC = () => {
                         <StatusSwitch
                           status={product.status_type}
                           perm={PERM.cardServiceSetGiftCardProductStatus}
-                          disabled={setStatus.isPending}
+                          disabled={
+                            setStatus.isPending &&
+                            setStatus.variables?.id === product.gift_card_product_uuid
+                          }
                           onChange={(status_type) =>
                             setStatus.mutate({ id: product.gift_card_product_uuid, status_type })
                           }

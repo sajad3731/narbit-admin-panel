@@ -55,19 +55,29 @@ export const CodesCard: FC<{ order: GiftCardOrderDetailOutputDTOV1 }> = ({ order
   };
 
   const liveCount = order.codes.filter((code) => !code.is_voided).length;
-  const canReplace = liveCount < getSettledQuantity(order);
+  const voidedCount = order.codes.length - liveCount;
+  const settledQuantity = getSettledQuantity(order);
+  const canReplace = liveCount < settledQuantity;
 
   return (
     <Card>
       <CardHeader
         title={t('gift-card.codes.title')}
+        subheader={
+          <span className="ss02">
+            {t('gift-card.codes.live', {
+              live: liveCount,
+              total: settledQuantity || order.quantity,
+            })}
+            {voidedCount > 0 && ` · ${t('gift-card.codes.voided-count', { count: voidedCount })}`}
+          </span>
+        }
         slotProps={{ title: { variant: 'subtitle1' } }}
         action={
           canReplace && (
             <Can perm={PERM.cardServiceAddGiftCardCode}>
               <Button
-                variant="outlined"
-                color="inherit"
+                variant="contained"
                 startIcon={<CirclePlus size={18} />}
                 onClick={() => setAdding(true)}
               >

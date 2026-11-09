@@ -4,8 +4,11 @@ import type {
   CardServiceSearchCardServiceQueueParams,
 } from '@/api/generated/api';
 import type { FC } from 'react';
+import { getTableLoadState, staleBodySx, TableFetchingBar } from '../components/table-fetching';
 import type { QueueFiltersValues } from './schema';
 
+import { RefreshCw } from 'lucide-react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 import {
@@ -20,6 +23,8 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
+
+import { Label } from '@/components/label';
 
 import { Form } from '@/components/hook-form';
 import { Scrollbar } from '@/components/scrollbar';
@@ -44,7 +49,7 @@ import { useTableSearchParams } from '@/hooks/use-table-search-params';
 import { useTranslate } from '@/locales';
 import { RouterLink } from '@/routes/components';
 import { useRouter } from '@/routes/hooks';
-import { toApiDateTime } from '@/utils/date';
+import { toApiDateTime, toJalali } from '@/utils/date';
 import { fNumber } from '@/utils/number';
 
 import { StatusChip } from '../components/status-chip';
@@ -55,7 +60,10 @@ import { queueFiltersDefaults } from './schema';
 
 // ----------------------------------------------------------------------
 
-/** The operators' work list. Oldest first, because the SLA runs from `created_at`. */
+/**
+ * The operators' work list: newest first, opening on what still waits for a claim. The
+ * age column still marks every order that ran past the SLA.
+ */
 const QueuePage: FC = () => {
   const { t } = useTranslate('common');
   const { push } = useRouter();
@@ -64,7 +72,7 @@ const QueuePage: FC = () => {
   const table = useTable({
     defaultRowsPerPage: 25,
     defaultOrderBy: 'CREATED_AT',
-    defaultOrder: 'asc',
+    defaultOrder: 'desc',
   });
 
   const methods = useForm<QueueFiltersValues>({ defaultValues: queueFiltersDefaults });
@@ -77,7 +85,7 @@ const QueuePage: FC = () => {
     table,
   });
 
-  const { data, isPending, dataUpdatedAt } = useQueue({
+  const { data, isPending, isFetching, isPlaceholderData, dataUpdatedAt } = useQueue({
     ...toSearchParams(filters),
     kinds: [QUEUE_KIND_GIFT_CARD],
     created_at_from: toApiDateTime(created_at_from as never, 'start'),
@@ -86,6 +94,7 @@ const QueuePage: FC = () => {
   } as CardServiceSearchCardServiceQueueParams);
 
   const rows = data?.items ?? [];
+  const load = getTableLoadState({ isPending, isFetching, isPlaceholderData });
 
   // The SLA only comes with the queue-age report; operators without it use the default.
   const { can } = useRoles();
@@ -93,15 +102,27 @@ const QueuePage: FC = () => {
   const slaMinutes = queueAge?.sla_alert_minutes ?? DEFAULT_SLA_MINUTES;
 
   const claim = useClaimOrder();
+  // Only the row being claimed spins; the others stay usable for whoever is fastest.
+  const [claimingId, setClaimingId] = useState<string | null>(null);
 
   const onClaim = async (row: CardServiceQueueItemOutputDTOV1) => {
+    setClaimingId(row.gift_card_order_uuid);
     try {
       await claim.mutateAsync(row.gift_card_order_uuid);
       push(orderPath(row.gift_card_order_uuid));
     } catch {
       // `useClaimOrder` explains a lost claim and reloads the queue
+    } finally {
+      setClaimingId(null);
     }
   };
+
+  const me = user?.preferred_username;
+
+  // While new filters load, the placeholder rows report `dataUpdatedAt` 0: keep the time
+  // of the last real answer, or the ages would count from 1970 and the header would jump.
+  const [fetchedAt, setFetchedAt] = useState(dataUpdatedAt);
+  if (dataUpdatedAt && dataUpdatedAt !== fetchedAt) setFetchedAt(dataUpdatedAt);
 
   const TABLE_HEAD: TableHeadCellProps<string>[] = [
     { label: t('gift-card.fields.order-number') },
@@ -117,27 +138,69 @@ const QueuePage: FC = () => {
 
   return (
     <Stack spacing={3} sx={{ my: 3 }}>
-      <Stack spacing={0.5}>
-        <Typography variant="h4">{t('gift-card.queue.title')}</Typography>
-        <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-          {t('gift-card.queue.subtitle', { minutes: slaMinutes })}
-        </Typography>
+      <Stack
+        direction="row"
+        sx={{ alignItems: 'flex-end', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}
+      >
+        <Stack spacing={0.5}>
+          <Typography variant="h4">{t('gift-card.queue.title')}</Typography>
+          <Typography variant="body2" sx={{ color: 'text.secondary' }} className="ss02">
+            {t('gift-card.queue.subtitle', { minutes: slaMinutes })}
+          </Typography>
+        </Stack>
+
+        <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+          {queueAge && (
+            <>
+              <Label variant="soft" color="default" className="ss02">
+                {t('gift-card.reports.open-count')}:{' '}
+                {queueAge.items.reduce((sum, item) => sum + item.order_count, 0)}
+              </Label>
+              <Label
+                variant="soft"
+                color={queueAge.sla_breached_count ? 'error' : 'success'}
+                className="ss02"
+              >
+                {t('gift-card.queue.breached')}: {queueAge.sla_breached_count}
+              </Label>
+            </>
+          )}
+          {fetchedAt > 0 && (
+            <Stack
+              direction="row"
+              spacing={0.75}
+              sx={{ alignItems: 'center', color: 'text.secondary' }}
+              aria-live="polite"
+            >
+              <RefreshCw size={14} aria-hidden />
+              <Typography variant="caption" className="ss02">
+                {t('gift-card.queue.updated-at', {
+                  time: toJalali(fetchedAt, 'HH:mm:ss'),
+                })}
+              </Typography>
+            </Stack>
+          )}
+        </Stack>
       </Stack>
 
       <Paper>
         <Form methods={methods}>
           <QueueFilters />
         </Form>
+        <TableFetchingBar active={load.showBar} />
         <Scrollbar>
-          <Table sx={{ minWidth: 1100 }}>
+          <Table
+            aria-busy={load.showBar}
+            sx={{ minWidth: 1100, fontVariantNumeric: 'tabular-nums' }}
+          >
             <TableHeadCustom
               order={table.order}
               orderBy={table.orderBy}
               headCells={TABLE_HEAD}
               onSort={table.onSort}
             />
-            <TableBody>
-              {isPending ? (
+            <TableBody sx={staleBodySx(load.stale)}>
+              {load.showSkeleton ? (
                 <TableSkeleton rowCount={5} cellCount={TABLE_HEAD.length} />
               ) : (
                 <>
@@ -145,7 +208,8 @@ const QueuePage: FC = () => {
                     <TableRow
                       key={row.gift_card_order_uuid}
                       hover
-                      sx={{ '& td': { borderBottomStyle: 'dashed' } }}
+                      sx={{ cursor: 'pointer', '& td': { borderBottomStyle: 'dashed' } }}
+                      onClick={() => push(orderPath(row.gift_card_order_uuid))}
                     >
                       <TableCell>
                         <Link
@@ -153,12 +217,13 @@ const QueuePage: FC = () => {
                           href={orderPath(row.gift_card_order_uuid)}
                           variant="subtitle2"
                           dir="ltr"
+                          onClick={(event) => event.stopPropagation()}
                         >
                           {row.order_number}
                         </Link>
                       </TableCell>
                       <TableCell>
-                        <AgeCell row={row} fetchedAt={dataUpdatedAt} slaMinutes={slaMinutes} />
+                        <AgeCell row={row} fetchedAt={fetchedAt} slaMinutes={slaMinutes} />
                       </TableCell>
                       <TableCell>
                         <Stack spacing={0.5} sx={{ alignItems: 'flex-start' }}>
@@ -178,16 +243,19 @@ const QueuePage: FC = () => {
                         </Stack>
                       </TableCell>
                       <TableCell>
-                        <Typography variant="body2" noWrap>
+                        <Typography variant="body2" noWrap translate="no">
                           {row.brand_name}
                         </Typography>
+                        {/* Block in the page's direction, so it lines up under the brand; LTR inside. */}
                         <Typography
                           variant="caption"
-                          dir="ltr"
+                          component="div"
                           className="ss02"
-                          sx={{ color: 'text.secondary', display: 'block', textAlign: 'start' }}
+                          sx={{ color: 'text.secondary' }}
                         >
-                          {row.country_code} · {fNumber(row.face_value)} {row.currency_code}
+                          <span dir="ltr">
+                            {row.country_code} · {fNumber(row.face_value)} {row.currency_code}
+                          </span>
                         </Typography>
                       </TableCell>
                       <TableCell align="center" className="ss02">
@@ -199,19 +267,39 @@ const QueuePage: FC = () => {
                       <TableCell>
                         <StatusChip status={row.status_type} />
                       </TableCell>
-                      <TableCell>{row.assigned_admin ?? '-'}</TableCell>
-                      <TableCell align="center">
+                      <TableCell>
+                        {row.assigned_admin && row.assigned_admin === me ? (
+                          <Label variant="soft" color="info">
+                            {t('gift-card.queue.you')}
+                          </Label>
+                        ) : (
+                          (row.assigned_admin ?? '-')
+                        )}
+                      </TableCell>
+                      <TableCell align="center" onClick={(event) => event.stopPropagation()}>
                         {row.status_type === 'PENDING' && (
                           <Can perm={PERM.cardServiceClaimGiftCardOrder}>
                             <Button
                               size="small"
                               variant="contained"
-                              disabled={claim.isPending}
+                              loading={claimingId === row.gift_card_order_uuid}
+                              disabled={!!claimingId && claimingId !== row.gift_card_order_uuid}
                               onClick={() => void onClaim(row)}
                             >
                               {t('gift-card.actions.claim')}
                             </Button>
                           </Can>
+                        )}
+                        {row.status_type === 'IN_PROGRESS' && row.assigned_admin === me && (
+                          <Button
+                            size="small"
+                            variant="soft"
+                            color="primary"
+                            component={RouterLink}
+                            href={orderPath(row.gift_card_order_uuid)}
+                          >
+                            {t('gift-card.actions.open')}
+                          </Button>
                         )}
                       </TableCell>
                     </TableRow>

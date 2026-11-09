@@ -3,7 +3,9 @@ import type { FC } from 'react';
 
 import { useEffect, useState } from 'react';
 
-import { Typography } from '@mui/material';
+import { AlarmClock } from 'lucide-react';
+
+import { Stack, Typography } from '@mui/material';
 
 import { OPEN_STATUSES, SLA_WARNING_RATIO } from '@/domains/gift-cards/constants';
 import { useTranslate } from '@/locales';
@@ -61,19 +63,26 @@ export const AgeCell: FC<AgeCellProps> = ({ row, fetchedAt, slaMinutes }) => {
   const minutes = Math.floor(seconds / 60);
   const hours = Math.floor(minutes / 60);
 
+  const breached = minutes >= slaMinutes;
+
+  // The icon carries the breach for anyone who can't tell the red apart.
   return (
-    <Typography
-      variant="body2"
-      noWrap
-      className="ss02"
-      sx={{
-        color: severity(minutes, slaMinutes),
-        fontWeight: minutes >= slaMinutes ? 600 : 400,
-      }}
+    <Stack
+      direction="row"
+      spacing={0.5}
+      sx={{ alignItems: 'center', color: severity(minutes, slaMinutes) }}
     >
-      {hours
-        ? t('gift-card.queue.age-hours', { hours, minutes: minutes % 60 })
-        : t('gift-card.queue.age-minutes', { minutes })}
-    </Typography>
+      {breached && <AlarmClock size={16} aria-label={t('gift-card.queue.breached')} />}
+      <Typography
+        variant="body2"
+        noWrap
+        className="ss02"
+        sx={{ color: 'inherit', fontWeight: breached ? 600 : 400 }}
+      >
+        {hours
+          ? t('gift-card.queue.age-hours', { hours, minutes: minutes % 60 })
+          : t('gift-card.queue.age-minutes', { minutes })}
+      </Typography>
+    </Stack>
   );
 };

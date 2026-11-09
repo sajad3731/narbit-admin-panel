@@ -4,11 +4,19 @@ import type {
 } from '@/api/generated/api';
 import type { FC } from 'react';
 
-import { Ban, Eye } from 'lucide-react';
+import { Ban, Copy, Eye, EyeOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
-import { Button, Chip, LinearProgress, Stack, Typography } from '@mui/material';
+import {
+  Button,
+  Chip,
+  IconButton,
+  LinearProgress,
+  Stack,
+  Tooltip,
+  Typography,
+} from '@mui/material';
 
 import { Can } from '@/auth/guard';
 import { revealCode } from '@/domains/gift-cards/api/endpoints';
@@ -44,7 +52,50 @@ const useRevealedCode = () => {
     return () => clearInterval(timer);
   }, [revealed]);
 
-  return { revealed, secondsLeft, show: setRevealed };
+  return { revealed, secondsLeft, show: setRevealed, hide: () => setRevealed(null) };
+};
+
+// ----------------------------------------------------------------------
+
+/** One revealed secret with its own copy button, so the operator never retypes it. */
+const SecretLine: FC<{ label?: string; value: string }> = ({ label, value }) => {
+  const { t } = useTranslate('common');
+  const { t: tMessages } = useTranslate('messages');
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      toast.success(tMessages('common.copy-success'));
+    } catch {
+      toast.error(tMessages('common.copy-failed'));
+    }
+  };
+
+  return (
+    <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+      <Typography
+        variant="subtitle2"
+        dir="ltr"
+        sx={{ flexGrow: 1, fontFamily: 'monospace', wordBreak: 'break-all', textAlign: 'start' }}
+      >
+        {label && (
+          <Typography component="span" variant="caption" sx={{ color: 'text.secondary', mr: 1 }}>
+            {label}
+          </Typography>
+        )}
+        {value}
+      </Typography>
+      <Tooltip title={t('gift-card.actions.copy')}>
+        <IconButton
+          size="small"
+          aria-label={t('gift-card.actions.copy')}
+          onClick={() => void copy()}
+        >
+          <Copy size={16} />
+        </IconButton>
+      </Tooltip>
+    </Stack>
+  );
 };
 
 // ----------------------------------------------------------------------
@@ -57,7 +108,7 @@ interface CodeRowProps {
 export const CodeRow: FC<CodeRowProps> = ({ code, onVoid }) => {
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
-  const { revealed, secondsLeft, show } = useRevealedCode();
+  const { revealed, secondsLeft, show, hide } = useRevealedCode();
 
   const [askReason, setAskReason] = useState(false);
   const [revealing, setRevealing] = useState(false);
@@ -143,39 +194,34 @@ export const CodeRow: FC<CodeRowProps> = ({ code, onVoid }) => {
       )}
 
       {revealed && (
-        <Stack spacing={0.75} sx={{ p: 1.5, borderRadius: 1, bgcolor: 'background.neutral' }}>
-          <Typography
-            variant="subtitle2"
-            dir="ltr"
-            sx={{ fontFamily: 'monospace', wordBreak: 'break-all', textAlign: 'start' }}
-          >
-            {revealed.code}
-          </Typography>
-          {revealed.pin && (
-            <Typography
-              variant="body2"
-              dir="ltr"
-              sx={{ fontFamily: 'monospace', textAlign: 'start' }}
-            >
-              PIN: {revealed.pin}
-            </Typography>
-          )}
-          {revealed.redemption_link && (
-            <Typography
-              variant="body2"
-              dir="ltr"
-              sx={{ wordBreak: 'break-all', textAlign: 'start' }}
-            >
-              {revealed.redemption_link}
-            </Typography>
-          )}
+        <Stack
+          spacing={1}
+          sx={{
+            p: 1.5,
+            borderRadius: 1,
+            bgcolor: 'background.neutral',
+            border: (theme) => `1px dashed ${theme.vars.palette.warning.main}`,
+          }}
+        >
+          <SecretLine value={revealed.code} />
+          {revealed.pin && <SecretLine label="PIN" value={revealed.pin} />}
+          {revealed.redemption_link && <SecretLine value={revealed.redemption_link} />}
           <LinearProgress
+            color="warning"
             variant="determinate"
             value={(secondsLeft / REVEAL_VISIBLE_SECONDS) * 100}
           />
-          <Typography variant="caption" className="ss02" sx={{ color: 'text.secondary' }}>
-            {t('gift-card.codes.hides-in', { seconds: secondsLeft })}
-          </Typography>
+          <Stack
+            direction="row"
+            sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 1 }}
+          >
+            <Typography variant="caption" className="ss02" sx={{ color: 'text.secondary' }}>
+              {t('gift-card.codes.hides-in', { seconds: secondsLeft })}
+            </Typography>
+            <Button size="small" color="inherit" startIcon={<EyeOff size={16} />} onClick={hide}>
+              {t('gift-card.actions.hide')}
+            </Button>
+          </Stack>
         </Stack>
       )}
 

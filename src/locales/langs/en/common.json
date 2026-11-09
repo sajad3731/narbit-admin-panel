@@ -1223,10 +1223,13 @@
     },
     "queue": {
       "title": "Order queue",
-      "subtitle": "Open orders, oldest first. An order turns red after {{minutes}} minutes. This list refreshes every 30 seconds.",
+      "subtitle": "Newest first. An order breaches the SLA after {{minutes}} minutes.",
       "assigned-to-me": "Assigned to me",
       "age-minutes": "{{minutes}} min",
-      "age-hours": "{{hours}} h {{minutes}} min"
+      "age-hours": "{{hours}} h {{minutes}} min",
+      "updated-at": "Auto-refresh · {{time}}",
+      "breached": "Past SLA",
+      "you": "You"
     },
     "order": {
       "summary": "Summary",
@@ -1240,11 +1243,15 @@
       "reject-title": "Reject order",
       "reject-label": "Reject reason (shown to the user)",
       "reject-help": "The full amount is refunded. Keep it short and polite, with no codes, names or provider details.",
-      "title": "Order {{number}}"
+      "title": "Order {{number}}",
+      "claim-hint-title": "This order is waiting for an operator",
+      "claim-hint": "Claim it to take ownership and open the completion form.",
+      "purchase": "Supplier purchase",
+      "timing": "Timing"
     },
     "complete": {
       "title": "Complete order",
-      "subtitle": "One row per card, {{quantity}} at most.",
+      "subtitle": "One row per card. For a partial delivery, remove the rows you can't fill.",
       "paste": "Paste many",
       "paste-title": "Paste many codes",
       "paste-label": "One code per line",
@@ -1258,7 +1265,11 @@
       "partial-confirm": "Confirm partial delivery",
       "note-help": "Internal only. Never put a code, PIN or link here.",
       "too-many": "More rows than the ordered quantity.",
-      "repeated-in-form": "This code is repeated in the form."
+      "repeated-in-form": "This code is repeated in the form.",
+      "progress": "{{filled}} of {{quantity}} codes",
+      "submit-partial": "Complete partially ({{delivered}} of {{quantity}})",
+      "purchase-title": "Purchase details (optional)",
+      "purchase-help": "Feeds the margin report: without a cost the margin reads high."
     },
     "codes": {
       "title": "Codes",
@@ -1272,7 +1283,9 @@
       "reveal-title": "Reveal code",
       "reveal-reason": "Reveal reason",
       "reveal-help": "This is logged under your name. The code shows for 60 seconds.",
-      "hides-in": "Hides in {{seconds}} s"
+      "hides-in": "Hides in {{seconds}} s",
+      "live": "{{live}} of {{total}} delivered codes active",
+      "voided-count": "{{count}} voided"
     },
     "reports": {
       "title": "Reports",
@@ -1283,7 +1296,33 @@
       "margin": "Revenue, cost and margin",
       "margin-help": "Per platform and region, by finish time. Orders with no recorded cost overstate the margin.",
       "sla-breached": "Orders past the {{minutes}} min SLA",
-      "average-age": "Average wait"
+      "average-age": "Average wait",
+      "range": "Report period",
+      "range-help": "Applies to both tables below. Defaults to the last 30 days.",
+      "period-orders": "Orders in period",
+      "completion-rate": "Delivered in full",
+      "completion-rate-help": "{{count}} of {{total}} closed orders",
+      "period-settled": "Settled",
+      "period-margin": "Margin",
+      "margin-missing-cost": "{{count}} orders have no cost yet",
+      "status-mix": "Orders per day by status",
+      "status-mix-help": "Open counts pending and in-progress orders together.",
+      "margin-by-region": "Margin by platform and region",
+      "margin-by-region-help": "Top {{count}}, largest first. Hover a bar for the figures.",
+      "open": "Open",
+      "show-table": "Table",
+      "show-chart": "Chart",
+      "view": "View",
+      "no-orders": "No orders in this period",
+      "no-orders-help": "Widen the period to see more.",
+      "refresh": "Refresh",
+      "oldest-age": "Oldest open order",
+      "now": "Queue right now",
+      "now-help": "Live, refreshed every 30 seconds.",
+      "open-caption": "{{pending}} pending · {{inProgress}} in progress",
+      "sla-caption": "SLA: {{minutes}} minutes",
+      "queue-empty": "Queue is empty",
+      "queue-empty-caption": "No open orders right now"
     },
     "fields": {
       "search": "Search by name",
@@ -1349,7 +1388,10 @@
       "edit": "Edit",
       "delete": "Delete",
       "save": "Save",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "open": "Continue",
+      "hide": "Hide now",
+      "copy": "Copy"
     },
     "delete": {
       "title": "Delete {{name}}",
@@ -1401,6 +1443,11 @@
       "country": "Use a two-letter country code",
       "currency": "Use a three-letter currency code",
       "url": "Invalid link"
+    },
+    "loading": "Loading…",
+    "user-orders": {
+      "tab": "Gift cards",
+      "unsupported": "Gift card orders can't be listed per user yet: the backoffice search has no user filter. They will appear here once it does; until then, find this user's orders in the order queue."
     }
   }
 }

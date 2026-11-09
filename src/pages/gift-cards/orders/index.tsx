@@ -1,15 +1,17 @@
 import type { FC } from 'react';
 
+import { Hand } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-import { Alert, Button, Stack } from '@mui/material';
+import { Alert, AlertTitle, Button, Grid, Stack } from '@mui/material';
 
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { CustomBreadcrumbs } from '@/components/custom-breadcrumbs';
 import { LoadingSection } from '@/components/loading-section';
 
 import { useAuthContext } from '@/auth/context/use-auth-context';
+import { useRoles } from '@/auth/context/use-roles';
 import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 import {
@@ -35,13 +37,15 @@ import { ReasonDialog } from './components/reason-dialog';
 
 /**
  * What an operator can do follows the order: claim while PENDING; complete, release
- * or reject while it is theirs; void, replace or reveal once it is finished.
+ * or reject while it is theirs; void, replace or reveal once it is finished. That work
+ * leads the main column, with the order's facts beside it.
  */
 const OrderPage: FC = () => {
   const { t } = useTranslate('common');
   const { t: tMessages } = useTranslate('messages');
   const { push } = useRouter();
   const { user } = useAuthContext();
+  const { can } = useRoles();
   const { id = '' } = useParams();
 
   const { data: order, isPending, isError } = useOrder(id);
@@ -57,8 +61,18 @@ const OrderPage: FC = () => {
   if (isError || !order) return <NotFound />;
 
   const isMine = order.assigned_admin === user?.preferred_username;
+  const isPendingOrder = order.status_type === 'PENDING';
   const inProgress = order.status_type === 'IN_PROGRESS';
   const hasCodes = order.status_type === 'COMPLETED' || order.status_type === 'PARTIALLY_COMPLETED';
+
+  const onClaim = async () => {
+    try {
+      await claim.mutateAsync(id);
+      toast.success(tMessages('gift-card.claimed'));
+    } catch {
+      // `useClaimOrder` explains a lost claim and reloads the order
+    }
+  };
 
   const onRelease = async () => {
     try {
@@ -90,19 +104,8 @@ const OrderPage: FC = () => {
           { name: order.order_number },
         ]}
         action={
-          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
             <StatusChip status={order.status_type} />
-            {order.status_type === 'PENDING' && (
-              <Can perm={PERM.cardServiceClaimGiftCardOrder}>
-                <Button
-                  variant="contained"
-                  loading={claim.isPending}
-                  onClick={() => claim.mutate(id)}
-                >
-                  {t('gift-card.actions.claim')}
-                </Button>
-              </Can>
-            )}
             {inProgress && isMine && (
               <>
                 <Can perm={PERM.cardServiceReleaseGiftCardOrder}>
@@ -111,7 +114,7 @@ const OrderPage: FC = () => {
                   </Button>
                 </Can>
                 <Can perm={PERM.cardServiceRejectGiftCardOrder}>
-                  <Button variant="outlined" color="error" onClick={() => setAskReject(true)}>
+                  <Button variant="soft" color="error" onClick={() => setAskReject(true)}>
                     {t('gift-card.actions.reject')}
                   </Button>
                 </Can>
@@ -121,22 +124,57 @@ const OrderPage: FC = () => {
         }
       />
 
-      {inProgress && !isMine && (
-        <Alert severity="info">
-          {t('gift-card.order.assigned-to-other', { admin: order.assigned_admin })}
-        </Alert>
-      )}
+      <Grid container spacing={3}>
+        <Grid size={{ xs: 12, md: 8 }}>
+          <Stack spacing={3}>
+            {isPendingOrder && can(PERM.cardServiceClaimGiftCardOrder) && (
+              <Alert
+                severity="warning"
+                variant="outlined"
+                icon={<Hand size={22} />}
+                action={
+                  <Button
+                    variant="contained"
+                    loading={claim.isPending}
+                    onClick={() => void onClaim()}
+                  >
+                    {t('gift-card.actions.claim')}
+                  </Button>
+                }
+                sx={{ alignItems: 'center' }}
+              >
+                <AlertTitle>{t('gift-card.order.claim-hint-title')}</AlertTitle>
+                {t('gift-card.order.claim-hint')}
+              </Alert>
+            )}
 
-      <OrderSummary order={order} />
+            {inProgress && !isMine && (
+              <Alert severity="info">
+                {t('gift-card.order.assigned-to-other', { admin: order.assigned_admin })}
+              </Alert>
+            )}
 
-      {inProgress && isMine && (
-        <Can perm={PERM.cardServiceCompleteGiftCardOrder}>
-          <CompleteForm order={order} />
-        </Can>
-      )}
-      {hasCodes && <CodesCard order={order} />}
+            {order.reject_reason && (
+              <Alert severity="error">
+                {t('gift-card.order.user-saw-reason', { reason: order.reject_reason })}
+              </Alert>
+            )}
 
-      <OrderTimeline events={order.events} />
+            {inProgress && isMine && (
+              <Can perm={PERM.cardServiceCompleteGiftCardOrder}>
+                <CompleteForm order={order} />
+              </Can>
+            )}
+            {hasCodes && <CodesCard order={order} />}
+
+            <OrderTimeline events={order.events} />
+          </Stack>
+        </Grid>
+
+        <Grid size={{ xs: 12, md: 4 }}>
+          <OrderSummary order={order} />
+        </Grid>
+      </Grid>
 
       <ConfirmDialog
         open={askRelease}
