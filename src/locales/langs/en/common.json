@@ -1403,8 +1403,8 @@
       "expand": "Full preview",
       "close": "Close",
       "hint-alert": "As the user panel draws it. Position is set in “Pages and position”.",
-      "hint-dialog": "Centered dialog, shown from 640px wide.",
-      "hint-drawer": "Bottom drawer, shown below 640px wide."
+      "hint-dialog": "Centered dialog, shown from 768px wide.",
+      "hint-drawer": "Bottom drawer, shown below 768px wide."
     },
     "actions-limit": "Up to {{count}} button(s) for this type",
     "add-action": "Add button",
@@ -1688,8 +1688,8 @@
       "zoom": "Zoom",
       "fit": "Fit",
       "alert-note": "The alert is shown at the top of a sample page. On real pages it goes to the position picked in “Pages and position”.",
-      "dialog-note": "From 640px wide the modal opens as a centered dialog over the dimmed page.",
-      "drawer-note": "Below 640px wide the modal opens as a bottom drawer."
+      "dialog-note": "From 768px wide the modal opens as a centered dialog over the dimmed page.",
+      "drawer-note": "Below 768px wide the modal opens as a bottom drawer."
     },
     "guide": {
       "open": "How it works",

@@ -6,7 +6,11 @@ import { render, screen, cleanup } from '@testing-library/react';
 import { it, expect, describe, afterEach } from 'vitest';
 
 import { clientAlertTone } from '../components/client-preview/client-tokens';
-import { ClientAlert } from '../components/client-preview/client-announcement';
+import {
+  ClientAlert,
+  ClientDialog,
+  ClientDrawer,
+} from '../components/client-preview/client-announcement';
 
 const labels = { emptyBody: 'empty body', button: 'button', close: 'close' };
 
@@ -113,5 +117,52 @@ describe('ClientAlert', () => {
 
   it.each([[null], [''], ['  ']])('leaves no icon slot for %j', (iconKey) => {
     expect(draw({ iconKey }).querySelector('svg')).toBeNull();
+  });
+});
+
+describe('RTL text', () => {
+  const modal: ClientAnnouncementContent = {
+    type: 'MODAL',
+    variant: 'INFO',
+    iconKey: 'INFO',
+    title: 'title',
+    description: 'body',
+    imageUrl: null,
+    imageAlt: '',
+    dismissible: false,
+    actions: [
+      { label: 'first', style_type: 'PRIMARY' },
+      { label: 'second', style_type: 'SECONDARY' },
+    ],
+  };
+  const props = { scheme: 'light' as const, labels, content: modal };
+
+  // A physical `right` would be mirrored to `left` by the admin's RTL style plugin.
+  it('aligns the alert by logical start, inside an rtl root', () => {
+    const root = draw().firstElementChild as HTMLElement;
+    expect(root.getAttribute('dir')).toBe('rtl');
+    expect(getComputedStyle(root).textAlign).toBe('start');
+    expect(root.querySelector('[dir="auto"]')).toBeNull();
+  });
+
+  it.each([
+    ['dialog', ClientDialog],
+    ['drawer', ClientDrawer],
+  ])('starts the %s title and description at the rtl edge', (_, Modal) => {
+    const { container } = render(<Modal {...props} />);
+    expect((container.firstElementChild as HTMLElement).getAttribute('dir')).toBe('rtl');
+    expect(getComputedStyle(screen.getByRole('heading')).textAlign).toBe('start');
+    expect(container.querySelector('[dir="auto"]')).toBeNull();
+  });
+
+  it('keeps the first button at the bottom of the drawer', () => {
+    render(<ClientDrawer {...props} />);
+    const row = screen.getByText('first').parentElement as HTMLElement;
+    expect(getComputedStyle(row).flexDirection).toBe('column-reverse');
+  });
+
+  it('gives a modal without buttons a close icon even when not dismissible', () => {
+    render(<ClientDialog {...props} content={{ ...modal, actions: [] }} />);
+    expect(screen.getByLabelText(labels.close)).toBeTruthy();
   });
 });

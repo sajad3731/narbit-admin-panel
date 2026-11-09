@@ -20,6 +20,8 @@ export type ClientTokens = {
   muted: string;
   mutedForeground: string;
   border: string;
+  /** `border-input`, the outline button's border. */
+  input: string;
   overlay: string;
   skeleton: string;
 };
@@ -37,6 +39,7 @@ export const CLIENT_TOKENS: Record<ClientScheme, ClientTokens> = {
     muted: '#f5f5f5',
     mutedForeground: '#737373',
     border: '#e5e5e5',
+    input: '#e5e5e5',
     overlay: 'rgba(0, 0, 0, 0.8)',
     skeleton: '#f0f0f0',
   },
@@ -52,12 +55,13 @@ export const CLIENT_TOKENS: Record<ClientScheme, ClientTokens> = {
     muted: '#262626',
     mutedForeground: '#a1a1a1',
     border: 'rgba(255, 255, 255, 0.1)',
+    input: 'rgba(255, 255, 255, 0.15)',
     overlay: 'rgba(0, 0, 0, 0.8)',
     skeleton: '#232323',
   },
 };
 
-/** Variant tones for the modal's icon badge and the admin's own swatches. */
+/** Variant tones for the admin's own swatches. */
 export type ClientTone = { border: string; bg: string; text: string; icon: string };
 
 const TONES: Record<ClientScheme, Record<string, ClientTone>> = {
@@ -161,10 +165,33 @@ export const clientAlertTone = (scheme: ClientScheme, variant: string): ClientAl
   return ALERT_TONES[scheme][type];
 };
 
+/** The icon on the modal's title line (`VARIANT_STYLES` in the panel). */
+const MODAL_ICON: Record<ClientScheme, Record<string, string>> = {
+  light: {
+    INFO: '#155dfc',
+    SUCCESS: '#00a63e',
+    WARNING: '#e17100',
+    ERROR: '#e7000b',
+    PROMO: '#171717',
+  },
+  dark: {
+    INFO: '#51a2ff',
+    SUCCESS: '#05df72',
+    WARNING: '#ffb900',
+    ERROR: '#ff6467',
+    PROMO: '#e5e5e5',
+  },
+};
+
+export const clientModalIconColor = (scheme: ClientScheme, variant: string): string =>
+  Object.prototype.hasOwnProperty.call(MODAL_ICON[scheme], variant)
+    ? MODAL_ICON[scheme][variant]
+    : MODAL_ICON[scheme].INFO;
+
 export const CLIENT_FONT = "'IRANYekanXVF', 'IRANYekanXFaNum', Tahoma, system-ui, sans-serif";
 
-/** Below this the panel swaps the centered dialog for a bottom drawer (`drawer-or-modal.tsx`). */
-export const CLIENT_DRAWER_BELOW = 640;
+/** Below this the panel swaps the centered dialog for a bottom drawer (uikit `useIsMobile`). */
+export const CLIENT_DRAWER_BELOW = 768;
 
 /** Shadow of the panel's dialog (`shadow-lg`). */
 export const CLIENT_DIALOG_SHADOW =

@@ -9,16 +9,19 @@ import { SafeMarkdown } from '../editor/safe-markdown';
 import { AnnouncementIcon } from '../editor/announcement-icon';
 import {
   CLIENT_FONT,
-  clientTone,
   CLIENT_TOKENS,
   clientAlertTone,
+  clientModalIconColor,
   CLIENT_DIALOG_SHADOW,
 } from './client-tokens';
 
 // ----------------------------------------------------------------------
 // The announcement drawn the way the user panel draws it: inline alert,
-// centered dialog (≥ 640px) or bottom drawer (< 640px). Pure presentation, in
+// centered dialog (≥ 768px) or bottom drawer (< 768px). Pure presentation, in
 // the panel's own tokens and px sizes — nothing here reads the admin theme.
+//
+// Alignment stays logical (`start`, `insetInlineEnd`): the admin's RTL style
+// plugin mirrors physical values, which turns `textAlign: 'right'` into `left`.
 
 export type ClientAnnouncementContent = {
   type: 'ALERT' | 'MODAL';
@@ -43,52 +46,48 @@ type Props = {
 
 // ----------------------------------------------------------------------
 
-const Body: FC<{ markdown: string; empty: string; color: string; center?: boolean }> = ({
-  markdown,
-  empty,
-  color,
-  center,
-}) =>
-  markdown.trim() ? (
-    <SafeMarkdown
-      markdown={markdown}
-      sx={{
-        font: 'inherit',
-        fontSize: 12,
-        lineHeight: '20px',
-        fontWeight: 500,
-        color,
-        textAlign: center ? 'center' : 'start',
-        '& ul, & ol': { m: 0, paddingInlineStart: '18px', textAlign: 'start' },
-      }}
-    />
-  ) : (
-    <Box sx={{ fontSize: 12, lineHeight: '20px', color, opacity: 0.6, fontStyle: 'italic' }}>
-      {empty}
-    </Box>
-  );
+const iconKeyOf = (content: ClientAnnouncementContent) => content.iconKey?.trim().toUpperCase();
 
+/** The panel's `AnnouncementMarkdown`: single line breaks fold, `space-y-2`, `ps-5` lists. */
+const markdownSx = (fontSize: number, lineHeight: string, color: string) => ({
+  font: 'inherit',
+  fontSize,
+  lineHeight,
+  fontWeight: 400,
+  color,
+  textAlign: 'start',
+  '& p, & li': { whiteSpace: 'normal' },
+  '& > * + *': { mt: '8px' },
+  '& ul, & ol': { paddingInlineStart: '20px' },
+  '& ul': { listStyleType: 'disc' },
+  '& ol': { listStyleType: 'decimal' },
+  '& a': { fontWeight: 500, textUnderlineOffset: '4px' },
+});
+
+/** The uikit `Button` at `size="lg"`: PRIMARY → default, SECONDARY → outline, TEXT → link. */
 const ClientButton: FC<{
   styleType: string;
-  promo: boolean;
   scheme: ClientScheme;
   children: ReactNode;
-}> = ({ styleType, promo, scheme, children }) => {
+}> = ({ styleType, scheme, children }) => {
   const tk = CLIENT_TOKENS[scheme];
   const look =
     styleType === 'TEXT'
-      ? { bgcolor: 'transparent', color: 'inherit', textDecoration: 'underline', px: '4px' }
+      ? {
+          bgcolor: 'transparent',
+          color: tk.primary,
+          '&:hover': { textDecoration: 'underline' },
+        }
       : styleType === 'SECONDARY'
-        ? { bgcolor: tk.background, color: tk.foreground, border: `1px solid ${tk.border}` }
-        : promo
-          ? { bgcolor: 'rgba(255, 92, 0, 0.2)', color: '#ff5c00' }
-          : { bgcolor: tk.primary, color: tk.primaryForeground };
+        ? { bgcolor: tk.background, color: tk.foreground, border: `1px solid ${tk.input}` }
+        : { bgcolor: tk.primary, color: tk.primaryForeground };
 
   return (
     <Box
       component="span"
       sx={{
         display: 'inline-flex',
+        boxSizing: 'border-box',
         alignItems: 'center',
         justifyContent: 'center',
         whiteSpace: 'nowrap',
@@ -120,20 +119,6 @@ const CloseGlyph: FC<{ color: string; size: number; label: string }> = ({ color,
 // ---------------------------------------------------------------------- Alert
 
 const ALERT_MIX = (percent: number) => `color-mix(in srgb, currentColor ${percent}%, transparent)`;
-
-/** The panel's `AnnouncementMarkdown`, which keeps a single line break folded. */
-const alertMarkdownSx = {
-  font: 'inherit',
-  fontSize: 12,
-  lineHeight: '16px',
-  fontWeight: 400,
-  color: 'inherit',
-  textAlign: 'inherit',
-  '& p, & li': { whiteSpace: 'normal' },
-  '& > * + *': { mt: '8px' },
-  '& ul, & ol': { paddingInlineStart: '20px' },
-  '& a': { fontWeight: 500, textUnderlineOffset: '4px' },
-};
 
 /** 32px, filled with the alert's colour. Alerts have one look, whatever the `style_type`. */
 const AlertAction: FC<{ children: ReactNode }> = ({ children }) => (
@@ -194,7 +179,7 @@ const AlertClose: FC<{ label: string }> = ({ label }) => (
  */
 export const ClientAlert: FC<Props> = ({ content, scheme, labels }) => {
   const tone = clientAlertTone(scheme, content.variant);
-  const iconKey = content.iconKey?.trim().toUpperCase();
+  const iconKey = iconKeyOf(content);
   const hasDescription = !!content.description.trim();
   const hasBoth = !!content.title && hasDescription;
   const action = content.actions[0];
@@ -216,7 +201,7 @@ export const ClientAlert: FC<Props> = ({ content, scheme, labels }) => {
         bgcolor: tone.bg,
         color: tone.fg,
         backdropFilter: 'blur(12px)',
-        textAlign: 'right',
+        textAlign: 'start',
       }}
     >
       {iconKey && (
@@ -244,9 +229,10 @@ export const ClientAlert: FC<Props> = ({ content, scheme, labels }) => {
           </Box>
         )}
         {hasDescription ? (
-          <Box dir="auto" sx={{ unicodeBidi: 'isolate' }}>
-            <SafeMarkdown markdown={content.description} sx={alertMarkdownSx} />
-          </Box>
+          <SafeMarkdown
+            markdown={content.description}
+            sx={markdownSx(12, '16px', 'inherit')}
+          />
         ) : (
           // Only while the draft has nothing to show at all; the panel has no such line.
           !content.title && (
@@ -264,10 +250,78 @@ export const ClientAlert: FC<Props> = ({ content, scheme, labels }) => {
 
 // ---------------------------------------------------------------------- Modal
 
-/**
- * `VpnAlert` layout: picture (or the chosen icon), centered title + text, 56px
- * buttons — side by side in the dialog, stacked in the drawer.
- */
+/** A modal with no working button still closes, so it can never trap the user. */
+const canClose = (content: ClientAnnouncementContent) =>
+  content.dismissible || content.actions.length === 0;
+
+/** `AnnouncementImage`: a 16:9 box that letterboxes, so text in a banner stays readable. */
+const ModalImage: FC<{
+  content: ClientAnnouncementContent;
+  scheme: ClientScheme;
+  box?: { mt?: string; mx?: string; width?: string };
+}> = ({ content, scheme, box }) =>
+  content.imageUrl ? (
+    <Box
+      sx={{
+        position: 'relative',
+        aspectRatio: '16 / 9',
+        width: '100%',
+        flexShrink: 0,
+        overflow: 'hidden',
+        borderRadius: '16px',
+        bgcolor: CLIENT_TOKENS[scheme].muted,
+        ...box,
+      }}
+    >
+      <Box
+        component="img"
+        src={content.imageUrl}
+        alt={content.imageAlt}
+        sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain' }}
+      />
+    </Box>
+  ) : null;
+
+/** Start-aligned, with the 20px icon on the title line. No title hides the icon too. */
+const ModalTitle: FC<Props & { minHeight?: number }> = ({ content, scheme, minHeight }) => {
+  const iconKey = iconKeyOf(content);
+
+  return (
+    <Box
+      component="h2"
+      sx={{
+        m: 0,
+        minHeight,
+        display: 'flex',
+        alignItems: 'center',
+        gap: '8px',
+        fontSize: 18,
+        lineHeight: 1,
+        fontWeight: 600,
+        letterSpacing: '-0.025em',
+        color: CLIENT_TOKENS[scheme].foreground,
+        textAlign: 'start',
+      }}
+    >
+      {content.title && iconKey && (
+        <Box
+          component="span"
+          aria-hidden
+          sx={{
+            flexShrink: 0,
+            display: 'flex',
+            color: clientModalIconColor(scheme, content.variant),
+          }}
+        >
+          <AnnouncementIcon iconKey={iconKey} size={20} />
+        </Box>
+      )}
+      {content.title}
+    </Box>
+  );
+};
+
+/** The description, then 56px buttons: side by side in the dialog, stacked in the drawer. */
 const ModalBody: FC<Props & { stackButtons: boolean }> = ({
   content,
   scheme,
@@ -275,114 +329,54 @@ const ModalBody: FC<Props & { stackButtons: boolean }> = ({
   stackButtons,
 }) => {
   const tk = CLIENT_TOKENS[scheme];
-  const tone = clientTone(scheme, content.variant);
-  const hasVisual = !!content.imageUrl || !!content.iconKey;
-  // With nothing above the title, keep it clear of the dialog's close icon.
-  const clearClose = !hasVisual && content.dismissible && !stackButtons;
+  const nothingToShow = !content.title && !content.description.trim();
 
   return (
-    <>
-      {content.imageUrl ? (
-        <Box
-          component="img"
-          src={content.imageUrl}
-          alt={content.imageAlt}
-          width={408}
-          height={148}
-          sx={{
-            display: 'block',
-            width: '100%',
-            height: 'auto',
-            minHeight: 148,
-            maxHeight: 240,
-            objectFit: 'cover',
-            borderRadius: '8px',
-            border: `1px solid ${tk.border}`,
-            bgcolor: tk.muted,
-          }}
-        />
-      ) : content.iconKey ? (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {nothingToShow ? (
+        // Only while the draft is blank; the panel has no such line.
         <Box
           sx={{
-            mx: 'auto',
-            width: 64,
-            height: 64,
-            borderRadius: '50%',
-            display: 'grid',
-            placeItems: 'center',
-            bgcolor: tone.bg,
-            border: `1px solid ${tone.border}`,
-            color: tone.icon,
+            fontSize: 14,
+            lineHeight: '28px',
+            color: tk.mutedForeground,
+            opacity: 0.6,
+            fontStyle: 'italic',
           }}
         >
-          <AnnouncementIcon iconKey={content.iconKey} size={28} />
+          {labels.emptyBody}
         </Box>
-      ) : null}
-
-      <Box
-        sx={{
-          mt: hasVisual ? '20px' : 0,
-          px: clearClose ? '32px' : 0,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '4px',
-          textAlign: 'center',
-        }}
-      >
-        {content.title && (
-          <Box
-            component="h2"
-            sx={{
-              m: 0,
-              fontSize: 20,
-              lineHeight: '28px',
-              fontWeight: 700,
-              letterSpacing: '-0.01em',
-              color: tk.foreground,
-              textWrap: 'balance',
-            }}
-          >
-            {content.title}
-          </Box>
-        )}
-        <Body
+      ) : (
+        <SafeMarkdown
           markdown={content.description}
-          empty={labels.emptyBody}
-          color={tk.mutedForeground}
-          center
+          sx={markdownSx(14, '28px', tk.mutedForeground)}
         />
-      </Box>
+      )}
 
       {content.actions.length > 0 && (
         <Box
           sx={{
-            mt: '24px',
             display: 'flex',
-            flexDirection: stackButtons ? 'column' : 'row',
+            flexDirection: stackButtons ? 'column-reverse' : 'row',
             gap: '8px',
             '& > *': stackButtons ? { width: '100%' } : { flex: '1 1 0', minWidth: 0 },
           }}
         >
           {content.actions.map((action, i) => (
-            <ClientButton
-              key={i}
-              scheme={scheme}
-              styleType={action.style_type}
-              promo={content.variant === 'PROMO'}
-            >
+            <ClientButton key={i} scheme={scheme} styleType={action.style_type}>
               {action.label || labels.button}
             </ClientButton>
           ))}
         </Box>
       )}
-    </>
+    </Box>
   );
 };
 
-/** The centered dialog: `max-w-md p-5 rounded-3xl border shadow-lg`. */
+/** The centered dialog: uikit `DialogContent` at `max-w-md`, `p-6 gap-4 rounded-3xl`. */
 export const ClientDialog: FC<Props> = (props) => {
   const tk = CLIENT_TOKENS[props.scheme];
+  const closable = canClose(props.content);
 
   return (
     <Box
@@ -394,9 +388,12 @@ export const ClientDialog: FC<Props> = (props) => {
       sx={{
         fontFamily: CLIENT_FONT,
         position: 'relative',
+        display: 'grid',
+        gap: '16px',
         width: '100%',
         maxWidth: 448,
-        p: '20px',
+        boxSizing: 'border-box',
+        p: '24px',
         borderRadius: '24px',
         border: `1px solid ${tk.border}`,
         bgcolor: tk.background,
@@ -404,17 +401,24 @@ export const ClientDialog: FC<Props> = (props) => {
         boxShadow: CLIENT_DIALOG_SHADOW,
       }}
     >
-      {props.content.dismissible && (
-        <Box sx={{ position: 'absolute', top: '20px', insetInlineEnd: '20px', zIndex: 1 }}>
+      {closable && (
+        <Box sx={{ position: 'absolute', top: '24px', insetInlineEnd: '24px', zIndex: 1 }}>
           <CloseGlyph color={tk.mutedForeground} size={24} label={props.labels.close} />
         </Box>
       )}
+      {/* Top margin keeps the close icon off the image. */}
+      <ModalImage
+        content={props.content}
+        scheme={props.scheme}
+        box={closable ? { mt: '32px' } : undefined}
+      />
+      <ModalTitle {...props} minHeight={24} />
       <ModalBody {...props} stackButtons={false} />
     </Box>
   );
 };
 
-/** The mobile bottom drawer (vaul): `rounded-t-3xl`, 24×4 handle, safe-area padding. */
+/** The mobile bottom drawer (vaul): `rounded-t-3xl`, 24×4 handle, close in the handle row. */
 export const ClientDrawer: FC<Props> = (props) => {
   const tk = CLIENT_TOKENS[props.scheme];
 
@@ -427,9 +431,11 @@ export const ClientDrawer: FC<Props> = (props) => {
       aria-label={props.content.title || undefined}
       sx={{
         fontFamily: CLIENT_FONT,
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
         width: '100%',
         maxHeight: '85%',
-        overflowY: 'auto',
         borderTopLeftRadius: '24px',
         borderTopRightRadius: '24px',
         border: `1px solid ${tk.border}`,
@@ -439,17 +445,22 @@ export const ClientDrawer: FC<Props> = (props) => {
       }}
     >
       <Box sx={{ p: '16px', display: 'flex', justifyContent: 'center' }}>
-        <Box
-          sx={{
-            width: 24,
-            height: 4,
-            borderRadius: '9999px',
-            bgcolor: tk.mutedForeground,
-            opacity: props.content.dismissible ? 1 : 0,
-          }}
-        />
+        <Box sx={{ width: 24, height: 4, borderRadius: '9999px', bgcolor: tk.mutedForeground }} />
       </Box>
-      <Box sx={{ px: '16px', pb: '32px' }}>
+      {canClose(props.content) && (
+        <Box sx={{ position: 'absolute', top: '8px', insetInlineEnd: '16px', zIndex: 1 }}>
+          <CloseGlyph color={tk.foreground} size={24} label={props.labels.close} />
+        </Box>
+      )}
+      <ModalImage
+        content={props.content}
+        scheme={props.scheme}
+        box={{ mx: '16px', width: 'auto' }}
+      />
+      <Box sx={{ p: '16px' }}>
+        <ModalTitle {...props} />
+      </Box>
+      <Box sx={{ flex: 1, minHeight: 0, overflowY: 'auto', px: '16px', pb: '16px' }}>
         <ModalBody {...props} stackButtons />
       </Box>
     </Box>

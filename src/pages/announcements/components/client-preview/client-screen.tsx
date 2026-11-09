@@ -21,7 +21,7 @@ type Props = {
 /**
  * One user-panel screen at its real CSS size: the page, and on top of it the
  * announcement — inline for an alert, over the dimmed page for a modal, as a
- * dialog from 640px and a bottom drawer below.
+ * dialog from 768px and a bottom drawer below.
  */
 export const ClientScreen: FC<Props> = ({ content, scheme, width, height, labels }) => {
   const tk = CLIENT_TOKENS[scheme];
