@@ -23,7 +23,8 @@
         "queue": "Order queue",
         "platforms": "Platforms",
         "reports": "Reports"
-      }
+      },
+      "announcements": "Announcements"
     },
     "logout": "Logout"
   },

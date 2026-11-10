@@ -6,6 +6,8 @@ export type ConfigValue = {
   appName: string;
   appVersion: string;
   serverUrl: string;
+  /** Origin of the user panel, framed by the announcement position picker. */
+  userPanelOrigin: string;
   assetsDir: string;
   auth: {
     skip: boolean;
@@ -20,6 +22,7 @@ export const CONFIG: ConfigValue = {
   appName: 'Narbit',
   appVersion: packageJson.version,
   serverUrl: import.meta.env.VITE_SERVER_URL ?? '',
+  userPanelOrigin: import.meta.env.VITE_USER_PANEL_ORIGIN ?? '',
   assetsDir: import.meta.env.VITE_ASSETS_DIR ?? '',
   auth: {
     skip: false,

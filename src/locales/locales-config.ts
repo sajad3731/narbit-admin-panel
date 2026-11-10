@@ -115,6 +115,9 @@ export function i18nOptions(lang = fallbackLng, namespace = defaultNS): InitOpti
     fallbackNS: [...fallbackNS],
     defaultNS,
     ns,
+    // React already escapes rendered text; i18next's own escaping would show
+    // `/` in interpolated dates and paths as `&#x2F;`.
+    interpolation: { escapeValue: false },
   };
 }
 

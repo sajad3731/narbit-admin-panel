@@ -285,6 +285,458 @@ export interface AggregationOutputDTOV1 {
   readonly currency_type_meta: CurrencyMeta;
 }
 
+export type AnnouncementActionInputDTOV1CommandParams = { [key: string]: unknown } | null;
+
+/**
+ * Visual style of an announcement action button.
+ */
+export type AnnouncementActionStyleType = typeof AnnouncementActionStyleType[keyof typeof AnnouncementActionStyleType];
+
+
+export const AnnouncementActionStyleType = {
+  PRIMARY: 'PRIMARY',
+  SECONDARY: 'SECONDARY',
+  TEXT: 'TEXT',
+} as const;
+
+/**
+ * Command a client runs when an announcement action button is pressed.
+ */
+export type AnnouncementCommandType = typeof AnnouncementCommandType[keyof typeof AnnouncementCommandType];
+
+
+export const AnnouncementCommandType = {
+  NAVIGATE: 'NAVIGATE',
+  OPEN_EXTERNAL_LINK: 'OPEN_EXTERNAL_LINK',
+  OPEN_SUPPORT: 'OPEN_SUPPORT',
+  DISMISS: 'DISMISS',
+} as const;
+
+export interface AnnouncementActionInputDTOV1 {
+  action_order: number;
+  /**
+     * @minLength 1
+     * @maxLength 50
+     */
+  label: string;
+  style_type: AnnouncementActionStyleType;
+  command_type: AnnouncementCommandType;
+  command_params?: AnnouncementActionInputDTOV1CommandParams;
+}
+
+export type AnnouncementActionOutputDTOV1CommandParams = { [key: string]: unknown } | null;
+
+export interface AnnouncementActionOutputDTOV1 {
+  announcement_action_uuid: string;
+  action_order: number;
+  label: string;
+  style_type: AnnouncementActionStyleType;
+  command_type: AnnouncementCommandType;
+  command_params?: AnnouncementActionOutputDTOV1CommandParams;
+}
+
+export type AnnouncementAudienceRunOutputDTOV1RuleSnapshot = { [key: string]: unknown };
+
+/**
+ * Status of a single audience resolution run.
+ */
+export type AnnouncementAudienceRunStatusType = typeof AnnouncementAudienceRunStatusType[keyof typeof AnnouncementAudienceRunStatusType];
+
+
+export const AnnouncementAudienceRunStatusType = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  READY: 'READY',
+  FAILED: 'FAILED',
+} as const;
+
+export interface AnnouncementAudienceRunOutputDTOV1 {
+  announcement_audience_run_uuid: string;
+  announcement_uuid: string;
+  status_type: AnnouncementAudienceRunStatusType;
+  rule_snapshot: AnnouncementAudienceRunOutputDTOV1RuleSnapshot;
+  matched_count?: number | null;
+  added_count?: number | null;
+  removed_count?: number | null;
+  error_message?: string | null;
+  requested_by_admin: string;
+  started_at?: string | null;
+  finished_at?: string | null;
+  created_at: string;
+}
+
+/**
+ * State of an announcement's stored audience snapshot.
+ */
+export type AnnouncementAudienceStatusType = typeof AnnouncementAudienceStatusType[keyof typeof AnnouncementAudienceStatusType];
+
+
+export const AnnouncementAudienceStatusType = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  READY: 'READY',
+  STALE: 'STALE',
+  FAILED: 'FAILED',
+} as const;
+
+/**
+ * Who an announcement targets: everyone, an uploaded list, or a rule tree.
+ */
+export type AnnouncementAudienceType = typeof AnnouncementAudienceType[keyof typeof AnnouncementAudienceType];
+
+
+export const AnnouncementAudienceType = {
+  ALL: 'ALL',
+  SPECIFIC_USERS: 'SPECIFIC_USERS',
+  RULE: 'RULE',
+} as const;
+
+export interface AnnouncementAudienceUserOutputDTOV1 {
+  user_uuid: string;
+  created_at: string;
+}
+
+export interface AnnouncementCatalogOptionOutputDTOV1 {
+  value: string;
+  label: string;
+}
+
+/**
+ * Visual variant (color/tone) of an announcement.
+ */
+export type AnnouncementVariantType = typeof AnnouncementVariantType[keyof typeof AnnouncementVariantType];
+
+
+export const AnnouncementVariantType = {
+  INFO: 'INFO',
+  SUCCESS: 'SUCCESS',
+  WARNING: 'WARNING',
+  ERROR: 'ERROR',
+  PROMO: 'PROMO',
+} as const;
+
+/**
+ * Icon key from the icon set shared by the admin and user panels.
+ */
+export type AnnouncementIconType = typeof AnnouncementIconType[keyof typeof AnnouncementIconType];
+
+
+export const AnnouncementIconType = {
+  INFO: 'INFO',
+  CHECK: 'CHECK',
+  WARNING: 'WARNING',
+  ERROR: 'ERROR',
+  GIFT: 'GIFT',
+  BELL: 'BELL',
+  SHIELD: 'SHIELD',
+  WALLET: 'WALLET',
+  DEPOSIT: 'DEPOSIT',
+  WITHDRAW: 'WITHDRAW',
+  KYC: 'KYC',
+  SUPPORT: 'SUPPORT',
+} as const;
+
+export type AnnouncementCommandCatalogItemOutputDTOV1ParamsSchema = {[key: string]: string};
+
+export interface AnnouncementCommandCatalogItemOutputDTOV1 {
+  command_type: AnnouncementCommandType;
+  params_schema: AnnouncementCommandCatalogItemOutputDTOV1ParamsSchema;
+}
+
+/**
+ * Where an alert is inserted relative to its DOM anchor element.
+ */
+export type AnnouncementPlacementType = typeof AnnouncementPlacementType[keyof typeof AnnouncementPlacementType];
+
+
+export const AnnouncementPlacementType = {
+  BEFORE: 'BEFORE',
+  AFTER: 'AFTER',
+  PREPEND: 'PREPEND',
+  APPEND: 'APPEND',
+} as const;
+
+export interface AnnouncementCatalogOutputDTOV1 {
+  variant_types: AnnouncementVariantType[];
+  icon_keys: AnnouncementIconType[];
+  command_types: AnnouncementCommandCatalogItemOutputDTOV1[];
+  placement_types: AnnouncementPlacementType[];
+}
+
+/**
+ * Shape of an announcement: inline alert banner or modal dialog.
+ */
+export type AnnouncementType = typeof AnnouncementType[keyof typeof AnnouncementType];
+
+
+export const AnnouncementType = {
+  ALERT: 'ALERT',
+  MODAL: 'MODAL',
+} as const;
+
+/**
+ * Lifecycle status of an announcement.
+ */
+export type AnnouncementStatusType = typeof AnnouncementStatusType[keyof typeof AnnouncementStatusType];
+
+
+export const AnnouncementStatusType = {
+  DRAFT: 'DRAFT',
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  EXPIRED: 'EXPIRED',
+} as const;
+
+/**
+ * How often a user sees an announcement (enforced by the client).
+ */
+export type AnnouncementDisplayFrequencyType = typeof AnnouncementDisplayFrequencyType[keyof typeof AnnouncementDisplayFrequencyType];
+
+
+export const AnnouncementDisplayFrequencyType = {
+  ONCE: 'ONCE',
+  EVERY_TIME: 'EVERY_TIME',
+} as const;
+
+/**
+ * Whether an announcement shows on every route or only on listed routes.
+ */
+export type AnnouncementRouteScopeType = typeof AnnouncementRouteScopeType[keyof typeof AnnouncementRouteScopeType];
+
+
+export const AnnouncementRouteScopeType = {
+  ALL: 'ALL',
+  SPECIFIC: 'SPECIFIC',
+} as const;
+
+export interface AnnouncementRouteOutputDTOV1 {
+  announcement_route_uuid: string;
+  path_pattern: string;
+  anchor_key?: string | null;
+  placement_type?: AnnouncementPlacementType | null;
+  display_order: number;
+}
+
+export type AnnouncementRuleGroupNodeDTOV1OutputOp = typeof AnnouncementRuleGroupNodeDTOV1OutputOp[keyof typeof AnnouncementRuleGroupNodeDTOV1OutputOp];
+
+
+export const AnnouncementRuleGroupNodeDTOV1OutputOp = {
+  AND: 'AND',
+  OR: 'OR',
+} as const;
+
+/**
+ * Whitelisted user field a rule-tree leaf can test (audience_rule schema v1).
+ *
+ * Values are the lowercase ``field`` identifiers stored in the ``audience_rule`` JSONB tree.
+ */
+export type AnnouncementRuleFieldType = typeof AnnouncementRuleFieldType[keyof typeof AnnouncementRuleFieldType];
+
+
+export const AnnouncementRuleFieldType = {
+  kyc_level: 'kyc_level',
+  user_type: 'user_type',
+  registered_at: 'registered_at',
+  has_referrer: 'has_referrer',
+  currency_balance: 'currency_balance',
+  total_asset_value_toman: 'total_asset_value_toman',
+} as const;
+
+/**
+ * Comparison operator of a rule-tree leaf (audience_rule schema v1).
+ */
+export type AnnouncementRuleOperatorType = typeof AnnouncementRuleOperatorType[keyof typeof AnnouncementRuleOperatorType];
+
+
+export const AnnouncementRuleOperatorType = {
+  EQ: 'EQ',
+  NEQ: 'NEQ',
+  IN: 'IN',
+  GT: 'GT',
+  GTE: 'GTE',
+  LT: 'LT',
+  LTE: 'LTE',
+  BETWEEN: 'BETWEEN',
+} as const;
+
+export type AnnouncementRuleLeafNodeDTOV1Params = { [key: string]: unknown } | null;
+
+export interface AnnouncementRuleLeafNodeDTOV1 {
+  field: AnnouncementRuleFieldType;
+  operator: AnnouncementRuleOperatorType;
+  value: unknown;
+  params?: AnnouncementRuleLeafNodeDTOV1Params;
+}
+
+export interface AnnouncementRuleNotNodeDTOV1Output {
+  op: 'NOT';
+  child: AnnouncementRuleGroupNodeDTOV1Output | AnnouncementRuleNotNodeDTOV1Output | AnnouncementRuleLeafNodeDTOV1;
+}
+
+export interface AnnouncementRuleGroupNodeDTOV1Output {
+  op: AnnouncementRuleGroupNodeDTOV1OutputOp;
+  /** @minItems 1 */
+  children: (AnnouncementRuleGroupNodeDTOV1Output | AnnouncementRuleNotNodeDTOV1Output | AnnouncementRuleLeafNodeDTOV1)[];
+}
+
+export interface AnnouncementDetailOutputDTOV1 {
+  announcement_uuid: string;
+  announcement_type: AnnouncementType;
+  variant_type: AnnouncementVariantType;
+  title?: string | null;
+  description_markdown: string;
+  icon_key?: AnnouncementIconType | null;
+  image_file_uuid?: string | null;
+  is_dismissible: boolean;
+  status_type: AnnouncementStatusType;
+  priority: number;
+  display_frequency_type: AnnouncementDisplayFrequencyType;
+  content_version: number;
+  starts_at?: string | null;
+  expires_at?: string | null;
+  daily_start_time?: string | null;
+  daily_end_time?: string | null;
+  route_scope_type: AnnouncementRouteScopeType;
+  routes: AnnouncementRouteOutputDTOV1[];
+  default_anchor_key?: string | null;
+  default_placement_type?: AnnouncementPlacementType | null;
+  show_on_web: boolean;
+  show_on_mobile_app: boolean;
+  mobile_app_min_version?: string | null;
+  mobile_app_max_version?: string | null;
+  audience_type: AnnouncementAudienceType;
+  audience_rule?: AnnouncementRuleGroupNodeDTOV1Output | AnnouncementRuleNotNodeDTOV1Output | AnnouncementRuleLeafNodeDTOV1 | null;
+  audience_rule_schema_version?: number | null;
+  audience_status_type?: AnnouncementAudienceStatusType | null;
+  audience_count?: number | null;
+  audience_resolved_at?: string | null;
+  actions: AnnouncementActionOutputDTOV1[];
+  version: number;
+  created_at: string;
+  updated_at: string;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
+}
+
+export interface AnnouncementListItemOutputDTOV1 {
+  announcement_uuid: string;
+  announcement_type: AnnouncementType;
+  variant_type: AnnouncementVariantType;
+  title?: string | null;
+  status_type: AnnouncementStatusType;
+  priority: number;
+  starts_at?: string | null;
+  expires_at?: string | null;
+  route_scope_type: AnnouncementRouteScopeType;
+  audience_type: AnnouncementAudienceType;
+  audience_status_type?: AnnouncementAudienceStatusType | null;
+  audience_count?: number | null;
+  audience_resolved_at?: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by_admin?: string | null;
+  updated_by_admin?: string | null;
+  version: number;
+}
+
+export interface AnnouncementRouteInputDTOV1 {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  path_pattern: string;
+  anchor_key?: string | null;
+  placement_type?: AnnouncementPlacementType | null;
+  /**
+     * @minimum -2147483648
+     * @maximum 2147483647
+     */
+  display_order?: number;
+}
+
+export type AnnouncementRuleCatalogItemOutputDTOV1ValueType = typeof AnnouncementRuleCatalogItemOutputDTOV1ValueType[keyof typeof AnnouncementRuleCatalogItemOutputDTOV1ValueType];
+
+
+export const AnnouncementRuleCatalogItemOutputDTOV1ValueType = {
+  ENUM: 'ENUM',
+  DATETIME: 'DATETIME',
+  BOOLEAN: 'BOOLEAN',
+  DECIMAL: 'DECIMAL',
+} as const;
+
+export type AnnouncementRuleCatalogParamOutputDTOV1ValueType = typeof AnnouncementRuleCatalogParamOutputDTOV1ValueType[keyof typeof AnnouncementRuleCatalogParamOutputDTOV1ValueType];
+
+
+export const AnnouncementRuleCatalogParamOutputDTOV1ValueType = {
+  ENUM: 'ENUM',
+  DATETIME: 'DATETIME',
+  BOOLEAN: 'BOOLEAN',
+  DECIMAL: 'DECIMAL',
+} as const;
+
+export interface AnnouncementRuleCatalogParamOutputDTOV1 {
+  name: string;
+  value_type: AnnouncementRuleCatalogParamOutputDTOV1ValueType;
+  required: boolean;
+  enum_options?: AnnouncementCatalogOptionOutputDTOV1[] | null;
+}
+
+export interface AnnouncementRuleCatalogItemOutputDTOV1 {
+  field: AnnouncementRuleFieldType;
+  label: string;
+  operators: AnnouncementCatalogOptionOutputDTOV1[];
+  value_type: AnnouncementRuleCatalogItemOutputDTOV1ValueType;
+  enum_options?: AnnouncementCatalogOptionOutputDTOV1[] | null;
+  params: AnnouncementRuleCatalogParamOutputDTOV1[];
+}
+
+export interface AnnouncementRuleCatalogOutputDTOV1 {
+  items: AnnouncementRuleCatalogItemOutputDTOV1[];
+}
+
+export type AnnouncementRuleGroupNodeDTOV1InputOp = typeof AnnouncementRuleGroupNodeDTOV1InputOp[keyof typeof AnnouncementRuleGroupNodeDTOV1InputOp];
+
+
+export const AnnouncementRuleGroupNodeDTOV1InputOp = {
+  AND: 'AND',
+  OR: 'OR',
+} as const;
+
+export interface AnnouncementRuleNotNodeDTOV1Input {
+  op: 'NOT';
+  child: AnnouncementRuleGroupNodeDTOV1Input | AnnouncementRuleNotNodeDTOV1Input | AnnouncementRuleLeafNodeDTOV1;
+}
+
+export interface AnnouncementRuleGroupNodeDTOV1Input {
+  op: AnnouncementRuleGroupNodeDTOV1InputOp;
+  /** @minItems 1 */
+  children: (AnnouncementRuleGroupNodeDTOV1Input | AnnouncementRuleNotNodeDTOV1Input | AnnouncementRuleLeafNodeDTOV1)[];
+}
+
+export type AnnouncementSortFieldType = typeof AnnouncementSortFieldType[keyof typeof AnnouncementSortFieldType];
+
+
+export const AnnouncementSortFieldType = {
+  CREATED_AT: 'CREATED_AT',
+  PRIORITY: 'PRIORITY',
+} as const;
+
+export type AnnouncementUnresolvedAudienceRowOutputDTOV1Reason = typeof AnnouncementUnresolvedAudienceRowOutputDTOV1Reason[keyof typeof AnnouncementUnresolvedAudienceRowOutputDTOV1Reason];
+
+
+export const AnnouncementUnresolvedAudienceRowOutputDTOV1Reason = {
+  USER_NOT_FOUND: 'USER_NOT_FOUND',
+  INVALID_UUID: 'INVALID_UUID',
+  EMPTY_IDENTIFIER: 'EMPTY_IDENTIFIER',
+} as const;
+
+export interface AnnouncementUnresolvedAudienceRowOutputDTOV1 {
+  row_number: number;
+  phone_number?: string | null;
+  user_uuid?: string | null;
+  reason: AnnouncementUnresolvedAudienceRowOutputDTOV1Reason;
+}
+
 export interface AppConfigOutputDTOV1 {
   app_config_uuid: string;
   force_update_version: string;
@@ -556,7 +1008,7 @@ export const ColorType = {
 } as const;
 
 export interface BodyAdminCreateUiElement {
-  title?: string | null;
+  title: string;
   alt_text?: string | null;
   link?: string | null;
   file?: Blob | null;
@@ -586,6 +1038,24 @@ export interface BodyAdminUpdateUiElement {
   alt_text?: string | null;
   link?: string | null;
   file?: Blob | null;
+}
+
+/**
+ * APPEND adds to the stored list; REPLACE swaps it.
+ */
+export type BodyContentUploadAnnouncementAudienceUsersMode = typeof BodyContentUploadAnnouncementAudienceUsersMode[keyof typeof BodyContentUploadAnnouncementAudienceUsersMode];
+
+
+export const BodyContentUploadAnnouncementAudienceUsersMode = {
+  APPEND: 'APPEND',
+  REPLACE: 'REPLACE',
+} as const;
+
+export interface BodyContentUploadAnnouncementAudienceUsers {
+  /** CSV with a header row and columns phone_number and/or user_uuid. */
+  audience_file: Blob;
+  /** APPEND adds to the stored list; REPLACE swaps it. */
+  mode?: BodyContentUploadAnnouncementAudienceUsersMode;
 }
 
 export interface BodyContentUploadContentFile {
@@ -1263,6 +1733,45 @@ export interface CreateAccountRestInputDTOV1 {
   parent_account_uuid?: string | null;
 }
 
+/**
+ * ``AnnouncementWriteDTO`` of the admin endpoint spec (section 2.3).
+ *
+ * Unknown and server-set fields are refused (422). Cross-field rules (section 6) run in Logic.
+ */
+export interface CreateAnnouncementRestInputDTOV1 {
+  announcement_type: AnnouncementType;
+  variant_type: AnnouncementVariantType;
+  title?: string | null;
+  /** @maxLength 5000 */
+  description_markdown: string;
+  icon_key?: AnnouncementIconType | null;
+  image_file_uuid?: string | null;
+  is_dismissible?: boolean;
+  /**
+     * @minimum -2147483648
+     * @maximum 2147483647
+     */
+  priority?: number;
+  display_frequency_type: AnnouncementDisplayFrequencyType;
+  starts_at?: string | null;
+  expires_at?: string | null;
+  daily_start_time?: string | null;
+  daily_end_time?: string | null;
+  route_scope_type: AnnouncementRouteScopeType;
+  /** @maxItems 100 */
+  routes?: AnnouncementRouteInputDTOV1[];
+  default_anchor_key?: string | null;
+  default_placement_type?: AnnouncementPlacementType | null;
+  show_on_web?: boolean;
+  show_on_mobile_app?: boolean;
+  mobile_app_min_version?: string | null;
+  mobile_app_max_version?: string | null;
+  audience_type: AnnouncementAudienceType;
+  audience_rule?: AnnouncementRuleGroupNodeDTOV1Input | AnnouncementRuleNotNodeDTOV1Input | AnnouncementRuleLeafNodeDTOV1 | null;
+  /** @maxItems 10 */
+  actions?: AnnouncementActionInputDTOV1[];
+}
+
 export interface CreateAppPushConfigRestInputDTOV1 {
   title?: string | null;
   message: string;
@@ -1562,6 +2071,7 @@ export interface CreateNotificationConfigRestInputDTOV1 {
   web_push_config_uuid?: string | null;
   app_push_config_uuid?: string | null;
   mattermost_config_uuid?: string | null;
+  telegram_config_uuid?: string | null;
   should_persist?: boolean;
   message?: string | null;
   image_url?: string | null;
@@ -1747,6 +2257,14 @@ export interface CreateSiteContentRestInputDTOV1 {
 export interface CreateStaticGiftCodeCampaignOutputDTOV1 {
   campaign_uuid: string;
   unresolved_audience_rows?: UnresolvedAudienceRowOutputDTOV1[];
+}
+
+export interface CreateTelegramConfigRestInputDTOV1 {
+  chat_id?: string | null;
+  /** Forum topic id inside a supergroup */
+  message_thread_id?: number | null;
+  message?: string | null;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
 /**
@@ -3356,6 +3874,23 @@ export interface WebPushConfigDTOV1 {
 }
 
 /**
+ * Telegram config response, standalone (/notification-configs/telegram) and nested in a notification config.
+ *
+ * Unlike Mattermost there is no secret to mask: the bot token is runtime config, never a column.
+ */
+export interface TelegramConfigOutputDTOV1 {
+  telegram_config_uuid: string;
+  chat_id?: string | null;
+  message_thread_id?: number | null;
+  message?: string | null;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  created_at: string;
+  updated_at: string;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+}
+
+/**
  * A placeholder an admin may use in a message template for a given type.
  *
  * ``name`` is the metadata key the producer passes at ``emit()`` time; the
@@ -3371,8 +3906,8 @@ export interface TemplateVariable {
 /**
  * Operational severity for OPS-category notifications.
  *
- * Drives which Mattermost channel (``MattermostConfig`` row) an OPS
- * notification routes to. ``None`` on non-OPS types -- severity only has
+ * Drives which Mattermost channel (``MattermostConfig`` row) and which Telegram
+ * chat (``TelegramConfig`` row) an OPS notification routes to. ``None`` on non-OPS types -- severity only has
  * meaning for the admin/ops alert catalogue.
  */
 export type SeverityType = typeof SeverityType[keyof typeof SeverityType];
@@ -3420,6 +3955,8 @@ export interface NotificationConfigOutputDTOV1 {
   app_push_config?: AppPushConfigDTOV1 | null;
   mattermost_config_uuid?: string | null;
   mattermost_config?: MattermostConfigDTOV1 | null;
+  telegram_config_uuid?: string | null;
+  telegram_config?: TelegramConfigOutputDTOV1 | null;
   should_persist: boolean;
   message?: string | null;
   image_url?: string | null;
@@ -3849,6 +4386,14 @@ export interface PlatformBankVsWalletBalanceComparisonOutputDTOV1 {
   readonly comparison_status: TreasuryBalanceComparisonStatusType;
 }
 
+export interface PreviewAnnouncementAudienceOutputDTOV1 {
+  matched_count: number;
+}
+
+export interface PreviewAnnouncementAudienceRestInputDTOV1 {
+  audience_rule: AnnouncementRuleGroupNodeDTOV1Input | AnnouncementRuleNotNodeDTOV1Input | AnnouncementRuleLeafNodeDTOV1;
+}
+
 /**
  * Live preview of what a topup/withdrawal would do -- nothing is recorded.
  *
@@ -4080,6 +4625,21 @@ export const SearchAggregationsSortColumnsType = {
   updated_at: 'updated_at',
   planned_amount: 'planned_amount',
 } as const;
+
+export interface SearchAnnouncementAudienceRunsOutputDTOV1 {
+  items: AnnouncementAudienceRunOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchAnnouncementAudienceUsersOutputDTOV1 {
+  items: AnnouncementAudienceUserOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchAnnouncementsOutputDTOV1 {
+  items: AnnouncementListItemOutputDTOV1[];
+  total_count: number;
+}
 
 export interface SearchAppConfigsOutputDTOV1 {
   items: AppConfigOutputDTOV1[];
@@ -4779,6 +5339,63 @@ export interface TriggerSyncRestInputDTOV1 {
   to_datetime?: string | null;
 }
 
+export type UIComponentConfigSortColumnsType = typeof UIComponentConfigSortColumnsType[keyof typeof UIComponentConfigSortColumnsType];
+
+
+export const UIComponentConfigSortColumnsType = {
+  priority: 'priority',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+} as const;
+
+export type UIElementSortColumnsType = typeof UIElementSortColumnsType[keyof typeof UIElementSortColumnsType];
+
+
+export const UIElementSortColumnsType = {
+  order: 'order',
+  created_at: 'created_at',
+  updated_at: 'updated_at',
+} as const;
+
+export interface UpdateAnnouncementRestInputDTOV1 {
+  announcement_type: AnnouncementType;
+  variant_type: AnnouncementVariantType;
+  title?: string | null;
+  /** @maxLength 5000 */
+  description_markdown: string;
+  icon_key?: AnnouncementIconType | null;
+  image_file_uuid?: string | null;
+  is_dismissible?: boolean;
+  /**
+     * @minimum -2147483648
+     * @maximum 2147483647
+     */
+  priority?: number;
+  display_frequency_type: AnnouncementDisplayFrequencyType;
+  starts_at?: string | null;
+  expires_at?: string | null;
+  daily_start_time?: string | null;
+  daily_end_time?: string | null;
+  route_scope_type: AnnouncementRouteScopeType;
+  /** @maxItems 100 */
+  routes?: AnnouncementRouteInputDTOV1[];
+  default_anchor_key?: string | null;
+  default_placement_type?: AnnouncementPlacementType | null;
+  show_on_web?: boolean;
+  show_on_mobile_app?: boolean;
+  mobile_app_min_version?: string | null;
+  mobile_app_max_version?: string | null;
+  audience_type: AnnouncementAudienceType;
+  audience_rule?: AnnouncementRuleGroupNodeDTOV1Input | AnnouncementRuleNotNodeDTOV1Input | AnnouncementRuleLeafNodeDTOV1 | null;
+  /** @maxItems 10 */
+  actions?: AnnouncementActionInputDTOV1[];
+  /**
+     * Optimistic-lock token from the last read; a stale value returns 409.
+     * @minimum 1
+     */
+  version: number;
+}
+
 export interface UpdateAppPushConfigRestInputDTOV1 {
   title?: string | null;
   message: string;
@@ -4991,6 +5608,7 @@ export interface UpdateNotificationConfigRestInputDTOV1 {
   web_push_config_uuid?: string | null;
   app_push_config_uuid?: string | null;
   mattermost_config_uuid?: string | null;
+  telegram_config_uuid?: string | null;
   should_persist?: boolean;
   message?: string | null;
   image_url?: string | null;
@@ -5079,6 +5697,14 @@ export interface UpdateStaticGiftCodeCampaignRestInputDTOV1 {
   gift_code_status_type?: GiftCodeStatusType | null;
 }
 
+export interface UpdateTelegramConfigRestInputDTOV1 {
+  chat_id?: string | null;
+  /** Forum topic id inside a supergroup */
+  message_thread_id?: number | null;
+  message?: string | null;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+}
+
 export interface UpdateUIComponentConfigRestInputDTOV1 {
   priority: number;
   is_active: boolean;
@@ -5100,6 +5726,12 @@ export interface UpdateWebPushConfigRestInputDTOV1 {
   click_url?: string | null;
   tag?: string | null;
   status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+}
+
+export interface UploadAnnouncementAudienceOutputDTOV1 {
+  added_count: number;
+  audience_count: number;
+  unresolved_rows: AnnouncementUnresolvedAudienceRowOutputDTOV1[];
 }
 
 /**
@@ -11638,11 +12270,11 @@ page_size?: number;
  */
 sort_column?: CommonSortColumnsType;
 /**
- * Sort direction.
+ * Sort order.
  */
 sort_order?: SortOrderType;
 /**
- * Whether to include archived configs.
+ * Include archived (superseded) configs; default hides them.
  */
 include_archived?: boolean;
 };
@@ -11689,29 +12321,6 @@ export type AdminSearchAppConfigs401 = {
   error?: string;
   /** Detailed error information */
   detail?: AdminSearchAppConfigs401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type AdminSearchAppConfigs404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
-};
-
-export type AdminSearchAppConfigs404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: AdminSearchAppConfigs404Detail;
 };
 
 export type AdminSearchAppConfigs422DetailItem = {
@@ -11811,6 +12420,27 @@ export type AdminCreateAppConfig401 = {
   error?: string;
   /** Detailed error information */
   detail?: AdminCreateAppConfig401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type AdminCreateAppConfig409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type AdminCreateAppConfig409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminCreateAppConfig409Detail;
 };
 
 export type AdminCreateAppConfig422DetailItem = {
@@ -11924,8 +12554,6 @@ export type AdminGetAppConfig404Detail = {
   message_fa: string;
   /** HTTP status code */
   http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
 };
 
 export type AdminGetAppConfig404 = {
@@ -12002,8 +12630,6 @@ export type AdminUpdateAppConfig400Detail = {
   message_fa: string;
   /** HTTP status code */
   http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
 };
 
 export type AdminUpdateAppConfig400 = {
@@ -12046,8 +12672,6 @@ export type AdminUpdateAppConfig404Detail = {
   message_fa: string;
   /** HTTP status code */
   http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
 };
 
 export type AdminUpdateAppConfig404 = {
@@ -12125,11 +12749,19 @@ page?: number;
  */
 page_size?: number;
 /**
- * Filter by UI component type; omit for all.
+ * Column to sort by.
  */
-ui_component_type?: UIComponentType | null;
+sort_column?: UIComponentConfigSortColumnsType;
 /**
- * Filter by active status; omit for all.
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * Filter by component type; repeat the parameter for several values; omit for all.
+ */
+ui_component_type?: UIComponentType[] | null;
+/**
+ * Filter by active flag; omit for all.
  */
 is_active?: boolean | null;
 };
@@ -12388,8 +13020,6 @@ export type AdminGetUiComponentConfig404Detail = {
   message_fa: string;
   /** HTTP status code */
   http_status: number;
-  /** Type of resource that was not found */
-  resource_type?: string;
 };
 
 export type AdminGetUiComponentConfig404 = {
@@ -12498,6 +13128,27 @@ export type AdminUpdateUiComponentConfig401 = {
   detail?: AdminUpdateUiComponentConfig401Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type AdminUpdateUiComponentConfig404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type AdminUpdateUiComponentConfig404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminUpdateUiComponentConfig404Detail;
+};
+
 export type AdminUpdateUiComponentConfig422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -12597,6 +13248,27 @@ export type AdminToggleUiComponentConfig401 = {
   detail?: AdminToggleUiComponentConfig401Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type AdminToggleUiComponentConfig404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type AdminToggleUiComponentConfig404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminToggleUiComponentConfig404Detail;
+};
+
 export type AdminToggleUiComponentConfig422DetailItem = {
   /** Field name that failed validation */
   field?: string;
@@ -12667,23 +13339,23 @@ page_size?: number;
 /**
  * Column to sort by.
  */
-sort_column?: CommonSortColumnsType;
+sort_column?: UIElementSortColumnsType;
 /**
- * Sort direction.
+ * Sort order.
  */
 sort_order?: SortOrderType;
 /**
- * Whether to include soft-deleted elements.
+ * Include soft-deleted elements; default hides them.
  */
 include_deleted?: boolean;
 /**
- * Filter by device type; omit for all.
+ * Filter by device type; repeat the parameter for several values; omit for all.
  */
-device_type?: DeviceType | null;
+device_type?: DeviceType[] | null;
 /**
- * Filter by color type; omit for all.
+ * Filter by color theme; repeat the parameter for several values; omit for all.
  */
-color_type?: ColorType | null;
+color_type?: ColorType[] | null;
 };
 
 /**
@@ -12829,17 +13501,46 @@ export type AdminCreateUiElement401 = {
   detail?: AdminCreateUiElement401Detail;
 };
 
-export type AdminCreateUiElement422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
+/**
+ * Detailed error information
+ */
+export type AdminCreateUiElement404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type AdminCreateUiElement404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminCreateUiElement404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type AdminCreateUiElement422Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
 };
 
 export type AdminCreateUiElement422 = {
   /** Error code identifier */
   error?: string;
-  detail?: AdminCreateUiElement422DetailItem[];
+  /** Detailed error information */
+  detail?: AdminCreateUiElement422Detail;
 };
 
 /**
@@ -12928,17 +13629,46 @@ export type AdminUpdateUiElement401 = {
   detail?: AdminUpdateUiElement401Detail;
 };
 
-export type AdminUpdateUiElement422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
+/**
+ * Detailed error information
+ */
+export type AdminUpdateUiElement404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type AdminUpdateUiElement404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminUpdateUiElement404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type AdminUpdateUiElement422Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
 };
 
 export type AdminUpdateUiElement422 = {
   /** Error code identifier */
   error?: string;
-  detail?: AdminUpdateUiElement422DetailItem[];
+  /** Detailed error information */
+  detail?: AdminUpdateUiElement422Detail;
 };
 
 /**
@@ -13025,6 +13755,27 @@ export type AdminDeleteUiElement401 = {
   error?: string;
   /** Detailed error information */
   detail?: AdminDeleteUiElement401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type AdminDeleteUiElement404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type AdminDeleteUiElement404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: AdminDeleteUiElement404Detail;
 };
 
 export type AdminDeleteUiElement422DetailItem = {
@@ -20171,6 +20922,593 @@ export type NotificationSendMattermostConfigTest503 = {
   error?: string;
   /** Detailed error information */
   detail?: NotificationSendMattermostConfigTest503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationGetTelegramConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationGetTelegramConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationGetTelegramConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationGetTelegramConfig401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationGetTelegramConfig401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationGetTelegramConfig401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationGetTelegramConfig404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type NotificationGetTelegramConfig404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationGetTelegramConfig404Detail;
+};
+
+export type NotificationGetTelegramConfig422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type NotificationGetTelegramConfig422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: NotificationGetTelegramConfig422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationGetTelegramConfig500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationGetTelegramConfig500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationGetTelegramConfig500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationGetTelegramConfig503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationGetTelegramConfig503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationGetTelegramConfig503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationUpdateTelegramConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationUpdateTelegramConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationUpdateTelegramConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationUpdateTelegramConfig401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationUpdateTelegramConfig401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationUpdateTelegramConfig401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationUpdateTelegramConfig404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type NotificationUpdateTelegramConfig404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationUpdateTelegramConfig404Detail;
+};
+
+export type NotificationUpdateTelegramConfig422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type NotificationUpdateTelegramConfig422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: NotificationUpdateTelegramConfig422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationUpdateTelegramConfig500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationUpdateTelegramConfig500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationUpdateTelegramConfig500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationUpdateTelegramConfig503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationUpdateTelegramConfig503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationUpdateTelegramConfig503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationDeleteTelegramConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationDeleteTelegramConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationDeleteTelegramConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationDeleteTelegramConfig401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationDeleteTelegramConfig401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationDeleteTelegramConfig401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationDeleteTelegramConfig404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type NotificationDeleteTelegramConfig404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationDeleteTelegramConfig404Detail;
+};
+
+export type NotificationDeleteTelegramConfig422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type NotificationDeleteTelegramConfig422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: NotificationDeleteTelegramConfig422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationDeleteTelegramConfig500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationDeleteTelegramConfig500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationDeleteTelegramConfig500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationDeleteTelegramConfig503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationDeleteTelegramConfig503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationDeleteTelegramConfig503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationCreateTelegramConfig400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationCreateTelegramConfig400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationCreateTelegramConfig400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationCreateTelegramConfig401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationCreateTelegramConfig401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationCreateTelegramConfig401Detail;
+};
+
+export type NotificationCreateTelegramConfig422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type NotificationCreateTelegramConfig422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: NotificationCreateTelegramConfig422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationCreateTelegramConfig500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationCreateTelegramConfig500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationCreateTelegramConfig500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationCreateTelegramConfig503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationCreateTelegramConfig503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationCreateTelegramConfig503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationSendTelegramConfigTest400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type NotificationSendTelegramConfigTest400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationSendTelegramConfigTest400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationSendTelegramConfigTest401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationSendTelegramConfigTest401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationSendTelegramConfigTest401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationSendTelegramConfigTest404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Type of resource that was not found */
+  resource_type?: string;
+};
+
+export type NotificationSendTelegramConfigTest404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationSendTelegramConfigTest404Detail;
+};
+
+export type NotificationSendTelegramConfigTest422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type NotificationSendTelegramConfigTest422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: NotificationSendTelegramConfigTest422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationSendTelegramConfigTest500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationSendTelegramConfigTest500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationSendTelegramConfigTest500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type NotificationSendTelegramConfigTest503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type NotificationSendTelegramConfigTest503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: NotificationSendTelegramConfigTest503Detail;
 };
 
 /**
@@ -28081,7 +29419,1441 @@ export type AdminAdminUploadStorageOnly503 = {
   detail?: AdminAdminUploadStorageOnly503Detail;
 };
 
-export type ContactSearchContactMessagesParams = {
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementRuleCatalog401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementRuleCatalog401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementRuleCatalog401Detail;
+};
+
+export type ContentGetAnnouncementRuleCatalog422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentGetAnnouncementRuleCatalog422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentGetAnnouncementRuleCatalog422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementRuleCatalog500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementRuleCatalog500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementRuleCatalog500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementRuleCatalog503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementRuleCatalog503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementRuleCatalog503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementCatalog401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementCatalog401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementCatalog401Detail;
+};
+
+export type ContentGetAnnouncementCatalog422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentGetAnnouncementCatalog422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentGetAnnouncementCatalog422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementCatalog500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementCatalog500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementCatalog500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementCatalog503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementCatalog503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementCatalog503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPreviewAnnouncementAudienceCount401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPreviewAnnouncementAudienceCount401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPreviewAnnouncementAudienceCount401Detail;
+};
+
+export type ContentPreviewAnnouncementAudienceCount422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentPreviewAnnouncementAudienceCount422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentPreviewAnnouncementAudienceCount422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPreviewAnnouncementAudienceCount500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPreviewAnnouncementAudienceCount500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPreviewAnnouncementAudienceCount500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPreviewAnnouncementAudienceCount503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPreviewAnnouncementAudienceCount503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPreviewAnnouncementAudienceCount503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPreviewAnnouncementAudienceCount504Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPreviewAnnouncementAudienceCount504 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPreviewAnnouncementAudienceCount504Detail;
+};
+
+export type ContentSearchAnnouncementsParams = {
+/**
+ * Filter by announcement type; omit for all.
+ */
+announcement_types?: AnnouncementType[] | null;
+/**
+ * Filter by status; omit for all.
+ */
+status_types?: AnnouncementStatusType[] | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: AnnouncementSortFieldType;
+/**
+ * Sort order.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncements401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncements401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncements401Detail;
+};
+
+export type ContentSearchAnnouncements422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentSearchAnnouncements422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentSearchAnnouncements422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncements500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncements500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncements500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncements503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncements503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncements503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentCreateAnnouncement401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentCreateAnnouncement401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentCreateAnnouncement401Detail;
+};
+
+export type ContentCreateAnnouncement422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentCreateAnnouncement422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentCreateAnnouncement422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentCreateAnnouncement500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentCreateAnnouncement500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentCreateAnnouncement500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentCreateAnnouncement503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentCreateAnnouncement503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentCreateAnnouncement503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncement401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncement401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncement401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncement404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncement404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncement404Detail;
+};
+
+export type ContentGetAnnouncement422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentGetAnnouncement422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentGetAnnouncement422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncement500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncement500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncement500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncement503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncement503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncement503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUpdateAnnouncement401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUpdateAnnouncement401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUpdateAnnouncement401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUpdateAnnouncement404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUpdateAnnouncement404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUpdateAnnouncement404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUpdateAnnouncement409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUpdateAnnouncement409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUpdateAnnouncement409Detail;
+};
+
+export type ContentUpdateAnnouncement422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentUpdateAnnouncement422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentUpdateAnnouncement422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUpdateAnnouncement500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUpdateAnnouncement500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUpdateAnnouncement500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUpdateAnnouncement503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUpdateAnnouncement503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUpdateAnnouncement503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeleteAnnouncement401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeleteAnnouncement401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeleteAnnouncement401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeleteAnnouncement404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeleteAnnouncement404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeleteAnnouncement404Detail;
+};
+
+export type ContentDeleteAnnouncement422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentDeleteAnnouncement422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentDeleteAnnouncement422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeleteAnnouncement500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeleteAnnouncement500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeleteAnnouncement500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeleteAnnouncement503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeleteAnnouncement503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeleteAnnouncement503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPublishAnnouncement401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPublishAnnouncement401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPublishAnnouncement401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPublishAnnouncement404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPublishAnnouncement404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPublishAnnouncement404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPublishAnnouncement422Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPublishAnnouncement422 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPublishAnnouncement422Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPublishAnnouncement500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPublishAnnouncement500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPublishAnnouncement500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPublishAnnouncement503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentPublishAnnouncement503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPublishAnnouncement503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeactivateAnnouncement401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeactivateAnnouncement401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeactivateAnnouncement401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeactivateAnnouncement404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeactivateAnnouncement404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeactivateAnnouncement404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeactivateAnnouncement422Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeactivateAnnouncement422 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeactivateAnnouncement422Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeactivateAnnouncement500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeactivateAnnouncement500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeactivateAnnouncement500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentDeactivateAnnouncement503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentDeactivateAnnouncement503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeactivateAnnouncement503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementAudienceUsers401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUploadAnnouncementAudienceUsers401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementAudienceUsers401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementAudienceUsers404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUploadAnnouncementAudienceUsers404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementAudienceUsers404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementAudienceUsers422Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUploadAnnouncementAudienceUsers422 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementAudienceUsers422Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementAudienceUsers500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUploadAnnouncementAudienceUsers500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementAudienceUsers500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementAudienceUsers503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUploadAnnouncementAudienceUsers503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementAudienceUsers503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentResolveAnnouncementAudience401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentResolveAnnouncementAudience401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentResolveAnnouncementAudience401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentResolveAnnouncementAudience404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentResolveAnnouncementAudience404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentResolveAnnouncementAudience404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentResolveAnnouncementAudience409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentResolveAnnouncementAudience409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentResolveAnnouncementAudience409Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentResolveAnnouncementAudience422Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentResolveAnnouncementAudience422 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentResolveAnnouncementAudience422Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentResolveAnnouncementAudience500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentResolveAnnouncementAudience500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentResolveAnnouncementAudience500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentResolveAnnouncementAudience503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentResolveAnnouncementAudience503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentResolveAnnouncementAudience503Detail;
+};
+
+export type ContentSearchAnnouncementAudienceRunsParams = {
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceRuns401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceRuns401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceRuns401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceRuns404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceRuns404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceRuns404Detail;
+};
+
+export type ContentSearchAnnouncementAudienceRuns422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentSearchAnnouncementAudienceRuns422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentSearchAnnouncementAudienceRuns422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceRuns500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceRuns500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceRuns500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceRuns503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceRuns503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceRuns503Detail;
+};
+
+export type ContentSearchAnnouncementAudienceUsersParams = {
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceUsers401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceUsers401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceUsers401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceUsers404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceUsers404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceUsers404Detail;
+};
+
+export type ContentSearchAnnouncementAudienceUsers422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+  /** Invalid value that caused the error */
+  value?: string;
+};
+
+export type ContentSearchAnnouncementAudienceUsers422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentSearchAnnouncementAudienceUsers422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceUsers500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceUsers500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceUsers500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceUsers503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentSearchAnnouncementAudienceUsers503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceUsers503Detail;
+};
+
+export type CONTACTSearchContactMessagesParams = {
 /**
  * Filter by handling status; omit for all.
  */
@@ -28146,7 +30918,7 @@ page_size?: number;
 /**
  * Detailed error information
  */
-export type ContactSearchContactMessages400Detail = {
+export type CONTACTSearchContactMessages400Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -28159,17 +30931,17 @@ export type ContactSearchContactMessages400Detail = {
   argument?: string;
 };
 
-export type ContactSearchContactMessages400 = {
+export type CONTACTSearchContactMessages400 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ContactSearchContactMessages400Detail;
+  detail?: CONTACTSearchContactMessages400Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ContactSearchContactMessages401Detail = {
+export type CONTACTSearchContactMessages401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -28180,30 +30952,17 @@ export type ContactSearchContactMessages401Detail = {
   http_status: number;
 };
 
-export type ContactSearchContactMessages401 = {
+export type CONTACTSearchContactMessages401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ContactSearchContactMessages401Detail;
-};
-
-export type ContactSearchContactMessages422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type ContactSearchContactMessages422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: ContactSearchContactMessages422DetailItem[];
+  detail?: CONTACTSearchContactMessages401Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ContactSearchContactMessages500Detail = {
+export type CONTACTSearchContactMessages422Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -28214,17 +30973,17 @@ export type ContactSearchContactMessages500Detail = {
   http_status: number;
 };
 
-export type ContactSearchContactMessages500 = {
+export type CONTACTSearchContactMessages422 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ContactSearchContactMessages500Detail;
+  detail?: CONTACTSearchContactMessages422Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ContactSearchContactMessages503Detail = {
+export type CONTACTSearchContactMessages500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -28235,40 +30994,17 @@ export type ContactSearchContactMessages503Detail = {
   http_status: number;
 };
 
-export type ContactSearchContactMessages503 = {
+export type CONTACTSearchContactMessages500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ContactSearchContactMessages503Detail;
+  detail?: CONTACTSearchContactMessages500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ContactGetContactMessageStatusCounts400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type ContactGetContactMessageStatusCounts400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ContactGetContactMessageStatusCounts400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ContactGetContactMessageStatusCounts401Detail = {
+export type CONTACTSearchContactMessages503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -28279,72 +31015,17 @@ export type ContactGetContactMessageStatusCounts401Detail = {
   http_status: number;
 };
 
-export type ContactGetContactMessageStatusCounts401 = {
+export type CONTACTSearchContactMessages503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ContactGetContactMessageStatusCounts401Detail;
-};
-
-export type ContactGetContactMessageStatusCounts422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type ContactGetContactMessageStatusCounts422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: ContactGetContactMessageStatusCounts422DetailItem[];
+  detail?: CONTACTSearchContactMessages503Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ContactGetContactMessageStatusCounts500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ContactGetContactMessageStatusCounts500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ContactGetContactMessageStatusCounts500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ContactGetContactMessageStatusCounts503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ContactGetContactMessageStatusCounts503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ContactGetContactMessageStatusCounts503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type ContactGetContactMessage400Detail = {
+export type CONTACTGetContactMessageStatusCounts400Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -28357,17 +31038,17 @@ export type ContactGetContactMessage400Detail = {
   argument?: string;
 };
 
-export type ContactGetContactMessage400 = {
+export type CONTACTGetContactMessageStatusCounts400 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ContactGetContactMessage400Detail;
+  detail?: CONTACTGetContactMessageStatusCounts400Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ContactGetContactMessage401Detail = {
+export type CONTACTGetContactMessageStatusCounts401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -28378,51 +31059,30 @@ export type ContactGetContactMessage401Detail = {
   http_status: number;
 };
 
-export type ContactGetContactMessage401 = {
+export type CONTACTGetContactMessageStatusCounts401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ContactGetContactMessage401Detail;
+  detail?: CONTACTGetContactMessageStatusCounts401Detail;
 };
 
-/**
- * Detailed error information
- */
-export type ContactGetContactMessage404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type ContactGetContactMessage404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: ContactGetContactMessage404Detail;
-};
-
-export type ContactGetContactMessage422DetailItem = {
+export type CONTACTGetContactMessageStatusCounts422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
   message?: string;
 };
 
-export type ContactGetContactMessage422 = {
+export type CONTACTGetContactMessageStatusCounts422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ContactGetContactMessage422DetailItem[];
+  detail?: CONTACTGetContactMessageStatusCounts422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ContactGetContactMessage500Detail = {
+export type CONTACTGetContactMessageStatusCounts500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -28433,17 +31093,17 @@ export type ContactGetContactMessage500Detail = {
   http_status: number;
 };
 
-export type ContactGetContactMessage500 = {
+export type CONTACTGetContactMessageStatusCounts500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ContactGetContactMessage500Detail;
+  detail?: CONTACTGetContactMessageStatusCounts500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ContactGetContactMessage503Detail = {
+export type CONTACTGetContactMessageStatusCounts503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -28454,17 +31114,17 @@ export type ContactGetContactMessage503Detail = {
   http_status: number;
 };
 
-export type ContactGetContactMessage503 = {
+export type CONTACTGetContactMessageStatusCounts503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ContactGetContactMessage503Detail;
+  detail?: CONTACTGetContactMessageStatusCounts503Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ContactUpdateContactMessage400Detail = {
+export type CONTACTGetContactMessage400Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -28477,17 +31137,17 @@ export type ContactUpdateContactMessage400Detail = {
   argument?: string;
 };
 
-export type ContactUpdateContactMessage400 = {
+export type CONTACTGetContactMessage400 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ContactUpdateContactMessage400Detail;
+  detail?: CONTACTGetContactMessage400Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ContactUpdateContactMessage401Detail = {
+export type CONTACTGetContactMessage401Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -28498,17 +31158,17 @@ export type ContactUpdateContactMessage401Detail = {
   http_status: number;
 };
 
-export type ContactUpdateContactMessage401 = {
+export type CONTACTGetContactMessage401 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ContactUpdateContactMessage401Detail;
+  detail?: CONTACTGetContactMessage401Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ContactUpdateContactMessage404Detail = {
+export type CONTACTGetContactMessage404Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -28519,30 +31179,30 @@ export type ContactUpdateContactMessage404Detail = {
   http_status: number;
 };
 
-export type ContactUpdateContactMessage404 = {
+export type CONTACTGetContactMessage404 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ContactUpdateContactMessage404Detail;
+  detail?: CONTACTGetContactMessage404Detail;
 };
 
-export type ContactUpdateContactMessage422DetailItem = {
+export type CONTACTGetContactMessage422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
   message?: string;
 };
 
-export type ContactUpdateContactMessage422 = {
+export type CONTACTGetContactMessage422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ContactUpdateContactMessage422DetailItem[];
+  detail?: CONTACTGetContactMessage422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ContactUpdateContactMessage500Detail = {
+export type CONTACTGetContactMessage500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -28553,17 +31213,17 @@ export type ContactUpdateContactMessage500Detail = {
   http_status: number;
 };
 
-export type ContactUpdateContactMessage500 = {
+export type CONTACTGetContactMessage500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ContactUpdateContactMessage500Detail;
+  detail?: CONTACTGetContactMessage500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ContactUpdateContactMessage503Detail = {
+export type CONTACTGetContactMessage503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -28574,11 +31234,139 @@ export type ContactUpdateContactMessage503Detail = {
   http_status: number;
 };
 
-export type ContactUpdateContactMessage503 = {
+export type CONTACTGetContactMessage503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ContactUpdateContactMessage503Detail;
+  detail?: CONTACTGetContactMessage503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CONTACTUpdateContactMessage400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CONTACTUpdateContactMessage400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CONTACTUpdateContactMessage400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CONTACTUpdateContactMessage401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CONTACTUpdateContactMessage401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CONTACTUpdateContactMessage401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CONTACTUpdateContactMessage404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CONTACTUpdateContactMessage404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CONTACTUpdateContactMessage404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CONTACTUpdateContactMessage422Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CONTACTUpdateContactMessage422 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CONTACTUpdateContactMessage422Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CONTACTUpdateContactMessage500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CONTACTUpdateContactMessage500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CONTACTUpdateContactMessage500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CONTACTUpdateContactMessage503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CONTACTUpdateContactMessage503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CONTACTUpdateContactMessage503Detail;
 };
 
 /**
@@ -49547,7 +52335,7 @@ export const getAdminSearchAppConfigsQueryKey = (params?: AdminSearchAppConfigsP
     }
 
 
-export const getAdminSearchAppConfigsQueryOptions = <TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(params?: AdminSearchAppConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError, TData>>, }
+export const getAdminSearchAppConfigsQueryOptions = <TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(params?: AdminSearchAppConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -49566,10 +52354,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type AdminSearchAppConfigsQueryResult = NonNullable<Awaited<ReturnType<typeof adminSearchAppConfigs>>>
-export type AdminSearchAppConfigsQueryError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503
+export type AdminSearchAppConfigsQueryError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503
 
 
-export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
+export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
  params: undefined |  AdminSearchAppConfigsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminSearchAppConfigs>>,
@@ -49579,7 +52367,7 @@ export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof admin
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
+export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
  params?: AdminSearchAppConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof adminSearchAppConfigs>>,
@@ -49589,7 +52377,7 @@ export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof admin
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
+export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
  params?: AdminSearchAppConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -49597,7 +52385,7 @@ export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof admin
  * @summary Search App Configs
  */
 
-export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs404 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
+export function useAdminSearchAppConfigs<TData = Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError = AdminSearchAppConfigs400 | AdminSearchAppConfigs401 | AdminSearchAppConfigs422 | AdminSearchAppConfigs500 | AdminSearchAppConfigs503>(
  params?: AdminSearchAppConfigsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof adminSearchAppConfigs>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -49654,7 +52442,7 @@ if(bodyAdminCreateAppConfig.file !== undefined && bodyAdminCreateAppConfig.file 
 
 export const getAdminCreateAppConfigMutationKey = () => ['adminCreateAppConfig'] as const;
 
-export const getAdminCreateAppConfigMutationOptions = <TError = AdminCreateAppConfig400 | AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
+export const getAdminCreateAppConfigMutationOptions = <TError = AdminCreateAppConfig400 | AdminCreateAppConfig401 | AdminCreateAppConfig409 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,AdminCreateAppConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,AdminCreateAppConfigMutationVariables, TContext> => {
 
@@ -49683,13 +52471,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminCreateAppConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreateAppConfig>>>
     export type AdminCreateAppConfigMutationBody = BodyAdminCreateAppConfig
-    export type AdminCreateAppConfigMutationError = AdminCreateAppConfig400 | AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503
+    export type AdminCreateAppConfigMutationError = AdminCreateAppConfig400 | AdminCreateAppConfig401 | AdminCreateAppConfig409 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503
     export type AdminCreateAppConfigMutationVariables = {data: BodyAdminCreateAppConfig}
 
     /**
  * @summary Create App Config
  */
-export const useAdminCreateAppConfig = <TError = AdminCreateAppConfig400 | AdminCreateAppConfig401 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
+export const useAdminCreateAppConfig = <TError = AdminCreateAppConfig400 | AdminCreateAppConfig401 | AdminCreateAppConfig409 | AdminCreateAppConfig422 | AdminCreateAppConfig500 | AdminCreateAppConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateAppConfig>>, TError,AdminCreateAppConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminCreateAppConfig>>,
@@ -50157,7 +52945,7 @@ export const adminUpdateUiComponentConfig = (
 
 export const getAdminUpdateUiComponentConfigMutationKey = () => ['adminUpdateUiComponentConfig'] as const;
 
-export const getAdminUpdateUiComponentConfigMutationOptions = <TError = AdminUpdateUiComponentConfig400 | AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503,
+export const getAdminUpdateUiComponentConfigMutationOptions = <TError = AdminUpdateUiComponentConfig400 | AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig404 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,AdminUpdateUiComponentConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,AdminUpdateUiComponentConfigMutationVariables, TContext> => {
 
@@ -50186,13 +52974,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminUpdateUiComponentConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>>
     export type AdminUpdateUiComponentConfigMutationBody = UpdateUIComponentConfigRestInputDTOV1
-    export type AdminUpdateUiComponentConfigMutationError = AdminUpdateUiComponentConfig400 | AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503
+    export type AdminUpdateUiComponentConfigMutationError = AdminUpdateUiComponentConfig400 | AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig404 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503
     export type AdminUpdateUiComponentConfigMutationVariables = {uiComponentConfigUuid: string;data: UpdateUIComponentConfigRestInputDTOV1}
 
     /**
  * @summary Update Ui Component Config
  */
-export const useAdminUpdateUiComponentConfig = <TError = AdminUpdateUiComponentConfig400 | AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503,
+export const useAdminUpdateUiComponentConfig = <TError = AdminUpdateUiComponentConfig400 | AdminUpdateUiComponentConfig401 | AdminUpdateUiComponentConfig404 | AdminUpdateUiComponentConfig422 | AdminUpdateUiComponentConfig500 | AdminUpdateUiComponentConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>, TError,AdminUpdateUiComponentConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminUpdateUiComponentConfig>>,
@@ -50226,7 +53014,7 @@ export const adminToggleUiComponentConfig = (
 
 export const getAdminToggleUiComponentConfigMutationKey = () => ['adminToggleUiComponentConfig'] as const;
 
-export const getAdminToggleUiComponentConfigMutationOptions = <TError = AdminToggleUiComponentConfig400 | AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503,
+export const getAdminToggleUiComponentConfigMutationOptions = <TError = AdminToggleUiComponentConfig400 | AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig404 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,AdminToggleUiComponentConfigMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,AdminToggleUiComponentConfigMutationVariables, TContext> => {
 
@@ -50255,13 +53043,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminToggleUiComponentConfigMutationResult = NonNullable<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>>
     export type AdminToggleUiComponentConfigMutationBody = ToggleUIComponentConfigRestInputDTOV1
-    export type AdminToggleUiComponentConfigMutationError = AdminToggleUiComponentConfig400 | AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503
+    export type AdminToggleUiComponentConfigMutationError = AdminToggleUiComponentConfig400 | AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig404 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503
     export type AdminToggleUiComponentConfigMutationVariables = {uiComponentConfigUuid: string;data: ToggleUIComponentConfigRestInputDTOV1}
 
     /**
  * @summary Toggle Ui Component Config
  */
-export const useAdminToggleUiComponentConfig = <TError = AdminToggleUiComponentConfig400 | AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503,
+export const useAdminToggleUiComponentConfig = <TError = AdminToggleUiComponentConfig400 | AdminToggleUiComponentConfig401 | AdminToggleUiComponentConfig404 | AdminToggleUiComponentConfig422 | AdminToggleUiComponentConfig500 | AdminToggleUiComponentConfig503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminToggleUiComponentConfig>>, TError,AdminToggleUiComponentConfigMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminToggleUiComponentConfig>>,
@@ -50383,9 +53171,7 @@ export const adminCreateUiElement = (
 ) => {
 
       const formData = new FormData();
-if(bodyAdminCreateUiElement.title !== undefined && bodyAdminCreateUiElement.title !== null) {
- formData.append(`title`, bodyAdminCreateUiElement.title);
- }
+formData.append(`title`, bodyAdminCreateUiElement.title);
 if(bodyAdminCreateUiElement.alt_text !== undefined && bodyAdminCreateUiElement.alt_text !== null) {
  formData.append(`alt_text`, bodyAdminCreateUiElement.alt_text);
  }
@@ -50415,7 +53201,7 @@ if(bodyAdminCreateUiElement.is_active !== undefined) {
 
 export const getAdminCreateUiElementMutationKey = () => ['adminCreateUiElement'] as const;
 
-export const getAdminCreateUiElementMutationOptions = <TError = AdminCreateUiElement400 | AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503,
+export const getAdminCreateUiElementMutationOptions = <TError = AdminCreateUiElement400 | AdminCreateUiElement401 | AdminCreateUiElement404 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,AdminCreateUiElementMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,AdminCreateUiElementMutationVariables, TContext> => {
 
@@ -50444,13 +53230,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminCreateUiElementMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreateUiElement>>>
     export type AdminCreateUiElementMutationBody = BodyAdminCreateUiElement
-    export type AdminCreateUiElementMutationError = AdminCreateUiElement400 | AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503
+    export type AdminCreateUiElementMutationError = AdminCreateUiElement400 | AdminCreateUiElement401 | AdminCreateUiElement404 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503
     export type AdminCreateUiElementMutationVariables = {uiComponentConfigUuid: string;data: BodyAdminCreateUiElement}
 
     /**
  * @summary Create Ui Element
  */
-export const useAdminCreateUiElement = <TError = AdminCreateUiElement400 | AdminCreateUiElement401 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503,
+export const useAdminCreateUiElement = <TError = AdminCreateUiElement400 | AdminCreateUiElement401 | AdminCreateUiElement404 | AdminCreateUiElement422 | AdminCreateUiElement500 | AdminCreateUiElement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUiElement>>, TError,AdminCreateUiElementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminCreateUiElement>>,
@@ -50509,7 +53295,7 @@ if(bodyAdminUpdateUiElement?.file !== undefined && bodyAdminUpdateUiElement.file
 
 export const getAdminUpdateUiElementMutationKey = () => ['adminUpdateUiElement'] as const;
 
-export const getAdminUpdateUiElementMutationOptions = <TError = AdminUpdateUiElement400 | AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503,
+export const getAdminUpdateUiElementMutationOptions = <TError = AdminUpdateUiElement400 | AdminUpdateUiElement401 | AdminUpdateUiElement404 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,AdminUpdateUiElementMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,AdminUpdateUiElementMutationVariables, TContext> => {
 
@@ -50538,13 +53324,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminUpdateUiElementMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateUiElement>>>
     export type AdminUpdateUiElementMutationBody = BodyAdminUpdateUiElement | undefined
-    export type AdminUpdateUiElementMutationError = AdminUpdateUiElement400 | AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503
+    export type AdminUpdateUiElementMutationError = AdminUpdateUiElement400 | AdminUpdateUiElement401 | AdminUpdateUiElement404 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503
     export type AdminUpdateUiElementMutationVariables = {uiElementUuid: string;data?: BodyAdminUpdateUiElement}
 
     /**
  * @summary Update Ui Element
  */
-export const useAdminUpdateUiElement = <TError = AdminUpdateUiElement400 | AdminUpdateUiElement401 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503,
+export const useAdminUpdateUiElement = <TError = AdminUpdateUiElement400 | AdminUpdateUiElement401 | AdminUpdateUiElement404 | AdminUpdateUiElement422 | AdminUpdateUiElement500 | AdminUpdateUiElement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUiElement>>, TError,AdminUpdateUiElementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminUpdateUiElement>>,
@@ -50575,7 +53361,7 @@ export const adminDeleteUiElement = (
 
 export const getAdminDeleteUiElementMutationKey = () => ['adminDeleteUiElement'] as const;
 
-export const getAdminDeleteUiElementMutationOptions = <TError = AdminDeleteUiElement400 | AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503,
+export const getAdminDeleteUiElementMutationOptions = <TError = AdminDeleteUiElement400 | AdminDeleteUiElement401 | AdminDeleteUiElement404 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,AdminDeleteUiElementMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,AdminDeleteUiElementMutationVariables, TContext> => {
 
@@ -50604,13 +53390,13 @@ const {mutation: mutationOptions} = options ?
 
     export type AdminDeleteUiElementMutationResult = NonNullable<Awaited<ReturnType<typeof adminDeleteUiElement>>>
 
-    export type AdminDeleteUiElementMutationError = AdminDeleteUiElement400 | AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503
+    export type AdminDeleteUiElementMutationError = AdminDeleteUiElement400 | AdminDeleteUiElement401 | AdminDeleteUiElement404 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503
     export type AdminDeleteUiElementMutationVariables = {uiElementUuid: string}
 
     /**
  * @summary Delete Ui Element
  */
-export const useAdminDeleteUiElement = <TError = AdminDeleteUiElement400 | AdminDeleteUiElement401 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503,
+export const useAdminDeleteUiElement = <TError = AdminDeleteUiElement400 | AdminDeleteUiElement401 | AdminDeleteUiElement404 | AdminDeleteUiElement422 | AdminDeleteUiElement500 | AdminDeleteUiElement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUiElement>>, TError,AdminDeleteUiElementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof adminDeleteUiElement>>,
@@ -55343,6 +58129,368 @@ export const useNotificationSendMattermostConfigTest = <TError = NotificationSen
         TContext
       > => {
       return useMutation(getNotificationSendMattermostConfigTestMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Telegram Config
+ */
+export const notificationGetTelegramConfig = (
+    telegramConfigUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<TelegramConfigOutputDTOV1>(
+      {url: `/api/v1/admin/notification-configs/telegram/${telegramConfigUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getNotificationGetTelegramConfigQueryKey = (telegramConfigUuid: string,) => {
+    return [
+    `/api/v1/admin/notification-configs/telegram/${telegramConfigUuid}`
+    ] as const;
+    }
+
+
+export const getNotificationGetTelegramConfigQueryOptions = <TData = Awaited<ReturnType<typeof notificationGetTelegramConfig>>, TError = NotificationGetTelegramConfig400 | NotificationGetTelegramConfig401 | NotificationGetTelegramConfig404 | NotificationGetTelegramConfig422 | NotificationGetTelegramConfig500 | NotificationGetTelegramConfig503>(telegramConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetTelegramConfig>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getNotificationGetTelegramConfigQueryKey(telegramConfigUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof notificationGetTelegramConfig>>> = ({ signal }) => notificationGetTelegramConfig(telegramConfigUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: telegramConfigUuid !== null && telegramConfigUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof notificationGetTelegramConfig>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type NotificationGetTelegramConfigQueryResult = NonNullable<Awaited<ReturnType<typeof notificationGetTelegramConfig>>>
+export type NotificationGetTelegramConfigQueryError = NotificationGetTelegramConfig400 | NotificationGetTelegramConfig401 | NotificationGetTelegramConfig404 | NotificationGetTelegramConfig422 | NotificationGetTelegramConfig500 | NotificationGetTelegramConfig503
+
+
+export function useNotificationGetTelegramConfig<TData = Awaited<ReturnType<typeof notificationGetTelegramConfig>>, TError = NotificationGetTelegramConfig400 | NotificationGetTelegramConfig401 | NotificationGetTelegramConfig404 | NotificationGetTelegramConfig422 | NotificationGetTelegramConfig500 | NotificationGetTelegramConfig503>(
+ telegramConfigUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetTelegramConfig>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof notificationGetTelegramConfig>>,
+          TError,
+          Awaited<ReturnType<typeof notificationGetTelegramConfig>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useNotificationGetTelegramConfig<TData = Awaited<ReturnType<typeof notificationGetTelegramConfig>>, TError = NotificationGetTelegramConfig400 | NotificationGetTelegramConfig401 | NotificationGetTelegramConfig404 | NotificationGetTelegramConfig422 | NotificationGetTelegramConfig500 | NotificationGetTelegramConfig503>(
+ telegramConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetTelegramConfig>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof notificationGetTelegramConfig>>,
+          TError,
+          Awaited<ReturnType<typeof notificationGetTelegramConfig>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useNotificationGetTelegramConfig<TData = Awaited<ReturnType<typeof notificationGetTelegramConfig>>, TError = NotificationGetTelegramConfig400 | NotificationGetTelegramConfig401 | NotificationGetTelegramConfig404 | NotificationGetTelegramConfig422 | NotificationGetTelegramConfig500 | NotificationGetTelegramConfig503>(
+ telegramConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetTelegramConfig>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Telegram Config
+ */
+
+export function useNotificationGetTelegramConfig<TData = Awaited<ReturnType<typeof notificationGetTelegramConfig>>, TError = NotificationGetTelegramConfig400 | NotificationGetTelegramConfig401 | NotificationGetTelegramConfig404 | NotificationGetTelegramConfig422 | NotificationGetTelegramConfig500 | NotificationGetTelegramConfig503>(
+ telegramConfigUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof notificationGetTelegramConfig>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getNotificationGetTelegramConfigQueryOptions(telegramConfigUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Update Telegram Config
+ */
+export const notificationUpdateTelegramConfig = (
+    telegramConfigUuid: string,
+    updateTelegramConfigRestInputDTOV1: UpdateTelegramConfigRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<TelegramConfigOutputDTOV1>(
+      {url: `/api/v1/admin/notification-configs/telegram/${telegramConfigUuid}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateTelegramConfigRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getNotificationUpdateTelegramConfigMutationKey = () => ['notificationUpdateTelegramConfig'] as const;
+
+export const getNotificationUpdateTelegramConfigMutationOptions = <TError = NotificationUpdateTelegramConfig400 | NotificationUpdateTelegramConfig401 | NotificationUpdateTelegramConfig404 | NotificationUpdateTelegramConfig422 | NotificationUpdateTelegramConfig500 | NotificationUpdateTelegramConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateTelegramConfig>>, TError,NotificationUpdateTelegramConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateTelegramConfig>>, TError,NotificationUpdateTelegramConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationUpdateTelegramConfigMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationUpdateTelegramConfig>>, NotificationUpdateTelegramConfigMutationVariables> = (props) => {
+          const {telegramConfigUuid,data} = props ?? {};
+
+          return  notificationUpdateTelegramConfig(telegramConfigUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NotificationUpdateTelegramConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationUpdateTelegramConfig>>>
+    export type NotificationUpdateTelegramConfigMutationBody = UpdateTelegramConfigRestInputDTOV1
+    export type NotificationUpdateTelegramConfigMutationError = NotificationUpdateTelegramConfig400 | NotificationUpdateTelegramConfig401 | NotificationUpdateTelegramConfig404 | NotificationUpdateTelegramConfig422 | NotificationUpdateTelegramConfig500 | NotificationUpdateTelegramConfig503
+    export type NotificationUpdateTelegramConfigMutationVariables = {telegramConfigUuid: string;data: UpdateTelegramConfigRestInputDTOV1}
+
+    /**
+ * @summary Update Telegram Config
+ */
+export const useNotificationUpdateTelegramConfig = <TError = NotificationUpdateTelegramConfig400 | NotificationUpdateTelegramConfig401 | NotificationUpdateTelegramConfig404 | NotificationUpdateTelegramConfig422 | NotificationUpdateTelegramConfig500 | NotificationUpdateTelegramConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationUpdateTelegramConfig>>, TError,NotificationUpdateTelegramConfigMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof notificationUpdateTelegramConfig>>,
+        TError,
+        NotificationUpdateTelegramConfigMutationVariables,
+        TContext
+      > => {
+      return useMutation(getNotificationUpdateTelegramConfigMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Delete Telegram Config
+ */
+export const notificationDeleteTelegramConfig = (
+    telegramConfigUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/notification-configs/telegram/${telegramConfigUuid}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getNotificationDeleteTelegramConfigMutationKey = () => ['notificationDeleteTelegramConfig'] as const;
+
+export const getNotificationDeleteTelegramConfigMutationOptions = <TError = NotificationDeleteTelegramConfig400 | NotificationDeleteTelegramConfig401 | NotificationDeleteTelegramConfig404 | NotificationDeleteTelegramConfig422 | NotificationDeleteTelegramConfig500 | NotificationDeleteTelegramConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteTelegramConfig>>, TError,NotificationDeleteTelegramConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteTelegramConfig>>, TError,NotificationDeleteTelegramConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationDeleteTelegramConfigMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationDeleteTelegramConfig>>, NotificationDeleteTelegramConfigMutationVariables> = (props) => {
+          const {telegramConfigUuid} = props ?? {};
+
+          return  notificationDeleteTelegramConfig(telegramConfigUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NotificationDeleteTelegramConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationDeleteTelegramConfig>>>
+
+    export type NotificationDeleteTelegramConfigMutationError = NotificationDeleteTelegramConfig400 | NotificationDeleteTelegramConfig401 | NotificationDeleteTelegramConfig404 | NotificationDeleteTelegramConfig422 | NotificationDeleteTelegramConfig500 | NotificationDeleteTelegramConfig503
+    export type NotificationDeleteTelegramConfigMutationVariables = {telegramConfigUuid: string}
+
+    /**
+ * @summary Delete Telegram Config
+ */
+export const useNotificationDeleteTelegramConfig = <TError = NotificationDeleteTelegramConfig400 | NotificationDeleteTelegramConfig401 | NotificationDeleteTelegramConfig404 | NotificationDeleteTelegramConfig422 | NotificationDeleteTelegramConfig500 | NotificationDeleteTelegramConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationDeleteTelegramConfig>>, TError,NotificationDeleteTelegramConfigMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof notificationDeleteTelegramConfig>>,
+        TError,
+        NotificationDeleteTelegramConfigMutationVariables,
+        TContext
+      > => {
+      return useMutation(getNotificationDeleteTelegramConfigMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Create Telegram Config
+ */
+export const notificationCreateTelegramConfig = (
+    createTelegramConfigRestInputDTOV1: CreateTelegramConfigRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<TelegramConfigOutputDTOV1>(
+      {url: `/api/v1/admin/notification-configs/telegram`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createTelegramConfigRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getNotificationCreateTelegramConfigMutationKey = () => ['notificationCreateTelegramConfig'] as const;
+
+export const getNotificationCreateTelegramConfigMutationOptions = <TError = NotificationCreateTelegramConfig400 | NotificationCreateTelegramConfig401 | NotificationCreateTelegramConfig422 | NotificationCreateTelegramConfig500 | NotificationCreateTelegramConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateTelegramConfig>>, TError,NotificationCreateTelegramConfigMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationCreateTelegramConfig>>, TError,NotificationCreateTelegramConfigMutationVariables, TContext> => {
+
+const mutationKey = getNotificationCreateTelegramConfigMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationCreateTelegramConfig>>, NotificationCreateTelegramConfigMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  notificationCreateTelegramConfig(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NotificationCreateTelegramConfigMutationResult = NonNullable<Awaited<ReturnType<typeof notificationCreateTelegramConfig>>>
+    export type NotificationCreateTelegramConfigMutationBody = CreateTelegramConfigRestInputDTOV1
+    export type NotificationCreateTelegramConfigMutationError = NotificationCreateTelegramConfig400 | NotificationCreateTelegramConfig401 | NotificationCreateTelegramConfig422 | NotificationCreateTelegramConfig500 | NotificationCreateTelegramConfig503
+    export type NotificationCreateTelegramConfigMutationVariables = {data: CreateTelegramConfigRestInputDTOV1}
+
+    /**
+ * @summary Create Telegram Config
+ */
+export const useNotificationCreateTelegramConfig = <TError = NotificationCreateTelegramConfig400 | NotificationCreateTelegramConfig401 | NotificationCreateTelegramConfig422 | NotificationCreateTelegramConfig500 | NotificationCreateTelegramConfig503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationCreateTelegramConfig>>, TError,NotificationCreateTelegramConfigMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof notificationCreateTelegramConfig>>,
+        TError,
+        NotificationCreateTelegramConfigMutationVariables,
+        TContext
+      > => {
+      return useMutation(getNotificationCreateTelegramConfigMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Send Telegram Config Test
+ */
+export const notificationSendTelegramConfigTest = (
+    telegramConfigUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/notification-configs/telegram/${telegramConfigUuid}/test`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getNotificationSendTelegramConfigTestMutationKey = () => ['notificationSendTelegramConfigTest'] as const;
+
+export const getNotificationSendTelegramConfigTestMutationOptions = <TError = NotificationSendTelegramConfigTest400 | NotificationSendTelegramConfigTest401 | NotificationSendTelegramConfigTest404 | NotificationSendTelegramConfigTest422 | NotificationSendTelegramConfigTest500 | NotificationSendTelegramConfigTest503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationSendTelegramConfigTest>>, TError,NotificationSendTelegramConfigTestMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof notificationSendTelegramConfigTest>>, TError,NotificationSendTelegramConfigTestMutationVariables, TContext> => {
+
+const mutationKey = getNotificationSendTelegramConfigTestMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof notificationSendTelegramConfigTest>>, NotificationSendTelegramConfigTestMutationVariables> = (props) => {
+          const {telegramConfigUuid} = props ?? {};
+
+          return  notificationSendTelegramConfigTest(telegramConfigUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type NotificationSendTelegramConfigTestMutationResult = NonNullable<Awaited<ReturnType<typeof notificationSendTelegramConfigTest>>>
+
+    export type NotificationSendTelegramConfigTestMutationError = NotificationSendTelegramConfigTest400 | NotificationSendTelegramConfigTest401 | NotificationSendTelegramConfigTest404 | NotificationSendTelegramConfigTest422 | NotificationSendTelegramConfigTest500 | NotificationSendTelegramConfigTest503
+    export type NotificationSendTelegramConfigTestMutationVariables = {telegramConfigUuid: string}
+
+    /**
+ * @summary Send Telegram Config Test
+ */
+export const useNotificationSendTelegramConfigTest = <TError = NotificationSendTelegramConfigTest400 | NotificationSendTelegramConfigTest401 | NotificationSendTelegramConfigTest404 | NotificationSendTelegramConfigTest422 | NotificationSendTelegramConfigTest500 | NotificationSendTelegramConfigTest503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof notificationSendTelegramConfigTest>>, TError,NotificationSendTelegramConfigTestMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof notificationSendTelegramConfigTest>>,
+        TError,
+        NotificationSendTelegramConfigTestMutationVariables,
+        TContext
+      > => {
+      return useMutation(getNotificationSendTelegramConfigTestMutationOptions(options), queryClient);
     }
 
 /**
@@ -60742,10 +63890,1142 @@ export const useAdminAdminUploadStorageOnly = <TError = AdminAdminUploadStorageO
     }
 
 /**
+ * Fields, operators, value types and options the admin rule builder may use (AN-13).
+ * @summary Get Announcement Rule Catalog
+ */
+export const contentGetAnnouncementRuleCatalog = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementRuleCatalogOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/rule-catalog`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentGetAnnouncementRuleCatalogQueryKey = () => {
+    return [
+    `/api/v1/admin/announcements/rule-catalog`
+    ] as const;
+    }
+
+
+export const getContentGetAnnouncementRuleCatalogQueryOptions = <TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContentGetAnnouncementRuleCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>> = ({ signal }) => contentGetAnnouncementRuleCatalog(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContentGetAnnouncementRuleCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>>
+export type ContentGetAnnouncementRuleCatalogQueryError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503
+
+
+export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Announcement Rule Catalog
+ */
+
+export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContentGetAnnouncementRuleCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Variants, icons, commands and placements (AN-14).
+ * @summary Get Announcement Catalog
+ */
+export const contentGetAnnouncementCatalog = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementCatalogOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/catalog`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentGetAnnouncementCatalogQueryKey = () => {
+    return [
+    `/api/v1/admin/announcements/catalog`
+    ] as const;
+    }
+
+
+export const getContentGetAnnouncementCatalogQueryOptions = <TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContentGetAnnouncementCatalogQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>> = ({ signal }) => contentGetAnnouncementCatalog(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContentGetAnnouncementCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>>
+export type ContentGetAnnouncementCatalogQueryError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503
+
+
+export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>,
+          TError,
+          Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Announcement Catalog
+ */
+
+export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContentGetAnnouncementCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Dry-run a rule tree and return the matched user count; nothing is written (AN-12).
+ * @summary Preview Announcement Audience Count
+ */
+export const contentPreviewAnnouncementAudienceCount = (
+    previewAnnouncementAudienceRestInputDTOV1: PreviewAnnouncementAudienceRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<PreviewAnnouncementAudienceOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/audience/preview-count`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: previewAnnouncementAudienceRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentPreviewAnnouncementAudienceCountMutationKey = () => ['contentPreviewAnnouncementAudienceCount'] as const;
+
+export const getContentPreviewAnnouncementAudienceCountMutationOptions = <TError = ContentPreviewAnnouncementAudienceCount401 | ContentPreviewAnnouncementAudienceCount422 | ContentPreviewAnnouncementAudienceCount500 | ContentPreviewAnnouncementAudienceCount503 | ContentPreviewAnnouncementAudienceCount504,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>, TError,ContentPreviewAnnouncementAudienceCountMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>, TError,ContentPreviewAnnouncementAudienceCountMutationVariables, TContext> => {
+
+const mutationKey = getContentPreviewAnnouncementAudienceCountMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>, ContentPreviewAnnouncementAudienceCountMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  contentPreviewAnnouncementAudienceCount(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentPreviewAnnouncementAudienceCountMutationResult = NonNullable<Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>>
+    export type ContentPreviewAnnouncementAudienceCountMutationBody = PreviewAnnouncementAudienceRestInputDTOV1
+    export type ContentPreviewAnnouncementAudienceCountMutationError = ContentPreviewAnnouncementAudienceCount401 | ContentPreviewAnnouncementAudienceCount422 | ContentPreviewAnnouncementAudienceCount500 | ContentPreviewAnnouncementAudienceCount503 | ContentPreviewAnnouncementAudienceCount504
+    export type ContentPreviewAnnouncementAudienceCountMutationVariables = {data: PreviewAnnouncementAudienceRestInputDTOV1}
+
+    /**
+ * @summary Preview Announcement Audience Count
+ */
+export const useContentPreviewAnnouncementAudienceCount = <TError = ContentPreviewAnnouncementAudienceCount401 | ContentPreviewAnnouncementAudienceCount422 | ContentPreviewAnnouncementAudienceCount500 | ContentPreviewAnnouncementAudienceCount503 | ContentPreviewAnnouncementAudienceCount504,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>, TError,ContentPreviewAnnouncementAudienceCountMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>,
+        TError,
+        ContentPreviewAnnouncementAudienceCountMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentPreviewAnnouncementAudienceCountMutationOptions(options), queryClient);
+    }
+
+/**
+ * List non-deleted announcements (AN-2).
+ * @summary Search Announcements
+ */
+export const contentSearchAnnouncements = (
+    params?: ContentSearchAnnouncementsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchAnnouncementsOutputDTOV1>(
+      {url: `/api/v1/admin/announcements`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentSearchAnnouncementsQueryKey = (params?: ContentSearchAnnouncementsParams,) => {
+    return [
+    `/api/v1/admin/announcements`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getContentSearchAnnouncementsQueryOptions = <TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(params?: ContentSearchAnnouncementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContentSearchAnnouncementsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contentSearchAnnouncements>>> = ({ signal }) => contentSearchAnnouncements(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContentSearchAnnouncementsQueryResult = NonNullable<Awaited<ReturnType<typeof contentSearchAnnouncements>>>
+export type ContentSearchAnnouncementsQueryError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503
+
+
+export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
+ params: undefined |  ContentSearchAnnouncementsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentSearchAnnouncements>>,
+          TError,
+          Awaited<ReturnType<typeof contentSearchAnnouncements>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
+ params?: ContentSearchAnnouncementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentSearchAnnouncements>>,
+          TError,
+          Awaited<ReturnType<typeof contentSearchAnnouncements>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
+ params?: ContentSearchAnnouncementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Announcements
+ */
+
+export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
+ params?: ContentSearchAnnouncementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContentSearchAnnouncementsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Create a DRAFT announcement with its routes and actions (AN-1).
+ * @summary Create Announcement
+ */
+export const contentCreateAnnouncement = (
+    createAnnouncementRestInputDTOV1: CreateAnnouncementRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementDetailOutputDTOV1>(
+      {url: `/api/v1/admin/announcements`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createAnnouncementRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentCreateAnnouncementMutationKey = () => ['contentCreateAnnouncement'] as const;
+
+export const getContentCreateAnnouncementMutationOptions = <TError = ContentCreateAnnouncement401 | ContentCreateAnnouncement422 | ContentCreateAnnouncement500 | ContentCreateAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateAnnouncement>>, TError,ContentCreateAnnouncementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentCreateAnnouncement>>, TError,ContentCreateAnnouncementMutationVariables, TContext> => {
+
+const mutationKey = getContentCreateAnnouncementMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentCreateAnnouncement>>, ContentCreateAnnouncementMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  contentCreateAnnouncement(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentCreateAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateAnnouncement>>>
+    export type ContentCreateAnnouncementMutationBody = CreateAnnouncementRestInputDTOV1
+    export type ContentCreateAnnouncementMutationError = ContentCreateAnnouncement401 | ContentCreateAnnouncement422 | ContentCreateAnnouncement500 | ContentCreateAnnouncement503
+    export type ContentCreateAnnouncementMutationVariables = {data: CreateAnnouncementRestInputDTOV1}
+
+    /**
+ * @summary Create Announcement
+ */
+export const useContentCreateAnnouncement = <TError = ContentCreateAnnouncement401 | ContentCreateAnnouncement422 | ContentCreateAnnouncement500 | ContentCreateAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateAnnouncement>>, TError,ContentCreateAnnouncementMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentCreateAnnouncement>>,
+        TError,
+        ContentCreateAnnouncementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentCreateAnnouncementMutationOptions(options), queryClient);
+    }
+
+/**
+ * Announcement detail (AN-3).
+ * @summary Get Announcement
+ */
+export const contentGetAnnouncement = (
+    announcementUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementDetailOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentGetAnnouncementQueryKey = (announcementUuid: string,) => {
+    return [
+    `/api/v1/admin/announcements/${announcementUuid}`
+    ] as const;
+    }
+
+
+export const getContentGetAnnouncementQueryOptions = <TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(announcementUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContentGetAnnouncementQueryKey(announcementUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contentGetAnnouncement>>> = ({ signal }) => contentGetAnnouncement(announcementUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: announcementUuid !== null && announcementUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContentGetAnnouncementQueryResult = NonNullable<Awaited<ReturnType<typeof contentGetAnnouncement>>>
+export type ContentGetAnnouncementQueryError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503
+
+
+export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
+ announcementUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentGetAnnouncement>>,
+          TError,
+          Awaited<ReturnType<typeof contentGetAnnouncement>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
+ announcementUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentGetAnnouncement>>,
+          TError,
+          Awaited<ReturnType<typeof contentGetAnnouncement>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
+ announcementUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Announcement
+ */
+
+export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
+ announcementUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContentGetAnnouncementQueryOptions(announcementUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Replace the writable fields in place; a stale ``version`` returns 409 (AN-4).
+ * @summary Update Announcement
+ */
+export const contentUpdateAnnouncement = (
+    announcementUuid: string,
+    updateAnnouncementRestInputDTOV1: UpdateAnnouncementRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementDetailOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateAnnouncementRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentUpdateAnnouncementMutationKey = () => ['contentUpdateAnnouncement'] as const;
+
+export const getContentUpdateAnnouncementMutationOptions = <TError = ContentUpdateAnnouncement401 | ContentUpdateAnnouncement404 | ContentUpdateAnnouncement409 | ContentUpdateAnnouncement422 | ContentUpdateAnnouncement500 | ContentUpdateAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateAnnouncement>>, TError,ContentUpdateAnnouncementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateAnnouncement>>, TError,ContentUpdateAnnouncementMutationVariables, TContext> => {
+
+const mutationKey = getContentUpdateAnnouncementMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUpdateAnnouncement>>, ContentUpdateAnnouncementMutationVariables> = (props) => {
+          const {announcementUuid,data} = props ?? {};
+
+          return  contentUpdateAnnouncement(announcementUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentUpdateAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateAnnouncement>>>
+    export type ContentUpdateAnnouncementMutationBody = UpdateAnnouncementRestInputDTOV1
+    export type ContentUpdateAnnouncementMutationError = ContentUpdateAnnouncement401 | ContentUpdateAnnouncement404 | ContentUpdateAnnouncement409 | ContentUpdateAnnouncement422 | ContentUpdateAnnouncement500 | ContentUpdateAnnouncement503
+    export type ContentUpdateAnnouncementMutationVariables = {announcementUuid: string;data: UpdateAnnouncementRestInputDTOV1}
+
+    /**
+ * @summary Update Announcement
+ */
+export const useContentUpdateAnnouncement = <TError = ContentUpdateAnnouncement401 | ContentUpdateAnnouncement404 | ContentUpdateAnnouncement409 | ContentUpdateAnnouncement422 | ContentUpdateAnnouncement500 | ContentUpdateAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateAnnouncement>>, TError,ContentUpdateAnnouncementMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentUpdateAnnouncement>>,
+        TError,
+        ContentUpdateAnnouncementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentUpdateAnnouncementMutationOptions(options), queryClient);
+    }
+
+/**
+ * Soft delete; 200 with an empty body (AN-5).
+ * @summary Delete Announcement
+ */
+export const contentDeleteAnnouncement = (
+    announcementUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentDeleteAnnouncementMutationKey = () => ['contentDeleteAnnouncement'] as const;
+
+export const getContentDeleteAnnouncementMutationOptions = <TError = ContentDeleteAnnouncement401 | ContentDeleteAnnouncement404 | ContentDeleteAnnouncement422 | ContentDeleteAnnouncement500 | ContentDeleteAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentDeleteAnnouncement>>, TError,ContentDeleteAnnouncementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentDeleteAnnouncement>>, TError,ContentDeleteAnnouncementMutationVariables, TContext> => {
+
+const mutationKey = getContentDeleteAnnouncementMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentDeleteAnnouncement>>, ContentDeleteAnnouncementMutationVariables> = (props) => {
+          const {announcementUuid} = props ?? {};
+
+          return  contentDeleteAnnouncement(announcementUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentDeleteAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentDeleteAnnouncement>>>
+
+    export type ContentDeleteAnnouncementMutationError = ContentDeleteAnnouncement401 | ContentDeleteAnnouncement404 | ContentDeleteAnnouncement422 | ContentDeleteAnnouncement500 | ContentDeleteAnnouncement503
+    export type ContentDeleteAnnouncementMutationVariables = {announcementUuid: string}
+
+    /**
+ * @summary Delete Announcement
+ */
+export const useContentDeleteAnnouncement = <TError = ContentDeleteAnnouncement401 | ContentDeleteAnnouncement404 | ContentDeleteAnnouncement422 | ContentDeleteAnnouncement500 | ContentDeleteAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentDeleteAnnouncement>>, TError,ContentDeleteAnnouncementMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentDeleteAnnouncement>>,
+        TError,
+        ContentDeleteAnnouncementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentDeleteAnnouncementMutationOptions(options), queryClient);
+    }
+
+/**
+ * DRAFT/INACTIVE -> ACTIVE. A never-resolved RULE audience gets a run queued and the publish is refused (AN-6).
+ * @summary Publish Announcement
+ */
+export const contentPublishAnnouncement = (
+    announcementUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementDetailOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}/publish`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentPublishAnnouncementMutationKey = () => ['contentPublishAnnouncement'] as const;
+
+export const getContentPublishAnnouncementMutationOptions = <TError = ContentPublishAnnouncement401 | ContentPublishAnnouncement404 | ContentPublishAnnouncement422 | ContentPublishAnnouncement500 | ContentPublishAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentPublishAnnouncement>>, TError,ContentPublishAnnouncementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentPublishAnnouncement>>, TError,ContentPublishAnnouncementMutationVariables, TContext> => {
+
+const mutationKey = getContentPublishAnnouncementMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentPublishAnnouncement>>, ContentPublishAnnouncementMutationVariables> = (props) => {
+          const {announcementUuid} = props ?? {};
+
+          return  contentPublishAnnouncement(announcementUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentPublishAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentPublishAnnouncement>>>
+
+    export type ContentPublishAnnouncementMutationError = ContentPublishAnnouncement401 | ContentPublishAnnouncement404 | ContentPublishAnnouncement422 | ContentPublishAnnouncement500 | ContentPublishAnnouncement503
+    export type ContentPublishAnnouncementMutationVariables = {announcementUuid: string}
+
+    /**
+ * @summary Publish Announcement
+ */
+export const useContentPublishAnnouncement = <TError = ContentPublishAnnouncement401 | ContentPublishAnnouncement404 | ContentPublishAnnouncement422 | ContentPublishAnnouncement500 | ContentPublishAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentPublishAnnouncement>>, TError,ContentPublishAnnouncementMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentPublishAnnouncement>>,
+        TError,
+        ContentPublishAnnouncementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentPublishAnnouncementMutationOptions(options), queryClient);
+    }
+
+/**
+ * ACTIVE/EXPIRED -> INACTIVE (AN-7).
+ * @summary Deactivate Announcement
+ */
+export const contentDeactivateAnnouncement = (
+    announcementUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementDetailOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}/deactivate`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentDeactivateAnnouncementMutationKey = () => ['contentDeactivateAnnouncement'] as const;
+
+export const getContentDeactivateAnnouncementMutationOptions = <TError = ContentDeactivateAnnouncement401 | ContentDeactivateAnnouncement404 | ContentDeactivateAnnouncement422 | ContentDeactivateAnnouncement500 | ContentDeactivateAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentDeactivateAnnouncement>>, TError,ContentDeactivateAnnouncementMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentDeactivateAnnouncement>>, TError,ContentDeactivateAnnouncementMutationVariables, TContext> => {
+
+const mutationKey = getContentDeactivateAnnouncementMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentDeactivateAnnouncement>>, ContentDeactivateAnnouncementMutationVariables> = (props) => {
+          const {announcementUuid} = props ?? {};
+
+          return  contentDeactivateAnnouncement(announcementUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentDeactivateAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentDeactivateAnnouncement>>>
+
+    export type ContentDeactivateAnnouncementMutationError = ContentDeactivateAnnouncement401 | ContentDeactivateAnnouncement404 | ContentDeactivateAnnouncement422 | ContentDeactivateAnnouncement500 | ContentDeactivateAnnouncement503
+    export type ContentDeactivateAnnouncementMutationVariables = {announcementUuid: string}
+
+    /**
+ * @summary Deactivate Announcement
+ */
+export const useContentDeactivateAnnouncement = <TError = ContentDeactivateAnnouncement401 | ContentDeactivateAnnouncement404 | ContentDeactivateAnnouncement422 | ContentDeactivateAnnouncement500 | ContentDeactivateAnnouncement503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentDeactivateAnnouncement>>, TError,ContentDeactivateAnnouncementMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentDeactivateAnnouncement>>,
+        TError,
+        ContentDeactivateAnnouncementMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentDeactivateAnnouncementMutationOptions(options), queryClient);
+    }
+
+/**
+ * Upload the SPECIFIC_USERS list; unresolved rows are returned (AN-8).
+ * @summary Upload Announcement Audience Users
+ */
+export const contentUploadAnnouncementAudienceUsers = (
+    announcementUuid: string,
+    bodyContentUploadAnnouncementAudienceUsers: BodyContentUploadAnnouncementAudienceUsers,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`audience_file`, bodyContentUploadAnnouncementAudienceUsers.audience_file);
+if(bodyContentUploadAnnouncementAudienceUsers.mode !== undefined) {
+ formData.append(`mode`, bodyContentUploadAnnouncementAudienceUsers.mode);
+ }
+
+      return axiosInstance<UploadAnnouncementAudienceOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}/audience/users`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentUploadAnnouncementAudienceUsersMutationKey = () => ['contentUploadAnnouncementAudienceUsers'] as const;
+
+export const getContentUploadAnnouncementAudienceUsersMutationOptions = <TError = ContentUploadAnnouncementAudienceUsers401 | ContentUploadAnnouncementAudienceUsers404 | ContentUploadAnnouncementAudienceUsers422 | ContentUploadAnnouncementAudienceUsers500 | ContentUploadAnnouncementAudienceUsers503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>, TError,ContentUploadAnnouncementAudienceUsersMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>, TError,ContentUploadAnnouncementAudienceUsersMutationVariables, TContext> => {
+
+const mutationKey = getContentUploadAnnouncementAudienceUsersMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>, ContentUploadAnnouncementAudienceUsersMutationVariables> = (props) => {
+          const {announcementUuid,data} = props ?? {};
+
+          return  contentUploadAnnouncementAudienceUsers(announcementUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentUploadAnnouncementAudienceUsersMutationResult = NonNullable<Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>>
+    export type ContentUploadAnnouncementAudienceUsersMutationBody = BodyContentUploadAnnouncementAudienceUsers
+    export type ContentUploadAnnouncementAudienceUsersMutationError = ContentUploadAnnouncementAudienceUsers401 | ContentUploadAnnouncementAudienceUsers404 | ContentUploadAnnouncementAudienceUsers422 | ContentUploadAnnouncementAudienceUsers500 | ContentUploadAnnouncementAudienceUsers503
+    export type ContentUploadAnnouncementAudienceUsersMutationVariables = {announcementUuid: string;data: BodyContentUploadAnnouncementAudienceUsers}
+
+    /**
+ * @summary Upload Announcement Audience Users
+ */
+export const useContentUploadAnnouncementAudienceUsers = <TError = ContentUploadAnnouncementAudienceUsers401 | ContentUploadAnnouncementAudienceUsers404 | ContentUploadAnnouncementAudienceUsers422 | ContentUploadAnnouncementAudienceUsers500 | ContentUploadAnnouncementAudienceUsers503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>, TError,ContentUploadAnnouncementAudienceUsersMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>,
+        TError,
+        ContentUploadAnnouncementAudienceUsersMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentUploadAnnouncementAudienceUsersMutationOptions(options), queryClient);
+    }
+
+/**
+ * Queue a background audience run; a run already in flight returns 409 (AN-9).
+ * @summary Resolve Announcement Audience
+ */
+export const contentResolveAnnouncementAudience = (
+    announcementUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementAudienceRunOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}/audience/resolve`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentResolveAnnouncementAudienceMutationKey = () => ['contentResolveAnnouncementAudience'] as const;
+
+export const getContentResolveAnnouncementAudienceMutationOptions = <TError = ContentResolveAnnouncementAudience401 | ContentResolveAnnouncementAudience404 | ContentResolveAnnouncementAudience409 | ContentResolveAnnouncementAudience422 | ContentResolveAnnouncementAudience500 | ContentResolveAnnouncementAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>, TError,ContentResolveAnnouncementAudienceMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>, TError,ContentResolveAnnouncementAudienceMutationVariables, TContext> => {
+
+const mutationKey = getContentResolveAnnouncementAudienceMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>, ContentResolveAnnouncementAudienceMutationVariables> = (props) => {
+          const {announcementUuid} = props ?? {};
+
+          return  contentResolveAnnouncementAudience(announcementUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentResolveAnnouncementAudienceMutationResult = NonNullable<Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>>
+
+    export type ContentResolveAnnouncementAudienceMutationError = ContentResolveAnnouncementAudience401 | ContentResolveAnnouncementAudience404 | ContentResolveAnnouncementAudience409 | ContentResolveAnnouncementAudience422 | ContentResolveAnnouncementAudience500 | ContentResolveAnnouncementAudience503
+    export type ContentResolveAnnouncementAudienceMutationVariables = {announcementUuid: string}
+
+    /**
+ * @summary Resolve Announcement Audience
+ */
+export const useContentResolveAnnouncementAudience = <TError = ContentResolveAnnouncementAudience401 | ContentResolveAnnouncementAudience404 | ContentResolveAnnouncementAudience409 | ContentResolveAnnouncementAudience422 | ContentResolveAnnouncementAudience500 | ContentResolveAnnouncementAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>, TError,ContentResolveAnnouncementAudienceMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>,
+        TError,
+        ContentResolveAnnouncementAudienceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentResolveAnnouncementAudienceMutationOptions(options), queryClient);
+    }
+
+/**
+ * Audience run history, newest first (AN-10).
+ * @summary Search Announcement Audience Runs
+ */
+export const contentSearchAnnouncementAudienceRuns = (
+    announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceRunsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchAnnouncementAudienceRunsOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}/audience/runs`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentSearchAnnouncementAudienceRunsQueryKey = (announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceRunsParams,) => {
+    return [
+    `/api/v1/admin/announcements/${announcementUuid}/audience/runs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getContentSearchAnnouncementAudienceRunsQueryOptions = <TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContentSearchAnnouncementAudienceRunsQueryKey(announcementUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>> = ({ signal }) => contentSearchAnnouncementAudienceRuns(announcementUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: announcementUuid !== null && announcementUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContentSearchAnnouncementAudienceRunsQueryResult = NonNullable<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>>
+export type ContentSearchAnnouncementAudienceRunsQueryError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503
+
+
+export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
+ announcementUuid: string,
+    params: undefined |  ContentSearchAnnouncementAudienceRunsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>,
+          TError,
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
+ announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>,
+          TError,
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
+ announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Announcement Audience Runs
+ */
+
+export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
+ announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContentSearchAnnouncementAudienceRunsQueryOptions(announcementUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Users in the stored audience snapshot, newest first (AN-11).
+ * @summary Search Announcement Audience Users
+ */
+export const contentSearchAnnouncementAudienceUsers = (
+    announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceUsersParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchAnnouncementAudienceUsersOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/${announcementUuid}/audience`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentSearchAnnouncementAudienceUsersQueryKey = (announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceUsersParams,) => {
+    return [
+    `/api/v1/admin/announcements/${announcementUuid}/audience`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getContentSearchAnnouncementAudienceUsersQueryOptions = <TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContentSearchAnnouncementAudienceUsersQueryKey(announcementUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>> = ({ signal }) => contentSearchAnnouncementAudienceUsers(announcementUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: announcementUuid !== null && announcementUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContentSearchAnnouncementAudienceUsersQueryResult = NonNullable<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>>
+export type ContentSearchAnnouncementAudienceUsersQueryError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503
+
+
+export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
+ announcementUuid: string,
+    params: undefined |  ContentSearchAnnouncementAudienceUsersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>,
+          TError,
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
+ announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>,
+          TError,
+          Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
+ announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Announcement Audience Users
+ */
+
+export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
+ announcementUuid: string,
+    params?: ContentSearchAnnouncementAudienceUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContentSearchAnnouncementAudienceUsersQueryOptions(announcementUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
  * @summary Search Contact Messages
  */
-export const contactSearchContactMessages = (
-    params?: ContactSearchContactMessagesParams,
+export const cONTACTSearchContactMessages = (
+    params?: CONTACTSearchContactMessagesParams,
  signal?: AbortSignal
 ) => {
 
@@ -60760,69 +65040,69 @@ export const contactSearchContactMessages = (
 
 
 
-export const getContactSearchContactMessagesQueryKey = (params?: ContactSearchContactMessagesParams,) => {
+export const getCONTACTSearchContactMessagesQueryKey = (params?: CONTACTSearchContactMessagesParams,) => {
     return [
     `/api/v1/admin/contact-messages`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getContactSearchContactMessagesQueryOptions = <TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages400 | ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(params?: ContactSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>>, }
+export const getCONTACTSearchContactMessagesQueryOptions = <TData = Awaited<ReturnType<typeof cONTACTSearchContactMessages>>, TError = CONTACTSearchContactMessages400 | CONTACTSearchContactMessages401 | CONTACTSearchContactMessages422 | CONTACTSearchContactMessages500 | CONTACTSearchContactMessages503>(params?: CONTACTSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTSearchContactMessages>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getContactSearchContactMessagesQueryKey(params);
+  const queryKey =  queryOptions?.queryKey ?? getCONTACTSearchContactMessagesQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof contactSearchContactMessages>>> = ({ signal }) => contactSearchContactMessages(params, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cONTACTSearchContactMessages>>> = ({ signal }) => cONTACTSearchContactMessages(params, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cONTACTSearchContactMessages>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ContactSearchContactMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof contactSearchContactMessages>>>
-export type ContactSearchContactMessagesQueryError = ContactSearchContactMessages400 | ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503
+export type CONTACTSearchContactMessagesQueryResult = NonNullable<Awaited<ReturnType<typeof cONTACTSearchContactMessages>>>
+export type CONTACTSearchContactMessagesQueryError = CONTACTSearchContactMessages400 | CONTACTSearchContactMessages401 | CONTACTSearchContactMessages422 | CONTACTSearchContactMessages500 | CONTACTSearchContactMessages503
 
 
-export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages400 | ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
- params: undefined |  ContactSearchContactMessagesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>> & Pick<
+export function useCONTACTSearchContactMessages<TData = Awaited<ReturnType<typeof cONTACTSearchContactMessages>>, TError = CONTACTSearchContactMessages400 | CONTACTSearchContactMessages401 | CONTACTSearchContactMessages422 | CONTACTSearchContactMessages500 | CONTACTSearchContactMessages503>(
+ params: undefined |  CONTACTSearchContactMessagesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTSearchContactMessages>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof contactSearchContactMessages>>,
+          Awaited<ReturnType<typeof cONTACTSearchContactMessages>>,
           TError,
-          Awaited<ReturnType<typeof contactSearchContactMessages>>
+          Awaited<ReturnType<typeof cONTACTSearchContactMessages>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages400 | ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
- params?: ContactSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>> & Pick<
+export function useCONTACTSearchContactMessages<TData = Awaited<ReturnType<typeof cONTACTSearchContactMessages>>, TError = CONTACTSearchContactMessages400 | CONTACTSearchContactMessages401 | CONTACTSearchContactMessages422 | CONTACTSearchContactMessages500 | CONTACTSearchContactMessages503>(
+ params?: CONTACTSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTSearchContactMessages>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof contactSearchContactMessages>>,
+          Awaited<ReturnType<typeof cONTACTSearchContactMessages>>,
           TError,
-          Awaited<ReturnType<typeof contactSearchContactMessages>>
+          Awaited<ReturnType<typeof cONTACTSearchContactMessages>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages400 | ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
- params?: ContactSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>>, }
+export function useCONTACTSearchContactMessages<TData = Awaited<ReturnType<typeof cONTACTSearchContactMessages>>, TError = CONTACTSearchContactMessages400 | CONTACTSearchContactMessages401 | CONTACTSearchContactMessages422 | CONTACTSearchContactMessages500 | CONTACTSearchContactMessages503>(
+ params?: CONTACTSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTSearchContactMessages>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Search Contact Messages
  */
 
-export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeof contactSearchContactMessages>>, TError = ContactSearchContactMessages400 | ContactSearchContactMessages401 | ContactSearchContactMessages422 | ContactSearchContactMessages500 | ContactSearchContactMessages503>(
- params?: ContactSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactSearchContactMessages>>, TError, TData>>, }
+export function useCONTACTSearchContactMessages<TData = Awaited<ReturnType<typeof cONTACTSearchContactMessages>>, TError = CONTACTSearchContactMessages400 | CONTACTSearchContactMessages401 | CONTACTSearchContactMessages422 | CONTACTSearchContactMessages500 | CONTACTSearchContactMessages503>(
+ params?: CONTACTSearchContactMessagesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTSearchContactMessages>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getContactSearchContactMessagesQueryOptions(params,options)
+  const queryOptions = getCONTACTSearchContactMessagesQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -60838,7 +65118,7 @@ export function useContactSearchContactMessages<TData = Awaited<ReturnType<typeo
 /**
  * @summary Get Contact Message Status Counts
  */
-export const contactGetContactMessageStatusCounts = (
+export const cONTACTGetContactMessageStatusCounts = (
 
  signal?: AbortSignal
 ) => {
@@ -60853,69 +65133,69 @@ export const contactGetContactMessageStatusCounts = (
 
 
 
-export const getContactGetContactMessageStatusCountsQueryKey = () => {
+export const getCONTACTGetContactMessageStatusCountsQueryKey = () => {
     return [
     `/api/v1/admin/contact-messages/status-counts`
     ] as const;
     }
 
 
-export const getContactGetContactMessageStatusCountsQueryOptions = <TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts400 | ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>>, }
+export const getCONTACTGetContactMessageStatusCountsQueryOptions = <TData = Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>, TError = CONTACTGetContactMessageStatusCounts400 | CONTACTGetContactMessageStatusCounts401 | CONTACTGetContactMessageStatusCounts422 | CONTACTGetContactMessageStatusCounts500 | CONTACTGetContactMessageStatusCounts503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getContactGetContactMessageStatusCountsQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getCONTACTGetContactMessageStatusCountsQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>> = ({ signal }) => contactGetContactMessageStatusCounts(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>> = ({ signal }) => cONTACTGetContactMessageStatusCounts(signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ContactGetContactMessageStatusCountsQueryResult = NonNullable<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>>
-export type ContactGetContactMessageStatusCountsQueryError = ContactGetContactMessageStatusCounts400 | ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503
+export type CONTACTGetContactMessageStatusCountsQueryResult = NonNullable<Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>>
+export type CONTACTGetContactMessageStatusCountsQueryError = CONTACTGetContactMessageStatusCounts400 | CONTACTGetContactMessageStatusCounts401 | CONTACTGetContactMessageStatusCounts422 | CONTACTGetContactMessageStatusCounts500 | CONTACTGetContactMessageStatusCounts503
 
 
-export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts400 | ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>> & Pick<
+export function useCONTACTGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>, TError = CONTACTGetContactMessageStatusCounts400 | CONTACTGetContactMessageStatusCounts401 | CONTACTGetContactMessageStatusCounts422 | CONTACTGetContactMessageStatusCounts500 | CONTACTGetContactMessageStatusCounts503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>,
+          Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>,
           TError,
-          Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>
+          Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts400 | ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>> & Pick<
+export function useCONTACTGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>, TError = CONTACTGetContactMessageStatusCounts400 | CONTACTGetContactMessageStatusCounts401 | CONTACTGetContactMessageStatusCounts422 | CONTACTGetContactMessageStatusCounts500 | CONTACTGetContactMessageStatusCounts503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>,
+          Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>,
           TError,
-          Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>
+          Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts400 | ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>>, }
+export function useCONTACTGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>, TError = CONTACTGetContactMessageStatusCounts400 | CONTACTGetContactMessageStatusCounts401 | CONTACTGetContactMessageStatusCounts422 | CONTACTGetContactMessageStatusCounts500 | CONTACTGetContactMessageStatusCounts503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get Contact Message Status Counts
  */
 
-export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError = ContactGetContactMessageStatusCounts400 | ContactGetContactMessageStatusCounts401 | ContactGetContactMessageStatusCounts422 | ContactGetContactMessageStatusCounts500 | ContactGetContactMessageStatusCounts503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessageStatusCounts>>, TError, TData>>, }
+export function useCONTACTGetContactMessageStatusCounts<TData = Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>, TError = CONTACTGetContactMessageStatusCounts400 | CONTACTGetContactMessageStatusCounts401 | CONTACTGetContactMessageStatusCounts422 | CONTACTGetContactMessageStatusCounts500 | CONTACTGetContactMessageStatusCounts503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTGetContactMessageStatusCounts>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getContactGetContactMessageStatusCountsQueryOptions(options)
+  const queryOptions = getCONTACTGetContactMessageStatusCountsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -60931,7 +65211,7 @@ export function useContactGetContactMessageStatusCounts<TData = Awaited<ReturnTy
 /**
  * @summary Get Contact Message
  */
-export const contactGetContactMessage = (
+export const cONTACTGetContactMessage = (
     contactMessageUuid: string,
  signal?: AbortSignal
 ) => {
@@ -60946,69 +65226,69 @@ export const contactGetContactMessage = (
 
 
 
-export const getContactGetContactMessageQueryKey = (contactMessageUuid: string,) => {
+export const getCONTACTGetContactMessageQueryKey = (contactMessageUuid: string,) => {
     return [
     `/api/v1/admin/contact-messages/${contactMessageUuid}`
     ] as const;
     }
 
 
-export const getContactGetContactMessageQueryOptions = <TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage400 | ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>>, }
+export const getCONTACTGetContactMessageQueryOptions = <TData = Awaited<ReturnType<typeof cONTACTGetContactMessage>>, TError = CONTACTGetContactMessage400 | CONTACTGetContactMessage401 | CONTACTGetContactMessage404 | CONTACTGetContactMessage422 | CONTACTGetContactMessage500 | CONTACTGetContactMessage503>(contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTGetContactMessage>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getContactGetContactMessageQueryKey(contactMessageUuid);
+  const queryKey =  queryOptions?.queryKey ?? getCONTACTGetContactMessageQueryKey(contactMessageUuid);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof contactGetContactMessage>>> = ({ signal }) => contactGetContactMessage(contactMessageUuid, signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cONTACTGetContactMessage>>> = ({ signal }) => cONTACTGetContactMessage(contactMessageUuid, signal);
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: contactMessageUuid !== null && contactMessageUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: contactMessageUuid !== null && contactMessageUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cONTACTGetContactMessage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ContactGetContactMessageQueryResult = NonNullable<Awaited<ReturnType<typeof contactGetContactMessage>>>
-export type ContactGetContactMessageQueryError = ContactGetContactMessage400 | ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503
+export type CONTACTGetContactMessageQueryResult = NonNullable<Awaited<ReturnType<typeof cONTACTGetContactMessage>>>
+export type CONTACTGetContactMessageQueryError = CONTACTGetContactMessage400 | CONTACTGetContactMessage401 | CONTACTGetContactMessage404 | CONTACTGetContactMessage422 | CONTACTGetContactMessage500 | CONTACTGetContactMessage503
 
 
-export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage400 | ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
- contactMessageUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>> & Pick<
+export function useCONTACTGetContactMessage<TData = Awaited<ReturnType<typeof cONTACTGetContactMessage>>, TError = CONTACTGetContactMessage400 | CONTACTGetContactMessage401 | CONTACTGetContactMessage404 | CONTACTGetContactMessage422 | CONTACTGetContactMessage500 | CONTACTGetContactMessage503>(
+ contactMessageUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTGetContactMessage>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof contactGetContactMessage>>,
+          Awaited<ReturnType<typeof cONTACTGetContactMessage>>,
           TError,
-          Awaited<ReturnType<typeof contactGetContactMessage>>
+          Awaited<ReturnType<typeof cONTACTGetContactMessage>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage400 | ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
- contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>> & Pick<
+export function useCONTACTGetContactMessage<TData = Awaited<ReturnType<typeof cONTACTGetContactMessage>>, TError = CONTACTGetContactMessage400 | CONTACTGetContactMessage401 | CONTACTGetContactMessage404 | CONTACTGetContactMessage422 | CONTACTGetContactMessage500 | CONTACTGetContactMessage503>(
+ contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTGetContactMessage>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof contactGetContactMessage>>,
+          Awaited<ReturnType<typeof cONTACTGetContactMessage>>,
           TError,
-          Awaited<ReturnType<typeof contactGetContactMessage>>
+          Awaited<ReturnType<typeof cONTACTGetContactMessage>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage400 | ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
- contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>>, }
+export function useCONTACTGetContactMessage<TData = Awaited<ReturnType<typeof cONTACTGetContactMessage>>, TError = CONTACTGetContactMessage400 | CONTACTGetContactMessage401 | CONTACTGetContactMessage404 | CONTACTGetContactMessage422 | CONTACTGetContactMessage500 | CONTACTGetContactMessage503>(
+ contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTGetContactMessage>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * @summary Get Contact Message
  */
 
-export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof contactGetContactMessage>>, TError = ContactGetContactMessage400 | ContactGetContactMessage401 | ContactGetContactMessage404 | ContactGetContactMessage422 | ContactGetContactMessage500 | ContactGetContactMessage503>(
- contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contactGetContactMessage>>, TError, TData>>, }
+export function useCONTACTGetContactMessage<TData = Awaited<ReturnType<typeof cONTACTGetContactMessage>>, TError = CONTACTGetContactMessage400 | CONTACTGetContactMessage401 | CONTACTGetContactMessage404 | CONTACTGetContactMessage422 | CONTACTGetContactMessage500 | CONTACTGetContactMessage503>(
+ contactMessageUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cONTACTGetContactMessage>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getContactGetContactMessageQueryOptions(contactMessageUuid,options)
+  const queryOptions = getCONTACTGetContactMessageQueryOptions(contactMessageUuid,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -61024,7 +65304,7 @@ export function useContactGetContactMessage<TData = Awaited<ReturnType<typeof co
 /**
  * @summary Update Contact Message
  */
-export const contactUpdateContactMessage = (
+export const cONTACTUpdateContactMessage = (
     contactMessageUuid: string,
     updateContactMessageRestInputDTOV1: UpdateContactMessageRestInputDTOV1,
  signal?: AbortSignal
@@ -61042,13 +65322,13 @@ export const contactUpdateContactMessage = (
 
 
 
-export const getContactUpdateContactMessageMutationKey = () => ['contactUpdateContactMessage'] as const;
+export const getCONTACTUpdateContactMessageMutationKey = () => ['cONTACTUpdateContactMessage'] as const;
 
-export const getContactUpdateContactMessageMutationOptions = <TError = ContactUpdateContactMessage400 | ContactUpdateContactMessage401 | ContactUpdateContactMessage404 | ContactUpdateContactMessage422 | ContactUpdateContactMessage500 | ContactUpdateContactMessage503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contactUpdateContactMessage>>, TError,ContactUpdateContactMessageMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof contactUpdateContactMessage>>, TError,ContactUpdateContactMessageMutationVariables, TContext> => {
+export const getCONTACTUpdateContactMessageMutationOptions = <TError = CONTACTUpdateContactMessage400 | CONTACTUpdateContactMessage401 | CONTACTUpdateContactMessage404 | CONTACTUpdateContactMessage422 | CONTACTUpdateContactMessage500 | CONTACTUpdateContactMessage503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cONTACTUpdateContactMessage>>, TError,CONTACTUpdateContactMessageMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cONTACTUpdateContactMessage>>, TError,CONTACTUpdateContactMessageMutationVariables, TContext> => {
 
-const mutationKey = getContactUpdateContactMessageMutationKey();
+const mutationKey = getCONTACTUpdateContactMessageMutationKey();
 const {mutation: mutationOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -61058,10 +65338,10 @@ const {mutation: mutationOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contactUpdateContactMessage>>, ContactUpdateContactMessageMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cONTACTUpdateContactMessage>>, CONTACTUpdateContactMessageMutationVariables> = (props) => {
           const {contactMessageUuid,data} = props ?? {};
 
-          return  contactUpdateContactMessage(contactMessageUuid,data,)
+          return  cONTACTUpdateContactMessage(contactMessageUuid,data,)
         }
 
 
@@ -61071,23 +65351,23 @@ const {mutation: mutationOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type ContactUpdateContactMessageMutationResult = NonNullable<Awaited<ReturnType<typeof contactUpdateContactMessage>>>
-    export type ContactUpdateContactMessageMutationBody = UpdateContactMessageRestInputDTOV1
-    export type ContactUpdateContactMessageMutationError = ContactUpdateContactMessage400 | ContactUpdateContactMessage401 | ContactUpdateContactMessage404 | ContactUpdateContactMessage422 | ContactUpdateContactMessage500 | ContactUpdateContactMessage503
-    export type ContactUpdateContactMessageMutationVariables = {contactMessageUuid: string;data: UpdateContactMessageRestInputDTOV1}
+    export type CONTACTUpdateContactMessageMutationResult = NonNullable<Awaited<ReturnType<typeof cONTACTUpdateContactMessage>>>
+    export type CONTACTUpdateContactMessageMutationBody = UpdateContactMessageRestInputDTOV1
+    export type CONTACTUpdateContactMessageMutationError = CONTACTUpdateContactMessage400 | CONTACTUpdateContactMessage401 | CONTACTUpdateContactMessage404 | CONTACTUpdateContactMessage422 | CONTACTUpdateContactMessage500 | CONTACTUpdateContactMessage503
+    export type CONTACTUpdateContactMessageMutationVariables = {contactMessageUuid: string;data: UpdateContactMessageRestInputDTOV1}
 
     /**
  * @summary Update Contact Message
  */
-export const useContactUpdateContactMessage = <TError = ContactUpdateContactMessage400 | ContactUpdateContactMessage401 | ContactUpdateContactMessage404 | ContactUpdateContactMessage422 | ContactUpdateContactMessage500 | ContactUpdateContactMessage503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contactUpdateContactMessage>>, TError,ContactUpdateContactMessageMutationVariables, TContext>, }
+export const useCONTACTUpdateContactMessage = <TError = CONTACTUpdateContactMessage400 | CONTACTUpdateContactMessage401 | CONTACTUpdateContactMessage404 | CONTACTUpdateContactMessage422 | CONTACTUpdateContactMessage500 | CONTACTUpdateContactMessage503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cONTACTUpdateContactMessage>>, TError,CONTACTUpdateContactMessageMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof contactUpdateContactMessage>>,
+        Awaited<ReturnType<typeof cONTACTUpdateContactMessage>>,
         TError,
-        ContactUpdateContactMessageMutationVariables,
+        CONTACTUpdateContactMessageMutationVariables,
         TContext
       > => {
-      return useMutation(getContactUpdateContactMessageMutationOptions(options), queryClient);
+      return useMutation(getCONTACTUpdateContactMessageMutationOptions(options), queryClient);
     }
 
 /**

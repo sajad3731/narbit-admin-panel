@@ -23,8 +23,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Must match Orval's `input` in orval.config.ts.
-const DEFAULT_INPUT = 'https://example.com/openapi.json';
+// Must match Orval's `input` in orval.config.ts (OPENAPI_URL overrides both).
+const DEFAULT_INPUT = process.env.OPENAPI_URL || 'https://example.com/openapi.json';
 
 const INCLUDED_METHODS = new Set(['get', 'post', 'put', 'patch', 'delete']);
 const EXCLUDED_TAGS = new Set(['default']);

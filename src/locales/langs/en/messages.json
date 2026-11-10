@@ -66,7 +66,8 @@
     "save-success": "Notification settings saved",
     "partial-save-warning": "{{count}} channel(s) failed, but save continued",
     "mattermost-test-success": "Test message sent to Mattermost",
-    "form-invalid": "Some fields are invalid. Fix the highlighted fields and try again."
+    "form-invalid": "Some fields are invalid. Fix the highlighted fields and try again.",
+    "telegram-test-success": "Test message sent to Telegram"
   },
   "manual-transfer": {
     "executed": "Transfer completed for {{count}} recipients.",
@@ -108,5 +109,15 @@
     "code-voided": "Code voided.",
     "duplicate-code-unknown-row": "One of these codes is already on another order. The server does not say which row, so check them with the provider.",
     "claimed": "Order claimed. It is yours now."
+  },
+  "announcement": {
+    "created": "Announcement created as a draft",
+    "updated": "Changes saved",
+    "publish-done": "Announcement published",
+    "deactivate-done": "Announcement deactivated",
+    "delete-done": "Announcement deleted",
+    "resolve-started": "Audience resolution started",
+    "audience-uploaded": "{{count}} users added to the list",
+    "reloaded-external": "This announcement was changed elsewhere; the latest version was loaded"
   }
 }

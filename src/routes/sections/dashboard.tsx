@@ -27,6 +27,9 @@ const NotificationPage = lazyWithRetry(() => import('@/pages/notifications'));
 const FeaturesPage = lazyWithRetry(() => import('@/pages/features'));
 const BannersPage = lazyWithRetry(() => import('@/pages/banners'));
 const BannerPage = lazyWithRetry(() => import('@/pages/banners/banner'));
+const AnnouncementsPage = lazyWithRetry(() => import('@/pages/announcements'));
+const CreateAnnouncementPage = lazyWithRetry(() => import('@/pages/announcements/create'));
+const EditAnnouncementPage = lazyWithRetry(() => import('@/pages/announcements/edit'));
 const FinancialPage = lazyWithRetry(() => import('@/pages/financial'));
 const CryptoDepositWithdraw = lazyWithRetry(
   () => import('@/pages/financial/crypto-deposit-withdraw')
@@ -243,6 +246,20 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: paths.banners.details,
         element: guard(PERM.adminGetUiComponentConfig, <BannerPage />),
+      },
+
+      // ANNOUNCEMENTS — targeted alerts and modals
+      {
+        path: paths.announcements.root,
+        element: guard(PERM.contentSearchAnnouncements, <AnnouncementsPage />),
+      },
+      {
+        path: paths.announcements.create,
+        element: guard(PERM.contentCreateAnnouncement, <CreateAnnouncementPage />),
+      },
+      {
+        path: paths.announcements.edit,
+        element: guard(PERM.contentGetAnnouncement, <EditAnnouncementPage />),
       },
 
       // MARKETING domain — gift-code campaigns

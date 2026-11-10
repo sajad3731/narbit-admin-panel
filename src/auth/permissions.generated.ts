@@ -106,13 +106,15 @@ export const PERM = {
   /** POST /api/v1/admin/card-services/gift-card-codes/{gift_card_code_uuid}/void */
   cardServiceVoidGiftCardCode: 'card_service:post:api-v1-admin-card-services-gift-card-codes-gift_card_code_uuid-void',
   /** GET /api/v1/admin/contact-messages/{contact_message_uuid} */
-  contactGetContactMessage: 'contact:get:api-v1-admin-contact-messages-contact_message_uuid',
+  cONTACTGetContactMessage: 'contact:get:api-v1-admin-contact-messages-contact_message_uuid',
   /** GET /api/v1/admin/contact-messages/status-counts */
-  contactGetContactMessageStatusCounts: 'contact:get:api-v1-admin-contact-messages-status-counts',
+  cONTACTGetContactMessageStatusCounts: 'contact:get:api-v1-admin-contact-messages-status-counts',
   /** GET /api/v1/admin/contact-messages */
-  contactSearchContactMessages: 'contact:get:api-v1-admin-contact-messages',
+  cONTACTSearchContactMessages: 'contact:get:api-v1-admin-contact-messages',
   /** PATCH /api/v1/admin/contact-messages/{contact_message_uuid} */
-  contactUpdateContactMessage: 'contact:patch:api-v1-admin-contact-messages-contact_message_uuid',
+  cONTACTUpdateContactMessage: 'contact:patch:api-v1-admin-contact-messages-contact_message_uuid',
+  /** POST /api/v1/admin/announcements */
+  contentCreateAnnouncement: 'content:post:api-v1-admin-announcements',
   /** POST /api/v1/admin/content/articles */
   contentCreateCoinArticle: 'content:post:api-v1-admin-content-articles',
   /** POST /api/v1/admin/content/categories */
@@ -125,8 +127,18 @@ export const PERM = {
   contentCreateCoinFaq: 'content:post:api-v1-admin-content-faqs',
   /** POST /api/v1/admin/content/site */
   contentCreateSiteContent: 'content:post:api-v1-admin-content-site',
+  /** POST /api/v1/admin/announcements/{announcement_uuid}/deactivate */
+  contentDeactivateAnnouncement: 'content:post:api-v1-admin-announcements-announcement_uuid-deactivate',
+  /** DELETE /api/v1/admin/announcements/{announcement_uuid} */
+  contentDeleteAnnouncement: 'content:delete:api-v1-admin-announcements-announcement_uuid',
   /** GET /api/v1/admin/content/descriptions/by-currency/{currency_type} */
   contentGetActiveCoinDescriptionByCurrency: 'content:get:api-v1-admin-content-descriptions-by-currency-currency_type',
+  /** GET /api/v1/admin/announcements/{announcement_uuid} */
+  contentGetAnnouncement: 'content:get:api-v1-admin-announcements-announcement_uuid',
+  /** GET /api/v1/admin/announcements/catalog */
+  contentGetAnnouncementCatalog: 'content:get:api-v1-admin-announcements-catalog',
+  /** GET /api/v1/admin/announcements/rule-catalog */
+  contentGetAnnouncementRuleCatalog: 'content:get:api-v1-admin-announcements-rule-catalog',
   /** GET /api/v1/admin/content/articles/{article_uuid} */
   contentGetCoinArticle: 'content:get:api-v1-admin-content-articles-article_uuid',
   /** GET /api/v1/admin/content/categories/{category_uuid} */
@@ -145,8 +157,14 @@ export const PERM = {
   contentGetSiteContent: 'content:get:api-v1-admin-content-site-site_content_uuid',
   /** GET /api/v1/admin/content/site/by-key/{content_key} */
   contentGetSiteContentByKey: 'content:get:api-v1-admin-content-site-by-key-content_key',
+  /** POST /api/v1/admin/announcements/audience/preview-count */
+  contentPreviewAnnouncementAudienceCount: 'content:post:api-v1-admin-announcements-audience-preview-count',
+  /** POST /api/v1/admin/announcements/{announcement_uuid}/publish */
+  contentPublishAnnouncement: 'content:post:api-v1-admin-announcements-announcement_uuid-publish',
   /** PATCH /api/v1/admin/content/categories/{category_uuid}/memberships/reorder */
   contentReorderCoinCategoryMemberships: 'content:patch:api-v1-admin-content-categories-category_uuid-memberships-reorder',
+  /** POST /api/v1/admin/announcements/{announcement_uuid}/audience/resolve */
+  contentResolveAnnouncementAudience: 'content:post:api-v1-admin-announcements-announcement_uuid-audience-resolve',
   /** POST /api/v1/admin/content/articles/{article_uuid}/restore */
   contentRestoreCoinArticle: 'content:post:api-v1-admin-content-articles-article_uuid-restore',
   /** POST /api/v1/admin/content/categories/{category_uuid}/restore */
@@ -161,6 +179,12 @@ export const PERM = {
   contentRestoreContentFile: 'content:post:api-v1-admin-content-files-file_uuid-restore',
   /** POST /api/v1/admin/content/site/{site_content_uuid}/restore */
   contentRestoreSiteContent: 'content:post:api-v1-admin-content-site-site_content_uuid-restore',
+  /** GET /api/v1/admin/announcements/{announcement_uuid}/audience/runs */
+  contentSearchAnnouncementAudienceRuns: 'content:get:api-v1-admin-announcements-announcement_uuid-audience-runs',
+  /** GET /api/v1/admin/announcements/{announcement_uuid}/audience */
+  contentSearchAnnouncementAudienceUsers: 'content:get:api-v1-admin-announcements-announcement_uuid-audience',
+  /** GET /api/v1/admin/announcements */
+  contentSearchAnnouncements: 'content:get:api-v1-admin-announcements',
   /** GET /api/v1/admin/content/articles */
   contentSearchCoinArticles: 'content:get:api-v1-admin-content-articles',
   /** GET /api/v1/admin/content/categories */
@@ -189,6 +213,8 @@ export const PERM = {
   contentSoftDeleteContentFile: 'content:delete:api-v1-admin-content-files-file_uuid',
   /** DELETE /api/v1/admin/content/site/{site_content_uuid} */
   contentSoftDeleteSiteContent: 'content:delete:api-v1-admin-content-site-site_content_uuid',
+  /** PUT /api/v1/admin/announcements/{announcement_uuid} */
+  contentUpdateAnnouncement: 'content:put:api-v1-admin-announcements-announcement_uuid',
   /** PATCH /api/v1/admin/content/articles/{article_uuid} */
   contentUpdateCoinArticle: 'content:patch:api-v1-admin-content-articles-article_uuid',
   /** PATCH /api/v1/admin/content/categories/{category_uuid} */
@@ -203,6 +229,8 @@ export const PERM = {
   contentUpdateContentFile: 'content:patch:api-v1-admin-content-files-file_uuid',
   /** PATCH /api/v1/admin/content/site/{site_content_uuid} */
   contentUpdateSiteContent: 'content:patch:api-v1-admin-content-site-site_content_uuid',
+  /** POST /api/v1/admin/announcements/{announcement_uuid}/audience/users */
+  contentUploadAnnouncementAudienceUsers: 'content:post:api-v1-admin-announcements-announcement_uuid-audience-users',
   /** POST /api/v1/admin/content/files */
   contentUploadContentFile: 'content:post:api-v1-admin-content-files',
   /** PATCH /api/v1/admin/crypto/deposits/{crypto_deposit_uuid}/approve */
@@ -409,12 +437,16 @@ export const PERM = {
   notificationCreateNotificationConfig: 'notification:post:api-v1-admin-notification-configs',
   /** POST /api/v1/admin/notification-configs/sms */
   notificationCreateSmsConfig: 'notification:post:api-v1-admin-notification-configs-sms',
+  /** POST /api/v1/admin/notification-configs/telegram */
+  notificationCreateTelegramConfig: 'notification:post:api-v1-admin-notification-configs-telegram',
   /** POST /api/v1/admin/notification-configs/web-push */
   notificationCreateWebPushConfig: 'notification:post:api-v1-admin-notification-configs-web-push',
   /** PATCH /api/v1/admin/notification-configs/{notification_config_uuid}/deactivate */
   notificationDeactivateNotificationConfig: 'notification:patch:api-v1-admin-notification-configs-notification_config_uuid-deactivate',
   /** DELETE /api/v1/admin/notification-configs/mattermost/{mattermost_config_uuid} */
   notificationDeleteMattermostConfig: 'notification:delete:api-v1-admin-notification-configs-mattermost-mattermost_config_uuid',
+  /** DELETE /api/v1/admin/notification-configs/telegram/{telegram_config_uuid} */
+  notificationDeleteTelegramConfig: 'notification:delete:api-v1-admin-notification-configs-telegram-telegram_config_uuid',
   /** GET /api/v1/admin/notification-configs/app-push/{app_push_config_uuid} */
   notificationGetAppPushConfig: 'notification:get:api-v1-admin-notification-configs-app-push-app_push_config_uuid',
   /** GET /api/v1/admin/notification-configs/email/{email_config_uuid} */
@@ -425,6 +457,8 @@ export const PERM = {
   notificationGetNotificationConfig: 'notification:get:api-v1-admin-notification-configs-notification_config_uuid',
   /** GET /api/v1/admin/notification-configs/sms/{sms_config_uuid} */
   notificationGetSmsConfig: 'notification:get:api-v1-admin-notification-configs-sms-sms_config_uuid',
+  /** GET /api/v1/admin/notification-configs/telegram/{telegram_config_uuid} */
+  notificationGetTelegramConfig: 'notification:get:api-v1-admin-notification-configs-telegram-telegram_config_uuid',
   /** GET /api/v1/admin/notification-configs/web-push/{web_push_config_uuid} */
   notificationGetWebPushConfig: 'notification:get:api-v1-admin-notification-configs-web-push-web_push_config_uuid',
   /** GET /api/v1/admin/notification-configs */
@@ -433,6 +467,8 @@ export const PERM = {
   notificationSearchNotifications: 'notification:get:api-v1-admin-notifications',
   /** POST /api/v1/admin/notification-configs/mattermost/{mattermost_config_uuid}/test */
   notificationSendMattermostConfigTest: 'notification:post:api-v1-admin-notification-configs-mattermost-mattermost_config_uuid-test',
+  /** POST /api/v1/admin/notification-configs/telegram/{telegram_config_uuid}/test */
+  notificationSendTelegramConfigTest: 'notification:post:api-v1-admin-notification-configs-telegram-telegram_config_uuid-test',
   /** PUT /api/v1/admin/notification-configs/app-push/{app_push_config_uuid} */
   notificationUpdateAppPushConfig: 'notification:put:api-v1-admin-notification-configs-app-push-app_push_config_uuid',
   /** PUT /api/v1/admin/notification-configs/email/{email_config_uuid} */
@@ -443,6 +479,8 @@ export const PERM = {
   notificationUpdateNotificationConfig: 'notification:put:api-v1-admin-notification-configs-notification_config_uuid',
   /** PUT /api/v1/admin/notification-configs/sms/{sms_config_uuid} */
   notificationUpdateSmsConfig: 'notification:put:api-v1-admin-notification-configs-sms-sms_config_uuid',
+  /** PUT /api/v1/admin/notification-configs/telegram/{telegram_config_uuid} */
+  notificationUpdateTelegramConfig: 'notification:put:api-v1-admin-notification-configs-telegram-telegram_config_uuid',
   /** PUT /api/v1/admin/notification-configs/web-push/{web_push_config_uuid} */
   notificationUpdateWebPushConfig: 'notification:put:api-v1-admin-notification-configs-web-push-web_push_config_uuid',
   /** POST /api/v1/admin/otc/trades/{otc_trade_uuid}/cancel */

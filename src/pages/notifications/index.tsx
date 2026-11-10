@@ -72,6 +72,7 @@ const Notifications: FC = () => {
     { label: t('app-push'), align: 'center' },
     { label: t('web-push'), align: 'center' },
     { label: t('mattermost'), align: 'center' },
+    { label: t('telegram'), align: 'center' },
   ];
 
   return (

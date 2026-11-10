@@ -65,13 +65,21 @@ export interface MappedNotificationConfigs {
         webhookUrlMasked: string | null;
       })
     | null;
+  telegramId: string | null;
+  telegramConfig:
+    | (Omit<Config, 'message'> & {
+        chatId: string | null;
+        messageThreadId: number | null;
+        message: string | null;
+      })
+    | null;
   shouldPersist: boolean;
   createdAt: string;
   updatedAt: string;
   createdByAdmin: string | null;
   updatedByAdmin: string | null;
   category: CategoryType;
-  /** Which Mattermost channel an OPS alert routes to; null on every other type. */
+  /** Which Mattermost channel / Telegram chat an OPS alert routes to; null on every other type. */
   severity: SeverityType | null;
 }
 
@@ -152,6 +160,20 @@ export const mapNotificationConfigs = (
         updatedAt: config.mattermost_config.updated_at,
         createdByAdmin: config.mattermost_config.created_by_admin,
         updatedByAdmin: config.mattermost_config.updated_by_admin,
+      }
+    : null,
+  telegramId: config.telegram_config_uuid ?? null,
+  telegramConfig: config.telegram_config
+    ? {
+        id: config.telegram_config.telegram_config_uuid,
+        status: config.telegram_config.status_type,
+        chatId: config.telegram_config.chat_id ?? null,
+        messageThreadId: config.telegram_config.message_thread_id ?? null,
+        message: config.telegram_config.message ?? null,
+        createdAt: config.telegram_config.created_at,
+        updatedAt: config.telegram_config.updated_at,
+        createdByAdmin: config.telegram_config.created_by_admin,
+        updatedByAdmin: config.telegram_config.updated_by_admin,
       }
     : null,
   shouldPersist: config.should_persist,
