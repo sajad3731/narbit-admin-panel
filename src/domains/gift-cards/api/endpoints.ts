@@ -31,6 +31,9 @@ export const claimOrder = (id: string) => orderCommand(`/gift-card-orders/${id}/
 
 export const releaseOrder = (id: string) => orderCommand(`/gift-card-orders/${id}/release`);
 
+export const forceReleaseOrder = (id: string, reason: string) =>
+  orderCommand(`/gift-card-orders/${id}/force-release`, { reason });
+
 export const completeOrder = (id: string, data: CompleteGiftCardOrderRestInputDTOV1) =>
   orderCommand(`/gift-card-orders/${id}/complete`, data);
 

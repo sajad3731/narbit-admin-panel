@@ -6237,6 +6237,10 @@ export interface ReleaseGiftCardOrderRestInputDTOV1 {
   reason?: string | null;
 }
 
+export interface ForceReleaseGiftCardOrderRestInputDTOV1 {
+  reason: string;
+}
+
 export interface CompleteGiftCardOrderRestInputDTOV1 {
   /**
      * 1..quantity; fewer means partial.
@@ -47937,6 +47941,168 @@ export type CardServiceReleaseGiftCardOrder503 = {
 /**
  * Detailed error information
  */
+export type CardServiceForceReleaseGiftCardOrder400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceForceReleaseGiftCardOrder400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceForceReleaseGiftCardOrder400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceForceReleaseGiftCardOrder401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceForceReleaseGiftCardOrder401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceForceReleaseGiftCardOrder401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceForceReleaseGiftCardOrder403Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceForceReleaseGiftCardOrder403 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceForceReleaseGiftCardOrder403Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceForceReleaseGiftCardOrder404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceForceReleaseGiftCardOrder404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceForceReleaseGiftCardOrder404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceForceReleaseGiftCardOrder409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceForceReleaseGiftCardOrder409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceForceReleaseGiftCardOrder409Detail;
+};
+
+export type CardServiceForceReleaseGiftCardOrder422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceForceReleaseGiftCardOrder422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceForceReleaseGiftCardOrder422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceForceReleaseGiftCardOrder500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceForceReleaseGiftCardOrder500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceForceReleaseGiftCardOrder500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceForceReleaseGiftCardOrder503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceForceReleaseGiftCardOrder503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceForceReleaseGiftCardOrder503Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type CardServiceCompleteGiftCardOrder400Detail = {
   /** Error code identifier */
   code: string;
@@ -75006,6 +75172,75 @@ export const useCardServiceReleaseGiftCardOrder = <TError = CardServiceReleaseGi
         TContext
       > => {
       return useMutation(getCardServiceReleaseGiftCardOrderMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Force Release Gift Card Order
+ */
+export const cardServiceForceReleaseGiftCardOrder = (
+    giftCardOrderUuid: string,
+    forceReleaseGiftCardOrderRestInputDTOV1: ForceReleaseGiftCardOrderRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}/force-release`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: forceReleaseGiftCardOrderRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceForceReleaseGiftCardOrderMutationKey = () => ['cardServiceForceReleaseGiftCardOrder'] as const;
+
+export const getCardServiceForceReleaseGiftCardOrderMutationOptions = <TError = CardServiceForceReleaseGiftCardOrder400 | CardServiceForceReleaseGiftCardOrder401 | CardServiceForceReleaseGiftCardOrder403 | CardServiceForceReleaseGiftCardOrder404 | CardServiceForceReleaseGiftCardOrder409 | CardServiceForceReleaseGiftCardOrder422 | CardServiceForceReleaseGiftCardOrder500 | CardServiceForceReleaseGiftCardOrder503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>, TError,CardServiceForceReleaseGiftCardOrderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>, TError,CardServiceForceReleaseGiftCardOrderMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceForceReleaseGiftCardOrderMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>, CardServiceForceReleaseGiftCardOrderMutationVariables> = (props) => {
+          const {giftCardOrderUuid,data} = props ?? {};
+
+          return  cardServiceForceReleaseGiftCardOrder(giftCardOrderUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceForceReleaseGiftCardOrderMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>>
+    export type CardServiceForceReleaseGiftCardOrderMutationBody = ForceReleaseGiftCardOrderRestInputDTOV1
+    export type CardServiceForceReleaseGiftCardOrderMutationError = CardServiceForceReleaseGiftCardOrder400 | CardServiceForceReleaseGiftCardOrder401 | CardServiceForceReleaseGiftCardOrder403 | CardServiceForceReleaseGiftCardOrder404 | CardServiceForceReleaseGiftCardOrder409 | CardServiceForceReleaseGiftCardOrder422 | CardServiceForceReleaseGiftCardOrder500 | CardServiceForceReleaseGiftCardOrder503
+    export type CardServiceForceReleaseGiftCardOrderMutationVariables = {giftCardOrderUuid: string;data: ForceReleaseGiftCardOrderRestInputDTOV1}
+
+    /**
+ * @summary Force Release Gift Card Order
+ */
+export const useCardServiceForceReleaseGiftCardOrder = <TError = CardServiceForceReleaseGiftCardOrder400 | CardServiceForceReleaseGiftCardOrder401 | CardServiceForceReleaseGiftCardOrder403 | CardServiceForceReleaseGiftCardOrder404 | CardServiceForceReleaseGiftCardOrder409 | CardServiceForceReleaseGiftCardOrder422 | CardServiceForceReleaseGiftCardOrder500 | CardServiceForceReleaseGiftCardOrder503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>, TError,CardServiceForceReleaseGiftCardOrderMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>,
+        TError,
+        CardServiceForceReleaseGiftCardOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceForceReleaseGiftCardOrderMutationOptions(options), queryClient);
     }
 
 /**

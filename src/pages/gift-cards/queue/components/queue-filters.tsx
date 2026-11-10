@@ -15,7 +15,12 @@ import { queueFiltersDefaults } from '../schema';
 
 // ----------------------------------------------------------------------
 
-export const QueueFilters: FC = () => {
+interface QueueFiltersProps {
+  /** Without a username "assigned to me" has nothing to match, and would list everyone. */
+  assignedToMeDisabled?: boolean;
+}
+
+export const QueueFilters: FC<QueueFiltersProps> = ({ assignedToMeDisabled = false }) => {
   const { t } = useTranslate('common');
   const { reset } = useFormContext<QueueFiltersValues>();
   const hasActiveFilters = useHasActiveFormFilters(queueFiltersDefaults);
@@ -44,7 +49,11 @@ export const QueueFilters: FC = () => {
         />
       </Grid>
       <Grid size={{ xs: 6, md: 2.5 }}>
-        <Field.Switch name="assigned_to_me" label={t('gift-card.queue.assigned-to-me')} />
+        <Field.Switch
+          name="assigned_to_me"
+          label={t('gift-card.queue.assigned-to-me')}
+          disabled={assignedToMeDisabled}
+        />
       </Grid>
       <Grid size={{ xs: 6, md: 2 }}>
         <Button

@@ -2,16 +2,7 @@ import type { CardServiceSearchCardServiceQueueParams } from '@/api/generated/ap
 import type { TableHeadCellProps } from '@/components/table';
 import type { FC } from 'react';
 
-import {
-  Alert,
-  Link,
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableRow,
-  Typography,
-} from '@mui/material';
+import { Link, Paper, Table, TableBody, TableCell, TableRow, Typography } from '@mui/material';
 
 import { Scrollbar } from '@/components/scrollbar';
 import {
@@ -58,11 +49,10 @@ export const GiftCardOrders: FC = () => {
       orderBy: table.orderBy,
     }) as CardServiceSearchCardServiceQueueParams
   );
-  const { data, filtered } = query;
+  const { data } = query;
   const load = getTableLoadState(query);
 
-  // Rows from an unfiltered search belong to other users: never show them here.
-  const rows = filtered ? (data?.items ?? []) : [];
+  const rows = data?.items ?? [];
 
   const TABLE_HEAD: TableHeadCellProps<string>[] = [
     { label: t('gift-card.fields.order-number') },
@@ -73,10 +63,6 @@ export const GiftCardOrders: FC = () => {
     { label: t('gift-card.fields.status') },
     { label: t('gift-card.fields.assigned-admin') },
   ];
-
-  if (!filtered) {
-    return <Alert severity="warning">{t('gift-card.user-orders.unsupported')}</Alert>;
-  }
 
   return (
     <Paper className="ss02">

@@ -24,10 +24,11 @@ export const useOrdersPerDay = (params: CardServiceReportGiftCardOrdersPerDayPar
     placeholderData: keepPreviousData,
   });
 
-export const useMarginReport = (params: CardServiceReportGiftCardMarginsParams) =>
+export const useMarginReport = (params: CardServiceReportGiftCardMarginsParams, enabled = true) =>
   useQuery({
     queryKey: giftCardKeys.reports('margin', params),
     queryFn: ({ signal }) => cardServiceReportGiftCardMargins(params, signal),
+    enabled,
     placeholderData: keepPreviousData,
   });
 

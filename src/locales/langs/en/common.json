@@ -1235,7 +1235,6 @@
       "you": "You"
     },
     "order": {
-      "summary": "Summary",
       "user": "User",
       "money": "Money",
       "timeline": "Timeline",
@@ -1243,6 +1242,9 @@
       "user-saw-reason": "Reject reason shown to the user: {{reason}}",
       "release-title": "Release to queue",
       "release-content": "The order goes back to pending so another operator can claim it.",
+      "force-release-title": "Force release to queue",
+      "force-release-label": "Reason",
+      "force-release-help": "The order is taken from {{admin}} and goes back to pending so another operator can claim it.",
       "reject-title": "Reject order",
       "reject-label": "Reject reason (shown to the user)",
       "reject-help": "The full amount is refunded. Keep it short and polite, with no codes, names or provider details.",
@@ -1292,14 +1294,10 @@
     },
     "reports": {
       "title": "Reports",
-      "queue-age": "Open queue age",
       "open-count": "Open orders",
       "oldest": "Oldest order",
-      "orders-per-day": "Orders per day",
       "margin": "Revenue, cost and margin",
       "margin-help": "Per platform and region, by finish time. Orders with no recorded cost overstate the margin.",
-      "sla-breached": "Orders past the {{minutes}} min SLA",
-      "average-age": "Average wait",
       "range": "Report period",
       "range-help": "Applies to both tables below. Defaults to the last 30 days.",
       "period-orders": "Orders in period",
@@ -1318,7 +1316,6 @@
       "view": "View",
       "no-orders": "No orders in this period",
       "no-orders-help": "Widen the period to see more.",
-      "refresh": "Refresh",
       "oldest-age": "Oldest open order",
       "now": "Queue right now",
       "now-help": "Live, refreshed every 30 seconds.",
@@ -1384,6 +1381,7 @@
     "actions": {
       "claim": "Claim",
       "release": "Release",
+      "force-release": "Force release",
       "reject": "Reject",
       "complete": "Complete",
       "void": "Void",
@@ -1449,8 +1447,7 @@
     },
     "loading": "Loading…",
     "user-orders": {
-      "tab": "Gift cards",
-      "unsupported": "Gift card orders can't be listed per user yet: the backoffice search has no user filter. They will appear here once it does; until then, find this user's orders in the order queue."
+      "tab": "Gift cards"
     }
   },
   "mattermost": "Mattermost",

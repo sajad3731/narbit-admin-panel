@@ -61,6 +61,8 @@ export const PERM = {
   cardServiceDeleteGiftCardDenomination: 'card_service:delete:api-v1-admin-card-services-gift-card-denominations-gift_card_denomination_uuid',
   /** DELETE /api/v1/admin/card-services/gift-card-products/{gift_card_product_uuid} */
   cardServiceDeleteGiftCardProduct: 'card_service:delete:api-v1-admin-card-services-gift-card-products-gift_card_product_uuid',
+  /** POST /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid}/force-release */
+  cardServiceForceReleaseGiftCardOrder: 'card_service:post:api-v1-admin-card-services-gift-card-orders-gift_card_order_uuid-force-release',
   /** GET /api/v1/admin/card-services/gift-card-brands/{gift_card_brand_uuid} */
   cardServiceGetGiftCardBrand: 'card_service:get:api-v1-admin-card-services-gift-card-brands-gift_card_brand_uuid',
   /** GET /api/v1/admin/card-services/gift-card-denominations/{gift_card_denomination_uuid} */

@@ -10,6 +10,8 @@ import { Divider, Grid, Stack, Typography } from '@mui/material';
 
 import { Field, Form } from '@/components/hook-form';
 
+import { useRoles } from '@/auth/context/use-roles';
+import { PERM } from '@/auth/permissions.generated';
 import { useMarginReport, useOrdersPerDay } from '@/domains/gift-cards/hooks/useReports';
 import { useTranslate } from '@/locales';
 import { toApiDateTime } from '@/utils/date';
@@ -38,6 +40,10 @@ interface RangeValues {
  */
 const ReportsPage: FC = () => {
   const { t } = useTranslate('common');
+  // Each report is its own endpoint role: the page opens on the orders-per-day one.
+  const { can } = useRoles();
+  const canQueueAge = can(PERM.cardServiceReportGiftCardQueueAge);
+  const canMargins = can(PERM.cardServiceReportGiftCardMargins);
 
   const methods = useForm<RangeValues>({ defaultValues: { from: null, to: null } });
   const [from, to] = useWatch({ control: methods.control, name: ['from', 'to'] });
@@ -48,7 +54,10 @@ const ReportsPage: FC = () => {
   const rangeTo = toApiDateTime(end as never, 'end');
 
   const perDay = useOrdersPerDay({ created_at_from: rangeFrom, created_at_to: rangeTo });
-  const margin = useMarginReport({ completed_at_from: rangeFrom, completed_at_to: rangeTo });
+  const margin = useMarginReport(
+    { completed_at_from: rangeFrom, completed_at_to: rangeTo },
+    canMargins
+  );
 
   const dayRows = useMemo(() => pivotByDay(perDay.data?.items ?? []), [perDay.data]);
   const startKey = dayjs(start).format('YYYY-MM-DD');
@@ -75,9 +84,12 @@ const ReportsPage: FC = () => {
         {t('gift-card.reports.title')}
       </Typography>
 
-      <LiveQueue />
-
-      <Divider />
+      {canQueueAge && (
+        <>
+          <LiveQueue />
+          <Divider />
+        </>
+      )}
 
       <Stack component="section" spacing={3} aria-labelledby="gc-report-period">
         {/* One filter row above everything it scopes. */}
@@ -127,36 +139,40 @@ const ReportsPage: FC = () => {
               })}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-            <StatTile
-              loading={marginLoad.showSkeleton}
-              label={t('gift-card.reports.period-settled')}
-              value={fUsdt(totals.settled_usdt)}
-              caption={`${t('gift-card.fields.refunded')}: ${fUsdt(totals.refunded_usdt)}`}
-            />
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-            <StatTile
-              loading={marginLoad.showSkeleton}
-              label={t('gift-card.reports.period-margin')}
-              value={fUsdt(totals.margin_usdt)}
-              tone={
-                isNegative(totals.margin_usdt)
-                  ? 'error'
-                  : totals.orders_without_cost
-                    ? 'warning'
-                    : 'default'
-              }
-              icon={<CircleAlert size={16} aria-hidden />}
-              caption={
-                totals.orders_without_cost
-                  ? t('gift-card.reports.margin-missing-cost', {
-                      count: fNumber(totals.orders_without_cost),
-                    })
-                  : `${t('gift-card.fields.cost')}: ${fUsdt(totals.cost_usdt)}`
-              }
-            />
-          </Grid>
+          {canMargins && (
+            <>
+              <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+                <StatTile
+                  loading={marginLoad.showSkeleton}
+                  label={t('gift-card.reports.period-settled')}
+                  value={fUsdt(totals.settled_usdt)}
+                  caption={`${t('gift-card.fields.refunded')}: ${fUsdt(totals.refunded_usdt)}`}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+                <StatTile
+                  loading={marginLoad.showSkeleton}
+                  label={t('gift-card.reports.period-margin')}
+                  value={fUsdt(totals.margin_usdt)}
+                  tone={
+                    isNegative(totals.margin_usdt)
+                      ? 'error'
+                      : totals.orders_without_cost
+                        ? 'warning'
+                        : 'default'
+                  }
+                  icon={<CircleAlert size={16} aria-hidden />}
+                  caption={
+                    totals.orders_without_cost
+                      ? t('gift-card.reports.margin-missing-cost', {
+                          count: fNumber(totals.orders_without_cost),
+                        })
+                      : `${t('gift-card.fields.cost')}: ${fUsdt(totals.cost_usdt)}`
+                  }
+                />
+              </Grid>
+            </>
+          )}
         </Grid>
 
         <OrdersPerDay
@@ -166,12 +182,14 @@ const ReportsPage: FC = () => {
           fetching={perDayLoad.showBar}
           stale={perDayLoad.stale}
         />
-        <MarginByRegion
-          rows={marginRows}
-          loading={marginLoad.showSkeleton}
-          fetching={marginLoad.showBar}
-          stale={marginLoad.stale}
-        />
+        {canMargins && (
+          <MarginByRegion
+            rows={marginRows}
+            loading={marginLoad.showSkeleton}
+            fetching={marginLoad.showBar}
+            stale={marginLoad.stale}
+          />
+        )}
       </Stack>
     </Stack>
   );

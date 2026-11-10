@@ -185,7 +185,7 @@ const QueuePage: FC = () => {
 
       <Paper>
         <Form methods={methods}>
-          <QueueFilters />
+          <QueueFilters assignedToMeDisabled={!me} />
         </Form>
         <TableFetchingBar active={load.showBar} />
         <Scrollbar>

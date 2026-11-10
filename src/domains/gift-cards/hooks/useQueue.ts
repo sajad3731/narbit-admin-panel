@@ -25,40 +25,18 @@ export const useQueue = (params: CardServiceSearchCardServiceQueueParams) =>
 
 // ----------------------------------------------------------------------
 
-/**
- * TODO(backoffice): the queue search has no user filter yet. This sends the one the
- * other filters' naming suggests (`gift_card_brand_uuids`); rename it here once the
- * backend adds it.
- */
-export const USER_FILTER_PARAM = 'user_uuids';
-
-/**
- * One user's gift card orders, for the user page. No polling: support reads history.
- *
- * Until the backend filters by user it ignores the unknown param and returns everyone's
- * orders, so `filtered` checks every row: `false` means the rows are not this user's
- * and must not be shown.
- */
+/** One user's gift card orders, for the user page. No polling: support reads history. */
 export const useUserGiftCardOrders = (
   userId: string | undefined,
   params: CardServiceSearchCardServiceQueueParams
 ) => {
-  const query = useQuery({
-    queryKey: giftCardKeys.queue({ ...params, [USER_FILTER_PARAM]: [userId] }),
-    queryFn: ({ signal }) =>
-      cardServiceSearchCardServiceQueue(
-        {
-          ...params,
-          [USER_FILTER_PARAM]: [userId],
-        } as CardServiceSearchCardServiceQueueParams,
-        signal
-      ),
+  // The generated params predate `user_uuids`, hence the cast.
+  const userParams = { ...params, user_uuids: [userId] } as CardServiceSearchCardServiceQueueParams;
+
+  return useQuery({
+    queryKey: giftCardKeys.queue(userParams),
+    queryFn: ({ signal }) => cardServiceSearchCardServiceQueue(userParams, signal),
     enabled: Boolean(userId),
     placeholderData: keepPreviousData,
   });
-
-  const items = query.data?.items ?? [];
-  const filtered = items.every((item) => item.user?.user_uuid === userId);
-
-  return { ...query, filtered };
 };

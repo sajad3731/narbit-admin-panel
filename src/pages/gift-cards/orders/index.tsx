@@ -16,11 +16,13 @@ import { Can } from '@/auth/guard';
 import { PERM } from '@/auth/permissions.generated';
 import {
   useClaimOrder,
+  useForceReleaseOrder,
   useOrder,
   useRejectOrder,
   useReleaseOrder,
 } from '@/domains/gift-cards/hooks/useOrder';
 import { isOrderConflict } from '@/domains/gift-cards/utils/api-errors';
+import { canForceRelease } from '@/domains/gift-cards/utils/order-rules';
 import { useTranslate } from '@/locales';
 import { NotFound } from '@/pages/error/404';
 import { useParams, useRouter } from '@/routes/hooks';
@@ -52,9 +54,11 @@ const OrderPage: FC = () => {
 
   const claim = useClaimOrder(id);
   const release = useReleaseOrder(id);
+  const forceRelease = useForceReleaseOrder(id);
   const reject = useRejectOrder(id);
 
   const [askRelease, setAskRelease] = useState(false);
+  const [askForceRelease, setAskForceRelease] = useState(false);
   const [askReject, setAskReject] = useState(false);
 
   if (isPending) return <LoadingSection show />;
@@ -64,6 +68,11 @@ const OrderPage: FC = () => {
   const isPendingOrder = order.status_type === 'PENDING';
   const inProgress = order.status_type === 'IN_PROGRESS';
   const hasCodes = order.status_type === 'COMPLETED' || order.status_type === 'PARTIALLY_COMPLETED';
+  const showForceRelease = canForceRelease(
+    order,
+    user?.preferred_username,
+    can(PERM.cardServiceForceReleaseGiftCardOrder)
+  );
 
   const onClaim = async () => {
     try {
@@ -81,6 +90,17 @@ const OrderPage: FC = () => {
       push(paths.giftCards.queue);
     } catch {
       setAskRelease(false);
+    }
+  };
+
+  const onForceRelease = async (reason: string) => {
+    try {
+      await forceRelease.mutateAsync(reason);
+      toast.success(tMessages('gift-card.force-released'));
+      push(paths.giftCards.queue);
+    } catch (error) {
+      // After a conflict the release no longer applies; otherwise the reason is kept to retry.
+      if (isOrderConflict(error)) setAskForceRelease(false);
     }
   };
 
@@ -119,6 +139,11 @@ const OrderPage: FC = () => {
                   </Button>
                 </Can>
               </>
+            )}
+            {showForceRelease && (
+              <Button variant="soft" color="warning" onClick={() => setAskForceRelease(true)}>
+                {t('gift-card.actions.force-release')}
+              </Button>
             )}
           </Stack>
         }
@@ -186,6 +211,17 @@ const OrderPage: FC = () => {
             {t('gift-card.actions.release')}
           </Button>
         }
+      />
+      <ReasonDialog
+        open={askForceRelease}
+        title={t('gift-card.order.force-release-title')}
+        label={t('gift-card.order.force-release-label')}
+        helperText={t('gift-card.order.force-release-help', { admin: order.assigned_admin })}
+        confirmLabel={t('gift-card.actions.force-release')}
+        color="warning"
+        loading={forceRelease.isPending}
+        onConfirm={(reason) => void onForceRelease(reason)}
+        onClose={() => setAskForceRelease(false)}
       />
       <ReasonDialog
         open={askReject}

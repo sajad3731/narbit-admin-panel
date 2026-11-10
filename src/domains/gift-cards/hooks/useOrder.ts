@@ -13,6 +13,7 @@ import {
   addCode,
   claimOrder,
   completeOrder,
+  forceReleaseOrder,
   rejectOrder,
   releaseOrder,
   voidCode,
@@ -74,6 +75,9 @@ export const useClaimOrder = (orderId?: string) =>
 
 export const useReleaseOrder = (orderId: string) =>
   useOrderMutation(orderId, () => releaseOrder(orderId));
+
+export const useForceReleaseOrder = (orderId: string) =>
+  useOrderMutation(orderId, (reason: string) => forceReleaseOrder(orderId, reason));
 
 export const useRejectOrder = (orderId: string) =>
   useOrderMutation(orderId, (reason: string) => rejectOrder(orderId, reason));

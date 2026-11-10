@@ -1,4 +1,11 @@
 {
+  "common": {
+    "copy-success": "Copied",
+    "copy-failed": "Could not copy"
+  },
+  "errors": {
+    "default": "Something went wrong"
+  },
   "language-switch": {
     "success": "Language has been changed!",
     "error": "Error changing language!",
@@ -103,6 +110,7 @@
     "claim-lost": "Another operator took this order or the user canceled it. Pick the next one.",
     "completed": "Order completed.",
     "released": "Order released to the queue.",
+    "force-released": "Order force-released to the queue.",
     "rejected": "Order rejected and refunded.",
     "duplicate-code": "This code is already on another order.",
     "code-added": "Replacement code added.",
