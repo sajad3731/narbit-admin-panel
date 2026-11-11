@@ -87,6 +87,10 @@ export const paths = {
     queue: `${ROOTS.GIFT_CARDS}/queue`,
     order: `${ROOTS.GIFT_CARDS}/queue/:id`,
     reports: `${ROOTS.GIFT_CARDS}/reports`,
+    discountCodes: `${ROOTS.GIFT_CARDS}/discount-codes`,
+    discountCodeNew: `${ROOTS.GIFT_CARDS}/discount-codes/new`,
+    discountCode: `${ROOTS.GIFT_CARDS}/discount-codes/:id`,
+    discountCodeEdit: `${ROOTS.GIFT_CARDS}/discount-codes/:id/edit`,
   },
   // CONTENT
   content: {

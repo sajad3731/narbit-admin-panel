@@ -41,6 +41,12 @@ export const getBrandSchema = (t: TranslateFn) =>
   z.object({
     name: required(t),
     name_fa: required(t),
+    /** Create only: the API derives it from the name when empty and never lets it change. */
+    slug: z
+      .string()
+      .trim()
+      .regex(/^$|^[a-z0-9]+(-[a-z0-9]+)*$/, t('gift-card.validation.slug')),
+    description_fa: z.string().trim(),
     category_type: required(t),
     logo: z.union([z.instanceof(File), z.string(), z.null()]),
     redemption_instructions_fa: required(t),
@@ -53,6 +59,8 @@ export type BrandFormValues = z.input<ReturnType<typeof getBrandSchema>>;
 export const brandDefaults: BrandFormValues = {
   name: '',
   name_fa: '',
+  slug: '',
+  description_fa: '',
   category_type: '',
   logo: null,
   redemption_instructions_fa: '',

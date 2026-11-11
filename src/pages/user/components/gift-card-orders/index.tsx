@@ -15,13 +15,14 @@ import {
 
 import { useUserGiftCardOrders } from '@/domains/gift-cards/hooks/useQueue';
 import { useTranslate } from '@/locales';
+import { PriceBreakdown } from '@/pages/gift-cards/components/price-breakdown';
 import { StatusChip } from '@/pages/gift-cards/components/status-chip';
 import {
   getTableLoadState,
   staleBodySx,
   TableFetchingBar,
 } from '@/pages/gift-cards/components/table-fetching';
-import { fDateTime, fUsdt, orderPath, toSearchParams } from '@/pages/gift-cards/utils';
+import { fDateTime, orderPath, toSearchParams } from '@/pages/gift-cards/utils';
 import { RouterLink } from '@/routes/components';
 import { useParams, useRouter } from '@/routes/hooks';
 import { fNumber } from '@/utils/number';
@@ -114,7 +115,9 @@ export const GiftCardOrders: FC = () => {
                       </Typography>
                     </TableCell>
                     <TableCell align="center">{row.quantity}</TableCell>
-                    <TableCell sx={{ whiteSpace: 'nowrap' }}>{fUsdt(row.total_usdt)}</TableCell>
+                    <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                      <PriceBreakdown row={row} />
+                    </TableCell>
                     <TableCell>
                       <StatusChip status={row.status_type} />
                     </TableCell>

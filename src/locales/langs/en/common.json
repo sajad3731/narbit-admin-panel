@@ -1252,7 +1252,10 @@
       "claim-hint-title": "This order is waiting for an operator",
       "claim-hint": "Claim it to take ownership and open the completion form.",
       "purchase": "Supplier purchase",
-      "timing": "Timing"
+      "timing": "Timing",
+      "settlement": "Settlement",
+      "fee-rate": "{{percent}}% of the cards price",
+      "tax-rate": "{{percent}}% of the fee"
     },
     "complete": {
       "title": "Complete order",
@@ -1297,7 +1300,7 @@
       "open-count": "Open orders",
       "oldest": "Oldest order",
       "margin": "Revenue, cost and margin",
-      "margin-help": "Per platform and region, by finish time. Orders with no recorded cost overstate the margin.",
+      "margin-help": "Per platform and region, by finish time. Orders with no recorded cost overstate the margin. Fee revenue is net of code discounts. Value added tax is shown on its own and is part of neither fee revenue nor margin.",
       "range": "Report period",
       "range-help": "Applies to both tables below. Defaults to the last 30 days.",
       "period-orders": "Orders in period",
@@ -1309,7 +1312,7 @@
       "status-mix": "Orders per day by status",
       "status-mix-help": "Open counts pending and in-progress orders together.",
       "margin-by-region": "Margin by platform and region",
-      "margin-by-region-help": "Top {{count}}, largest first. Hover a bar for the figures.",
+      "margin-by-region-help": "Top {{count}}, largest first. Hover a bar for the figures. Margin excludes value added tax.",
       "open": "Open",
       "show-table": "Table",
       "show-chart": "Chart",
@@ -1322,7 +1325,9 @@
       "open-caption": "{{pending}} pending · {{inProgress}} in progress",
       "sla-caption": "SLA: {{minutes}} minutes",
       "queue-empty": "Queue is empty",
-      "queue-empty-caption": "No open orders right now"
+      "queue-empty-caption": "No open orders right now",
+      "tax-short": "Tax",
+      "tax-excluded": "excl. tax"
     },
     "fields": {
       "search": "Search by name",
@@ -1376,7 +1381,20 @@
       "orders": "Orders",
       "revenue": "Fee revenue",
       "margin": "Margin",
-      "without-cost": "No cost"
+      "without-cost": "No cost",
+      "subtotal": "Cards price",
+      "tax": "Value added tax",
+      "settled-tax": "Settled tax",
+      "applied-discount": "Discount applied",
+      "refunded-to-user": "Refunded to user",
+      "price-breakdown": "Price breakdown",
+      "instructions-placeholder": "Write the steps to redeem the card…",
+      "instructions-help": "Shown to the user. You can bold text, make lists and add links.",
+      "description-fa": "Short description",
+      "description-fa-help": "Plain text shown on the product page; about 200 characters.",
+      "slug": "Slug",
+      "slug-help": "Stable key apps pick card art by. Leave empty to derive it from the name. Cannot be changed later.",
+      "slug-locked": "Set when the platform was created; cannot be changed."
     },
     "actions": {
       "claim": "Claim",
@@ -1417,7 +1435,8 @@
       "APPS": "Apps",
       "ENTERTAINMENT": "Entertainment",
       "SHOPPING": "Shopping",
-      "TRAVEL": "Travel"
+      "TRAVEL": "Travel",
+      "ONLINE_PAYMENT": "Online payment"
     },
     "event": {
       "CREATED": "Created",
@@ -1443,11 +1462,233 @@
       "percent": "Must be between 0 and 100",
       "country": "Use a two-letter country code",
       "currency": "Use a three-letter currency code",
+      "slug": "Use lowercase letters, digits and hyphens (e.g. google-play)",
       "url": "Invalid link"
     },
     "loading": "Loading…",
     "user-orders": {
       "tab": "Gift cards"
+    },
+    "discount": {
+      "title": "Discount codes",
+      "create": "New discount code",
+      "edit": "Edit discount code",
+      "view": "View code",
+      "deleted-help": "This code is deleted and can no longer be edited.",
+      "copy-code": "Copy code {{code}}",
+      "rial": "{{amount}} IRR",
+      "cap": "up to {{amount}}",
+      "no-cap": "No cap",
+      "no-expiry": "No expiry",
+      "none": "None",
+      "unlimited": "Unlimited",
+      "starts-at": "Starts {{date}}",
+      "from": "From",
+      "to": "To",
+      "no-options": "No options",
+      "archived-brand": "{{name}} (archived)",
+      "audience-count": "{{count}} specific users",
+      "all-countries": "Every region",
+      "all-brands": "Every platform",
+      "condition-window": "From {{from}} to {{to}}",
+      "condition-ever": "At any time",
+      "record": "Record",
+      "applied": "Discount code: {{amount}} off",
+      "value": {
+        "TOTAL": "{{percent}}% off the total",
+        "FEE": "{{percent}}% off the fee"
+      },
+      "target": {
+        "TOTAL": "Total",
+        "FEE": "Fee"
+      },
+      "audience": {
+        "ALL": "All users",
+        "SPECIFIC": "Specific users"
+      },
+      "action": {
+        "REGISTERED": "Registered",
+        "KYC_LEVEL_TWO_APPROVED": "KYC level two approved",
+        "DEPOSITED": "Deposited",
+        "TRADED": "Traded"
+      },
+      "state": {
+        "ACTIVE": "Active",
+        "SCHEDULED": "Not started",
+        "INACTIVE": "Inactive",
+        "EXPIRED": "Expired",
+        "DELETED": "Deleted"
+      },
+      "usage": {
+        "orders": "{{count}} orders",
+        "users": "{{used}} of {{max}} users"
+      },
+      "fields": {
+        "search": "Search code",
+        "code": "Code",
+        "title": "Title",
+        "description": "Description",
+        "value": "Value",
+        "percent": "Discount percent",
+        "target": "Applies to",
+        "max-discount": "Max discount",
+        "min-order": "Minimum order",
+        "started-at": "Starts",
+        "expires-at": "Expires",
+        "expiry": "Expiry",
+        "usage": "Usage",
+        "audience": "Audience",
+        "first-order": "First order only",
+        "uses-per-user": "Uses per user",
+        "max-users": "Number of users",
+        "action": "User action",
+        "from-at": "From",
+        "to-at": "To",
+        "countries": "Regions",
+        "brands": "Platforms",
+        "created-by": "Created by",
+        "updated-by": "Last updated by",
+        "added-by": "Added by",
+        "added-at": "Added at",
+        "discount": "Discount",
+        "discounts": "Discounts"
+      },
+      "filters": {
+        "more": "More filters",
+        "include-deleted": "Show deleted",
+        "percent": "Discount percent (%)",
+        "max-discount": "Max discount (IRR)",
+        "min-order": "Minimum order (IRR)",
+        "uses-per-user": "Uses per user",
+        "max-users": "Number of users",
+        "started-at": "Start date",
+        "expires-at": "Expiry date",
+        "created-at": "Created date"
+      },
+      "form": {
+        "basics": "Basics",
+        "value": "Value",
+        "availability": "Availability",
+        "tehran-time": "Dates and times are Tehran time.",
+        "limits": "Limits",
+        "conditions": "User conditions",
+        "conditions-help": "The user must have done each of these inside its window. No dates means at any time.",
+        "conditions-empty": "No conditions.",
+        "condition-row": "Condition {{number}}",
+        "add-condition": "Add condition",
+        "remove-condition": "Remove condition",
+        "scope": "Region and platform",
+        "scope-help": "If both lists are filled, an order has to match both: a card of one of these platforms, in one of these regions. An empty list means no limit.",
+        "countries-help": "Empty = every region",
+        "brands-help": "Empty = every platform",
+        "archived-help": "One or more platforms on this code are archived. Remove them to save.",
+        "remove-archived": "Remove archived",
+        "audience": "Audience",
+        "audience-help": "The user list is uploaded as a CSV on the code's detail page, after saving.",
+        "code-help": "3 to 32 characters: A-Z, 0-9, dash and underscore. It cannot be changed later.",
+        "code-locked": "The code text cannot be changed after creation.",
+        "generate": "Generate a random code",
+        "title-help": "Only admins see this title.",
+        "description-help": "Internal note, optional.",
+        "status-help": "No user can apply an inactive code.",
+        "percent-help": {
+          "TOTAL": "Above 0 and below 100",
+          "FEE": "Above 0, at most 100"
+        },
+        "target": {
+          "TOTAL": "Whole order",
+          "FEE": "Fee only"
+        },
+        "target-help": {
+          "TOTAL": "Taken off the price of the cards plus the fee.",
+          "FEE": "Taken off the order's fee only."
+        },
+        "max-discount-help": "Empty = no cap",
+        "min-order-help": "Value of the cards without the fee. Empty = no minimum",
+        "rial-unit": "IRR",
+        "toman-hint": "= {{amount}} toman",
+        "started-at-help": "Empty = usable right away",
+        "expires-at-help": "Empty = never expires",
+        "unlimited-help": "Empty = unlimited",
+        "first-order-help": "Only for a user's first gift card order.",
+        "submit-create": "Create code"
+      },
+      "summary": {
+        "title": "Summary",
+        "no-value": "No percent yet",
+        "immediately": "Right away",
+        "no-limit": "No limits",
+        "none": "None",
+        "all": "All",
+        "first-order": "first order",
+        "per-user": "{{count}} per user",
+        "users": "{{count}} users",
+        "min-order": "min {{amount}}",
+        "conditions": "{{count}} conditions",
+        "countries": "{{count}} regions",
+        "brands": "{{count}} platforms"
+      },
+      "stats": {
+        "orders": "Orders using it",
+        "orders-help": "Canceled and rejected orders excluded",
+        "users": "Users",
+        "users-uncapped": "No user cap",
+        "of": "{{used}} of {{max}}",
+        "audience": "Allowed users",
+        "audience-help": "Users on this code's list"
+      },
+      "tabs": {
+        "label": "Discount code sections",
+        "details": "Details",
+        "audience": "Allowed users",
+        "orders": "Orders"
+      },
+      "audience-tab": {
+        "add": "Add users",
+        "all-title": "This code is open to every user",
+        "all-help": "A user list only exists for \"specific users\" codes. Edit the code to narrow it.",
+        "remove": "Remove from list",
+        "remove-user": "Remove {{name}} from the list",
+        "remove-title": "Remove this user from the list?",
+        "remove-content": "{{name}} will no longer be able to use this code. Orders already placed are not changed.",
+        "removed": "User removed from the list."
+      },
+      "upload": {
+        "title": "Add users from a CSV",
+        "help": "A CSV with a header row and a user_uuid or phone_number column (or both).",
+        "sample": "Download sample file",
+        "submit": "Upload",
+        "added": "Added",
+        "duplicates": "Duplicates (skipped)",
+        "unresolved": "Failed",
+        "unresolved-help": "{{count}} rows were not added. Fix them and upload again.",
+        "download-unresolved": "Download failed rows",
+        "all-resolved": "Every row of the file was processed; none failed.",
+        "row": "Row",
+        "reason-title": "Reason",
+        "reason": {
+          "INVALID_UUID": "The user id is not valid",
+          "EMPTY_IDENTIFIER": "Both id and phone number are empty",
+          "USER_NOT_FOUND": "No user matches"
+        },
+        "another": "Upload another file",
+        "done": "Close",
+        "remove-file": "Remove file"
+      },
+      "validation": {
+        "code": "The code must be 3 to 32 characters of A-Z, 0-9, dash or underscore",
+        "title": "The title is at most 255 characters",
+        "description": "The description is at most 1000 characters",
+        "percent": "The percent must be above 0 and at most 100",
+        "percent-total": "A discount on the total must be below 100%",
+        "rial": "The amount must be a whole number above zero",
+        "limit": "The value must be a whole number, at least 1",
+        "date": "The date is not valid",
+        "window": "Expiry must be after the start",
+        "condition-repeated": "Each action can be picked only once",
+        "condition-window": "\"To\" must be after \"From\"",
+        "archived-brand": "Remove the archived platforms"
+      }
     }
   },
   "mattermost": "Mattermost",

@@ -208,6 +208,11 @@ export const UseNavData = () => {
               perm: PERM.cardServiceSearchGiftCardBrands,
             },
             {
+              title: t('header.items.gift-cards.discount-codes'),
+              path: paths.giftCards.discountCodes,
+              perm: PERM.cardServiceSearchGiftCardDiscountCodes,
+            },
+            {
               title: t('header.items.gift-cards.reports'),
               path: paths.giftCards.reports,
               perm: PERM.cardServiceReportGiftCardOrdersPerDay,

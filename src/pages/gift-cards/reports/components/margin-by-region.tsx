@@ -55,6 +55,8 @@ export const MarginByRegion: FC<MarginByRegionProps> = ({ rows, loading, fetchin
     { label: t('gift-card.fields.settled'), align: 'right' },
     { label: t('gift-card.fields.refunded'), align: 'right' },
     { label: t('gift-card.fields.revenue'), align: 'right' },
+    { label: t('gift-card.fields.tax'), align: 'right' },
+    { label: t('gift-card.discount.fields.discounts'), align: 'right' },
     { label: t('gift-card.fields.cost'), align: 'right' },
     { label: t('gift-card.fields.margin'), align: 'right' },
     { label: t('gift-card.fields.without-cost'), align: 'center' },
@@ -120,7 +122,7 @@ export const MarginByRegion: FC<MarginByRegionProps> = ({ rows, loading, fetchin
 
       {!empty && view === 'table' && (
         <Scrollbar>
-          <Table size="small" sx={{ minWidth: 960, fontVariantNumeric: 'tabular-nums' }}>
+          <Table size="small" sx={{ minWidth: 1240, fontVariantNumeric: 'tabular-nums' }}>
             <TableHeadCustom headCells={HEAD} />
             <TableBody>
               {loading ? (
@@ -136,6 +138,8 @@ export const MarginByRegion: FC<MarginByRegionProps> = ({ rows, loading, fetchin
                     <TableCell align="right">{fUsdt(row.settled_usdt)}</TableCell>
                     <TableCell align="right">{fUsdt(row.refunded_usdt)}</TableCell>
                     <TableCell align="right">{fUsdt(row.revenue_fees_usdt)}</TableCell>
+                    <TableCell align="right">{fUsdt(row.tax_usdt)}</TableCell>
+                    <TableCell align="right">{fUsdt(row.discount_usdt)}</TableCell>
                     <TableCell align="right">{fUsdt(row.cost_usdt)}</TableCell>
                     <TableCell
                       align="right"
@@ -170,6 +174,8 @@ export const MarginByRegion: FC<MarginByRegionProps> = ({ rows, loading, fetchin
                   <TableCell align="right">{fUsdt(totals.settled_usdt)}</TableCell>
                   <TableCell align="right">{fUsdt(totals.refunded_usdt)}</TableCell>
                   <TableCell align="right">{fUsdt(totals.revenue_fees_usdt)}</TableCell>
+                  <TableCell align="right">{fUsdt(totals.tax_usdt)}</TableCell>
+                  <TableCell align="right">{fUsdt(totals.discount_usdt)}</TableCell>
                   <TableCell align="right">{fUsdt(totals.cost_usdt)}</TableCell>
                   <TableCell
                     align="right"

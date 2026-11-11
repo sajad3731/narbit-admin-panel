@@ -84,7 +84,7 @@ export const CurrencyType = {
 /**
  * Account type enumeration.
  *
- * Non-negative invariant: TRADE, SAVING, and FEE accounts must have
+ * Non-negative invariant: TRADE, SAVING, FEE, and TAX accounts must have
  * `available >= 0` and `blocked >= 0` at all times.
  *
  * Signed exception: LIABILITY accounts owned by a SYSTEM user are the only
@@ -100,6 +100,7 @@ export const AccountType = {
   TRADE: 'TRADE',
   SAVING: 'SAVING',
   FEE: 'FEE',
+  TAX: 'TAX',
   LIABILITY: 'LIABILITY',
 } as const;
 
@@ -350,16 +351,30 @@ export const AnnouncementAudienceRunStatusType = {
   FAILED: 'FAILED',
 } as const;
 
+/**
+ * What started an audience resolution run.
+ */
+export type AnnouncementAudienceRunTriggerType = typeof AnnouncementAudienceRunTriggerType[keyof typeof AnnouncementAudienceRunTriggerType];
+
+
+export const AnnouncementAudienceRunTriggerType = {
+  MANUAL: 'MANUAL',
+  PUBLISH: 'PUBLISH',
+  SCHEDULER: 'SCHEDULER',
+} as const;
+
 export interface AnnouncementAudienceRunOutputDTOV1 {
   announcement_audience_run_uuid: string;
   announcement_uuid: string;
   status_type: AnnouncementAudienceRunStatusType;
+  trigger_type: AnnouncementAudienceRunTriggerType;
   rule_snapshot: AnnouncementAudienceRunOutputDTOV1RuleSnapshot;
   matched_count?: number | null;
   added_count?: number | null;
   removed_count?: number | null;
   error_message?: string | null;
-  requested_by_admin: string;
+  /** Null for runs started by the scheduler. */
+  requested_by_admin?: string | null;
   started_at?: string | null;
   finished_at?: string | null;
   created_at: string;
@@ -394,6 +409,33 @@ export const AnnouncementAudienceType = {
 export interface AnnouncementAudienceUserOutputDTOV1 {
   user_uuid: string;
   created_at: string;
+}
+
+/**
+ * Campaign shell type (gift code vs referral vs action).
+ */
+export type CampaignType = typeof CampaignType[keyof typeof CampaignType];
+
+
+export const CampaignType = {
+  GIFT_CODE: 'GIFT_CODE',
+  REFERRAL: 'REFERRAL',
+  ACTION: 'ACTION',
+} as const;
+
+/**
+ * A running campaign the ``campaign_membership`` rule can point at.
+ */
+export interface AnnouncementCampaignOptionOutputDTOV1 {
+  campaign_uuid: string;
+  name: string;
+  campaign_type: CampaignType;
+  started_at: string;
+  ended_at: string;
+}
+
+export interface AnnouncementCampaignOptionsOutputDTOV1 {
+  items: AnnouncementCampaignOptionOutputDTOV1[];
 }
 
 export interface AnnouncementCatalogOptionOutputDTOV1 {
@@ -526,20 +568,27 @@ export const AnnouncementRuleGroupNodeDTOV1OutputOp = {
 } as const;
 
 /**
- * Whitelisted user field a rule-tree leaf can test (audience_rule schema v1).
+ * Whitelisted field a rule-tree leaf can test (audience_rule schema v1).
  *
  * Values are the lowercase ``field`` identifiers stored in the ``audience_rule`` JSONB tree.
+ * Activity fields (``fiat_deposit`` .. ``user_event``) compare a metric over the user's rows in another domain.
  */
 export type AnnouncementRuleFieldType = typeof AnnouncementRuleFieldType[keyof typeof AnnouncementRuleFieldType];
 
 
 export const AnnouncementRuleFieldType = {
   kyc_level: 'kyc_level',
-  user_type: 'user_type',
   registered_at: 'registered_at',
   has_referrer: 'has_referrer',
   currency_balance: 'currency_balance',
   total_asset_value_toman: 'total_asset_value_toman',
+  fiat_deposit: 'fiat_deposit',
+  fiat_withdraw: 'fiat_withdraw',
+  crypto_deposit: 'crypto_deposit',
+  crypto_withdraw: 'crypto_withdraw',
+  otc_trade: 'otc_trade',
+  campaign_membership: 'campaign_membership',
+  user_event: 'user_event',
 } as const;
 
 /**
@@ -610,12 +659,25 @@ export interface AnnouncementDetailOutputDTOV1 {
   audience_status_type?: AnnouncementAudienceStatusType | null;
   audience_count?: number | null;
   audience_resolved_at?: string | null;
+  audience_auto_refresh: boolean;
   actions: AnnouncementActionOutputDTOV1[];
   version: number;
   created_at: string;
   updated_at: string;
   created_by_admin?: string | null;
   updated_by_admin?: string | null;
+  /** Public URL of image_file_uuid (modal only). */
+  image_url?: string | null;
+}
+
+/**
+ * Stored modal image; send ``image_file_uuid`` in AN-1 / AN-4.
+ */
+export interface AnnouncementImageOutputDTOV1 {
+  image_file_uuid: string;
+  url?: string | null;
+  mime_type: string;
+  size_bytes: number;
 }
 
 export interface AnnouncementListItemOutputDTOV1 {
@@ -632,11 +694,13 @@ export interface AnnouncementListItemOutputDTOV1 {
   audience_status_type?: AnnouncementAudienceStatusType | null;
   audience_count?: number | null;
   audience_resolved_at?: string | null;
+  audience_auto_refresh: boolean;
   created_at: string;
   updated_at: string;
   created_by_admin?: string | null;
   updated_by_admin?: string | null;
   version: number;
+  is_deleted: boolean;
 }
 
 export interface AnnouncementRouteInputDTOV1 {
@@ -662,6 +726,9 @@ export const AnnouncementRuleCatalogItemOutputDTOV1ValueType = {
   DATETIME: 'DATETIME',
   BOOLEAN: 'BOOLEAN',
   DECIMAL: 'DECIMAL',
+  INTEGER: 'INTEGER',
+  UUID: 'UUID',
+  MARKET: 'MARKET',
 } as const;
 
 export type AnnouncementRuleCatalogParamOutputDTOV1ValueType = typeof AnnouncementRuleCatalogParamOutputDTOV1ValueType[keyof typeof AnnouncementRuleCatalogParamOutputDTOV1ValueType];
@@ -672,13 +739,49 @@ export const AnnouncementRuleCatalogParamOutputDTOV1ValueType = {
   DATETIME: 'DATETIME',
   BOOLEAN: 'BOOLEAN',
   DECIMAL: 'DECIMAL',
+  INTEGER: 'INTEGER',
+  UUID: 'UUID',
+  MARKET: 'MARKET',
 } as const;
 
+/**
+ * Metric an activity rule leaf compares (``params.metric``).
+ */
+export type AnnouncementRuleMetricType = typeof AnnouncementRuleMetricType[keyof typeof AnnouncementRuleMetricType];
+
+
+export const AnnouncementRuleMetricType = {
+  COUNT: 'COUNT',
+  TOTAL_AMOUNT: 'TOTAL_AMOUNT',
+  TOTAL_VALUE_TOMAN: 'TOTAL_VALUE_TOMAN',
+  TOTAL_BASE_AMOUNT: 'TOTAL_BASE_AMOUNT',
+} as const;
+
+export interface AnnouncementRuleCatalogParamConditionOutputDTOV1 {
+  param: string;
+  value: string;
+}
+
+/**
+ * One ``params`` key. ``MARKET`` values are ``{base_currency_type, quote_currency_type}`` (``enum_options``
+ * lists the currencies); ``multi`` params are arrays. null, "" and [] count as absent.
+ */
 export interface AnnouncementRuleCatalogParamOutputDTOV1 {
   name: string;
   value_type: AnnouncementRuleCatalogParamOutputDTOV1ValueType;
   required: boolean;
+  multi?: boolean;
   enum_options?: AnnouncementCatalogOptionOutputDTOV1[] | null;
+  /** Applied by the server when the param is absent or empty. */
+  default?: unknown;
+  /** Preselected by the admin panel only; the server never applies it (absent = no filter). */
+  suggested?: unknown;
+  /** Accepted only with these params.metric values; null = any metric. */
+  metrics?: AnnouncementRuleMetricType[] | null;
+  /** Accepted only when another param has this value. */
+  only_when?: AnnouncementRuleCatalogParamConditionOutputDTOV1 | null;
+  min_value?: number | null;
+  max_value?: number | null;
 }
 
 export interface AnnouncementRuleCatalogItemOutputDTOV1 {
@@ -688,6 +791,10 @@ export interface AnnouncementRuleCatalogItemOutputDTOV1 {
   value_type: AnnouncementRuleCatalogItemOutputDTOV1ValueType;
   enum_options?: AnnouncementCatalogOptionOutputDTOV1[] | null;
   params: AnnouncementRuleCatalogParamOutputDTOV1[];
+  /** With this metric, the named array param must hold exactly one value. */
+  single_value_params?: Partial<Record<AnnouncementRuleMetricType, string>>;
+  /** created_from/created_to or created_within_days may be given, never both forms. */
+  date_filter?: boolean;
 }
 
 export interface AnnouncementRuleCatalogOutputDTOV1 {
@@ -809,6 +916,26 @@ export interface AppendCampaignAudienceOutputDTOV1 {
   added_count: number;
   skipped_duplicate_count: number;
   unresolved_rows?: UnresolvedAudienceAppendRowOutputDTOV1[];
+}
+
+/**
+ * A CSV row that added nobody. ``reason``: INVALID_UUID, EMPTY_IDENTIFIER or USER_NOT_FOUND.
+ */
+export interface GiftCardDiscountCodeAudienceUnresolvedRowOutputDTOV1 {
+  /** Line of the file; the header is line 1. */
+  row_number: number;
+  /** The user_uuid cell as written. */
+  user_uuid?: string | null;
+  /** The phone_number cell as written. */
+  phone_number?: string | null;
+  reason: string;
+}
+
+export interface AppendGiftCardDiscountCodeAudienceOutputDTOV1 {
+  added_count: number;
+  /** Users already in the audience or repeated in the file. */
+  skipped_duplicate_count: number;
+  unresolved_rows?: GiftCardDiscountCodeAudienceUnresolvedRowOutputDTOV1[];
 }
 
 export interface AppendGiftCodeCampaignAudienceOutputDTOV1 {
@@ -1040,6 +1167,18 @@ export interface BodyAdminUpdateUiElement {
   file?: Blob | null;
 }
 
+export interface BodyCardServiceAppendGiftCardDiscountCodeAudience {
+  /** CSV with columns user_uuid and/or phone_number. */
+  audience_file?: Blob | string | null;
+}
+
+export interface BodyCardServiceUploadGiftCardBrandLogo {
+  /** PNG, JPEG or GIF; the type is read from the file signature. */
+  logo: Blob;
+  /** Alternative text for the logo. */
+  alt_text?: string | null;
+}
+
 /**
  * APPEND adds to the stored list; REPLACE swaps it.
  */
@@ -1056,6 +1195,13 @@ export interface BodyContentUploadAnnouncementAudienceUsers {
   audience_file: Blob;
   /** APPEND adds to the stored list; REPLACE swaps it. */
   mode?: BodyContentUploadAnnouncementAudienceUsersMode;
+}
+
+export interface BodyContentUploadAnnouncementImage {
+  /** PNG, JPEG or GIF; the type is read from the file signature. */
+  image: Blob;
+  /** Alternative text for the image. */
+  alt_text?: string | null;
 }
 
 export interface BodyContentUploadContentFile {
@@ -1088,18 +1234,6 @@ export interface BodyMarketingAppendGiftCodeCampaignAudience {
   /** CSV with columns user_uuid and/or phone_number. */
   audience_file: Blob;
 }
-
-/**
- * Campaign shell type (gift code vs referral vs action).
- */
-export type CampaignType = typeof CampaignType[keyof typeof CampaignType];
-
-
-export const CampaignType = {
-  GIFT_CODE: 'GIFT_CODE',
-  REFERRAL: 'REFERRAL',
-  ACTION: 'ACTION',
-} as const;
 
 /**
  * Campaign active/inactive status.
@@ -1276,6 +1410,14 @@ export const NotificationType = {
   SIGNER_UNREACHABLE: 'SIGNER_UNREACHABLE',
   TREASURY_RECONCILIATION_DRIFT: 'TREASURY_RECONCILIATION_DRIFT',
   TREASURY_DESK_COVERAGE_SHORTFALL: 'TREASURY_DESK_COVERAGE_SHORTFALL',
+  CARD_SERVICE_REQUEST_CREATED: 'CARD_SERVICE_REQUEST_CREATED',
+  CARD_SERVICE_REQUEST_SLA_BREACHED: 'CARD_SERVICE_REQUEST_SLA_BREACHED',
+  GIFT_CARD_ORDER_CREATED: 'GIFT_CARD_ORDER_CREATED',
+  GIFT_CARD_ORDER_DELIVERED: 'GIFT_CARD_ORDER_DELIVERED',
+  GIFT_CARD_ORDER_PARTIALLY_DELIVERED: 'GIFT_CARD_ORDER_PARTIALLY_DELIVERED',
+  GIFT_CARD_ORDER_REJECTED: 'GIFT_CARD_ORDER_REJECTED',
+  GIFT_CARD_ORDER_CANCELED: 'GIFT_CARD_ORDER_CANCELED',
+  GIFT_CARD_VERIFY_REQUEST: 'GIFT_CARD_VERIFY_REQUEST',
   GIFT_CODE: 'GIFT_CODE',
   MANUAL_TRANSFER: 'MANUAL_TRANSFER',
 } as const;
@@ -1522,6 +1664,63 @@ export interface CancelOTCLimitOrderRestInputDTOV1 {
 }
 
 /**
+ * Lifecycle of a request in the ops queue, shared by every card-service request kind.
+ */
+export type ServiceRequestStatusType = typeof ServiceRequestStatusType[keyof typeof ServiceRequestStatusType];
+
+
+export const ServiceRequestStatusType = {
+  PENDING: 'PENDING',
+  IN_PROGRESS: 'IN_PROGRESS',
+  COMPLETED: 'COMPLETED',
+  PARTIALLY_COMPLETED: 'PARTIALLY_COMPLETED',
+  REJECTED: 'REJECTED',
+  CANCELED: 'CANCELED',
+} as const;
+
+export interface CardServiceUserOutputDTOV1 {
+  user_uuid: string;
+  first_name: string | null;
+  last_name: string | null;
+  phone_number: string;
+  kyc_level_type: KYCLevelType;
+}
+
+export interface CardServiceQueueItemOutputDTOV1 {
+  kind: string;
+  gift_card_order_uuid: string;
+  order_number: string;
+  status_type: ServiceRequestStatusType;
+  created_at: string;
+  age_seconds: number;
+  user: CardServiceUserOutputDTOV1 | null;
+  brand_name: string;
+  country_code: string;
+  currency_code: string;
+  face_value: string;
+  quantity: number;
+  unit_price_usdt: string;
+  fee_usdt: string;
+  tax_usdt: string;
+  total_usdt: string;
+  discount_code: string | null;
+  discount_usdt: string;
+  assigned_admin: string | null;
+  claimed_at: string | null;
+}
+
+/**
+ * Sortable columns of the ops queue.
+ */
+export type CardServiceQueueSortFieldType = typeof CardServiceQueueSortFieldType[keyof typeof CardServiceQueueSortFieldType];
+
+
+export const CardServiceQueueSortFieldType = {
+  CREATED_AT: 'CREATED_AT',
+  TOTAL_USDT: 'TOTAL_USDT',
+} as const;
+
+/**
  * High-level grouping users / admins use to filter their notification feed.
  */
 export type CategoryType = typeof CategoryType[keyof typeof CategoryType];
@@ -1630,6 +1829,34 @@ export const CommonSortColumnsType = {
   created_at: 'created_at',
   updated_at: 'updated_at',
 } as const;
+
+/**
+ * One delivered unit. ``code``, ``pin`` and ``link`` are unwrapped only at the cipher boundary.
+ *
+ * A pydantic error carries the offending input into the 422 body, the logs and Sentry, so none of them can fail
+ * here: any value is accepted and Logic validates them with an error that echoes nothing.
+ */
+export interface GiftCardCodeRestInputDTOV1 {
+  code?: string;
+  pin?: string | null;
+  link?: string | null;
+  expires_at?: string | null;
+}
+
+export interface CompleteGiftCardOrderRestInputDTOV1 {
+  /**
+     * 1..quantity; fewer means partial.
+     * @minItems 1
+     * @maxItems 1000
+     */
+  codes: GiftCardCodeRestInputDTOV1[];
+  /** What ops paid; internal. */
+  cost_usdt?: number | string | null;
+  provider_name?: string | null;
+  provider_reference?: string | null;
+  /** Internal; users never see it. */
+  admin_note?: string | null;
+}
 
 /**
  * Manual-completion form (design image 3/4).
@@ -1768,6 +1995,8 @@ export interface CreateAnnouncementRestInputDTOV1 {
   mobile_app_max_version?: string | null;
   audience_type: AnnouncementAudienceType;
   audience_rule?: AnnouncementRuleGroupNodeDTOV1Input | AnnouncementRuleNotNodeDTOV1Input | AnnouncementRuleLeafNodeDTOV1 | null;
+  /** RULE audiences only: let the hourly scheduler job re-resolve the audience while ACTIVE. */
+  audience_auto_refresh?: boolean;
   /** @maxItems 10 */
   actions?: AnnouncementActionInputDTOV1[];
 }
@@ -1912,6 +2141,159 @@ export interface CreateFiatConfigRestInputDTOV1 {
 
 export interface CreateFileOutputDTOV1 {
   path: string;
+}
+
+/**
+ * Catalogue category of a gift card brand.
+ */
+export type GiftCardCategoryType = typeof GiftCardCategoryType[keyof typeof GiftCardCategoryType];
+
+
+export const GiftCardCategoryType = {
+  GAMES: 'GAMES',
+  APPS: 'APPS',
+  ENTERTAINMENT: 'ENTERTAINMENT',
+  SHOPPING: 'SHOPPING',
+  TRAVEL: 'TRAVEL',
+  ONLINE_PAYMENT: 'ONLINE_PAYMENT',
+} as const;
+
+export interface CreateGiftCardBrandRestInputDTOV1 {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name_fa: string;
+  /** Short plain-text description shown on the product page; about 200 characters. */
+  description_fa?: string | null;
+  category_type: GiftCardCategoryType;
+  /** From POST /card-services/gift-card-brands/logo. */
+  logo_file_uuid: string;
+  /** @minLength 1 */
+  redemption_instructions_fa: string;
+  /** @minimum 0 */
+  display_position?: number;
+  is_bestseller?: boolean;
+  status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  /** Stable kebab-case key clients pick card art by. Omit to derive it from name. Never editable. */
+  slug?: string | null;
+}
+
+export interface CreateGiftCardDenominationRestInputDTOV1 {
+  /** In the product's local currency. */
+  face_value: number | string;
+  /** Manual price per unit; changing it never touches old orders. */
+  price_usdt: number | string;
+  /** @minimum 1 */
+  max_quantity_per_order?: number;
+  /** @minimum 0 */
+  display_position?: number;
+  gift_card_product_uuid: string;
+  status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+}
+
+/**
+ * What a discount code's rate is taken from: the whole order (price plus fee) or only its fee.
+ */
+export type GiftCardDiscountTargetType = typeof GiftCardDiscountTargetType[keyof typeof GiftCardDiscountTargetType];
+
+
+export const GiftCardDiscountTargetType = {
+  TOTAL: 'TOTAL',
+  FEE: 'FEE',
+} as const;
+
+/**
+ * Who may use a discount code. ``SPECIFIC`` limits it to the users listed for the code.
+ */
+export type GiftCardDiscountAudienceType = typeof GiftCardDiscountAudienceType[keyof typeof GiftCardDiscountAudienceType];
+
+
+export const GiftCardDiscountAudienceType = {
+  ALL: 'ALL',
+  SPECIFIC: 'SPECIFIC',
+} as const;
+
+/**
+ * Something a user must have done, optionally inside a date window, to use a discount code.
+ */
+export type GiftCardDiscountUserActionType = typeof GiftCardDiscountUserActionType[keyof typeof GiftCardDiscountUserActionType];
+
+
+export const GiftCardDiscountUserActionType = {
+  REGISTERED: 'REGISTERED',
+  KYC_LEVEL_TWO_APPROVED: 'KYC_LEVEL_TWO_APPROVED',
+  DEPOSITED: 'DEPOSITED',
+  TRADED: 'TRADED',
+} as const;
+
+export interface GiftCardDiscountUserConditionRestInputDTOV1 {
+  action_type: GiftCardDiscountUserActionType;
+  /** Timezone-aware; empty means no lower bound. */
+  from_at?: string | null;
+  /** Timezone-aware; empty means no upper bound. */
+  to_at?: string | null;
+}
+
+export interface CreateGiftCardDiscountCodeRestInputDTOV1 {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  title: string;
+  description?: string | null;
+  /** Fraction: 0.2 is 20%. Above 0, at most 1, below 1 when target_type is TOTAL. */
+  discount_rate: number | string;
+  target_type: GiftCardDiscountTargetType;
+  /** Cap of the discount in rial; empty means no cap. */
+  max_discount_irr?: number | string | null;
+  /** Minimum order subtotal in rial; empty means none. */
+  min_order_irr?: number | string | null;
+  /** Timezone-aware; empty means usable at once. */
+  started_at?: string | null;
+  /** Timezone-aware; empty means never expires. */
+  expires_at?: string | null;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  audience_type: GiftCardDiscountAudienceType;
+  is_first_order_only?: boolean;
+  max_uses_per_user?: number | null;
+  max_users?: number | null;
+  user_conditions?: GiftCardDiscountUserConditionRestInputDTOV1[];
+  /** ISO-3166 alpha-2; empty means every region. */
+  country_codes?: string[];
+  /** Empty means every brand. */
+  gift_card_brand_uuids?: string[];
+  /**
+     * 3 to 32 of A-Z, 0-9, _ and -; stored upper-case; immutable.
+     * @maxLength 255
+     */
+  code: string;
+}
+
+export interface CreateGiftCardProductRestInputDTOV1 {
+  /**
+     * ISO-3166 alpha-2, e.g. SA.
+     * @minLength 2
+     * @maxLength 2
+     */
+  country_code: string;
+  /**
+     * ISO-4217, e.g. SAR.
+     * @minLength 3
+     * @maxLength 3
+     */
+  currency_code: string;
+  region_warning_fa?: string | null;
+  fee_rate?: number | string;
+  /** @minimum 0 */
+  display_position?: number;
+  gift_card_brand_uuid: string;
+  status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
 }
 
 /**
@@ -2687,6 +3069,15 @@ export interface FiatWithdrawOutputDTOV1 {
   updated_by_admin: string | null;
 }
 
+export interface ForceReleaseGiftCardOrderRestInputDTOV1 {
+  /**
+     * Why the order is taken from its assignee; audited.
+     * @minLength 1
+     * @maxLength 1000
+     */
+  reason: string;
+}
+
 /**
  * Gender type enumeration.
  */
@@ -3007,6 +3398,330 @@ export interface GetUserReferralSummaryOutputDTOV1 {
   total_referees_not_authed: number;
   total_bonus_received: string;
   referrer?: ReferrerInfoOutputDTOV1 | null;
+}
+
+/**
+ * Stored logo; send ``logo_file_uuid`` when creating or editing a brand.
+ */
+export interface GiftCardBrandLogoOutputDTOV1 {
+  logo_file_uuid: string;
+  url?: string | null;
+  mime_type: string;
+  size_bytes: number;
+}
+
+export interface GiftCardBrandOutputDTOV1 {
+  gift_card_brand_uuid: string;
+  name: string;
+  name_fa: string;
+  /** Stable kebab-case key of the brand; set on create and kept by every edit. */
+  slug: string;
+  /** Short description shown on the product page. */
+  description_fa?: string | null;
+  category_type: GiftCardCategoryType;
+  logo_file_uuid: string;
+  logo_url?: string | null;
+  redemption_instructions_fa: string;
+  display_position: number;
+  is_bestseller: boolean;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  is_archived: boolean;
+  origin_uuid: string | null;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/**
+ * Sortable columns of the admin gift card brand search.
+ */
+export type GiftCardBrandSortFieldType = typeof GiftCardBrandSortFieldType[keyof typeof GiftCardBrandSortFieldType];
+
+
+export const GiftCardBrandSortFieldType = {
+  CREATED_AT: 'CREATED_AT',
+  NAME: 'NAME',
+  DISPLAY_POSITION: 'DISPLAY_POSITION',
+} as const;
+
+export interface GiftCardCodeMaskedOutputDTOV1 {
+  gift_card_code_uuid: string;
+  code_last4: string;
+  is_voided: boolean;
+  has_pin: boolean;
+  has_redemption_link: boolean;
+  expires_at: string | null;
+  entered_by_admin: string;
+  voided_at: string | null;
+  voided_by_admin: string | null;
+  void_reason: string | null;
+  created_at: string;
+}
+
+export interface GiftCardDenominationOutputDTOV1 {
+  gift_card_denomination_uuid: string;
+  gift_card_product_uuid: string;
+  face_value: string;
+  price_usdt: string;
+  max_quantity_per_order: number;
+  display_position: number;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  is_archived: boolean;
+  origin_uuid: string | null;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/**
+ * Sortable columns of the admin gift card denomination search.
+ */
+export type GiftCardDenominationSortFieldType = typeof GiftCardDenominationSortFieldType[keyof typeof GiftCardDenominationSortFieldType];
+
+
+export const GiftCardDenominationSortFieldType = {
+  CREATED_AT: 'CREATED_AT',
+  FACE_VALUE: 'FACE_VALUE',
+  PRICE_USDT: 'PRICE_USDT',
+  DISPLAY_POSITION: 'DISPLAY_POSITION',
+} as const;
+
+export interface GiftCardDiscountCodeAudienceMemberOutputDTOV1 {
+  user_uuid: string;
+  /** Empty when the user row is gone. */
+  user: CardServiceUserOutputDTOV1 | null;
+  created_by_admin: string | null;
+  created_at: string;
+}
+
+export interface GiftCardDiscountCodeBrandOutputDTOV1 {
+  gift_card_brand_uuid: string;
+  name: string;
+  name_fa: string;
+  is_archived: boolean;
+}
+
+export interface GiftCardDiscountUserConditionOutputDTOV1 {
+  action_type: GiftCardDiscountUserActionType;
+  from_at: string | null;
+  to_at: string | null;
+}
+
+/**
+ * A discount code with its conditions. ``used_count`` counts orders that are neither canceled nor rejected.
+ */
+export interface GiftCardDiscountCodeOutputDTOV1 {
+  gift_card_discount_code_uuid: string;
+  code: string;
+  title: string;
+  description: string | null;
+  discount_rate: string;
+  target_type: GiftCardDiscountTargetType;
+  max_discount_irr: string | null;
+  min_order_irr: string | null;
+  started_at: string | null;
+  expires_at: string | null;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  audience_type: GiftCardDiscountAudienceType;
+  is_first_order_only: boolean;
+  max_uses_per_user: number | null;
+  max_users: number | null;
+  version: number;
+  is_deleted: boolean;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+  created_at: string;
+  updated_at: string;
+  user_conditions: GiftCardDiscountUserConditionOutputDTOV1[];
+  country_codes: string[];
+  brands: GiftCardDiscountCodeBrandOutputDTOV1[];
+  used_count: number;
+  used_user_count: number;
+  audience_count: number;
+}
+
+/**
+ * Sortable columns of the admin gift card discount code search.
+ */
+export type GiftCardDiscountCodeSortFieldType = typeof GiftCardDiscountCodeSortFieldType[keyof typeof GiftCardDiscountCodeSortFieldType];
+
+
+export const GiftCardDiscountCodeSortFieldType = {
+  CREATED_AT: 'CREATED_AT',
+  CODE: 'CODE',
+  EXPIRES_AT: 'EXPIRES_AT',
+  DISCOUNT_RATE: 'DISCOUNT_RATE',
+} as const;
+
+export interface GiftCardMarginItemOutputDTOV1 {
+  brand_name: string;
+  country_code: string;
+  currency_code: string;
+  order_count: number;
+  settled_quantity: number;
+  settled_usdt: string;
+  refunded_usdt: string;
+  revenue_fees_usdt: string;
+  tax_usdt: string;
+  discount_usdt: string;
+  cost_usdt: string;
+  margin_usdt: string;
+  orders_without_cost: number;
+}
+
+export interface GiftCardMarginsOutputDTOV1 {
+  items: GiftCardMarginItemOutputDTOV1[];
+  total_count: number;
+}
+
+/**
+ * What happened to a request; one row per transition in ``service_request_events``.
+ */
+export type ServiceRequestEventType = typeof ServiceRequestEventType[keyof typeof ServiceRequestEventType];
+
+
+export const ServiceRequestEventType = {
+  CREATED: 'CREATED',
+  CLAIMED: 'CLAIMED',
+  RELEASED: 'RELEASED',
+  CANCELED: 'CANCELED',
+  COMPLETED: 'COMPLETED',
+  PARTIALLY_COMPLETED: 'PARTIALLY_COMPLETED',
+  REJECTED: 'REJECTED',
+  CODE_ADDED: 'CODE_ADDED',
+  CODE_VOIDED: 'CODE_VOIDED',
+  CODE_REVEALED: 'CODE_REVEALED',
+} as const;
+
+/**
+ * Who caused a request event.
+ */
+export type ServiceRequestActorType = typeof ServiceRequestActorType[keyof typeof ServiceRequestActorType];
+
+
+export const ServiceRequestActorType = {
+  USER: 'USER',
+  ADMIN: 'ADMIN',
+  SYSTEM: 'SYSTEM',
+} as const;
+
+export type ServiceRequestEventOutputDTOV1Payload = { [key: string]: unknown } | null;
+
+export interface ServiceRequestEventOutputDTOV1 {
+  service_request_event_uuid: string;
+  event_type: ServiceRequestEventType;
+  from_status_type: ServiceRequestStatusType | null;
+  to_status_type: ServiceRequestStatusType;
+  actor_type: ServiceRequestActorType;
+  actor_user_uuid: string | null;
+  actor_admin_username: string | null;
+  reason: string | null;
+  payload: ServiceRequestEventOutputDTOV1Payload;
+  created_at: string;
+}
+
+export interface GiftCardOrderDetailOutputDTOV1 {
+  gift_card_order_uuid: string;
+  order_number: string;
+  user_uuid: string;
+  gift_card_denomination_uuid: string;
+  gift_card_product_uuid: string;
+  gift_card_brand_uuid: string;
+  brand_name: string;
+  country_code: string;
+  currency_code: string;
+  face_value: string;
+  quantity: number;
+  unit_price_usdt: string;
+  fee_rate: string;
+  fee_usdt: string;
+  tax_rate: string;
+  tax_usdt: string;
+  settled_tax_usdt: string;
+  total_usdt: string;
+  gift_card_discount_code_uuid: string | null;
+  discount_code: string | null;
+  discount_rate: string | null;
+  discount_target_type: GiftCardDiscountTargetType | null;
+  discount_usdt: string;
+  settled_discount_usdt: string;
+  discount_irr_unit_price: string | null;
+  delivered_quantity: number;
+  settled_usdt: string;
+  refunded_usdt: string;
+  status_type: ServiceRequestStatusType;
+  assigned_admin: string | null;
+  claimed_at: string | null;
+  completed_at: string | null;
+  reject_reason: string | null;
+  cost_usdt: string | null;
+  provider_name: string | null;
+  provider_reference: string | null;
+  admin_note: string | null;
+  version: number;
+  created_at: string;
+  updated_at: string;
+  user: CardServiceUserOutputDTOV1 | null;
+  codes: GiftCardCodeMaskedOutputDTOV1[];
+  events: ServiceRequestEventOutputDTOV1[];
+  /** Value of the cards alone: ``quantity * unit_price_usdt``. */
+  readonly subtotal_usdt: string;
+}
+
+export interface GiftCardOrdersPerDayItemOutputDTOV1 {
+  day: string;
+  status_type: ServiceRequestStatusType;
+  order_count: number;
+}
+
+export interface GiftCardOrdersPerDayOutputDTOV1 {
+  items: GiftCardOrdersPerDayItemOutputDTOV1[];
+  total_count: number;
+}
+
+export interface GiftCardProductOutputDTOV1 {
+  gift_card_product_uuid: string;
+  gift_card_brand_uuid: string;
+  country_code: string;
+  currency_code: string;
+  region_warning_fa: string | null;
+  fee_rate: string;
+  display_position: number;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  is_archived: boolean;
+  origin_uuid: string | null;
+  created_by_admin: string | null;
+  updated_by_admin: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/**
+ * Sortable columns of the admin gift card product search.
+ */
+export type GiftCardProductSortFieldType = typeof GiftCardProductSortFieldType[keyof typeof GiftCardProductSortFieldType];
+
+
+export const GiftCardProductSortFieldType = {
+  CREATED_AT: 'CREATED_AT',
+  COUNTRY_CODE: 'COUNTRY_CODE',
+  DISPLAY_POSITION: 'DISPLAY_POSITION',
+} as const;
+
+export interface GiftCardQueueAgeItemOutputDTOV1 {
+  status_type: ServiceRequestStatusType;
+  order_count: number;
+  oldest_created_at: string;
+  average_age_seconds: number;
+}
+
+export interface GiftCardQueueAgeOutputDTOV1 {
+  items: GiftCardQueueAgeItemOutputDTOV1[];
+  total_count: number;
+  sla_alert_minutes: number;
+  sla_breached_count: number;
 }
 
 /**
@@ -3380,6 +4095,9 @@ export const JournalEntryItemType = {
   FUND_BLOCK: 'FUND_BLOCK',
   FUND_UNBLOCK: 'FUND_UNBLOCK',
   INTERNAL_TRANSFER: 'INTERNAL_TRANSFER',
+  GIFT_CARD_SALE: 'GIFT_CARD_SALE',
+  GIFT_CARD_FEE: 'GIFT_CARD_FEE',
+  GIFT_CARD_TAX: 'GIFT_CARD_TAX',
 } as const;
 
 /**
@@ -3399,6 +4117,7 @@ export const JournalEntryItemReferenceType = {
   FUND_BLOCK: 'FUND_BLOCK',
   FUND_UNBLOCK: 'FUND_UNBLOCK',
   INTERNAL_TRANSFER: 'INTERNAL_TRANSFER',
+  GIFT_CARD_ORDER: 'GIFT_CARD_ORDER',
 } as const;
 
 export interface JournalEntryItemOutputDTOV1 {
@@ -3445,6 +4164,7 @@ export const JournalEntryReferenceType = {
   FUND_BLOCK: 'FUND_BLOCK',
   FUND_UNBLOCK: 'FUND_UNBLOCK',
   INTERNAL_TRANSFER: 'INTERNAL_TRANSFER',
+  GIFT_CARD_ORDER: 'GIFT_CARD_ORDER',
 } as const;
 
 export interface JournalEntryOutputDTOV1 {
@@ -4546,6 +5266,15 @@ export interface RejectFiatWithdrawRestInputDTOV1 {
   admin_note?: string | null;
 }
 
+export interface RejectGiftCardOrderRestInputDTOV1 {
+  /**
+     * User-facing Persian text.
+     * @minLength 1
+     * @maxLength 1000
+     */
+  reject_reason: string;
+}
+
 /**
  * REST request body for the reject endpoint (§A2 POST /reject).
  */
@@ -4555,6 +5284,10 @@ export interface RejectLegalIdentityRestInputDTOV1 {
 
 export interface RejectWithdrawRestInputDTOV1 {
   rejection_reason: string;
+}
+
+export interface ReleaseGiftCardOrderRestInputDTOV1 {
+  reason?: string | null;
 }
 
 export interface ReorderItemRestInputDTOV1 {
@@ -4585,6 +5318,23 @@ export interface RestrictionOutputDTOV1 {
   expires_at: string | null;
   created_at: string;
   created_by_admin: string | null;
+}
+
+export interface RevealGiftCardCodeOutputDTOV1 {
+  gift_card_code_uuid: string;
+  code: string;
+  pin: string | null;
+  redemption_link: string | null;
+  expires_at: string | null;
+}
+
+export interface RevealGiftCardCodeRestInputDTOV1 {
+  /**
+     * Why support needs the code; audited.
+     * @minLength 1
+     * @maxLength 1000
+     */
+  reason: string;
 }
 
 export interface SMSConfigOutputDTOV1 {
@@ -4658,6 +5408,11 @@ export interface SearchCampaignPayoutsOutputDTOV1 {
 
 export interface SearchCampaignsOutputDTOV1 {
   items: CampaignListItemOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchCardServiceQueueOutputDTOV1 {
+  items: CardServiceQueueItemOutputDTOV1[];
   total_count: number;
 }
 
@@ -4771,6 +5526,31 @@ export const SearchFiatWithdrawalsSortColumnsType = {
   updated_at: 'updated_at',
   amount: 'amount',
 } as const;
+
+export interface SearchGiftCardBrandsOutputDTOV1 {
+  items: GiftCardBrandOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchGiftCardDenominationsOutputDTOV1 {
+  items: GiftCardDenominationOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchGiftCardDiscountCodeAudienceOutputDTOV1 {
+  items: GiftCardDiscountCodeAudienceMemberOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchGiftCardDiscountCodesOutputDTOV1 {
+  items: GiftCardDiscountCodeOutputDTOV1[];
+  total_count: number;
+}
+
+export interface SearchGiftCardProductsOutputDTOV1 {
+  items: GiftCardProductOutputDTOV1[];
+  total_count: number;
+}
 
 export interface SearchGiftCodeCampaignsOutputDTOV1 {
   items: GiftCodeCampaignListItemOutputDTOV1[];
@@ -5245,6 +6025,14 @@ export const SearchWithdrawsSortColumnsType = {
   amount: 'amount',
 } as const;
 
+export interface SetGiftCardCatalogueStatusRestInputDTOV1 {
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+}
+
+export interface SetGiftCardDiscountCodeStatusRestInputDTOV1 {
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+}
+
 /**
  * Enumeration of sorting order types.
  *
@@ -5387,6 +6175,8 @@ export interface UpdateAnnouncementRestInputDTOV1 {
   mobile_app_max_version?: string | null;
   audience_type: AnnouncementAudienceType;
   audience_rule?: AnnouncementRuleGroupNodeDTOV1Input | AnnouncementRuleNotNodeDTOV1Input | AnnouncementRuleLeafNodeDTOV1 | null;
+  /** RULE audiences only: let the hourly scheduler job re-resolve the audience while ACTIVE. */
+  audience_auto_refresh?: boolean;
   /** @maxItems 10 */
   actions?: AnnouncementActionInputDTOV1[];
   /**
@@ -5512,6 +6302,92 @@ export interface UpdateFiatConfigRestInputDTOV1 {
   maximum_withdraw_fee_amount: number | string;
   withdraw_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
   deposit_status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+}
+
+export interface UpdateGiftCardBrandRestInputDTOV1 {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name: string;
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  name_fa: string;
+  /** Short plain-text description shown on the product page; about 200 characters. */
+  description_fa?: string | null;
+  category_type: GiftCardCategoryType;
+  /** From POST /card-services/gift-card-brands/logo. */
+  logo_file_uuid: string;
+  /** @minLength 1 */
+  redemption_instructions_fa: string;
+  /** @minimum 0 */
+  display_position?: number;
+  is_bestseller?: boolean;
+}
+
+export interface UpdateGiftCardDenominationRestInputDTOV1 {
+  /** In the product's local currency. */
+  face_value: number | string;
+  /** Manual price per unit; changing it never touches old orders. */
+  price_usdt: number | string;
+  /** @minimum 1 */
+  max_quantity_per_order?: number;
+  /** @minimum 0 */
+  display_position?: number;
+}
+
+/**
+ * Everything of a discount code but its code text. Business ranges are checked in the logic (domain errors).
+ */
+export interface UpdateGiftCardDiscountCodeRestInputDTOV1 {
+  /**
+     * @minLength 1
+     * @maxLength 255
+     */
+  title: string;
+  description?: string | null;
+  /** Fraction: 0.2 is 20%. Above 0, at most 1, below 1 when target_type is TOTAL. */
+  discount_rate: number | string;
+  target_type: GiftCardDiscountTargetType;
+  /** Cap of the discount in rial; empty means no cap. */
+  max_discount_irr?: number | string | null;
+  /** Minimum order subtotal in rial; empty means none. */
+  min_order_irr?: number | string | null;
+  /** Timezone-aware; empty means usable at once. */
+  started_at?: string | null;
+  /** Timezone-aware; empty means never expires. */
+  expires_at?: string | null;
+  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  audience_type: GiftCardDiscountAudienceType;
+  is_first_order_only?: boolean;
+  max_uses_per_user?: number | null;
+  max_users?: number | null;
+  user_conditions?: GiftCardDiscountUserConditionRestInputDTOV1[];
+  /** ISO-3166 alpha-2; empty means every region. */
+  country_codes?: string[];
+  /** Empty means every brand. */
+  gift_card_brand_uuids?: string[];
+}
+
+export interface UpdateGiftCardProductRestInputDTOV1 {
+  /**
+     * ISO-3166 alpha-2, e.g. SA.
+     * @minLength 2
+     * @maxLength 2
+     */
+  country_code: string;
+  /**
+     * ISO-4217, e.g. SAR.
+     * @minLength 3
+     * @maxLength 3
+     */
+  currency_code: string;
+  region_warning_fa?: string | null;
+  fee_rate?: number | string;
+  /** @minimum 0 */
+  display_position?: number;
 }
 
 export interface UpdateKYCLimitationConfigRestInputDTOV1 {
@@ -5756,6 +6632,14 @@ export interface UserFeatureFlagOutputDTOV1 {
   updated_at: string;
 }
 
+export interface VoidGiftCardCodeRestInputDTOV1 {
+  /**
+     * @minLength 1
+     * @maxLength 1000
+     */
+  void_reason: string;
+}
+
 export interface WebPushConfigOutputDTOV1 {
   web_push_config_uuid: string;
   title?: string | null;
@@ -5769,518 +6653,6 @@ export interface WebPushConfigOutputDTOV1 {
   updated_at: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
-}
-
-/**
- * Sortable columns of the admin gift card brand search.
- */
-export type GiftCardBrandSortFieldType = typeof GiftCardBrandSortFieldType[keyof typeof GiftCardBrandSortFieldType];
-
-
-export const GiftCardBrandSortFieldType = {
-  CREATED_AT: 'CREATED_AT',
-  NAME: 'NAME',
-  DISPLAY_POSITION: 'DISPLAY_POSITION',
-} as const;
-
-/**
- * Lifecycle of a request in the ops queue, shared by every card-service request kind.
- */
-export type ServiceRequestStatusType = typeof ServiceRequestStatusType[keyof typeof ServiceRequestStatusType];
-
-
-export const ServiceRequestStatusType = {
-  PENDING: 'PENDING',
-  IN_PROGRESS: 'IN_PROGRESS',
-  COMPLETED: 'COMPLETED',
-  PARTIALLY_COMPLETED: 'PARTIALLY_COMPLETED',
-  REJECTED: 'REJECTED',
-  CANCELED: 'CANCELED',
-} as const;
-
-export interface CardServiceUserOutputDTOV1 {
-  user_uuid: string;
-  first_name: string | null;
-  last_name: string | null;
-  phone_number: string;
-  kyc_level_type: KYCLevelType;
-}
-
-export interface CardServiceQueueItemOutputDTOV1 {
-  kind: string;
-  gift_card_order_uuid: string;
-  order_number: string;
-  status_type: ServiceRequestStatusType;
-  created_at: string;
-  age_seconds: number;
-  user: CardServiceUserOutputDTOV1 | null;
-  brand_name: string;
-  country_code: string;
-  currency_code: string;
-  face_value: string;
-  quantity: number;
-  total_usdt: string;
-  assigned_admin: string | null;
-  claimed_at: string | null;
-}
-
-export interface SearchCardServiceQueueOutputDTOV1 {
-  items: CardServiceQueueItemOutputDTOV1[];
-  total_count: number;
-}
-
-export interface GiftCardDenominationOutputDTOV1 {
-  gift_card_denomination_uuid: string;
-  gift_card_product_uuid: string;
-  face_value: string;
-  price_usdt: string;
-  max_quantity_per_order: number;
-  display_position: number;
-  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
-  is_archived: boolean;
-  origin_uuid: string | null;
-  created_by_admin: string | null;
-  updated_by_admin: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface SearchGiftCardDenominationsOutputDTOV1 {
-  items: GiftCardDenominationOutputDTOV1[];
-  total_count: number;
-}
-
-export interface RejectGiftCardOrderRestInputDTOV1 {
-  /**
-     * User-facing Persian text.
-     * @minLength 1
-     * @maxLength 1000
-     */
-  reject_reason: string;
-}
-
-/**
- * Catalogue category of a gift card brand.
- */
-export type GiftCardCategoryType = typeof GiftCardCategoryType[keyof typeof GiftCardCategoryType];
-
-
-export const GiftCardCategoryType = {
-  GAMES: 'GAMES',
-  APPS: 'APPS',
-  ENTERTAINMENT: 'ENTERTAINMENT',
-  SHOPPING: 'SHOPPING',
-  TRAVEL: 'TRAVEL',
-} as const;
-
-export interface GiftCardBrandOutputDTOV1 {
-  gift_card_brand_uuid: string;
-  name: string;
-  name_fa: string;
-  category_type: GiftCardCategoryType;
-  logo_file_uuid: string;
-  logo_url?: string | null;
-  redemption_instructions_fa: string;
-  display_position: number;
-  is_bestseller: boolean;
-  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
-  is_archived: boolean;
-  origin_uuid: string | null;
-  created_by_admin: string | null;
-  updated_by_admin: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface SearchGiftCardBrandsOutputDTOV1 {
-  items: GiftCardBrandOutputDTOV1[];
-  total_count: number;
-}
-
-export interface CreateGiftCardBrandRestInputDTOV1 {
-  /**
-     * @minLength 1
-     * @maxLength 255
-     */
-  name: string;
-  /**
-     * @minLength 1
-     * @maxLength 255
-     */
-  name_fa: string;
-  category_type: GiftCardCategoryType;
-  /** From POST /card-services/gift-card-brands/logo. */
-  logo_file_uuid: string;
-  /** @minLength 1 */
-  redemption_instructions_fa: string;
-  /** @minimum 0 */
-  display_position?: number;
-  is_bestseller?: boolean;
-  status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
-}
-
-export interface UpdateGiftCardDenominationRestInputDTOV1 {
-  /** In the product's local currency. */
-  face_value: number | string;
-  /** Manual price per unit; changing it never touches old orders. */
-  price_usdt: number | string;
-  /** @minimum 1 */
-  max_quantity_per_order?: number;
-  /** @minimum 0 */
-  display_position?: number;
-}
-
-export interface UpdateGiftCardProductRestInputDTOV1 {
-  /**
-     * ISO-3166 alpha-2, e.g. SA.
-     * @minLength 2
-     * @maxLength 2
-     */
-  country_code: string;
-  /**
-     * ISO-4217, e.g. SAR.
-     * @minLength 3
-     * @maxLength 3
-     */
-  currency_code: string;
-  region_warning_fa?: string | null;
-  fee_rate?: number | string;
-  /** @minimum 0 */
-  display_position?: number;
-}
-
-export interface GiftCardProductOutputDTOV1 {
-  gift_card_product_uuid: string;
-  gift_card_brand_uuid: string;
-  country_code: string;
-  currency_code: string;
-  region_warning_fa: string | null;
-  fee_rate: string;
-  display_position: number;
-  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
-  is_archived: boolean;
-  origin_uuid: string | null;
-  created_by_admin: string | null;
-  updated_by_admin: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface SearchGiftCardProductsOutputDTOV1 {
-  items: GiftCardProductOutputDTOV1[];
-  total_count: number;
-}
-
-export interface UpdateGiftCardBrandRestInputDTOV1 {
-  /**
-     * @minLength 1
-     * @maxLength 255
-     */
-  name: string;
-  /**
-     * @minLength 1
-     * @maxLength 255
-     */
-  name_fa: string;
-  category_type: GiftCardCategoryType;
-  /** From POST /card-services/gift-card-brands/logo. */
-  logo_file_uuid: string;
-  /** @minLength 1 */
-  redemption_instructions_fa: string;
-  /** @minimum 0 */
-  display_position?: number;
-  is_bestseller?: boolean;
-}
-
-export interface VoidGiftCardCodeRestInputDTOV1 {
-  /**
-     * @minLength 1
-     * @maxLength 1000
-     */
-  void_reason: string;
-}
-
-/**
- * Stored logo; send ``logo_file_uuid`` when creating or editing a brand.
- */
-export interface GiftCardBrandLogoOutputDTOV1 {
-  logo_file_uuid: string;
-  url?: string | null;
-  mime_type: string;
-  size_bytes: number;
-}
-
-/**
- * Sortable columns of the ops queue.
- */
-export type CardServiceQueueSortFieldType = typeof CardServiceQueueSortFieldType[keyof typeof CardServiceQueueSortFieldType];
-
-
-export const CardServiceQueueSortFieldType = {
-  CREATED_AT: 'CREATED_AT',
-  TOTAL_USDT: 'TOTAL_USDT',
-} as const;
-
-/**
- * One delivered unit. ``code`` and ``pin`` are unwrapped only at the cipher boundary.
- *
- * A pydantic error carries the offending input into the 422 body, the logs and Sentry, so neither field can fail
- * here: any value is accepted and Logic checks emptiness and length with an error that echoes nothing.
- */
-export interface GiftCardCodeRestInputDTOV1 {
-  code?: string;
-  pin?: string | null;
-  link?: string | null;
-  expires_at?: string | null;
-}
-
-export interface GiftCardOrdersPerDayItemOutputDTOV1 {
-  day: string;
-  status_type: ServiceRequestStatusType;
-  order_count: number;
-}
-
-export interface GiftCardOrdersPerDayOutputDTOV1 {
-  items: GiftCardOrdersPerDayItemOutputDTOV1[];
-  total_count: number;
-}
-
-/**
- * Sortable columns of the admin gift card denomination search.
- */
-export type GiftCardDenominationSortFieldType = typeof GiftCardDenominationSortFieldType[keyof typeof GiftCardDenominationSortFieldType];
-
-
-export const GiftCardDenominationSortFieldType = {
-  CREATED_AT: 'CREATED_AT',
-  FACE_VALUE: 'FACE_VALUE',
-  PRICE_USDT: 'PRICE_USDT',
-  DISPLAY_POSITION: 'DISPLAY_POSITION',
-} as const;
-
-export interface GiftCardCodeMaskedOutputDTOV1 {
-  gift_card_code_uuid: string;
-  code_last4: string;
-  is_voided: boolean;
-  has_pin: boolean;
-  has_redemption_link: boolean;
-  expires_at: string | null;
-  entered_by_admin: string;
-  voided_at: string | null;
-  voided_by_admin: string | null;
-  void_reason: string | null;
-  created_at: string;
-}
-
-/**
- * What happened to a request; one row per transition in ``service_request_events``.
- */
-export type ServiceRequestEventType = typeof ServiceRequestEventType[keyof typeof ServiceRequestEventType];
-
-
-export const ServiceRequestEventType = {
-  CREATED: 'CREATED',
-  CLAIMED: 'CLAIMED',
-  RELEASED: 'RELEASED',
-  CANCELED: 'CANCELED',
-  COMPLETED: 'COMPLETED',
-  PARTIALLY_COMPLETED: 'PARTIALLY_COMPLETED',
-  REJECTED: 'REJECTED',
-  CODE_ADDED: 'CODE_ADDED',
-  CODE_VOIDED: 'CODE_VOIDED',
-  CODE_REVEALED: 'CODE_REVEALED',
-} as const;
-
-/**
- * Who caused a request event.
- */
-export type ServiceRequestActorType = typeof ServiceRequestActorType[keyof typeof ServiceRequestActorType];
-
-
-export const ServiceRequestActorType = {
-  USER: 'USER',
-  ADMIN: 'ADMIN',
-  SYSTEM: 'SYSTEM',
-} as const;
-
-export type ServiceRequestEventOutputDTOV1Payload = { [key: string]: unknown } | null;
-
-export interface ServiceRequestEventOutputDTOV1 {
-  service_request_event_uuid: string;
-  event_type: ServiceRequestEventType;
-  from_status_type: ServiceRequestStatusType | null;
-  to_status_type: ServiceRequestStatusType;
-  actor_type: ServiceRequestActorType;
-  actor_user_uuid: string | null;
-  actor_admin_username: string | null;
-  reason: string | null;
-  payload: ServiceRequestEventOutputDTOV1Payload;
-  created_at: string;
-}
-
-export interface GiftCardOrderDetailOutputDTOV1 {
-  gift_card_order_uuid: string;
-  order_number: string;
-  user_uuid: string;
-  gift_card_denomination_uuid: string;
-  gift_card_product_uuid: string;
-  gift_card_brand_uuid: string;
-  brand_name: string;
-  country_code: string;
-  currency_code: string;
-  face_value: string;
-  quantity: number;
-  unit_price_usdt: string;
-  fee_rate: string;
-  fee_usdt: string;
-  total_usdt: string;
-  delivered_quantity: number;
-  settled_usdt: string;
-  refunded_usdt: string;
-  status_type: ServiceRequestStatusType;
-  assigned_admin: string | null;
-  claimed_at: string | null;
-  completed_at: string | null;
-  reject_reason: string | null;
-  cost_usdt: string | null;
-  provider_name: string | null;
-  provider_reference: string | null;
-  admin_note: string | null;
-  version: number;
-  created_at: string;
-  updated_at: string;
-  user: CardServiceUserOutputDTOV1 | null;
-  codes: GiftCardCodeMaskedOutputDTOV1[];
-  events: ServiceRequestEventOutputDTOV1[];
-}
-
-export interface GiftCardQueueAgeItemOutputDTOV1 {
-  status_type: ServiceRequestStatusType;
-  order_count: number;
-  oldest_created_at: string;
-  average_age_seconds: number;
-}
-
-export interface GiftCardQueueAgeOutputDTOV1 {
-  items: GiftCardQueueAgeItemOutputDTOV1[];
-  total_count: number;
-  sla_alert_minutes: number;
-  sla_breached_count: number;
-}
-
-export interface CreateGiftCardProductRestInputDTOV1 {
-  /**
-     * ISO-3166 alpha-2, e.g. SA.
-     * @minLength 2
-     * @maxLength 2
-     */
-  country_code: string;
-  /**
-     * ISO-4217, e.g. SAR.
-     * @minLength 3
-     * @maxLength 3
-     */
-  currency_code: string;
-  region_warning_fa?: string | null;
-  fee_rate?: number | string;
-  /** @minimum 0 */
-  display_position?: number;
-  gift_card_brand_uuid: string;
-  status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
-}
-
-export interface CreateGiftCardDenominationRestInputDTOV1 {
-  /** In the product's local currency. */
-  face_value: number | string;
-  /** Manual price per unit; changing it never touches old orders. */
-  price_usdt: number | string;
-  /** @minimum 1 */
-  max_quantity_per_order?: number;
-  /** @minimum 0 */
-  display_position?: number;
-  gift_card_product_uuid: string;
-  status_type?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
-}
-
-export interface RevealGiftCardCodeOutputDTOV1 {
-  gift_card_code_uuid: string;
-  code: string;
-  pin: string | null;
-  redemption_link: string | null;
-  expires_at: string | null;
-}
-
-export interface SetGiftCardCatalogueStatusRestInputDTOV1 {
-  status_type: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
-}
-
-export interface GiftCardMarginItemOutputDTOV1 {
-  brand_name: string;
-  country_code: string;
-  currency_code: string;
-  order_count: number;
-  settled_quantity: number;
-  settled_usdt: string;
-  refunded_usdt: string;
-  revenue_fees_usdt: string;
-  cost_usdt: string;
-  margin_usdt: string;
-  orders_without_cost: number;
-}
-
-export interface GiftCardMarginsOutputDTOV1 {
-  items: GiftCardMarginItemOutputDTOV1[];
-  total_count: number;
-}
-
-export interface ReleaseGiftCardOrderRestInputDTOV1 {
-  reason?: string | null;
-}
-
-export interface ForceReleaseGiftCardOrderRestInputDTOV1 {
-  reason: string;
-}
-
-export interface CompleteGiftCardOrderRestInputDTOV1 {
-  /**
-     * 1..quantity; fewer means partial.
-     * @minItems 1
-     */
-  codes: GiftCardCodeRestInputDTOV1[];
-  /** What ops paid; internal. */
-  cost_usdt?: number | string | null;
-  provider_name?: string | null;
-  provider_reference?: string | null;
-  /** Internal; users never see it. */
-  admin_note?: string | null;
-}
-
-/**
- * Sortable columns of the admin gift card product search.
- */
-export type GiftCardProductSortFieldType = typeof GiftCardProductSortFieldType[keyof typeof GiftCardProductSortFieldType];
-
-
-export const GiftCardProductSortFieldType = {
-  CREATED_AT: 'CREATED_AT',
-  COUNTRY_CODE: 'COUNTRY_CODE',
-  DISPLAY_POSITION: 'DISPLAY_POSITION',
-} as const;
-
-export interface BodyCardServiceUploadGiftCardBrandLogo {
-  /** PNG, JPEG or GIF; the type is read from the file signature. */
-  logo: Blob;
-  /** Alternative text for the logo. */
-  alt_text?: string | null;
-}
-
-export interface RevealGiftCardCodeRestInputDTOV1 {
-  /**
-     * Why support needs the code; audited.
-     * @minLength 1
-     * @maxLength 1000
-     */
-  reason: string;
 }
 
 /**
@@ -29426,6 +29798,5768 @@ export type AdminAdminUploadStorageOnly503 = {
 /**
  * Detailed error information
  */
+export type CardServiceUploadGiftCardBrandLogo400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUploadGiftCardBrandLogo400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUploadGiftCardBrandLogo400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUploadGiftCardBrandLogo401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUploadGiftCardBrandLogo401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUploadGiftCardBrandLogo401Detail;
+};
+
+export type CardServiceUploadGiftCardBrandLogo422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceUploadGiftCardBrandLogo422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceUploadGiftCardBrandLogo422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUploadGiftCardBrandLogo500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUploadGiftCardBrandLogo500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUploadGiftCardBrandLogo500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUploadGiftCardBrandLogo503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUploadGiftCardBrandLogo503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUploadGiftCardBrandLogo503Detail;
+};
+
+export type CardServiceSearchGiftCardBrandsParams = {
+/**
+ * Substring of the English or Persian name.
+ */
+name?: string | null;
+/**
+ * Filter by category.
+ */
+category_types?: GiftCardCategoryType[] | null;
+/**
+ * Filter by status.
+ */
+status_types?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType[] | null;
+/**
+ * Filter by the bestseller flag.
+ */
+is_bestseller?: boolean | null;
+/**
+ * Lower bound of display_position.
+ */
+display_position_from?: number | null;
+/**
+ * Upper bound of display_position.
+ */
+display_position_to?: number | null;
+/**
+ * Lower bound (inclusive) of created_at.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of created_at.
+ */
+created_at_to?: string | null;
+/**
+ * Include archived rows (the old versions).
+ */
+include_archived?: boolean;
+/**
+ * Column to sort by.
+ */
+sort_field?: GiftCardBrandSortFieldType;
+/**
+ * Sort direction.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardBrands400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceSearchGiftCardBrands400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardBrands400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardBrands401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardBrands401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardBrands401Detail;
+};
+
+export type CardServiceSearchGiftCardBrands422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceSearchGiftCardBrands422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceSearchGiftCardBrands422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardBrands500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardBrands500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardBrands500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardBrands503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardBrands503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardBrands503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardBrand400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardBrand400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardBrand400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardBrand401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardBrand401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardBrand401Detail;
+};
+
+export type CardServiceCreateGiftCardBrand422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceCreateGiftCardBrand422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceCreateGiftCardBrand422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardBrand500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardBrand500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardBrand500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardBrand503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardBrand503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardBrand503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardBrand400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceGetGiftCardBrand400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardBrand400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardBrand401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardBrand401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardBrand401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardBrand404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardBrand404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardBrand404Detail;
+};
+
+export type CardServiceGetGiftCardBrand422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceGetGiftCardBrand422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceGetGiftCardBrand422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardBrand500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardBrand500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardBrand500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardBrand503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardBrand503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardBrand503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardBrand400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardBrand400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardBrand400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardBrand401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardBrand401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardBrand401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardBrand404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardBrand404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardBrand404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardBrand409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardBrand409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardBrand409Detail;
+};
+
+export type CardServiceUpdateGiftCardBrand422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceUpdateGiftCardBrand422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceUpdateGiftCardBrand422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardBrand500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardBrand500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardBrand500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardBrand503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardBrand503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardBrand503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardBrand400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceDeleteGiftCardBrand400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardBrand400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardBrand401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardBrand401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardBrand401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardBrand404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardBrand404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardBrand404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardBrand409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardBrand409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardBrand409Detail;
+};
+
+export type CardServiceDeleteGiftCardBrand422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceDeleteGiftCardBrand422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceDeleteGiftCardBrand422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardBrand500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardBrand500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardBrand500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardBrand503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardBrand503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardBrand503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardBrandStatus400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceSetGiftCardBrandStatus400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardBrandStatus400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardBrandStatus401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardBrandStatus401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardBrandStatus401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardBrandStatus404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardBrandStatus404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardBrandStatus404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardBrandStatus409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardBrandStatus409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardBrandStatus409Detail;
+};
+
+export type CardServiceSetGiftCardBrandStatus422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceSetGiftCardBrandStatus422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceSetGiftCardBrandStatus422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardBrandStatus500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardBrandStatus500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardBrandStatus500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardBrandStatus503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardBrandStatus503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardBrandStatus503Detail;
+};
+
+export type CardServiceSearchGiftCardProductsParams = {
+/**
+ * Filter by brand.
+ */
+gift_card_brand_uuids?: string[] | null;
+/**
+ * Filter by ISO-3166 alpha-2 country.
+ */
+country_codes?: string[] | null;
+/**
+ * Filter by ISO-4217 currency.
+ */
+currency_codes?: string[] | null;
+/**
+ * Filter by status.
+ */
+status_types?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType[] | null;
+/**
+ * Lower bound of fee_rate.
+ */
+fee_rate_from?: number | string | null;
+/**
+ * Upper bound of fee_rate.
+ */
+fee_rate_to?: number | string | null;
+/**
+ * Lower bound of display_position.
+ */
+display_position_from?: number | null;
+/**
+ * Upper bound of display_position.
+ */
+display_position_to?: number | null;
+/**
+ * Lower bound (inclusive) of created_at.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of created_at.
+ */
+created_at_to?: string | null;
+/**
+ * Include archived rows (the old versions).
+ */
+include_archived?: boolean;
+/**
+ * Column to sort by.
+ */
+sort_field?: GiftCardProductSortFieldType;
+/**
+ * Sort direction.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardProducts400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceSearchGiftCardProducts400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardProducts400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardProducts401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardProducts401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardProducts401Detail;
+};
+
+export type CardServiceSearchGiftCardProducts422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceSearchGiftCardProducts422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceSearchGiftCardProducts422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardProducts500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardProducts500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardProducts500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardProducts503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardProducts503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardProducts503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardProduct400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceCreateGiftCardProduct400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardProduct400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardProduct401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardProduct401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardProduct401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardProduct404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardProduct404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardProduct404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardProduct409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardProduct409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardProduct409Detail;
+};
+
+export type CardServiceCreateGiftCardProduct422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceCreateGiftCardProduct422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceCreateGiftCardProduct422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardProduct500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardProduct500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardProduct500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardProduct503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardProduct503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardProduct503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardProduct400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceGetGiftCardProduct400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardProduct400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardProduct401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardProduct401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardProduct401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardProduct404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardProduct404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardProduct404Detail;
+};
+
+export type CardServiceGetGiftCardProduct422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceGetGiftCardProduct422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceGetGiftCardProduct422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardProduct500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardProduct500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardProduct500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardProduct503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardProduct503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardProduct503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardProduct400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceUpdateGiftCardProduct400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardProduct400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardProduct401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardProduct401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardProduct401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardProduct404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardProduct404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardProduct404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardProduct409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardProduct409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardProduct409Detail;
+};
+
+export type CardServiceUpdateGiftCardProduct422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceUpdateGiftCardProduct422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceUpdateGiftCardProduct422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardProduct500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardProduct500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardProduct500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardProduct503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardProduct503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardProduct503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardProduct400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceDeleteGiftCardProduct400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardProduct400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardProduct401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardProduct401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardProduct401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardProduct404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardProduct404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardProduct404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardProduct409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardProduct409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardProduct409Detail;
+};
+
+export type CardServiceDeleteGiftCardProduct422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceDeleteGiftCardProduct422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceDeleteGiftCardProduct422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardProduct500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardProduct500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardProduct500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardProduct503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardProduct503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardProduct503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardProductStatus400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceSetGiftCardProductStatus400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardProductStatus400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardProductStatus401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardProductStatus401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardProductStatus401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardProductStatus404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardProductStatus404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardProductStatus404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardProductStatus409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardProductStatus409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardProductStatus409Detail;
+};
+
+export type CardServiceSetGiftCardProductStatus422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceSetGiftCardProductStatus422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceSetGiftCardProductStatus422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardProductStatus500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardProductStatus500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardProductStatus500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardProductStatus503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardProductStatus503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardProductStatus503Detail;
+};
+
+export type CardServiceSearchGiftCardDenominationsParams = {
+/**
+ * Filter by product.
+ */
+gift_card_product_uuids?: string[] | null;
+/**
+ * Filter by status.
+ */
+status_types?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType[] | null;
+/**
+ * Lower bound of face_value.
+ */
+face_value_from?: number | string | null;
+/**
+ * Upper bound of face_value.
+ */
+face_value_to?: number | string | null;
+/**
+ * Lower bound of price_usdt.
+ */
+price_usdt_from?: number | string | null;
+/**
+ * Upper bound of price_usdt.
+ */
+price_usdt_to?: number | string | null;
+/**
+ * Lower bound of the order limit.
+ */
+max_quantity_per_order_from?: number | null;
+/**
+ * Upper bound of the order limit.
+ */
+max_quantity_per_order_to?: number | null;
+/**
+ * Lower bound of display_position.
+ */
+display_position_from?: number | null;
+/**
+ * Upper bound of display_position.
+ */
+display_position_to?: number | null;
+/**
+ * Lower bound (inclusive) of created_at.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of created_at.
+ */
+created_at_to?: string | null;
+/**
+ * Include archived rows (the old versions).
+ */
+include_archived?: boolean;
+/**
+ * Column to sort by.
+ */
+sort_field?: GiftCardDenominationSortFieldType;
+/**
+ * Sort direction.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardDenominations400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceSearchGiftCardDenominations400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardDenominations400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardDenominations401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardDenominations401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardDenominations401Detail;
+};
+
+export type CardServiceSearchGiftCardDenominations422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceSearchGiftCardDenominations422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceSearchGiftCardDenominations422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardDenominations500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardDenominations500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardDenominations500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardDenominations503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardDenominations503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardDenominations503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardDenomination400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceCreateGiftCardDenomination400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardDenomination400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardDenomination401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardDenomination401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardDenomination401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardDenomination404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardDenomination404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardDenomination404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardDenomination409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardDenomination409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardDenomination409Detail;
+};
+
+export type CardServiceCreateGiftCardDenomination422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceCreateGiftCardDenomination422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceCreateGiftCardDenomination422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardDenomination500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardDenomination500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardDenomination500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardDenomination503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardDenomination503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardDenomination503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardDenomination400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceGetGiftCardDenomination400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardDenomination400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardDenomination401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardDenomination401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardDenomination401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardDenomination404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardDenomination404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardDenomination404Detail;
+};
+
+export type CardServiceGetGiftCardDenomination422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceGetGiftCardDenomination422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceGetGiftCardDenomination422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardDenomination500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardDenomination500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardDenomination500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardDenomination503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardDenomination503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardDenomination503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardDenomination400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceUpdateGiftCardDenomination400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardDenomination400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardDenomination401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardDenomination401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardDenomination401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardDenomination404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardDenomination404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardDenomination404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardDenomination409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardDenomination409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardDenomination409Detail;
+};
+
+export type CardServiceUpdateGiftCardDenomination422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceUpdateGiftCardDenomination422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceUpdateGiftCardDenomination422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardDenomination500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardDenomination500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardDenomination500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardDenomination503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardDenomination503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardDenomination503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardDenomination400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceDeleteGiftCardDenomination400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardDenomination400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardDenomination401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardDenomination401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardDenomination401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardDenomination404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardDenomination404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardDenomination404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardDenomination409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardDenomination409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardDenomination409Detail;
+};
+
+export type CardServiceDeleteGiftCardDenomination422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceDeleteGiftCardDenomination422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceDeleteGiftCardDenomination422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardDenomination500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardDenomination500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardDenomination500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardDenomination503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardDenomination503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardDenomination503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardDenominationStatus400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceSetGiftCardDenominationStatus400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardDenominationStatus400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardDenominationStatus401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardDenominationStatus401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardDenominationStatus401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardDenominationStatus404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardDenominationStatus404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardDenominationStatus404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardDenominationStatus409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardDenominationStatus409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardDenominationStatus409Detail;
+};
+
+export type CardServiceSetGiftCardDenominationStatus422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceSetGiftCardDenominationStatus422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceSetGiftCardDenominationStatus422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardDenominationStatus500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardDenominationStatus500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardDenominationStatus500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardDenominationStatus503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardDenominationStatus503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardDenominationStatus503Detail;
+};
+
+export type CardServiceSearchCardServiceQueueParams = {
+/**
+ * Request kinds; v1 accepts only GIFT_CARD.
+ */
+kinds?: string[] | null;
+/**
+ * Filter by status; omit for all, pass PENDING and IN_PROGRESS for the open queue.
+ */
+status_types?: ServiceRequestStatusType[] | null;
+/**
+ * Exact username of the claiming admin.
+ */
+assigned_admin?: string | null;
+/**
+ * Filter by the ordered brand row.
+ */
+gift_card_brand_uuids?: string[] | null;
+/**
+ * Filter by the discount code used; lists the orders that used a code.
+ */
+gift_card_discount_code_uuids?: string[] | null;
+/**
+ * Filter by ISO-3166 alpha-2 country.
+ */
+country_codes?: string[] | null;
+/**
+ * Filter by the ordering users; omit for all.
+ */
+user_uuids?: string[] | null;
+/**
+ * Lower bound of quantity.
+ */
+quantity_from?: number | null;
+/**
+ * Upper bound of quantity.
+ */
+quantity_to?: number | null;
+/**
+ * Lower bound of total_usdt.
+ */
+total_usdt_from?: number | string | null;
+/**
+ * Upper bound of total_usdt.
+ */
+total_usdt_to?: number | string | null;
+/**
+ * Lower bound (inclusive) of created_at.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of created_at.
+ */
+created_at_to?: string | null;
+/**
+ * Column to sort by.
+ */
+sort_field?: CardServiceQueueSortFieldType;
+/**
+ * Sort direction; oldest first.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchCardServiceQueue400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchCardServiceQueue400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchCardServiceQueue400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchCardServiceQueue401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchCardServiceQueue401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchCardServiceQueue401Detail;
+};
+
+export type CardServiceSearchCardServiceQueue422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceSearchCardServiceQueue422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceSearchCardServiceQueue422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchCardServiceQueue500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchCardServiceQueue500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchCardServiceQueue500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchCardServiceQueue503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchCardServiceQueue503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchCardServiceQueue503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardOrder400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceGetGiftCardOrder400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardOrder400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardOrder401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardOrder401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardOrder401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardOrder404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardOrder404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardOrder404Detail;
+};
+
+export type CardServiceGetGiftCardOrder422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceGetGiftCardOrder422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceGetGiftCardOrder422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardOrder500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardOrder500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardOrder500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardOrder503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardOrder503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardOrder503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceClaimGiftCardOrder400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceClaimGiftCardOrder400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceClaimGiftCardOrder400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceClaimGiftCardOrder401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceClaimGiftCardOrder401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceClaimGiftCardOrder401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceClaimGiftCardOrder404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceClaimGiftCardOrder404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceClaimGiftCardOrder404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceClaimGiftCardOrder409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceClaimGiftCardOrder409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceClaimGiftCardOrder409Detail;
+};
+
+export type CardServiceClaimGiftCardOrder422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceClaimGiftCardOrder422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceClaimGiftCardOrder422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceClaimGiftCardOrder500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceClaimGiftCardOrder500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceClaimGiftCardOrder500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceClaimGiftCardOrder503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceClaimGiftCardOrder503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceClaimGiftCardOrder503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReleaseGiftCardOrder400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceReleaseGiftCardOrder400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReleaseGiftCardOrder400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReleaseGiftCardOrder401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReleaseGiftCardOrder401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReleaseGiftCardOrder401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReleaseGiftCardOrder403Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReleaseGiftCardOrder403 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReleaseGiftCardOrder403Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReleaseGiftCardOrder404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReleaseGiftCardOrder404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReleaseGiftCardOrder404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReleaseGiftCardOrder409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReleaseGiftCardOrder409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReleaseGiftCardOrder409Detail;
+};
+
+export type CardServiceReleaseGiftCardOrder422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceReleaseGiftCardOrder422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceReleaseGiftCardOrder422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReleaseGiftCardOrder500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReleaseGiftCardOrder500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReleaseGiftCardOrder500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReleaseGiftCardOrder503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReleaseGiftCardOrder503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReleaseGiftCardOrder503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceForceReleaseGiftCardOrder400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceForceReleaseGiftCardOrder400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceForceReleaseGiftCardOrder400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceForceReleaseGiftCardOrder401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceForceReleaseGiftCardOrder401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceForceReleaseGiftCardOrder401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceForceReleaseGiftCardOrder404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceForceReleaseGiftCardOrder404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceForceReleaseGiftCardOrder404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceForceReleaseGiftCardOrder409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceForceReleaseGiftCardOrder409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceForceReleaseGiftCardOrder409Detail;
+};
+
+export type CardServiceForceReleaseGiftCardOrder422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceForceReleaseGiftCardOrder422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceForceReleaseGiftCardOrder422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceForceReleaseGiftCardOrder500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceForceReleaseGiftCardOrder500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceForceReleaseGiftCardOrder500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceForceReleaseGiftCardOrder503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceForceReleaseGiftCardOrder503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceForceReleaseGiftCardOrder503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCompleteGiftCardOrder400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCompleteGiftCardOrder400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCompleteGiftCardOrder400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCompleteGiftCardOrder401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCompleteGiftCardOrder401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCompleteGiftCardOrder401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCompleteGiftCardOrder403Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCompleteGiftCardOrder403 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCompleteGiftCardOrder403Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCompleteGiftCardOrder404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCompleteGiftCardOrder404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCompleteGiftCardOrder404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCompleteGiftCardOrder409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCompleteGiftCardOrder409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCompleteGiftCardOrder409Detail;
+};
+
+export type CardServiceCompleteGiftCardOrder422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceCompleteGiftCardOrder422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceCompleteGiftCardOrder422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCompleteGiftCardOrder500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCompleteGiftCardOrder500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCompleteGiftCardOrder500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCompleteGiftCardOrder503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCompleteGiftCardOrder503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCompleteGiftCardOrder503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRejectGiftCardOrder400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceRejectGiftCardOrder400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRejectGiftCardOrder400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRejectGiftCardOrder401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRejectGiftCardOrder401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRejectGiftCardOrder401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRejectGiftCardOrder403Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRejectGiftCardOrder403 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRejectGiftCardOrder403Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRejectGiftCardOrder404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRejectGiftCardOrder404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRejectGiftCardOrder404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRejectGiftCardOrder409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRejectGiftCardOrder409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRejectGiftCardOrder409Detail;
+};
+
+export type CardServiceRejectGiftCardOrder422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceRejectGiftCardOrder422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceRejectGiftCardOrder422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRejectGiftCardOrder500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRejectGiftCardOrder500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRejectGiftCardOrder500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRejectGiftCardOrder503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRejectGiftCardOrder503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRejectGiftCardOrder503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceAddGiftCardCode400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceAddGiftCardCode400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceAddGiftCardCode400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceAddGiftCardCode401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceAddGiftCardCode401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceAddGiftCardCode401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceAddGiftCardCode404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceAddGiftCardCode404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceAddGiftCardCode404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceAddGiftCardCode409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceAddGiftCardCode409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceAddGiftCardCode409Detail;
+};
+
+export type CardServiceAddGiftCardCode422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceAddGiftCardCode422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceAddGiftCardCode422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceAddGiftCardCode500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceAddGiftCardCode500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceAddGiftCardCode500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceAddGiftCardCode503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceAddGiftCardCode503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceAddGiftCardCode503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceVoidGiftCardCode400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceVoidGiftCardCode400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceVoidGiftCardCode400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceVoidGiftCardCode401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceVoidGiftCardCode401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceVoidGiftCardCode401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceVoidGiftCardCode404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceVoidGiftCardCode404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceVoidGiftCardCode404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceVoidGiftCardCode409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceVoidGiftCardCode409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceVoidGiftCardCode409Detail;
+};
+
+export type CardServiceVoidGiftCardCode422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceVoidGiftCardCode422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceVoidGiftCardCode422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceVoidGiftCardCode500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceVoidGiftCardCode500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceVoidGiftCardCode500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceVoidGiftCardCode503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceVoidGiftCardCode503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceVoidGiftCardCode503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRevealGiftCardCode400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceRevealGiftCardCode400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRevealGiftCardCode400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRevealGiftCardCode401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRevealGiftCardCode401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRevealGiftCardCode401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRevealGiftCardCode403Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRevealGiftCardCode403 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRevealGiftCardCode403Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRevealGiftCardCode404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRevealGiftCardCode404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRevealGiftCardCode404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRevealGiftCardCode409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRevealGiftCardCode409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRevealGiftCardCode409Detail;
+};
+
+export type CardServiceRevealGiftCardCode422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceRevealGiftCardCode422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceRevealGiftCardCode422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRevealGiftCardCode429Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRevealGiftCardCode429 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRevealGiftCardCode429Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRevealGiftCardCode500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRevealGiftCardCode500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRevealGiftCardCode500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRevealGiftCardCode503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRevealGiftCardCode503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRevealGiftCardCode503Detail;
+};
+
+export type CardServiceReportGiftCardOrdersPerDayParams = {
+/**
+ * Lower bound (inclusive) of created_at.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of created_at.
+ */
+created_at_to?: string | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReportGiftCardOrdersPerDay400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceReportGiftCardOrdersPerDay400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReportGiftCardOrdersPerDay400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReportGiftCardOrdersPerDay401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReportGiftCardOrdersPerDay401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReportGiftCardOrdersPerDay401Detail;
+};
+
+export type CardServiceReportGiftCardOrdersPerDay422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceReportGiftCardOrdersPerDay422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceReportGiftCardOrdersPerDay422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReportGiftCardOrdersPerDay500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReportGiftCardOrdersPerDay500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReportGiftCardOrdersPerDay500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReportGiftCardOrdersPerDay503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReportGiftCardOrdersPerDay503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReportGiftCardOrdersPerDay503Detail;
+};
+
+export type CardServiceReportGiftCardMarginsParams = {
+/**
+ * Lower bound (inclusive) of completed_at.
+ */
+completed_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of completed_at.
+ */
+completed_at_to?: string | null;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReportGiftCardMargins400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceReportGiftCardMargins400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReportGiftCardMargins400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReportGiftCardMargins401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReportGiftCardMargins401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReportGiftCardMargins401Detail;
+};
+
+export type CardServiceReportGiftCardMargins422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceReportGiftCardMargins422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceReportGiftCardMargins422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReportGiftCardMargins500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReportGiftCardMargins500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReportGiftCardMargins500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReportGiftCardMargins503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReportGiftCardMargins503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReportGiftCardMargins503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReportGiftCardQueueAge400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceReportGiftCardQueueAge400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReportGiftCardQueueAge400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReportGiftCardQueueAge401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReportGiftCardQueueAge401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReportGiftCardQueueAge401Detail;
+};
+
+export type CardServiceReportGiftCardQueueAge422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceReportGiftCardQueueAge422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceReportGiftCardQueueAge422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReportGiftCardQueueAge500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReportGiftCardQueueAge500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReportGiftCardQueueAge500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceReportGiftCardQueueAge503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceReportGiftCardQueueAge503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceReportGiftCardQueueAge503Detail;
+};
+
+export type CardServiceSearchGiftCardDiscountCodesParams = {
+/**
+ * Substring of the code, case-insensitive.
+ */
+code?: string | null;
+/**
+ * Filter by status.
+ */
+status_types?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType[] | null;
+/**
+ * Filter by what the rate is taken from: TOTAL or FEE.
+ */
+target_types?: GiftCardDiscountTargetType[] | null;
+/**
+ * Filter by audience: ALL or SPECIFIC.
+ */
+audience_types?: GiftCardDiscountAudienceType[] | null;
+/**
+ * Filter by the first-order-only flag.
+ */
+is_first_order_only?: boolean | null;
+/**
+ * Lower bound of discount_rate.
+ */
+discount_rate_from?: number | string | null;
+/**
+ * Upper bound of discount_rate.
+ */
+discount_rate_to?: number | string | null;
+/**
+ * Lower bound of max_discount_irr.
+ */
+max_discount_irr_from?: number | string | null;
+/**
+ * Upper bound of max_discount_irr.
+ */
+max_discount_irr_to?: number | string | null;
+/**
+ * Lower bound of min_order_irr.
+ */
+min_order_irr_from?: number | string | null;
+/**
+ * Upper bound of min_order_irr.
+ */
+min_order_irr_to?: number | string | null;
+/**
+ * Lower bound of max_uses_per_user.
+ */
+max_uses_per_user_from?: number | null;
+/**
+ * Upper bound of max_uses_per_user.
+ */
+max_uses_per_user_to?: number | null;
+/**
+ * Lower bound of max_users.
+ */
+max_users_from?: number | null;
+/**
+ * Upper bound of max_users.
+ */
+max_users_to?: number | null;
+/**
+ * Lower bound (inclusive) of started_at.
+ */
+started_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of started_at.
+ */
+started_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of expires_at.
+ */
+expires_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of expires_at.
+ */
+expires_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of created_at.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of created_at.
+ */
+created_at_to?: string | null;
+/**
+ * Codes limited to any of these ISO-3166 alpha-2 regions.
+ */
+country_codes?: string[] | null;
+/**
+ * Codes limited to any of these brands.
+ */
+gift_card_brand_uuids?: string[] | null;
+/**
+ * Include deleted codes.
+ */
+include_deleted?: boolean;
+/**
+ * Column to sort by.
+ */
+sort_field?: GiftCardDiscountCodeSortFieldType;
+/**
+ * Sort direction.
+ */
+sort_order?: SortOrderType;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardDiscountCodes400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceSearchGiftCardDiscountCodes400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardDiscountCodes400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardDiscountCodes401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardDiscountCodes401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardDiscountCodes401Detail;
+};
+
+export type CardServiceSearchGiftCardDiscountCodes422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceSearchGiftCardDiscountCodes422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceSearchGiftCardDiscountCodes422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardDiscountCodes500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardDiscountCodes500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardDiscountCodes500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardDiscountCodes503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardDiscountCodes503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardDiscountCodes503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardDiscountCode400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardDiscountCode400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardDiscountCode400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardDiscountCode401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardDiscountCode401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardDiscountCode401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardDiscountCode409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardDiscountCode409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardDiscountCode409Detail;
+};
+
+export type CardServiceCreateGiftCardDiscountCode422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceCreateGiftCardDiscountCode422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceCreateGiftCardDiscountCode422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardDiscountCode500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardDiscountCode500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardDiscountCode500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceCreateGiftCardDiscountCode503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceCreateGiftCardDiscountCode503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceCreateGiftCardDiscountCode503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardDiscountCode400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceGetGiftCardDiscountCode400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardDiscountCode400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardDiscountCode401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardDiscountCode401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardDiscountCode401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardDiscountCode404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardDiscountCode404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardDiscountCode404Detail;
+};
+
+export type CardServiceGetGiftCardDiscountCode422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceGetGiftCardDiscountCode422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceGetGiftCardDiscountCode422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardDiscountCode500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardDiscountCode500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardDiscountCode500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceGetGiftCardDiscountCode503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceGetGiftCardDiscountCode503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceGetGiftCardDiscountCode503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardDiscountCode400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardDiscountCode400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardDiscountCode400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardDiscountCode401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardDiscountCode401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardDiscountCode401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardDiscountCode404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardDiscountCode404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardDiscountCode404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardDiscountCode409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardDiscountCode409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardDiscountCode409Detail;
+};
+
+export type CardServiceUpdateGiftCardDiscountCode422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceUpdateGiftCardDiscountCode422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceUpdateGiftCardDiscountCode422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardDiscountCode500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardDiscountCode500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardDiscountCode500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceUpdateGiftCardDiscountCode503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceUpdateGiftCardDiscountCode503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceUpdateGiftCardDiscountCode503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardDiscountCode400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceDeleteGiftCardDiscountCode400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardDiscountCode400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardDiscountCode401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardDiscountCode401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardDiscountCode401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardDiscountCode404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardDiscountCode404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardDiscountCode404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardDiscountCode409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardDiscountCode409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardDiscountCode409Detail;
+};
+
+export type CardServiceDeleteGiftCardDiscountCode422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceDeleteGiftCardDiscountCode422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceDeleteGiftCardDiscountCode422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardDiscountCode500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardDiscountCode500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardDiscountCode500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceDeleteGiftCardDiscountCode503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceDeleteGiftCardDiscountCode503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceDeleteGiftCardDiscountCode503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardDiscountCodeStatus400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceSetGiftCardDiscountCodeStatus400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardDiscountCodeStatus400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardDiscountCodeStatus401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardDiscountCodeStatus401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardDiscountCodeStatus401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardDiscountCodeStatus404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardDiscountCodeStatus404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardDiscountCodeStatus404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardDiscountCodeStatus409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardDiscountCodeStatus409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardDiscountCodeStatus409Detail;
+};
+
+export type CardServiceSetGiftCardDiscountCodeStatus422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceSetGiftCardDiscountCodeStatus422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceSetGiftCardDiscountCodeStatus422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardDiscountCodeStatus500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardDiscountCodeStatus500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardDiscountCodeStatus500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSetGiftCardDiscountCodeStatus503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSetGiftCardDiscountCodeStatus503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSetGiftCardDiscountCodeStatus503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceAppendGiftCardDiscountCodeAudience400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceAppendGiftCardDiscountCodeAudience400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceAppendGiftCardDiscountCodeAudience400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceAppendGiftCardDiscountCodeAudience401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceAppendGiftCardDiscountCodeAudience401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceAppendGiftCardDiscountCodeAudience401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceAppendGiftCardDiscountCodeAudience404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceAppendGiftCardDiscountCodeAudience404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceAppendGiftCardDiscountCodeAudience404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceAppendGiftCardDiscountCodeAudience409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceAppendGiftCardDiscountCodeAudience409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceAppendGiftCardDiscountCodeAudience409Detail;
+};
+
+export type CardServiceAppendGiftCardDiscountCodeAudience422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceAppendGiftCardDiscountCodeAudience422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceAppendGiftCardDiscountCodeAudience422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceAppendGiftCardDiscountCodeAudience500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceAppendGiftCardDiscountCodeAudience500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceAppendGiftCardDiscountCodeAudience500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceAppendGiftCardDiscountCodeAudience503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceAppendGiftCardDiscountCodeAudience503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceAppendGiftCardDiscountCodeAudience503Detail;
+};
+
+export type CardServiceSearchGiftCardDiscountCodeAudienceParams = {
+/**
+ * Filter by user.
+ */
+user_uuids?: string[] | null;
+/**
+ * Lower bound (inclusive) of created_at.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of created_at.
+ */
+created_at_to?: string | null;
+/**
+ * 1-based page number.
+ * @minimum 1
+ */
+page?: number;
+/**
+ * Rows per page (max 100).
+ * @minimum 1
+ * @maximum 100
+ */
+page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardDiscountCodeAudience400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceSearchGiftCardDiscountCodeAudience400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardDiscountCodeAudience400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardDiscountCodeAudience401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardDiscountCodeAudience401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardDiscountCodeAudience401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardDiscountCodeAudience404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardDiscountCodeAudience404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardDiscountCodeAudience404Detail;
+};
+
+export type CardServiceSearchGiftCardDiscountCodeAudience422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceSearchGiftCardDiscountCodeAudience422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceSearchGiftCardDiscountCodeAudience422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardDiscountCodeAudience500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardDiscountCodeAudience500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardDiscountCodeAudience500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceSearchGiftCardDiscountCodeAudience503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceSearchGiftCardDiscountCodeAudience503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceSearchGiftCardDiscountCodeAudience503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRemoveGiftCardDiscountCodeAudienceMember400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type CardServiceRemoveGiftCardDiscountCodeAudienceMember400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRemoveGiftCardDiscountCodeAudienceMember400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRemoveGiftCardDiscountCodeAudienceMember401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRemoveGiftCardDiscountCodeAudienceMember401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRemoveGiftCardDiscountCodeAudienceMember401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRemoveGiftCardDiscountCodeAudienceMember404Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRemoveGiftCardDiscountCodeAudienceMember404 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRemoveGiftCardDiscountCodeAudienceMember404Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRemoveGiftCardDiscountCodeAudienceMember409Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRemoveGiftCardDiscountCodeAudienceMember409 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRemoveGiftCardDiscountCodeAudienceMember409Detail;
+};
+
+export type CardServiceRemoveGiftCardDiscountCodeAudienceMember422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type CardServiceRemoveGiftCardDiscountCodeAudienceMember422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: CardServiceRemoveGiftCardDiscountCodeAudienceMember422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRemoveGiftCardDiscountCodeAudienceMember500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRemoveGiftCardDiscountCodeAudienceMember500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRemoveGiftCardDiscountCodeAudienceMember500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type CardServiceRemoveGiftCardDiscountCodeAudienceMember503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type CardServiceRemoveGiftCardDiscountCodeAudienceMember503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: CardServiceRemoveGiftCardDiscountCodeAudienceMember503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementRuleCatalog400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentGetAnnouncementRuleCatalog400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementRuleCatalog400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ContentGetAnnouncementRuleCatalog401Detail = {
   /** Error code identifier */
   code: string;
@@ -29449,8 +35583,6 @@ export type ContentGetAnnouncementRuleCatalog422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentGetAnnouncementRuleCatalog422 = {
@@ -29504,6 +35636,128 @@ export type ContentGetAnnouncementRuleCatalog503 = {
 /**
  * Detailed error information
  */
+export type ContentGetAnnouncementCampaignOptions400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentGetAnnouncementCampaignOptions400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementCampaignOptions400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementCampaignOptions401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementCampaignOptions401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementCampaignOptions401Detail;
+};
+
+export type ContentGetAnnouncementCampaignOptions422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type ContentGetAnnouncementCampaignOptions422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ContentGetAnnouncementCampaignOptions422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementCampaignOptions500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementCampaignOptions500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementCampaignOptions500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementCampaignOptions503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentGetAnnouncementCampaignOptions503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementCampaignOptions503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentGetAnnouncementCatalog400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentGetAnnouncementCatalog400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncementCatalog400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ContentGetAnnouncementCatalog401Detail = {
   /** Error code identifier */
   code: string;
@@ -29527,8 +35781,6 @@ export type ContentGetAnnouncementCatalog422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentGetAnnouncementCatalog422 = {
@@ -29582,6 +35834,29 @@ export type ContentGetAnnouncementCatalog503 = {
 /**
  * Detailed error information
  */
+export type ContentPreviewAnnouncementAudienceCount400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentPreviewAnnouncementAudienceCount400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPreviewAnnouncementAudienceCount400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ContentPreviewAnnouncementAudienceCount401Detail = {
   /** Error code identifier */
   code: string;
@@ -29605,8 +35880,6 @@ export type ContentPreviewAnnouncementAudienceCount422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentPreviewAnnouncementAudienceCount422 = {
@@ -29678,15 +35951,186 @@ export type ContentPreviewAnnouncementAudienceCount504 = {
   detail?: ContentPreviewAnnouncementAudienceCount504Detail;
 };
 
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementImage400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentUploadAnnouncementImage400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementImage400Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementImage401Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUploadAnnouncementImage401 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementImage401Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementImage422Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUploadAnnouncementImage422 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementImage422Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementImage500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUploadAnnouncementImage500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementImage500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUploadAnnouncementImage503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ContentUploadAnnouncementImage503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementImage503Detail;
+};
+
 export type ContentSearchAnnouncementsParams = {
 /**
  * Filter by announcement type; omit for all.
  */
 announcement_types?: AnnouncementType[] | null;
 /**
+ * Filter by variant; omit for all.
+ */
+variant_types?: AnnouncementVariantType[] | null;
+/**
  * Filter by status; omit for all.
  */
 status_types?: AnnouncementStatusType[] | null;
+/**
+ * Filter by display frequency; omit for all.
+ */
+display_frequency_types?: AnnouncementDisplayFrequencyType[] | null;
+/**
+ * Filter by route scope; omit for all.
+ */
+route_scope_types?: AnnouncementRouteScopeType[] | null;
+/**
+ * Filter by default placement; omit for all.
+ */
+default_placement_types?: AnnouncementPlacementType[] | null;
+/**
+ * Filter by audience type; omit for all.
+ */
+audience_types?: AnnouncementAudienceType[] | null;
+/**
+ * Filter by audience status; omit for all.
+ */
+audience_status_types?: AnnouncementAudienceStatusType[] | null;
+/**
+ * Lower bound (inclusive) of the priority range.
+ */
+priority_from?: number | null;
+/**
+ * Upper bound (inclusive) of the priority range.
+ */
+priority_to?: number | null;
+/**
+ * Lower bound (inclusive) of the audience-count range.
+ */
+audience_count_from?: number | null;
+/**
+ * Upper bound (inclusive) of the audience-count range.
+ */
+audience_count_to?: number | null;
+/**
+ * Lower bound (inclusive) of the starts-at range.
+ */
+starts_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the starts-at range.
+ */
+starts_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the expires-at range.
+ */
+expires_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the expires-at range.
+ */
+expires_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the audience-resolved-at range.
+ */
+audience_resolved_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the audience-resolved-at range.
+ */
+audience_resolved_at_to?: string | null;
 /**
  * Lower bound (inclusive) of the created-at range.
  */
@@ -29695,6 +36139,18 @@ created_at_from?: string | null;
  * Upper bound (inclusive) of the created-at range.
  */
 created_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the updated-at range.
+ */
+updated_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the updated-at range.
+ */
+updated_at_to?: string | null;
+/**
+ * Include soft-deleted announcements (admin default); false hides them.
+ */
+include_deleted?: boolean;
 /**
  * Column to sort by.
  */
@@ -29714,6 +36170,29 @@ page?: number;
  * @maximum 100
  */
 page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncements400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentSearchAnnouncements400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncements400Detail;
 };
 
 /**
@@ -29742,8 +36221,6 @@ export type ContentSearchAnnouncements422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSearchAnnouncements422 = {
@@ -29797,6 +36274,29 @@ export type ContentSearchAnnouncements503 = {
 /**
  * Detailed error information
  */
+export type ContentCreateAnnouncement400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentCreateAnnouncement400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentCreateAnnouncement400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ContentCreateAnnouncement401Detail = {
   /** Error code identifier */
   code: string;
@@ -29820,8 +36320,6 @@ export type ContentCreateAnnouncement422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentCreateAnnouncement422 = {
@@ -29875,6 +36373,29 @@ export type ContentCreateAnnouncement503 = {
 /**
  * Detailed error information
  */
+export type ContentGetAnnouncement400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentGetAnnouncement400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentGetAnnouncement400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ContentGetAnnouncement401Detail = {
   /** Error code identifier */
   code: string;
@@ -29919,8 +36440,6 @@ export type ContentGetAnnouncement422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentGetAnnouncement422 = {
@@ -29969,6 +36488,29 @@ export type ContentGetAnnouncement503 = {
   error?: string;
   /** Detailed error information */
   detail?: ContentGetAnnouncement503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentUpdateAnnouncement400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentUpdateAnnouncement400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUpdateAnnouncement400Detail;
 };
 
 /**
@@ -30039,8 +36581,6 @@ export type ContentUpdateAnnouncement422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentUpdateAnnouncement422 = {
@@ -30094,6 +36634,29 @@ export type ContentUpdateAnnouncement503 = {
 /**
  * Detailed error information
  */
+export type ContentDeleteAnnouncement400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentDeleteAnnouncement400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeleteAnnouncement400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ContentDeleteAnnouncement401Detail = {
   /** Error code identifier */
   code: string;
@@ -30138,8 +36701,6 @@ export type ContentDeleteAnnouncement422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentDeleteAnnouncement422 = {
@@ -30188,6 +36749,29 @@ export type ContentDeleteAnnouncement503 = {
   error?: string;
   /** Detailed error information */
   detail?: ContentDeleteAnnouncement503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentPublishAnnouncement400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentPublishAnnouncement400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentPublishAnnouncement400Detail;
 };
 
 /**
@@ -30298,6 +36882,29 @@ export type ContentPublishAnnouncement503 = {
 /**
  * Detailed error information
  */
+export type ContentDeactivateAnnouncement400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentDeactivateAnnouncement400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentDeactivateAnnouncement400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ContentDeactivateAnnouncement401Detail = {
   /** Error code identifier */
   code: string;
@@ -30403,6 +37010,29 @@ export type ContentDeactivateAnnouncement503 = {
 /**
  * Detailed error information
  */
+export type ContentUploadAnnouncementAudienceUsers400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentUploadAnnouncementAudienceUsers400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentUploadAnnouncementAudienceUsers400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ContentUploadAnnouncementAudienceUsers401Detail = {
   /** Error code identifier */
   code: string;
@@ -30503,6 +37133,29 @@ export type ContentUploadAnnouncementAudienceUsers503 = {
   error?: string;
   /** Detailed error information */
   detail?: ContentUploadAnnouncementAudienceUsers503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentResolveAnnouncementAudience400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentResolveAnnouncementAudience400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentResolveAnnouncementAudience400Detail;
 };
 
 /**
@@ -30633,6 +37286,46 @@ export type ContentResolveAnnouncementAudience503 = {
 
 export type ContentSearchAnnouncementAudienceRunsParams = {
 /**
+ * Filter by run status; omit for all.
+ */
+status_types?: AnnouncementAudienceRunStatusType[] | null;
+/**
+ * Filter by what queued the run; omit for all.
+ */
+trigger_types?: AnnouncementAudienceRunTriggerType[] | null;
+/**
+ * Lower bound (inclusive) of the matched-count range.
+ */
+matched_count_from?: number | null;
+/**
+ * Upper bound (inclusive) of the matched-count range.
+ */
+matched_count_to?: number | null;
+/**
+ * Lower bound (inclusive) of the created-at range.
+ */
+created_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the created-at range.
+ */
+created_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the started-at range.
+ */
+started_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the started-at range.
+ */
+started_at_to?: string | null;
+/**
+ * Lower bound (inclusive) of the finished-at range.
+ */
+finished_at_from?: string | null;
+/**
+ * Upper bound (inclusive) of the finished-at range.
+ */
+finished_at_to?: string | null;
+/**
  * 1-based page number.
  * @minimum 1
  */
@@ -30643,6 +37336,29 @@ page?: number;
  * @maximum 100
  */
 page_size?: number;
+};
+
+/**
+ * Detailed error information
+ */
+export type ContentSearchAnnouncementAudienceRuns400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentSearchAnnouncementAudienceRuns400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceRuns400Detail;
 };
 
 /**
@@ -30692,8 +37408,6 @@ export type ContentSearchAnnouncementAudienceRuns422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSearchAnnouncementAudienceRuns422 = {
@@ -30761,6 +37475,29 @@ page_size?: number;
 /**
  * Detailed error information
  */
+export type ContentSearchAnnouncementAudienceUsers400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ContentSearchAnnouncementAudienceUsers400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ContentSearchAnnouncementAudienceUsers400Detail;
+};
+
+/**
+ * Detailed error information
+ */
 export type ContentSearchAnnouncementAudienceUsers401Detail = {
   /** Error code identifier */
   code: string;
@@ -30805,8 +37542,6 @@ export type ContentSearchAnnouncementAudienceUsers422DetailItem = {
   field?: string;
   /** Validation error message */
   message?: string;
-  /** Invalid value that caused the error */
-  value?: string;
 };
 
 export type ContentSearchAnnouncementAudienceUsers422 = {
@@ -44752,4435 +51487,6 @@ export type TreasuryListTreasuryPositions503 = {
   error?: string;
   /** Detailed error information */
   detail?: TreasuryListTreasuryPositions503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUploadGiftCardBrandLogo400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUploadGiftCardBrandLogo400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUploadGiftCardBrandLogo400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUploadGiftCardBrandLogo401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUploadGiftCardBrandLogo401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUploadGiftCardBrandLogo401Detail;
-};
-
-export type CardServiceUploadGiftCardBrandLogo422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceUploadGiftCardBrandLogo422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceUploadGiftCardBrandLogo422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUploadGiftCardBrandLogo500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUploadGiftCardBrandLogo500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUploadGiftCardBrandLogo500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUploadGiftCardBrandLogo503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUploadGiftCardBrandLogo503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUploadGiftCardBrandLogo503Detail;
-};
-
-export type CardServiceSearchGiftCardBrandsParams = {
-/**
- * Substring of the English or Persian name.
- */
-name?: string | null;
-/**
- * Filter by category.
- */
-category_types?: GiftCardCategoryType[] | null;
-/**
- * Filter by status.
- */
-status_types?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType[] | null;
-/**
- * Filter by the bestseller flag.
- */
-is_bestseller?: boolean | null;
-/**
- * Lower bound of display_position.
- */
-display_position_from?: number | null;
-/**
- * Upper bound of display_position.
- */
-display_position_to?: number | null;
-/**
- * Lower bound (inclusive) of created_at.
- */
-created_at_from?: string | null;
-/**
- * Upper bound (inclusive) of created_at.
- */
-created_at_to?: string | null;
-/**
- * Include archived rows (the old versions).
- */
-include_archived?: boolean;
-/**
- * Column to sort by.
- */
-sort_field?: GiftCardBrandSortFieldType;
-/**
- * Sort direction.
- */
-sort_order?: SortOrderType;
-/**
- * 1-based page number.
- * @minimum 1
- */
-page?: number;
-/**
- * Rows per page (max 100).
- * @minimum 1
- * @maximum 100
- */
-page_size?: number;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchGiftCardBrands400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceSearchGiftCardBrands400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchGiftCardBrands400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchGiftCardBrands401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSearchGiftCardBrands401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchGiftCardBrands401Detail;
-};
-
-export type CardServiceSearchGiftCardBrands422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceSearchGiftCardBrands422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceSearchGiftCardBrands422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchGiftCardBrands500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSearchGiftCardBrands500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchGiftCardBrands500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchGiftCardBrands503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSearchGiftCardBrands503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchGiftCardBrands503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardBrand400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCreateGiftCardBrand400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardBrand400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardBrand401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCreateGiftCardBrand401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardBrand401Detail;
-};
-
-export type CardServiceCreateGiftCardBrand422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceCreateGiftCardBrand422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceCreateGiftCardBrand422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardBrand500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCreateGiftCardBrand500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardBrand500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardBrand503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCreateGiftCardBrand503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardBrand503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardBrand400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceGetGiftCardBrand400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardBrand400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardBrand401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardBrand401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardBrand401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardBrand404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardBrand404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardBrand404Detail;
-};
-
-export type CardServiceGetGiftCardBrand422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceGetGiftCardBrand422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceGetGiftCardBrand422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardBrand500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardBrand500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardBrand500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardBrand503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardBrand503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardBrand503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardBrand400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardBrand400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardBrand400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardBrand401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardBrand401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardBrand401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardBrand404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardBrand404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardBrand404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardBrand409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardBrand409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardBrand409Detail;
-};
-
-export type CardServiceUpdateGiftCardBrand422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceUpdateGiftCardBrand422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceUpdateGiftCardBrand422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardBrand500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardBrand500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardBrand500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardBrand503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardBrand503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardBrand503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardBrand400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceDeleteGiftCardBrand400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardBrand400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardBrand401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardBrand401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardBrand401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardBrand404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardBrand404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardBrand404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardBrand409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardBrand409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardBrand409Detail;
-};
-
-export type CardServiceDeleteGiftCardBrand422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceDeleteGiftCardBrand422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceDeleteGiftCardBrand422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardBrand500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardBrand500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardBrand500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardBrand503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardBrand503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardBrand503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardBrandStatus400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceSetGiftCardBrandStatus400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardBrandStatus400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardBrandStatus401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardBrandStatus401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardBrandStatus401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardBrandStatus404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardBrandStatus404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardBrandStatus404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardBrandStatus409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardBrandStatus409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardBrandStatus409Detail;
-};
-
-export type CardServiceSetGiftCardBrandStatus422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceSetGiftCardBrandStatus422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceSetGiftCardBrandStatus422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardBrandStatus500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardBrandStatus500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardBrandStatus500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardBrandStatus503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardBrandStatus503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardBrandStatus503Detail;
-};
-
-export type CardServiceSearchGiftCardProductsParams = {
-/**
- * Filter by brand.
- */
-gift_card_brand_uuids?: string[] | null;
-/**
- * Filter by ISO-3166 alpha-2 country.
- */
-country_codes?: string[] | null;
-/**
- * Filter by ISO-4217 currency.
- */
-currency_codes?: string[] | null;
-/**
- * Filter by status.
- */
-status_types?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType[] | null;
-/**
- * Lower bound of fee_rate.
- */
-fee_rate_from?: number | string | null;
-/**
- * Upper bound of fee_rate.
- */
-fee_rate_to?: number | string | null;
-/**
- * Lower bound of display_position.
- */
-display_position_from?: number | null;
-/**
- * Upper bound of display_position.
- */
-display_position_to?: number | null;
-/**
- * Lower bound (inclusive) of created_at.
- */
-created_at_from?: string | null;
-/**
- * Upper bound (inclusive) of created_at.
- */
-created_at_to?: string | null;
-/**
- * Include archived rows (the old versions).
- */
-include_archived?: boolean;
-/**
- * Column to sort by.
- */
-sort_field?: GiftCardProductSortFieldType;
-/**
- * Sort direction.
- */
-sort_order?: SortOrderType;
-/**
- * 1-based page number.
- * @minimum 1
- */
-page?: number;
-/**
- * Rows per page (max 100).
- * @minimum 1
- * @maximum 100
- */
-page_size?: number;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchGiftCardProducts400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceSearchGiftCardProducts400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchGiftCardProducts400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchGiftCardProducts401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSearchGiftCardProducts401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchGiftCardProducts401Detail;
-};
-
-export type CardServiceSearchGiftCardProducts422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceSearchGiftCardProducts422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceSearchGiftCardProducts422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchGiftCardProducts500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSearchGiftCardProducts500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchGiftCardProducts500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchGiftCardProducts503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSearchGiftCardProducts503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchGiftCardProducts503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardProduct400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceCreateGiftCardProduct400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardProduct400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardProduct401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCreateGiftCardProduct401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardProduct401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardProduct404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCreateGiftCardProduct404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardProduct404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardProduct409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCreateGiftCardProduct409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardProduct409Detail;
-};
-
-export type CardServiceCreateGiftCardProduct422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceCreateGiftCardProduct422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceCreateGiftCardProduct422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardProduct500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCreateGiftCardProduct500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardProduct500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardProduct503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCreateGiftCardProduct503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardProduct503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardProduct400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceGetGiftCardProduct400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardProduct400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardProduct401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardProduct401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardProduct401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardProduct404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardProduct404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardProduct404Detail;
-};
-
-export type CardServiceGetGiftCardProduct422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceGetGiftCardProduct422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceGetGiftCardProduct422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardProduct500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardProduct500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardProduct500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardProduct503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardProduct503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardProduct503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardProduct400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceUpdateGiftCardProduct400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardProduct400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardProduct401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardProduct401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardProduct401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardProduct404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardProduct404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardProduct404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardProduct409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardProduct409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardProduct409Detail;
-};
-
-export type CardServiceUpdateGiftCardProduct422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceUpdateGiftCardProduct422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceUpdateGiftCardProduct422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardProduct500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardProduct500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardProduct500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardProduct503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardProduct503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardProduct503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardProduct400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceDeleteGiftCardProduct400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardProduct400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardProduct401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardProduct401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardProduct401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardProduct404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardProduct404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardProduct404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardProduct409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardProduct409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardProduct409Detail;
-};
-
-export type CardServiceDeleteGiftCardProduct422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceDeleteGiftCardProduct422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceDeleteGiftCardProduct422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardProduct500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardProduct500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardProduct500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardProduct503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardProduct503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardProduct503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardProductStatus400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceSetGiftCardProductStatus400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardProductStatus400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardProductStatus401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardProductStatus401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardProductStatus401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardProductStatus404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardProductStatus404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardProductStatus404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardProductStatus409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardProductStatus409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardProductStatus409Detail;
-};
-
-export type CardServiceSetGiftCardProductStatus422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceSetGiftCardProductStatus422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceSetGiftCardProductStatus422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardProductStatus500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardProductStatus500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardProductStatus500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardProductStatus503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardProductStatus503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardProductStatus503Detail;
-};
-
-export type CardServiceSearchGiftCardDenominationsParams = {
-/**
- * Filter by product.
- */
-gift_card_product_uuids?: string[] | null;
-/**
- * Filter by status.
- */
-status_types?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType[] | null;
-/**
- * Lower bound of face_value.
- */
-face_value_from?: number | string | null;
-/**
- * Upper bound of face_value.
- */
-face_value_to?: number | string | null;
-/**
- * Lower bound of price_usdt.
- */
-price_usdt_from?: number | string | null;
-/**
- * Upper bound of price_usdt.
- */
-price_usdt_to?: number | string | null;
-/**
- * Lower bound of the order limit.
- */
-max_quantity_per_order_from?: number | null;
-/**
- * Upper bound of the order limit.
- */
-max_quantity_per_order_to?: number | null;
-/**
- * Lower bound of display_position.
- */
-display_position_from?: number | null;
-/**
- * Upper bound of display_position.
- */
-display_position_to?: number | null;
-/**
- * Lower bound (inclusive) of created_at.
- */
-created_at_from?: string | null;
-/**
- * Upper bound (inclusive) of created_at.
- */
-created_at_to?: string | null;
-/**
- * Include archived rows (the old versions).
- */
-include_archived?: boolean;
-/**
- * Column to sort by.
- */
-sort_field?: GiftCardDenominationSortFieldType;
-/**
- * Sort direction.
- */
-sort_order?: SortOrderType;
-/**
- * 1-based page number.
- * @minimum 1
- */
-page?: number;
-/**
- * Rows per page (max 100).
- * @minimum 1
- * @maximum 100
- */
-page_size?: number;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchGiftCardDenominations400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceSearchGiftCardDenominations400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchGiftCardDenominations400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchGiftCardDenominations401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSearchGiftCardDenominations401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchGiftCardDenominations401Detail;
-};
-
-export type CardServiceSearchGiftCardDenominations422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceSearchGiftCardDenominations422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceSearchGiftCardDenominations422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchGiftCardDenominations500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSearchGiftCardDenominations500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchGiftCardDenominations500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchGiftCardDenominations503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSearchGiftCardDenominations503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchGiftCardDenominations503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardDenomination400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceCreateGiftCardDenomination400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardDenomination400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardDenomination401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCreateGiftCardDenomination401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardDenomination401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardDenomination404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCreateGiftCardDenomination404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardDenomination404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardDenomination409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCreateGiftCardDenomination409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardDenomination409Detail;
-};
-
-export type CardServiceCreateGiftCardDenomination422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceCreateGiftCardDenomination422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceCreateGiftCardDenomination422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardDenomination500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCreateGiftCardDenomination500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardDenomination500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCreateGiftCardDenomination503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCreateGiftCardDenomination503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCreateGiftCardDenomination503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardDenomination400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceGetGiftCardDenomination400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardDenomination400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardDenomination401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardDenomination401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardDenomination401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardDenomination404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardDenomination404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardDenomination404Detail;
-};
-
-export type CardServiceGetGiftCardDenomination422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceGetGiftCardDenomination422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceGetGiftCardDenomination422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardDenomination500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardDenomination500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardDenomination500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardDenomination503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardDenomination503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardDenomination503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardDenomination400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceUpdateGiftCardDenomination400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardDenomination400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardDenomination401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardDenomination401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardDenomination401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardDenomination404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardDenomination404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardDenomination404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardDenomination409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardDenomination409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardDenomination409Detail;
-};
-
-export type CardServiceUpdateGiftCardDenomination422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceUpdateGiftCardDenomination422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceUpdateGiftCardDenomination422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardDenomination500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardDenomination500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardDenomination500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceUpdateGiftCardDenomination503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceUpdateGiftCardDenomination503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceUpdateGiftCardDenomination503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardDenomination400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceDeleteGiftCardDenomination400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardDenomination400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardDenomination401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardDenomination401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardDenomination401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardDenomination404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardDenomination404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardDenomination404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardDenomination409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardDenomination409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardDenomination409Detail;
-};
-
-export type CardServiceDeleteGiftCardDenomination422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceDeleteGiftCardDenomination422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceDeleteGiftCardDenomination422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardDenomination500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardDenomination500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardDenomination500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceDeleteGiftCardDenomination503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceDeleteGiftCardDenomination503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceDeleteGiftCardDenomination503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardDenominationStatus400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceSetGiftCardDenominationStatus400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardDenominationStatus400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardDenominationStatus401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardDenominationStatus401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardDenominationStatus401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardDenominationStatus404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardDenominationStatus404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardDenominationStatus404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardDenominationStatus409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardDenominationStatus409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardDenominationStatus409Detail;
-};
-
-export type CardServiceSetGiftCardDenominationStatus422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceSetGiftCardDenominationStatus422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceSetGiftCardDenominationStatus422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardDenominationStatus500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardDenominationStatus500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardDenominationStatus500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSetGiftCardDenominationStatus503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSetGiftCardDenominationStatus503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSetGiftCardDenominationStatus503Detail;
-};
-
-export type CardServiceSearchCardServiceQueueParams = {
-/**
- * Request kinds; v1 accepts only GIFT_CARD.
- */
-kinds?: string[] | null;
-/**
- * Filter by status; omit for all, pass PENDING and IN_PROGRESS for the open queue.
- */
-status_types?: ServiceRequestStatusType[] | null;
-/**
- * Exact username of the claiming admin.
- */
-assigned_admin?: string | null;
-/**
- * Filter by the ordered brand row.
- */
-gift_card_brand_uuids?: string[] | null;
-/**
- * Filter by ISO-3166 alpha-2 country.
- */
-country_codes?: string[] | null;
-/**
- * Lower bound of quantity.
- */
-quantity_from?: number | null;
-/**
- * Upper bound of quantity.
- */
-quantity_to?: number | null;
-/**
- * Lower bound of total_usdt.
- */
-total_usdt_from?: number | string | null;
-/**
- * Upper bound of total_usdt.
- */
-total_usdt_to?: number | string | null;
-/**
- * Lower bound (inclusive) of created_at.
- */
-created_at_from?: string | null;
-/**
- * Upper bound (inclusive) of created_at.
- */
-created_at_to?: string | null;
-/**
- * Column to sort by.
- */
-sort_field?: CardServiceQueueSortFieldType;
-/**
- * Sort direction; oldest first.
- */
-sort_order?: SortOrderType;
-/**
- * 1-based page number.
- * @minimum 1
- */
-page?: number;
-/**
- * Rows per page (max 100).
- * @minimum 1
- * @maximum 100
- */
-page_size?: number;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchCardServiceQueue400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSearchCardServiceQueue400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchCardServiceQueue400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchCardServiceQueue401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSearchCardServiceQueue401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchCardServiceQueue401Detail;
-};
-
-export type CardServiceSearchCardServiceQueue422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceSearchCardServiceQueue422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceSearchCardServiceQueue422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchCardServiceQueue500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSearchCardServiceQueue500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchCardServiceQueue500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceSearchCardServiceQueue503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceSearchCardServiceQueue503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceSearchCardServiceQueue503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardOrder400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceGetGiftCardOrder400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardOrder400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardOrder401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardOrder401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardOrder401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardOrder404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardOrder404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardOrder404Detail;
-};
-
-export type CardServiceGetGiftCardOrder422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceGetGiftCardOrder422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceGetGiftCardOrder422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardOrder500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardOrder500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardOrder500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceGetGiftCardOrder503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceGetGiftCardOrder503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceGetGiftCardOrder503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceClaimGiftCardOrder400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceClaimGiftCardOrder400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceClaimGiftCardOrder400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceClaimGiftCardOrder401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceClaimGiftCardOrder401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceClaimGiftCardOrder401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceClaimGiftCardOrder404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceClaimGiftCardOrder404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceClaimGiftCardOrder404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceClaimGiftCardOrder409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceClaimGiftCardOrder409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceClaimGiftCardOrder409Detail;
-};
-
-export type CardServiceClaimGiftCardOrder422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceClaimGiftCardOrder422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceClaimGiftCardOrder422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceClaimGiftCardOrder500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceClaimGiftCardOrder500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceClaimGiftCardOrder500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceClaimGiftCardOrder503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceClaimGiftCardOrder503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceClaimGiftCardOrder503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReleaseGiftCardOrder400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceReleaseGiftCardOrder400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReleaseGiftCardOrder400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReleaseGiftCardOrder401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReleaseGiftCardOrder401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReleaseGiftCardOrder401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReleaseGiftCardOrder403Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReleaseGiftCardOrder403 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReleaseGiftCardOrder403Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReleaseGiftCardOrder404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReleaseGiftCardOrder404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReleaseGiftCardOrder404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReleaseGiftCardOrder409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReleaseGiftCardOrder409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReleaseGiftCardOrder409Detail;
-};
-
-export type CardServiceReleaseGiftCardOrder422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceReleaseGiftCardOrder422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceReleaseGiftCardOrder422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReleaseGiftCardOrder500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReleaseGiftCardOrder500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReleaseGiftCardOrder500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReleaseGiftCardOrder503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReleaseGiftCardOrder503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReleaseGiftCardOrder503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceForceReleaseGiftCardOrder400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceForceReleaseGiftCardOrder400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceForceReleaseGiftCardOrder400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceForceReleaseGiftCardOrder401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceForceReleaseGiftCardOrder401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceForceReleaseGiftCardOrder401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceForceReleaseGiftCardOrder403Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceForceReleaseGiftCardOrder403 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceForceReleaseGiftCardOrder403Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceForceReleaseGiftCardOrder404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceForceReleaseGiftCardOrder404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceForceReleaseGiftCardOrder404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceForceReleaseGiftCardOrder409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceForceReleaseGiftCardOrder409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceForceReleaseGiftCardOrder409Detail;
-};
-
-export type CardServiceForceReleaseGiftCardOrder422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceForceReleaseGiftCardOrder422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceForceReleaseGiftCardOrder422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceForceReleaseGiftCardOrder500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceForceReleaseGiftCardOrder500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceForceReleaseGiftCardOrder500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceForceReleaseGiftCardOrder503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceForceReleaseGiftCardOrder503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceForceReleaseGiftCardOrder503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCompleteGiftCardOrder400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCompleteGiftCardOrder400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCompleteGiftCardOrder400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCompleteGiftCardOrder401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCompleteGiftCardOrder401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCompleteGiftCardOrder401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCompleteGiftCardOrder403Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCompleteGiftCardOrder403 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCompleteGiftCardOrder403Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCompleteGiftCardOrder404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCompleteGiftCardOrder404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCompleteGiftCardOrder404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCompleteGiftCardOrder409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCompleteGiftCardOrder409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCompleteGiftCardOrder409Detail;
-};
-
-export type CardServiceCompleteGiftCardOrder422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceCompleteGiftCardOrder422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceCompleteGiftCardOrder422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCompleteGiftCardOrder500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCompleteGiftCardOrder500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCompleteGiftCardOrder500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceCompleteGiftCardOrder503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceCompleteGiftCardOrder503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceCompleteGiftCardOrder503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceRejectGiftCardOrder400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceRejectGiftCardOrder400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceRejectGiftCardOrder400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceRejectGiftCardOrder401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceRejectGiftCardOrder401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceRejectGiftCardOrder401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceRejectGiftCardOrder403Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceRejectGiftCardOrder403 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceRejectGiftCardOrder403Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceRejectGiftCardOrder404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceRejectGiftCardOrder404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceRejectGiftCardOrder404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceRejectGiftCardOrder409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceRejectGiftCardOrder409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceRejectGiftCardOrder409Detail;
-};
-
-export type CardServiceRejectGiftCardOrder422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceRejectGiftCardOrder422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceRejectGiftCardOrder422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceRejectGiftCardOrder500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceRejectGiftCardOrder500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceRejectGiftCardOrder500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceRejectGiftCardOrder503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceRejectGiftCardOrder503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceRejectGiftCardOrder503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceAddGiftCardCode400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceAddGiftCardCode400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceAddGiftCardCode400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceAddGiftCardCode401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceAddGiftCardCode401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceAddGiftCardCode401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceAddGiftCardCode404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceAddGiftCardCode404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceAddGiftCardCode404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceAddGiftCardCode409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceAddGiftCardCode409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceAddGiftCardCode409Detail;
-};
-
-export type CardServiceAddGiftCardCode422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceAddGiftCardCode422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceAddGiftCardCode422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceAddGiftCardCode500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceAddGiftCardCode500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceAddGiftCardCode500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceAddGiftCardCode503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceAddGiftCardCode503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceAddGiftCardCode503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceVoidGiftCardCode400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceVoidGiftCardCode400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceVoidGiftCardCode400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceVoidGiftCardCode401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceVoidGiftCardCode401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceVoidGiftCardCode401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceVoidGiftCardCode404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceVoidGiftCardCode404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceVoidGiftCardCode404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceVoidGiftCardCode409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceVoidGiftCardCode409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceVoidGiftCardCode409Detail;
-};
-
-export type CardServiceVoidGiftCardCode422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceVoidGiftCardCode422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceVoidGiftCardCode422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceVoidGiftCardCode500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceVoidGiftCardCode500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceVoidGiftCardCode500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceVoidGiftCardCode503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceVoidGiftCardCode503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceVoidGiftCardCode503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceRevealGiftCardCode400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceRevealGiftCardCode400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceRevealGiftCardCode400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceRevealGiftCardCode401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceRevealGiftCardCode401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceRevealGiftCardCode401Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceRevealGiftCardCode403Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceRevealGiftCardCode403 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceRevealGiftCardCode403Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceRevealGiftCardCode404Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceRevealGiftCardCode404 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceRevealGiftCardCode404Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceRevealGiftCardCode409Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceRevealGiftCardCode409 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceRevealGiftCardCode409Detail;
-};
-
-export type CardServiceRevealGiftCardCode422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceRevealGiftCardCode422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceRevealGiftCardCode422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceRevealGiftCardCode500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceRevealGiftCardCode500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceRevealGiftCardCode500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceRevealGiftCardCode503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceRevealGiftCardCode503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceRevealGiftCardCode503Detail;
-};
-
-export type CardServiceReportGiftCardOrdersPerDayParams = {
-/**
- * Lower bound (inclusive) of created_at.
- */
-created_at_from?: string | null;
-/**
- * Upper bound (inclusive) of created_at.
- */
-created_at_to?: string | null;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReportGiftCardOrdersPerDay400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceReportGiftCardOrdersPerDay400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReportGiftCardOrdersPerDay400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReportGiftCardOrdersPerDay401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReportGiftCardOrdersPerDay401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReportGiftCardOrdersPerDay401Detail;
-};
-
-export type CardServiceReportGiftCardOrdersPerDay422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceReportGiftCardOrdersPerDay422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceReportGiftCardOrdersPerDay422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReportGiftCardOrdersPerDay500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReportGiftCardOrdersPerDay500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReportGiftCardOrdersPerDay500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReportGiftCardOrdersPerDay503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReportGiftCardOrdersPerDay503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReportGiftCardOrdersPerDay503Detail;
-};
-
-export type CardServiceReportGiftCardMarginsParams = {
-/**
- * Lower bound (inclusive) of completed_at.
- */
-completed_at_from?: string | null;
-/**
- * Upper bound (inclusive) of completed_at.
- */
-completed_at_to?: string | null;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReportGiftCardMargins400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceReportGiftCardMargins400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReportGiftCardMargins400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReportGiftCardMargins401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReportGiftCardMargins401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReportGiftCardMargins401Detail;
-};
-
-export type CardServiceReportGiftCardMargins422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceReportGiftCardMargins422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceReportGiftCardMargins422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReportGiftCardMargins500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReportGiftCardMargins500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReportGiftCardMargins500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReportGiftCardMargins503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReportGiftCardMargins503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReportGiftCardMargins503Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReportGiftCardQueueAge400Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-  /** Argument that was invalid */
-  argument?: string;
-};
-
-export type CardServiceReportGiftCardQueueAge400 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReportGiftCardQueueAge400Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReportGiftCardQueueAge401Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReportGiftCardQueueAge401 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReportGiftCardQueueAge401Detail;
-};
-
-export type CardServiceReportGiftCardQueueAge422DetailItem = {
-  /** Field name that failed validation */
-  field?: string;
-  /** Validation error message */
-  message?: string;
-};
-
-export type CardServiceReportGiftCardQueueAge422 = {
-  /** Error code identifier */
-  error?: string;
-  detail?: CardServiceReportGiftCardQueueAge422DetailItem[];
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReportGiftCardQueueAge500Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReportGiftCardQueueAge500 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReportGiftCardQueueAge500Detail;
-};
-
-/**
- * Detailed error information
- */
-export type CardServiceReportGiftCardQueueAge503Detail = {
-  /** Error code identifier */
-  code: string;
-  /** Error message in English */
-  message_en: string;
-  /** Error message in Persian */
-  message_fa: string;
-  /** HTTP status code */
-  http_status: number;
-};
-
-export type CardServiceReportGiftCardQueueAge503 = {
-  /** Error code identifier */
-  error?: string;
-  /** Detailed error information */
-  detail?: CardServiceReportGiftCardQueueAge503Detail;
 };
 
 const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
@@ -64056,6 +66362,3201 @@ export const useAdminAdminUploadStorageOnly = <TError = AdminAdminUploadStorageO
     }
 
 /**
+ * Upload a logo; send the returned logo_file_uuid when creating or editing a brand.
+ * @summary Upload Gift Card Brand Logo
+ */
+export const cardServiceUploadGiftCardBrandLogo = (
+    bodyCardServiceUploadGiftCardBrandLogo: BodyCardServiceUploadGiftCardBrandLogo,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`logo`, bodyCardServiceUploadGiftCardBrandLogo.logo);
+if(bodyCardServiceUploadGiftCardBrandLogo.alt_text !== undefined && bodyCardServiceUploadGiftCardBrandLogo.alt_text !== null) {
+ formData.append(`alt_text`, bodyCardServiceUploadGiftCardBrandLogo.alt_text);
+ }
+
+      return axiosInstance<GiftCardBrandLogoOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-brands/logo`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceUploadGiftCardBrandLogoMutationKey = () => ['cardServiceUploadGiftCardBrandLogo'] as const;
+
+export const getCardServiceUploadGiftCardBrandLogoMutationOptions = <TError = CardServiceUploadGiftCardBrandLogo400 | CardServiceUploadGiftCardBrandLogo401 | CardServiceUploadGiftCardBrandLogo422 | CardServiceUploadGiftCardBrandLogo500 | CardServiceUploadGiftCardBrandLogo503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUploadGiftCardBrandLogo>>, TError,CardServiceUploadGiftCardBrandLogoMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceUploadGiftCardBrandLogo>>, TError,CardServiceUploadGiftCardBrandLogoMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceUploadGiftCardBrandLogoMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceUploadGiftCardBrandLogo>>, CardServiceUploadGiftCardBrandLogoMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  cardServiceUploadGiftCardBrandLogo(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceUploadGiftCardBrandLogoMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceUploadGiftCardBrandLogo>>>
+    export type CardServiceUploadGiftCardBrandLogoMutationBody = BodyCardServiceUploadGiftCardBrandLogo
+    export type CardServiceUploadGiftCardBrandLogoMutationError = CardServiceUploadGiftCardBrandLogo400 | CardServiceUploadGiftCardBrandLogo401 | CardServiceUploadGiftCardBrandLogo422 | CardServiceUploadGiftCardBrandLogo500 | CardServiceUploadGiftCardBrandLogo503
+    export type CardServiceUploadGiftCardBrandLogoMutationVariables = {data: BodyCardServiceUploadGiftCardBrandLogo}
+
+    /**
+ * @summary Upload Gift Card Brand Logo
+ */
+export const useCardServiceUploadGiftCardBrandLogo = <TError = CardServiceUploadGiftCardBrandLogo400 | CardServiceUploadGiftCardBrandLogo401 | CardServiceUploadGiftCardBrandLogo422 | CardServiceUploadGiftCardBrandLogo500 | CardServiceUploadGiftCardBrandLogo503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUploadGiftCardBrandLogo>>, TError,CardServiceUploadGiftCardBrandLogoMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceUploadGiftCardBrandLogo>>,
+        TError,
+        CardServiceUploadGiftCardBrandLogoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceUploadGiftCardBrandLogoMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Gift Card Brands
+ */
+export const cardServiceSearchGiftCardBrands = (
+    params?: CardServiceSearchGiftCardBrandsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchGiftCardBrandsOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-brands`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceSearchGiftCardBrandsQueryKey = (params?: CardServiceSearchGiftCardBrandsParams,) => {
+    return [
+    `/api/v1/admin/card-services/gift-card-brands`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCardServiceSearchGiftCardBrandsQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError = CardServiceSearchGiftCardBrands400 | CardServiceSearchGiftCardBrands401 | CardServiceSearchGiftCardBrands422 | CardServiceSearchGiftCardBrands500 | CardServiceSearchGiftCardBrands503>(params?: CardServiceSearchGiftCardBrandsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCardServiceSearchGiftCardBrandsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>> = ({ signal }) => cardServiceSearchGiftCardBrands(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CardServiceSearchGiftCardBrandsQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>>
+export type CardServiceSearchGiftCardBrandsQueryError = CardServiceSearchGiftCardBrands400 | CardServiceSearchGiftCardBrands401 | CardServiceSearchGiftCardBrands422 | CardServiceSearchGiftCardBrands500 | CardServiceSearchGiftCardBrands503
+
+
+export function useCardServiceSearchGiftCardBrands<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError = CardServiceSearchGiftCardBrands400 | CardServiceSearchGiftCardBrands401 | CardServiceSearchGiftCardBrands422 | CardServiceSearchGiftCardBrands500 | CardServiceSearchGiftCardBrands503>(
+ params: undefined |  CardServiceSearchGiftCardBrandsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceSearchGiftCardBrands<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError = CardServiceSearchGiftCardBrands400 | CardServiceSearchGiftCardBrands401 | CardServiceSearchGiftCardBrands422 | CardServiceSearchGiftCardBrands500 | CardServiceSearchGiftCardBrands503>(
+ params?: CardServiceSearchGiftCardBrandsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceSearchGiftCardBrands<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError = CardServiceSearchGiftCardBrands400 | CardServiceSearchGiftCardBrands401 | CardServiceSearchGiftCardBrands422 | CardServiceSearchGiftCardBrands500 | CardServiceSearchGiftCardBrands503>(
+ params?: CardServiceSearchGiftCardBrandsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Gift Card Brands
+ */
+
+export function useCardServiceSearchGiftCardBrands<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError = CardServiceSearchGiftCardBrands400 | CardServiceSearchGiftCardBrands401 | CardServiceSearchGiftCardBrands422 | CardServiceSearchGiftCardBrands500 | CardServiceSearchGiftCardBrands503>(
+ params?: CardServiceSearchGiftCardBrandsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCardServiceSearchGiftCardBrandsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create Gift Card Brand
+ */
+export const cardServiceCreateGiftCardBrand = (
+    createGiftCardBrandRestInputDTOV1: CreateGiftCardBrandRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardBrandOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-brands`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createGiftCardBrandRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceCreateGiftCardBrandMutationKey = () => ['cardServiceCreateGiftCardBrand'] as const;
+
+export const getCardServiceCreateGiftCardBrandMutationOptions = <TError = CardServiceCreateGiftCardBrand400 | CardServiceCreateGiftCardBrand401 | CardServiceCreateGiftCardBrand422 | CardServiceCreateGiftCardBrand500 | CardServiceCreateGiftCardBrand503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardBrand>>, TError,CardServiceCreateGiftCardBrandMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardBrand>>, TError,CardServiceCreateGiftCardBrandMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceCreateGiftCardBrandMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceCreateGiftCardBrand>>, CardServiceCreateGiftCardBrandMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  cardServiceCreateGiftCardBrand(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceCreateGiftCardBrandMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceCreateGiftCardBrand>>>
+    export type CardServiceCreateGiftCardBrandMutationBody = CreateGiftCardBrandRestInputDTOV1
+    export type CardServiceCreateGiftCardBrandMutationError = CardServiceCreateGiftCardBrand400 | CardServiceCreateGiftCardBrand401 | CardServiceCreateGiftCardBrand422 | CardServiceCreateGiftCardBrand500 | CardServiceCreateGiftCardBrand503
+    export type CardServiceCreateGiftCardBrandMutationVariables = {data: CreateGiftCardBrandRestInputDTOV1}
+
+    /**
+ * @summary Create Gift Card Brand
+ */
+export const useCardServiceCreateGiftCardBrand = <TError = CardServiceCreateGiftCardBrand400 | CardServiceCreateGiftCardBrand401 | CardServiceCreateGiftCardBrand422 | CardServiceCreateGiftCardBrand500 | CardServiceCreateGiftCardBrand503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardBrand>>, TError,CardServiceCreateGiftCardBrandMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceCreateGiftCardBrand>>,
+        TError,
+        CardServiceCreateGiftCardBrandMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceCreateGiftCardBrandMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Gift Card Brand
+ */
+export const cardServiceGetGiftCardBrand = (
+    giftCardBrandUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardBrandOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-brands/${giftCardBrandUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceGetGiftCardBrandQueryKey = (giftCardBrandUuid: string,) => {
+    return [
+    `/api/v1/admin/card-services/gift-card-brands/${giftCardBrandUuid}`
+    ] as const;
+    }
+
+
+export const getCardServiceGetGiftCardBrandQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError = CardServiceGetGiftCardBrand400 | CardServiceGetGiftCardBrand401 | CardServiceGetGiftCardBrand404 | CardServiceGetGiftCardBrand422 | CardServiceGetGiftCardBrand500 | CardServiceGetGiftCardBrand503>(giftCardBrandUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCardServiceGetGiftCardBrandQueryKey(giftCardBrandUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>> = ({ signal }) => cardServiceGetGiftCardBrand(giftCardBrandUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: giftCardBrandUuid !== null && giftCardBrandUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CardServiceGetGiftCardBrandQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>>
+export type CardServiceGetGiftCardBrandQueryError = CardServiceGetGiftCardBrand400 | CardServiceGetGiftCardBrand401 | CardServiceGetGiftCardBrand404 | CardServiceGetGiftCardBrand422 | CardServiceGetGiftCardBrand500 | CardServiceGetGiftCardBrand503
+
+
+export function useCardServiceGetGiftCardBrand<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError = CardServiceGetGiftCardBrand400 | CardServiceGetGiftCardBrand401 | CardServiceGetGiftCardBrand404 | CardServiceGetGiftCardBrand422 | CardServiceGetGiftCardBrand500 | CardServiceGetGiftCardBrand503>(
+ giftCardBrandUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceGetGiftCardBrand<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError = CardServiceGetGiftCardBrand400 | CardServiceGetGiftCardBrand401 | CardServiceGetGiftCardBrand404 | CardServiceGetGiftCardBrand422 | CardServiceGetGiftCardBrand500 | CardServiceGetGiftCardBrand503>(
+ giftCardBrandUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceGetGiftCardBrand<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError = CardServiceGetGiftCardBrand400 | CardServiceGetGiftCardBrand401 | CardServiceGetGiftCardBrand404 | CardServiceGetGiftCardBrand422 | CardServiceGetGiftCardBrand500 | CardServiceGetGiftCardBrand503>(
+ giftCardBrandUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Gift Card Brand
+ */
+
+export function useCardServiceGetGiftCardBrand<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError = CardServiceGetGiftCardBrand400 | CardServiceGetGiftCardBrand401 | CardServiceGetGiftCardBrand404 | CardServiceGetGiftCardBrand422 | CardServiceGetGiftCardBrand500 | CardServiceGetGiftCardBrand503>(
+ giftCardBrandUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCardServiceGetGiftCardBrandQueryOptions(giftCardBrandUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Archive the row and insert the edited copy: the response carries a new uuid, old orders keep the old row.
+ * @summary Update Gift Card Brand
+ */
+export const cardServiceUpdateGiftCardBrand = (
+    giftCardBrandUuid: string,
+    updateGiftCardBrandRestInputDTOV1: UpdateGiftCardBrandRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardBrandOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-brands/${giftCardBrandUuid}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateGiftCardBrandRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceUpdateGiftCardBrandMutationKey = () => ['cardServiceUpdateGiftCardBrand'] as const;
+
+export const getCardServiceUpdateGiftCardBrandMutationOptions = <TError = CardServiceUpdateGiftCardBrand400 | CardServiceUpdateGiftCardBrand401 | CardServiceUpdateGiftCardBrand404 | CardServiceUpdateGiftCardBrand409 | CardServiceUpdateGiftCardBrand422 | CardServiceUpdateGiftCardBrand500 | CardServiceUpdateGiftCardBrand503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardBrand>>, TError,CardServiceUpdateGiftCardBrandMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardBrand>>, TError,CardServiceUpdateGiftCardBrandMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceUpdateGiftCardBrandMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceUpdateGiftCardBrand>>, CardServiceUpdateGiftCardBrandMutationVariables> = (props) => {
+          const {giftCardBrandUuid,data} = props ?? {};
+
+          return  cardServiceUpdateGiftCardBrand(giftCardBrandUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceUpdateGiftCardBrandMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceUpdateGiftCardBrand>>>
+    export type CardServiceUpdateGiftCardBrandMutationBody = UpdateGiftCardBrandRestInputDTOV1
+    export type CardServiceUpdateGiftCardBrandMutationError = CardServiceUpdateGiftCardBrand400 | CardServiceUpdateGiftCardBrand401 | CardServiceUpdateGiftCardBrand404 | CardServiceUpdateGiftCardBrand409 | CardServiceUpdateGiftCardBrand422 | CardServiceUpdateGiftCardBrand500 | CardServiceUpdateGiftCardBrand503
+    export type CardServiceUpdateGiftCardBrandMutationVariables = {giftCardBrandUuid: string;data: UpdateGiftCardBrandRestInputDTOV1}
+
+    /**
+ * @summary Update Gift Card Brand
+ */
+export const useCardServiceUpdateGiftCardBrand = <TError = CardServiceUpdateGiftCardBrand400 | CardServiceUpdateGiftCardBrand401 | CardServiceUpdateGiftCardBrand404 | CardServiceUpdateGiftCardBrand409 | CardServiceUpdateGiftCardBrand422 | CardServiceUpdateGiftCardBrand500 | CardServiceUpdateGiftCardBrand503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardBrand>>, TError,CardServiceUpdateGiftCardBrandMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceUpdateGiftCardBrand>>,
+        TError,
+        CardServiceUpdateGiftCardBrandMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceUpdateGiftCardBrandMutationOptions(options), queryClient);
+    }
+
+/**
+ * Archive the row; it stays for old orders.
+ * @summary Delete Gift Card Brand
+ */
+export const cardServiceDeleteGiftCardBrand = (
+    giftCardBrandUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/card-services/gift-card-brands/${giftCardBrandUuid}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceDeleteGiftCardBrandMutationKey = () => ['cardServiceDeleteGiftCardBrand'] as const;
+
+export const getCardServiceDeleteGiftCardBrandMutationOptions = <TError = CardServiceDeleteGiftCardBrand400 | CardServiceDeleteGiftCardBrand401 | CardServiceDeleteGiftCardBrand404 | CardServiceDeleteGiftCardBrand409 | CardServiceDeleteGiftCardBrand422 | CardServiceDeleteGiftCardBrand500 | CardServiceDeleteGiftCardBrand503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardBrand>>, TError,CardServiceDeleteGiftCardBrandMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardBrand>>, TError,CardServiceDeleteGiftCardBrandMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceDeleteGiftCardBrandMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceDeleteGiftCardBrand>>, CardServiceDeleteGiftCardBrandMutationVariables> = (props) => {
+          const {giftCardBrandUuid} = props ?? {};
+
+          return  cardServiceDeleteGiftCardBrand(giftCardBrandUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceDeleteGiftCardBrandMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceDeleteGiftCardBrand>>>
+
+    export type CardServiceDeleteGiftCardBrandMutationError = CardServiceDeleteGiftCardBrand400 | CardServiceDeleteGiftCardBrand401 | CardServiceDeleteGiftCardBrand404 | CardServiceDeleteGiftCardBrand409 | CardServiceDeleteGiftCardBrand422 | CardServiceDeleteGiftCardBrand500 | CardServiceDeleteGiftCardBrand503
+    export type CardServiceDeleteGiftCardBrandMutationVariables = {giftCardBrandUuid: string}
+
+    /**
+ * @summary Delete Gift Card Brand
+ */
+export const useCardServiceDeleteGiftCardBrand = <TError = CardServiceDeleteGiftCardBrand400 | CardServiceDeleteGiftCardBrand401 | CardServiceDeleteGiftCardBrand404 | CardServiceDeleteGiftCardBrand409 | CardServiceDeleteGiftCardBrand422 | CardServiceDeleteGiftCardBrand500 | CardServiceDeleteGiftCardBrand503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardBrand>>, TError,CardServiceDeleteGiftCardBrandMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceDeleteGiftCardBrand>>,
+        TError,
+        CardServiceDeleteGiftCardBrandMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceDeleteGiftCardBrandMutationOptions(options), queryClient);
+    }
+
+/**
+ * Disable or enable in place; open orders are not affected.
+ * @summary Set Gift Card Brand Status
+ */
+export const cardServiceSetGiftCardBrandStatus = (
+    giftCardBrandUuid: string,
+    setGiftCardCatalogueStatusRestInputDTOV1: SetGiftCardCatalogueStatusRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardBrandOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-brands/${giftCardBrandUuid}/status`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: setGiftCardCatalogueStatusRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceSetGiftCardBrandStatusMutationKey = () => ['cardServiceSetGiftCardBrandStatus'] as const;
+
+export const getCardServiceSetGiftCardBrandStatusMutationOptions = <TError = CardServiceSetGiftCardBrandStatus400 | CardServiceSetGiftCardBrandStatus401 | CardServiceSetGiftCardBrandStatus404 | CardServiceSetGiftCardBrandStatus409 | CardServiceSetGiftCardBrandStatus422 | CardServiceSetGiftCardBrandStatus500 | CardServiceSetGiftCardBrandStatus503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardBrandStatus>>, TError,CardServiceSetGiftCardBrandStatusMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardBrandStatus>>, TError,CardServiceSetGiftCardBrandStatusMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceSetGiftCardBrandStatusMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceSetGiftCardBrandStatus>>, CardServiceSetGiftCardBrandStatusMutationVariables> = (props) => {
+          const {giftCardBrandUuid,data} = props ?? {};
+
+          return  cardServiceSetGiftCardBrandStatus(giftCardBrandUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceSetGiftCardBrandStatusMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceSetGiftCardBrandStatus>>>
+    export type CardServiceSetGiftCardBrandStatusMutationBody = SetGiftCardCatalogueStatusRestInputDTOV1
+    export type CardServiceSetGiftCardBrandStatusMutationError = CardServiceSetGiftCardBrandStatus400 | CardServiceSetGiftCardBrandStatus401 | CardServiceSetGiftCardBrandStatus404 | CardServiceSetGiftCardBrandStatus409 | CardServiceSetGiftCardBrandStatus422 | CardServiceSetGiftCardBrandStatus500 | CardServiceSetGiftCardBrandStatus503
+    export type CardServiceSetGiftCardBrandStatusMutationVariables = {giftCardBrandUuid: string;data: SetGiftCardCatalogueStatusRestInputDTOV1}
+
+    /**
+ * @summary Set Gift Card Brand Status
+ */
+export const useCardServiceSetGiftCardBrandStatus = <TError = CardServiceSetGiftCardBrandStatus400 | CardServiceSetGiftCardBrandStatus401 | CardServiceSetGiftCardBrandStatus404 | CardServiceSetGiftCardBrandStatus409 | CardServiceSetGiftCardBrandStatus422 | CardServiceSetGiftCardBrandStatus500 | CardServiceSetGiftCardBrandStatus503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardBrandStatus>>, TError,CardServiceSetGiftCardBrandStatusMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceSetGiftCardBrandStatus>>,
+        TError,
+        CardServiceSetGiftCardBrandStatusMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceSetGiftCardBrandStatusMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Gift Card Products
+ */
+export const cardServiceSearchGiftCardProducts = (
+    params?: CardServiceSearchGiftCardProductsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchGiftCardProductsOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-products`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceSearchGiftCardProductsQueryKey = (params?: CardServiceSearchGiftCardProductsParams,) => {
+    return [
+    `/api/v1/admin/card-services/gift-card-products`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCardServiceSearchGiftCardProductsQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError = CardServiceSearchGiftCardProducts400 | CardServiceSearchGiftCardProducts401 | CardServiceSearchGiftCardProducts422 | CardServiceSearchGiftCardProducts500 | CardServiceSearchGiftCardProducts503>(params?: CardServiceSearchGiftCardProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCardServiceSearchGiftCardProductsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>> = ({ signal }) => cardServiceSearchGiftCardProducts(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CardServiceSearchGiftCardProductsQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>>
+export type CardServiceSearchGiftCardProductsQueryError = CardServiceSearchGiftCardProducts400 | CardServiceSearchGiftCardProducts401 | CardServiceSearchGiftCardProducts422 | CardServiceSearchGiftCardProducts500 | CardServiceSearchGiftCardProducts503
+
+
+export function useCardServiceSearchGiftCardProducts<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError = CardServiceSearchGiftCardProducts400 | CardServiceSearchGiftCardProducts401 | CardServiceSearchGiftCardProducts422 | CardServiceSearchGiftCardProducts500 | CardServiceSearchGiftCardProducts503>(
+ params: undefined |  CardServiceSearchGiftCardProductsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceSearchGiftCardProducts<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError = CardServiceSearchGiftCardProducts400 | CardServiceSearchGiftCardProducts401 | CardServiceSearchGiftCardProducts422 | CardServiceSearchGiftCardProducts500 | CardServiceSearchGiftCardProducts503>(
+ params?: CardServiceSearchGiftCardProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceSearchGiftCardProducts<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError = CardServiceSearchGiftCardProducts400 | CardServiceSearchGiftCardProducts401 | CardServiceSearchGiftCardProducts422 | CardServiceSearchGiftCardProducts500 | CardServiceSearchGiftCardProducts503>(
+ params?: CardServiceSearchGiftCardProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Gift Card Products
+ */
+
+export function useCardServiceSearchGiftCardProducts<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError = CardServiceSearchGiftCardProducts400 | CardServiceSearchGiftCardProducts401 | CardServiceSearchGiftCardProducts422 | CardServiceSearchGiftCardProducts500 | CardServiceSearchGiftCardProducts503>(
+ params?: CardServiceSearchGiftCardProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCardServiceSearchGiftCardProductsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create Gift Card Product
+ */
+export const cardServiceCreateGiftCardProduct = (
+    createGiftCardProductRestInputDTOV1: CreateGiftCardProductRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardProductOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-products`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createGiftCardProductRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceCreateGiftCardProductMutationKey = () => ['cardServiceCreateGiftCardProduct'] as const;
+
+export const getCardServiceCreateGiftCardProductMutationOptions = <TError = CardServiceCreateGiftCardProduct400 | CardServiceCreateGiftCardProduct401 | CardServiceCreateGiftCardProduct404 | CardServiceCreateGiftCardProduct409 | CardServiceCreateGiftCardProduct422 | CardServiceCreateGiftCardProduct500 | CardServiceCreateGiftCardProduct503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardProduct>>, TError,CardServiceCreateGiftCardProductMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardProduct>>, TError,CardServiceCreateGiftCardProductMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceCreateGiftCardProductMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceCreateGiftCardProduct>>, CardServiceCreateGiftCardProductMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  cardServiceCreateGiftCardProduct(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceCreateGiftCardProductMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceCreateGiftCardProduct>>>
+    export type CardServiceCreateGiftCardProductMutationBody = CreateGiftCardProductRestInputDTOV1
+    export type CardServiceCreateGiftCardProductMutationError = CardServiceCreateGiftCardProduct400 | CardServiceCreateGiftCardProduct401 | CardServiceCreateGiftCardProduct404 | CardServiceCreateGiftCardProduct409 | CardServiceCreateGiftCardProduct422 | CardServiceCreateGiftCardProduct500 | CardServiceCreateGiftCardProduct503
+    export type CardServiceCreateGiftCardProductMutationVariables = {data: CreateGiftCardProductRestInputDTOV1}
+
+    /**
+ * @summary Create Gift Card Product
+ */
+export const useCardServiceCreateGiftCardProduct = <TError = CardServiceCreateGiftCardProduct400 | CardServiceCreateGiftCardProduct401 | CardServiceCreateGiftCardProduct404 | CardServiceCreateGiftCardProduct409 | CardServiceCreateGiftCardProduct422 | CardServiceCreateGiftCardProduct500 | CardServiceCreateGiftCardProduct503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardProduct>>, TError,CardServiceCreateGiftCardProductMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceCreateGiftCardProduct>>,
+        TError,
+        CardServiceCreateGiftCardProductMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceCreateGiftCardProductMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Gift Card Product
+ */
+export const cardServiceGetGiftCardProduct = (
+    giftCardProductUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardProductOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-products/${giftCardProductUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceGetGiftCardProductQueryKey = (giftCardProductUuid: string,) => {
+    return [
+    `/api/v1/admin/card-services/gift-card-products/${giftCardProductUuid}`
+    ] as const;
+    }
+
+
+export const getCardServiceGetGiftCardProductQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError = CardServiceGetGiftCardProduct400 | CardServiceGetGiftCardProduct401 | CardServiceGetGiftCardProduct404 | CardServiceGetGiftCardProduct422 | CardServiceGetGiftCardProduct500 | CardServiceGetGiftCardProduct503>(giftCardProductUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCardServiceGetGiftCardProductQueryKey(giftCardProductUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>> = ({ signal }) => cardServiceGetGiftCardProduct(giftCardProductUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: giftCardProductUuid !== null && giftCardProductUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CardServiceGetGiftCardProductQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>>
+export type CardServiceGetGiftCardProductQueryError = CardServiceGetGiftCardProduct400 | CardServiceGetGiftCardProduct401 | CardServiceGetGiftCardProduct404 | CardServiceGetGiftCardProduct422 | CardServiceGetGiftCardProduct500 | CardServiceGetGiftCardProduct503
+
+
+export function useCardServiceGetGiftCardProduct<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError = CardServiceGetGiftCardProduct400 | CardServiceGetGiftCardProduct401 | CardServiceGetGiftCardProduct404 | CardServiceGetGiftCardProduct422 | CardServiceGetGiftCardProduct500 | CardServiceGetGiftCardProduct503>(
+ giftCardProductUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceGetGiftCardProduct<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError = CardServiceGetGiftCardProduct400 | CardServiceGetGiftCardProduct401 | CardServiceGetGiftCardProduct404 | CardServiceGetGiftCardProduct422 | CardServiceGetGiftCardProduct500 | CardServiceGetGiftCardProduct503>(
+ giftCardProductUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceGetGiftCardProduct<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError = CardServiceGetGiftCardProduct400 | CardServiceGetGiftCardProduct401 | CardServiceGetGiftCardProduct404 | CardServiceGetGiftCardProduct422 | CardServiceGetGiftCardProduct500 | CardServiceGetGiftCardProduct503>(
+ giftCardProductUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Gift Card Product
+ */
+
+export function useCardServiceGetGiftCardProduct<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError = CardServiceGetGiftCardProduct400 | CardServiceGetGiftCardProduct401 | CardServiceGetGiftCardProduct404 | CardServiceGetGiftCardProduct422 | CardServiceGetGiftCardProduct500 | CardServiceGetGiftCardProduct503>(
+ giftCardProductUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCardServiceGetGiftCardProductQueryOptions(giftCardProductUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Archive the row and insert the edited copy: the response carries a new uuid, old orders keep the old row.
+ * @summary Update Gift Card Product
+ */
+export const cardServiceUpdateGiftCardProduct = (
+    giftCardProductUuid: string,
+    updateGiftCardProductRestInputDTOV1: UpdateGiftCardProductRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardProductOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-products/${giftCardProductUuid}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateGiftCardProductRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceUpdateGiftCardProductMutationKey = () => ['cardServiceUpdateGiftCardProduct'] as const;
+
+export const getCardServiceUpdateGiftCardProductMutationOptions = <TError = CardServiceUpdateGiftCardProduct400 | CardServiceUpdateGiftCardProduct401 | CardServiceUpdateGiftCardProduct404 | CardServiceUpdateGiftCardProduct409 | CardServiceUpdateGiftCardProduct422 | CardServiceUpdateGiftCardProduct500 | CardServiceUpdateGiftCardProduct503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardProduct>>, TError,CardServiceUpdateGiftCardProductMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardProduct>>, TError,CardServiceUpdateGiftCardProductMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceUpdateGiftCardProductMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceUpdateGiftCardProduct>>, CardServiceUpdateGiftCardProductMutationVariables> = (props) => {
+          const {giftCardProductUuid,data} = props ?? {};
+
+          return  cardServiceUpdateGiftCardProduct(giftCardProductUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceUpdateGiftCardProductMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceUpdateGiftCardProduct>>>
+    export type CardServiceUpdateGiftCardProductMutationBody = UpdateGiftCardProductRestInputDTOV1
+    export type CardServiceUpdateGiftCardProductMutationError = CardServiceUpdateGiftCardProduct400 | CardServiceUpdateGiftCardProduct401 | CardServiceUpdateGiftCardProduct404 | CardServiceUpdateGiftCardProduct409 | CardServiceUpdateGiftCardProduct422 | CardServiceUpdateGiftCardProduct500 | CardServiceUpdateGiftCardProduct503
+    export type CardServiceUpdateGiftCardProductMutationVariables = {giftCardProductUuid: string;data: UpdateGiftCardProductRestInputDTOV1}
+
+    /**
+ * @summary Update Gift Card Product
+ */
+export const useCardServiceUpdateGiftCardProduct = <TError = CardServiceUpdateGiftCardProduct400 | CardServiceUpdateGiftCardProduct401 | CardServiceUpdateGiftCardProduct404 | CardServiceUpdateGiftCardProduct409 | CardServiceUpdateGiftCardProduct422 | CardServiceUpdateGiftCardProduct500 | CardServiceUpdateGiftCardProduct503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardProduct>>, TError,CardServiceUpdateGiftCardProductMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceUpdateGiftCardProduct>>,
+        TError,
+        CardServiceUpdateGiftCardProductMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceUpdateGiftCardProductMutationOptions(options), queryClient);
+    }
+
+/**
+ * Archive the row; it stays for old orders.
+ * @summary Delete Gift Card Product
+ */
+export const cardServiceDeleteGiftCardProduct = (
+    giftCardProductUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/card-services/gift-card-products/${giftCardProductUuid}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceDeleteGiftCardProductMutationKey = () => ['cardServiceDeleteGiftCardProduct'] as const;
+
+export const getCardServiceDeleteGiftCardProductMutationOptions = <TError = CardServiceDeleteGiftCardProduct400 | CardServiceDeleteGiftCardProduct401 | CardServiceDeleteGiftCardProduct404 | CardServiceDeleteGiftCardProduct409 | CardServiceDeleteGiftCardProduct422 | CardServiceDeleteGiftCardProduct500 | CardServiceDeleteGiftCardProduct503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardProduct>>, TError,CardServiceDeleteGiftCardProductMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardProduct>>, TError,CardServiceDeleteGiftCardProductMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceDeleteGiftCardProductMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceDeleteGiftCardProduct>>, CardServiceDeleteGiftCardProductMutationVariables> = (props) => {
+          const {giftCardProductUuid} = props ?? {};
+
+          return  cardServiceDeleteGiftCardProduct(giftCardProductUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceDeleteGiftCardProductMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceDeleteGiftCardProduct>>>
+
+    export type CardServiceDeleteGiftCardProductMutationError = CardServiceDeleteGiftCardProduct400 | CardServiceDeleteGiftCardProduct401 | CardServiceDeleteGiftCardProduct404 | CardServiceDeleteGiftCardProduct409 | CardServiceDeleteGiftCardProduct422 | CardServiceDeleteGiftCardProduct500 | CardServiceDeleteGiftCardProduct503
+    export type CardServiceDeleteGiftCardProductMutationVariables = {giftCardProductUuid: string}
+
+    /**
+ * @summary Delete Gift Card Product
+ */
+export const useCardServiceDeleteGiftCardProduct = <TError = CardServiceDeleteGiftCardProduct400 | CardServiceDeleteGiftCardProduct401 | CardServiceDeleteGiftCardProduct404 | CardServiceDeleteGiftCardProduct409 | CardServiceDeleteGiftCardProduct422 | CardServiceDeleteGiftCardProduct500 | CardServiceDeleteGiftCardProduct503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardProduct>>, TError,CardServiceDeleteGiftCardProductMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceDeleteGiftCardProduct>>,
+        TError,
+        CardServiceDeleteGiftCardProductMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceDeleteGiftCardProductMutationOptions(options), queryClient);
+    }
+
+/**
+ * Disable or enable in place; open orders are not affected.
+ * @summary Set Gift Card Product Status
+ */
+export const cardServiceSetGiftCardProductStatus = (
+    giftCardProductUuid: string,
+    setGiftCardCatalogueStatusRestInputDTOV1: SetGiftCardCatalogueStatusRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardProductOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-products/${giftCardProductUuid}/status`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: setGiftCardCatalogueStatusRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceSetGiftCardProductStatusMutationKey = () => ['cardServiceSetGiftCardProductStatus'] as const;
+
+export const getCardServiceSetGiftCardProductStatusMutationOptions = <TError = CardServiceSetGiftCardProductStatus400 | CardServiceSetGiftCardProductStatus401 | CardServiceSetGiftCardProductStatus404 | CardServiceSetGiftCardProductStatus409 | CardServiceSetGiftCardProductStatus422 | CardServiceSetGiftCardProductStatus500 | CardServiceSetGiftCardProductStatus503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardProductStatus>>, TError,CardServiceSetGiftCardProductStatusMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardProductStatus>>, TError,CardServiceSetGiftCardProductStatusMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceSetGiftCardProductStatusMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceSetGiftCardProductStatus>>, CardServiceSetGiftCardProductStatusMutationVariables> = (props) => {
+          const {giftCardProductUuid,data} = props ?? {};
+
+          return  cardServiceSetGiftCardProductStatus(giftCardProductUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceSetGiftCardProductStatusMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceSetGiftCardProductStatus>>>
+    export type CardServiceSetGiftCardProductStatusMutationBody = SetGiftCardCatalogueStatusRestInputDTOV1
+    export type CardServiceSetGiftCardProductStatusMutationError = CardServiceSetGiftCardProductStatus400 | CardServiceSetGiftCardProductStatus401 | CardServiceSetGiftCardProductStatus404 | CardServiceSetGiftCardProductStatus409 | CardServiceSetGiftCardProductStatus422 | CardServiceSetGiftCardProductStatus500 | CardServiceSetGiftCardProductStatus503
+    export type CardServiceSetGiftCardProductStatusMutationVariables = {giftCardProductUuid: string;data: SetGiftCardCatalogueStatusRestInputDTOV1}
+
+    /**
+ * @summary Set Gift Card Product Status
+ */
+export const useCardServiceSetGiftCardProductStatus = <TError = CardServiceSetGiftCardProductStatus400 | CardServiceSetGiftCardProductStatus401 | CardServiceSetGiftCardProductStatus404 | CardServiceSetGiftCardProductStatus409 | CardServiceSetGiftCardProductStatus422 | CardServiceSetGiftCardProductStatus500 | CardServiceSetGiftCardProductStatus503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardProductStatus>>, TError,CardServiceSetGiftCardProductStatusMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceSetGiftCardProductStatus>>,
+        TError,
+        CardServiceSetGiftCardProductStatusMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceSetGiftCardProductStatusMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Gift Card Denominations
+ */
+export const cardServiceSearchGiftCardDenominations = (
+    params?: CardServiceSearchGiftCardDenominationsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchGiftCardDenominationsOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-denominations`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceSearchGiftCardDenominationsQueryKey = (params?: CardServiceSearchGiftCardDenominationsParams,) => {
+    return [
+    `/api/v1/admin/card-services/gift-card-denominations`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCardServiceSearchGiftCardDenominationsQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError = CardServiceSearchGiftCardDenominations400 | CardServiceSearchGiftCardDenominations401 | CardServiceSearchGiftCardDenominations422 | CardServiceSearchGiftCardDenominations500 | CardServiceSearchGiftCardDenominations503>(params?: CardServiceSearchGiftCardDenominationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCardServiceSearchGiftCardDenominationsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>> = ({ signal }) => cardServiceSearchGiftCardDenominations(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CardServiceSearchGiftCardDenominationsQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>>
+export type CardServiceSearchGiftCardDenominationsQueryError = CardServiceSearchGiftCardDenominations400 | CardServiceSearchGiftCardDenominations401 | CardServiceSearchGiftCardDenominations422 | CardServiceSearchGiftCardDenominations500 | CardServiceSearchGiftCardDenominations503
+
+
+export function useCardServiceSearchGiftCardDenominations<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError = CardServiceSearchGiftCardDenominations400 | CardServiceSearchGiftCardDenominations401 | CardServiceSearchGiftCardDenominations422 | CardServiceSearchGiftCardDenominations500 | CardServiceSearchGiftCardDenominations503>(
+ params: undefined |  CardServiceSearchGiftCardDenominationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceSearchGiftCardDenominations<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError = CardServiceSearchGiftCardDenominations400 | CardServiceSearchGiftCardDenominations401 | CardServiceSearchGiftCardDenominations422 | CardServiceSearchGiftCardDenominations500 | CardServiceSearchGiftCardDenominations503>(
+ params?: CardServiceSearchGiftCardDenominationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceSearchGiftCardDenominations<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError = CardServiceSearchGiftCardDenominations400 | CardServiceSearchGiftCardDenominations401 | CardServiceSearchGiftCardDenominations422 | CardServiceSearchGiftCardDenominations500 | CardServiceSearchGiftCardDenominations503>(
+ params?: CardServiceSearchGiftCardDenominationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Gift Card Denominations
+ */
+
+export function useCardServiceSearchGiftCardDenominations<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError = CardServiceSearchGiftCardDenominations400 | CardServiceSearchGiftCardDenominations401 | CardServiceSearchGiftCardDenominations422 | CardServiceSearchGiftCardDenominations500 | CardServiceSearchGiftCardDenominations503>(
+ params?: CardServiceSearchGiftCardDenominationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCardServiceSearchGiftCardDenominationsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Create Gift Card Denomination
+ */
+export const cardServiceCreateGiftCardDenomination = (
+    createGiftCardDenominationRestInputDTOV1: CreateGiftCardDenominationRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardDenominationOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-denominations`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createGiftCardDenominationRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceCreateGiftCardDenominationMutationKey = () => ['cardServiceCreateGiftCardDenomination'] as const;
+
+export const getCardServiceCreateGiftCardDenominationMutationOptions = <TError = CardServiceCreateGiftCardDenomination400 | CardServiceCreateGiftCardDenomination401 | CardServiceCreateGiftCardDenomination404 | CardServiceCreateGiftCardDenomination409 | CardServiceCreateGiftCardDenomination422 | CardServiceCreateGiftCardDenomination500 | CardServiceCreateGiftCardDenomination503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardDenomination>>, TError,CardServiceCreateGiftCardDenominationMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardDenomination>>, TError,CardServiceCreateGiftCardDenominationMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceCreateGiftCardDenominationMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceCreateGiftCardDenomination>>, CardServiceCreateGiftCardDenominationMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  cardServiceCreateGiftCardDenomination(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceCreateGiftCardDenominationMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceCreateGiftCardDenomination>>>
+    export type CardServiceCreateGiftCardDenominationMutationBody = CreateGiftCardDenominationRestInputDTOV1
+    export type CardServiceCreateGiftCardDenominationMutationError = CardServiceCreateGiftCardDenomination400 | CardServiceCreateGiftCardDenomination401 | CardServiceCreateGiftCardDenomination404 | CardServiceCreateGiftCardDenomination409 | CardServiceCreateGiftCardDenomination422 | CardServiceCreateGiftCardDenomination500 | CardServiceCreateGiftCardDenomination503
+    export type CardServiceCreateGiftCardDenominationMutationVariables = {data: CreateGiftCardDenominationRestInputDTOV1}
+
+    /**
+ * @summary Create Gift Card Denomination
+ */
+export const useCardServiceCreateGiftCardDenomination = <TError = CardServiceCreateGiftCardDenomination400 | CardServiceCreateGiftCardDenomination401 | CardServiceCreateGiftCardDenomination404 | CardServiceCreateGiftCardDenomination409 | CardServiceCreateGiftCardDenomination422 | CardServiceCreateGiftCardDenomination500 | CardServiceCreateGiftCardDenomination503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardDenomination>>, TError,CardServiceCreateGiftCardDenominationMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceCreateGiftCardDenomination>>,
+        TError,
+        CardServiceCreateGiftCardDenominationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceCreateGiftCardDenominationMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Gift Card Denomination
+ */
+export const cardServiceGetGiftCardDenomination = (
+    giftCardDenominationUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardDenominationOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-denominations/${giftCardDenominationUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceGetGiftCardDenominationQueryKey = (giftCardDenominationUuid: string,) => {
+    return [
+    `/api/v1/admin/card-services/gift-card-denominations/${giftCardDenominationUuid}`
+    ] as const;
+    }
+
+
+export const getCardServiceGetGiftCardDenominationQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError = CardServiceGetGiftCardDenomination400 | CardServiceGetGiftCardDenomination401 | CardServiceGetGiftCardDenomination404 | CardServiceGetGiftCardDenomination422 | CardServiceGetGiftCardDenomination500 | CardServiceGetGiftCardDenomination503>(giftCardDenominationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCardServiceGetGiftCardDenominationQueryKey(giftCardDenominationUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>> = ({ signal }) => cardServiceGetGiftCardDenomination(giftCardDenominationUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: giftCardDenominationUuid !== null && giftCardDenominationUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CardServiceGetGiftCardDenominationQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>>
+export type CardServiceGetGiftCardDenominationQueryError = CardServiceGetGiftCardDenomination400 | CardServiceGetGiftCardDenomination401 | CardServiceGetGiftCardDenomination404 | CardServiceGetGiftCardDenomination422 | CardServiceGetGiftCardDenomination500 | CardServiceGetGiftCardDenomination503
+
+
+export function useCardServiceGetGiftCardDenomination<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError = CardServiceGetGiftCardDenomination400 | CardServiceGetGiftCardDenomination401 | CardServiceGetGiftCardDenomination404 | CardServiceGetGiftCardDenomination422 | CardServiceGetGiftCardDenomination500 | CardServiceGetGiftCardDenomination503>(
+ giftCardDenominationUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceGetGiftCardDenomination<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError = CardServiceGetGiftCardDenomination400 | CardServiceGetGiftCardDenomination401 | CardServiceGetGiftCardDenomination404 | CardServiceGetGiftCardDenomination422 | CardServiceGetGiftCardDenomination500 | CardServiceGetGiftCardDenomination503>(
+ giftCardDenominationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceGetGiftCardDenomination<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError = CardServiceGetGiftCardDenomination400 | CardServiceGetGiftCardDenomination401 | CardServiceGetGiftCardDenomination404 | CardServiceGetGiftCardDenomination422 | CardServiceGetGiftCardDenomination500 | CardServiceGetGiftCardDenomination503>(
+ giftCardDenominationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Gift Card Denomination
+ */
+
+export function useCardServiceGetGiftCardDenomination<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError = CardServiceGetGiftCardDenomination400 | CardServiceGetGiftCardDenomination401 | CardServiceGetGiftCardDenomination404 | CardServiceGetGiftCardDenomination422 | CardServiceGetGiftCardDenomination500 | CardServiceGetGiftCardDenomination503>(
+ giftCardDenominationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCardServiceGetGiftCardDenominationQueryOptions(giftCardDenominationUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Archive the row and insert the edited copy: the response carries a new uuid, old orders keep the old row.
+ * @summary Update Gift Card Denomination
+ */
+export const cardServiceUpdateGiftCardDenomination = (
+    giftCardDenominationUuid: string,
+    updateGiftCardDenominationRestInputDTOV1: UpdateGiftCardDenominationRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardDenominationOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-denominations/${giftCardDenominationUuid}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateGiftCardDenominationRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceUpdateGiftCardDenominationMutationKey = () => ['cardServiceUpdateGiftCardDenomination'] as const;
+
+export const getCardServiceUpdateGiftCardDenominationMutationOptions = <TError = CardServiceUpdateGiftCardDenomination400 | CardServiceUpdateGiftCardDenomination401 | CardServiceUpdateGiftCardDenomination404 | CardServiceUpdateGiftCardDenomination409 | CardServiceUpdateGiftCardDenomination422 | CardServiceUpdateGiftCardDenomination500 | CardServiceUpdateGiftCardDenomination503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDenomination>>, TError,CardServiceUpdateGiftCardDenominationMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDenomination>>, TError,CardServiceUpdateGiftCardDenominationMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceUpdateGiftCardDenominationMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDenomination>>, CardServiceUpdateGiftCardDenominationMutationVariables> = (props) => {
+          const {giftCardDenominationUuid,data} = props ?? {};
+
+          return  cardServiceUpdateGiftCardDenomination(giftCardDenominationUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceUpdateGiftCardDenominationMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDenomination>>>
+    export type CardServiceUpdateGiftCardDenominationMutationBody = UpdateGiftCardDenominationRestInputDTOV1
+    export type CardServiceUpdateGiftCardDenominationMutationError = CardServiceUpdateGiftCardDenomination400 | CardServiceUpdateGiftCardDenomination401 | CardServiceUpdateGiftCardDenomination404 | CardServiceUpdateGiftCardDenomination409 | CardServiceUpdateGiftCardDenomination422 | CardServiceUpdateGiftCardDenomination500 | CardServiceUpdateGiftCardDenomination503
+    export type CardServiceUpdateGiftCardDenominationMutationVariables = {giftCardDenominationUuid: string;data: UpdateGiftCardDenominationRestInputDTOV1}
+
+    /**
+ * @summary Update Gift Card Denomination
+ */
+export const useCardServiceUpdateGiftCardDenomination = <TError = CardServiceUpdateGiftCardDenomination400 | CardServiceUpdateGiftCardDenomination401 | CardServiceUpdateGiftCardDenomination404 | CardServiceUpdateGiftCardDenomination409 | CardServiceUpdateGiftCardDenomination422 | CardServiceUpdateGiftCardDenomination500 | CardServiceUpdateGiftCardDenomination503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDenomination>>, TError,CardServiceUpdateGiftCardDenominationMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceUpdateGiftCardDenomination>>,
+        TError,
+        CardServiceUpdateGiftCardDenominationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceUpdateGiftCardDenominationMutationOptions(options), queryClient);
+    }
+
+/**
+ * Archive the row; it stays for old orders.
+ * @summary Delete Gift Card Denomination
+ */
+export const cardServiceDeleteGiftCardDenomination = (
+    giftCardDenominationUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/card-services/gift-card-denominations/${giftCardDenominationUuid}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceDeleteGiftCardDenominationMutationKey = () => ['cardServiceDeleteGiftCardDenomination'] as const;
+
+export const getCardServiceDeleteGiftCardDenominationMutationOptions = <TError = CardServiceDeleteGiftCardDenomination400 | CardServiceDeleteGiftCardDenomination401 | CardServiceDeleteGiftCardDenomination404 | CardServiceDeleteGiftCardDenomination409 | CardServiceDeleteGiftCardDenomination422 | CardServiceDeleteGiftCardDenomination500 | CardServiceDeleteGiftCardDenomination503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDenomination>>, TError,CardServiceDeleteGiftCardDenominationMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDenomination>>, TError,CardServiceDeleteGiftCardDenominationMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceDeleteGiftCardDenominationMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDenomination>>, CardServiceDeleteGiftCardDenominationMutationVariables> = (props) => {
+          const {giftCardDenominationUuid} = props ?? {};
+
+          return  cardServiceDeleteGiftCardDenomination(giftCardDenominationUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceDeleteGiftCardDenominationMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDenomination>>>
+
+    export type CardServiceDeleteGiftCardDenominationMutationError = CardServiceDeleteGiftCardDenomination400 | CardServiceDeleteGiftCardDenomination401 | CardServiceDeleteGiftCardDenomination404 | CardServiceDeleteGiftCardDenomination409 | CardServiceDeleteGiftCardDenomination422 | CardServiceDeleteGiftCardDenomination500 | CardServiceDeleteGiftCardDenomination503
+    export type CardServiceDeleteGiftCardDenominationMutationVariables = {giftCardDenominationUuid: string}
+
+    /**
+ * @summary Delete Gift Card Denomination
+ */
+export const useCardServiceDeleteGiftCardDenomination = <TError = CardServiceDeleteGiftCardDenomination400 | CardServiceDeleteGiftCardDenomination401 | CardServiceDeleteGiftCardDenomination404 | CardServiceDeleteGiftCardDenomination409 | CardServiceDeleteGiftCardDenomination422 | CardServiceDeleteGiftCardDenomination500 | CardServiceDeleteGiftCardDenomination503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDenomination>>, TError,CardServiceDeleteGiftCardDenominationMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceDeleteGiftCardDenomination>>,
+        TError,
+        CardServiceDeleteGiftCardDenominationMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceDeleteGiftCardDenominationMutationOptions(options), queryClient);
+    }
+
+/**
+ * Disable or enable in place; open orders are not affected.
+ * @summary Set Gift Card Denomination Status
+ */
+export const cardServiceSetGiftCardDenominationStatus = (
+    giftCardDenominationUuid: string,
+    setGiftCardCatalogueStatusRestInputDTOV1: SetGiftCardCatalogueStatusRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardDenominationOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-denominations/${giftCardDenominationUuid}/status`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: setGiftCardCatalogueStatusRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceSetGiftCardDenominationStatusMutationKey = () => ['cardServiceSetGiftCardDenominationStatus'] as const;
+
+export const getCardServiceSetGiftCardDenominationStatusMutationOptions = <TError = CardServiceSetGiftCardDenominationStatus400 | CardServiceSetGiftCardDenominationStatus401 | CardServiceSetGiftCardDenominationStatus404 | CardServiceSetGiftCardDenominationStatus409 | CardServiceSetGiftCardDenominationStatus422 | CardServiceSetGiftCardDenominationStatus500 | CardServiceSetGiftCardDenominationStatus503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardDenominationStatus>>, TError,CardServiceSetGiftCardDenominationStatusMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardDenominationStatus>>, TError,CardServiceSetGiftCardDenominationStatusMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceSetGiftCardDenominationStatusMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceSetGiftCardDenominationStatus>>, CardServiceSetGiftCardDenominationStatusMutationVariables> = (props) => {
+          const {giftCardDenominationUuid,data} = props ?? {};
+
+          return  cardServiceSetGiftCardDenominationStatus(giftCardDenominationUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceSetGiftCardDenominationStatusMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceSetGiftCardDenominationStatus>>>
+    export type CardServiceSetGiftCardDenominationStatusMutationBody = SetGiftCardCatalogueStatusRestInputDTOV1
+    export type CardServiceSetGiftCardDenominationStatusMutationError = CardServiceSetGiftCardDenominationStatus400 | CardServiceSetGiftCardDenominationStatus401 | CardServiceSetGiftCardDenominationStatus404 | CardServiceSetGiftCardDenominationStatus409 | CardServiceSetGiftCardDenominationStatus422 | CardServiceSetGiftCardDenominationStatus500 | CardServiceSetGiftCardDenominationStatus503
+    export type CardServiceSetGiftCardDenominationStatusMutationVariables = {giftCardDenominationUuid: string;data: SetGiftCardCatalogueStatusRestInputDTOV1}
+
+    /**
+ * @summary Set Gift Card Denomination Status
+ */
+export const useCardServiceSetGiftCardDenominationStatus = <TError = CardServiceSetGiftCardDenominationStatus400 | CardServiceSetGiftCardDenominationStatus401 | CardServiceSetGiftCardDenominationStatus404 | CardServiceSetGiftCardDenominationStatus409 | CardServiceSetGiftCardDenominationStatus422 | CardServiceSetGiftCardDenominationStatus500 | CardServiceSetGiftCardDenominationStatus503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardDenominationStatus>>, TError,CardServiceSetGiftCardDenominationStatusMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceSetGiftCardDenominationStatus>>,
+        TError,
+        CardServiceSetGiftCardDenominationStatusMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceSetGiftCardDenominationStatusMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Search Card Service Queue
+ */
+export const cardServiceSearchCardServiceQueue = (
+    params?: CardServiceSearchCardServiceQueueParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchCardServiceQueueOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/queue`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceSearchCardServiceQueueQueryKey = (params?: CardServiceSearchCardServiceQueueParams,) => {
+    return [
+    `/api/v1/admin/card-services/queue`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCardServiceSearchCardServiceQueueQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError = CardServiceSearchCardServiceQueue400 | CardServiceSearchCardServiceQueue401 | CardServiceSearchCardServiceQueue422 | CardServiceSearchCardServiceQueue500 | CardServiceSearchCardServiceQueue503>(params?: CardServiceSearchCardServiceQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCardServiceSearchCardServiceQueueQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>> = ({ signal }) => cardServiceSearchCardServiceQueue(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CardServiceSearchCardServiceQueueQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>>
+export type CardServiceSearchCardServiceQueueQueryError = CardServiceSearchCardServiceQueue400 | CardServiceSearchCardServiceQueue401 | CardServiceSearchCardServiceQueue422 | CardServiceSearchCardServiceQueue500 | CardServiceSearchCardServiceQueue503
+
+
+export function useCardServiceSearchCardServiceQueue<TData = Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError = CardServiceSearchCardServiceQueue400 | CardServiceSearchCardServiceQueue401 | CardServiceSearchCardServiceQueue422 | CardServiceSearchCardServiceQueue500 | CardServiceSearchCardServiceQueue503>(
+ params: undefined |  CardServiceSearchCardServiceQueueParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceSearchCardServiceQueue<TData = Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError = CardServiceSearchCardServiceQueue400 | CardServiceSearchCardServiceQueue401 | CardServiceSearchCardServiceQueue422 | CardServiceSearchCardServiceQueue500 | CardServiceSearchCardServiceQueue503>(
+ params?: CardServiceSearchCardServiceQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceSearchCardServiceQueue<TData = Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError = CardServiceSearchCardServiceQueue400 | CardServiceSearchCardServiceQueue401 | CardServiceSearchCardServiceQueue422 | CardServiceSearchCardServiceQueue500 | CardServiceSearchCardServiceQueue503>(
+ params?: CardServiceSearchCardServiceQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Card Service Queue
+ */
+
+export function useCardServiceSearchCardServiceQueue<TData = Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError = CardServiceSearchCardServiceQueue400 | CardServiceSearchCardServiceQueue401 | CardServiceSearchCardServiceQueue422 | CardServiceSearchCardServiceQueue500 | CardServiceSearchCardServiceQueue503>(
+ params?: CardServiceSearchCardServiceQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCardServiceSearchCardServiceQueueQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Gift Card Order
+ */
+export const cardServiceGetGiftCardOrder = (
+    giftCardOrderUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceGetGiftCardOrderQueryKey = (giftCardOrderUuid: string,) => {
+    return [
+    `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}`
+    ] as const;
+    }
+
+
+export const getCardServiceGetGiftCardOrderQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError = CardServiceGetGiftCardOrder400 | CardServiceGetGiftCardOrder401 | CardServiceGetGiftCardOrder404 | CardServiceGetGiftCardOrder422 | CardServiceGetGiftCardOrder500 | CardServiceGetGiftCardOrder503>(giftCardOrderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCardServiceGetGiftCardOrderQueryKey(giftCardOrderUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>> = ({ signal }) => cardServiceGetGiftCardOrder(giftCardOrderUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: giftCardOrderUuid !== null && giftCardOrderUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CardServiceGetGiftCardOrderQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>>
+export type CardServiceGetGiftCardOrderQueryError = CardServiceGetGiftCardOrder400 | CardServiceGetGiftCardOrder401 | CardServiceGetGiftCardOrder404 | CardServiceGetGiftCardOrder422 | CardServiceGetGiftCardOrder500 | CardServiceGetGiftCardOrder503
+
+
+export function useCardServiceGetGiftCardOrder<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError = CardServiceGetGiftCardOrder400 | CardServiceGetGiftCardOrder401 | CardServiceGetGiftCardOrder404 | CardServiceGetGiftCardOrder422 | CardServiceGetGiftCardOrder500 | CardServiceGetGiftCardOrder503>(
+ giftCardOrderUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceGetGiftCardOrder<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError = CardServiceGetGiftCardOrder400 | CardServiceGetGiftCardOrder401 | CardServiceGetGiftCardOrder404 | CardServiceGetGiftCardOrder422 | CardServiceGetGiftCardOrder500 | CardServiceGetGiftCardOrder503>(
+ giftCardOrderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceGetGiftCardOrder<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError = CardServiceGetGiftCardOrder400 | CardServiceGetGiftCardOrder401 | CardServiceGetGiftCardOrder404 | CardServiceGetGiftCardOrder422 | CardServiceGetGiftCardOrder500 | CardServiceGetGiftCardOrder503>(
+ giftCardOrderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Gift Card Order
+ */
+
+export function useCardServiceGetGiftCardOrder<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError = CardServiceGetGiftCardOrder400 | CardServiceGetGiftCardOrder401 | CardServiceGetGiftCardOrder404 | CardServiceGetGiftCardOrder422 | CardServiceGetGiftCardOrder500 | CardServiceGetGiftCardOrder503>(
+ giftCardOrderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCardServiceGetGiftCardOrderQueryOptions(giftCardOrderUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Claim Gift Card Order
+ */
+export const cardServiceClaimGiftCardOrder = (
+    giftCardOrderUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}/claim`, method: 'POST', signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceClaimGiftCardOrderMutationKey = () => ['cardServiceClaimGiftCardOrder'] as const;
+
+export const getCardServiceClaimGiftCardOrderMutationOptions = <TError = CardServiceClaimGiftCardOrder400 | CardServiceClaimGiftCardOrder401 | CardServiceClaimGiftCardOrder404 | CardServiceClaimGiftCardOrder409 | CardServiceClaimGiftCardOrder422 | CardServiceClaimGiftCardOrder500 | CardServiceClaimGiftCardOrder503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceClaimGiftCardOrder>>, TError,CardServiceClaimGiftCardOrderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceClaimGiftCardOrder>>, TError,CardServiceClaimGiftCardOrderMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceClaimGiftCardOrderMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceClaimGiftCardOrder>>, CardServiceClaimGiftCardOrderMutationVariables> = (props) => {
+          const {giftCardOrderUuid} = props ?? {};
+
+          return  cardServiceClaimGiftCardOrder(giftCardOrderUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceClaimGiftCardOrderMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceClaimGiftCardOrder>>>
+
+    export type CardServiceClaimGiftCardOrderMutationError = CardServiceClaimGiftCardOrder400 | CardServiceClaimGiftCardOrder401 | CardServiceClaimGiftCardOrder404 | CardServiceClaimGiftCardOrder409 | CardServiceClaimGiftCardOrder422 | CardServiceClaimGiftCardOrder500 | CardServiceClaimGiftCardOrder503
+    export type CardServiceClaimGiftCardOrderMutationVariables = {giftCardOrderUuid: string}
+
+    /**
+ * @summary Claim Gift Card Order
+ */
+export const useCardServiceClaimGiftCardOrder = <TError = CardServiceClaimGiftCardOrder400 | CardServiceClaimGiftCardOrder401 | CardServiceClaimGiftCardOrder404 | CardServiceClaimGiftCardOrder409 | CardServiceClaimGiftCardOrder422 | CardServiceClaimGiftCardOrder500 | CardServiceClaimGiftCardOrder503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceClaimGiftCardOrder>>, TError,CardServiceClaimGiftCardOrderMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceClaimGiftCardOrder>>,
+        TError,
+        CardServiceClaimGiftCardOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceClaimGiftCardOrderMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Release Gift Card Order
+ */
+export const cardServiceReleaseGiftCardOrder = (
+    giftCardOrderUuid: string,
+    releaseGiftCardOrderRestInputDTOV1Null?: ReleaseGiftCardOrderRestInputDTOV1 | null,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}/release`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: releaseGiftCardOrderRestInputDTOV1Null, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceReleaseGiftCardOrderMutationKey = () => ['cardServiceReleaseGiftCardOrder'] as const;
+
+export const getCardServiceReleaseGiftCardOrderMutationOptions = <TError = CardServiceReleaseGiftCardOrder400 | CardServiceReleaseGiftCardOrder401 | CardServiceReleaseGiftCardOrder403 | CardServiceReleaseGiftCardOrder404 | CardServiceReleaseGiftCardOrder409 | CardServiceReleaseGiftCardOrder422 | CardServiceReleaseGiftCardOrder500 | CardServiceReleaseGiftCardOrder503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceReleaseGiftCardOrder>>, TError,CardServiceReleaseGiftCardOrderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceReleaseGiftCardOrder>>, TError,CardServiceReleaseGiftCardOrderMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceReleaseGiftCardOrderMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceReleaseGiftCardOrder>>, CardServiceReleaseGiftCardOrderMutationVariables> = (props) => {
+          const {giftCardOrderUuid,data} = props ?? {};
+
+          return  cardServiceReleaseGiftCardOrder(giftCardOrderUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceReleaseGiftCardOrderMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceReleaseGiftCardOrder>>>
+    export type CardServiceReleaseGiftCardOrderMutationBody = ReleaseGiftCardOrderRestInputDTOV1 | null | undefined
+    export type CardServiceReleaseGiftCardOrderMutationError = CardServiceReleaseGiftCardOrder400 | CardServiceReleaseGiftCardOrder401 | CardServiceReleaseGiftCardOrder403 | CardServiceReleaseGiftCardOrder404 | CardServiceReleaseGiftCardOrder409 | CardServiceReleaseGiftCardOrder422 | CardServiceReleaseGiftCardOrder500 | CardServiceReleaseGiftCardOrder503
+    export type CardServiceReleaseGiftCardOrderMutationVariables = {giftCardOrderUuid: string;data?: ReleaseGiftCardOrderRestInputDTOV1 | null}
+
+    /**
+ * @summary Release Gift Card Order
+ */
+export const useCardServiceReleaseGiftCardOrder = <TError = CardServiceReleaseGiftCardOrder400 | CardServiceReleaseGiftCardOrder401 | CardServiceReleaseGiftCardOrder403 | CardServiceReleaseGiftCardOrder404 | CardServiceReleaseGiftCardOrder409 | CardServiceReleaseGiftCardOrder422 | CardServiceReleaseGiftCardOrder500 | CardServiceReleaseGiftCardOrder503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceReleaseGiftCardOrder>>, TError,CardServiceReleaseGiftCardOrderMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceReleaseGiftCardOrder>>,
+        TError,
+        CardServiceReleaseGiftCardOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceReleaseGiftCardOrderMutationOptions(options), queryClient);
+    }
+
+/**
+ * Return an IN_PROGRESS order to the queue whoever claimed it; the audit event names the admin and reason.
+ * @summary Force Release Gift Card Order
+ */
+export const cardServiceForceReleaseGiftCardOrder = (
+    giftCardOrderUuid: string,
+    forceReleaseGiftCardOrderRestInputDTOV1: ForceReleaseGiftCardOrderRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}/force-release`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: forceReleaseGiftCardOrderRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceForceReleaseGiftCardOrderMutationKey = () => ['cardServiceForceReleaseGiftCardOrder'] as const;
+
+export const getCardServiceForceReleaseGiftCardOrderMutationOptions = <TError = CardServiceForceReleaseGiftCardOrder400 | CardServiceForceReleaseGiftCardOrder401 | CardServiceForceReleaseGiftCardOrder404 | CardServiceForceReleaseGiftCardOrder409 | CardServiceForceReleaseGiftCardOrder422 | CardServiceForceReleaseGiftCardOrder500 | CardServiceForceReleaseGiftCardOrder503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>, TError,CardServiceForceReleaseGiftCardOrderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>, TError,CardServiceForceReleaseGiftCardOrderMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceForceReleaseGiftCardOrderMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>, CardServiceForceReleaseGiftCardOrderMutationVariables> = (props) => {
+          const {giftCardOrderUuid,data} = props ?? {};
+
+          return  cardServiceForceReleaseGiftCardOrder(giftCardOrderUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceForceReleaseGiftCardOrderMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>>
+    export type CardServiceForceReleaseGiftCardOrderMutationBody = ForceReleaseGiftCardOrderRestInputDTOV1
+    export type CardServiceForceReleaseGiftCardOrderMutationError = CardServiceForceReleaseGiftCardOrder400 | CardServiceForceReleaseGiftCardOrder401 | CardServiceForceReleaseGiftCardOrder404 | CardServiceForceReleaseGiftCardOrder409 | CardServiceForceReleaseGiftCardOrder422 | CardServiceForceReleaseGiftCardOrder500 | CardServiceForceReleaseGiftCardOrder503
+    export type CardServiceForceReleaseGiftCardOrderMutationVariables = {giftCardOrderUuid: string;data: ForceReleaseGiftCardOrderRestInputDTOV1}
+
+    /**
+ * @summary Force Release Gift Card Order
+ */
+export const useCardServiceForceReleaseGiftCardOrder = <TError = CardServiceForceReleaseGiftCardOrder400 | CardServiceForceReleaseGiftCardOrder401 | CardServiceForceReleaseGiftCardOrder404 | CardServiceForceReleaseGiftCardOrder409 | CardServiceForceReleaseGiftCardOrder422 | CardServiceForceReleaseGiftCardOrder500 | CardServiceForceReleaseGiftCardOrder503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>, TError,CardServiceForceReleaseGiftCardOrderMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>,
+        TError,
+        CardServiceForceReleaseGiftCardOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceForceReleaseGiftCardOrderMutationOptions(options), queryClient);
+    }
+
+/**
+ * Enter the codes and settle; fewer codes than the quantity is a partial delivery with a refund.
+ * @summary Complete Gift Card Order
+ */
+export const cardServiceCompleteGiftCardOrder = (
+    giftCardOrderUuid: string,
+    completeGiftCardOrderRestInputDTOV1: CompleteGiftCardOrderRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}/complete`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: completeGiftCardOrderRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceCompleteGiftCardOrderMutationKey = () => ['cardServiceCompleteGiftCardOrder'] as const;
+
+export const getCardServiceCompleteGiftCardOrderMutationOptions = <TError = CardServiceCompleteGiftCardOrder400 | CardServiceCompleteGiftCardOrder401 | CardServiceCompleteGiftCardOrder403 | CardServiceCompleteGiftCardOrder404 | CardServiceCompleteGiftCardOrder409 | CardServiceCompleteGiftCardOrder422 | CardServiceCompleteGiftCardOrder500 | CardServiceCompleteGiftCardOrder503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCompleteGiftCardOrder>>, TError,CardServiceCompleteGiftCardOrderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceCompleteGiftCardOrder>>, TError,CardServiceCompleteGiftCardOrderMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceCompleteGiftCardOrderMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceCompleteGiftCardOrder>>, CardServiceCompleteGiftCardOrderMutationVariables> = (props) => {
+          const {giftCardOrderUuid,data} = props ?? {};
+
+          return  cardServiceCompleteGiftCardOrder(giftCardOrderUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceCompleteGiftCardOrderMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceCompleteGiftCardOrder>>>
+    export type CardServiceCompleteGiftCardOrderMutationBody = CompleteGiftCardOrderRestInputDTOV1
+    export type CardServiceCompleteGiftCardOrderMutationError = CardServiceCompleteGiftCardOrder400 | CardServiceCompleteGiftCardOrder401 | CardServiceCompleteGiftCardOrder403 | CardServiceCompleteGiftCardOrder404 | CardServiceCompleteGiftCardOrder409 | CardServiceCompleteGiftCardOrder422 | CardServiceCompleteGiftCardOrder500 | CardServiceCompleteGiftCardOrder503
+    export type CardServiceCompleteGiftCardOrderMutationVariables = {giftCardOrderUuid: string;data: CompleteGiftCardOrderRestInputDTOV1}
+
+    /**
+ * @summary Complete Gift Card Order
+ */
+export const useCardServiceCompleteGiftCardOrder = <TError = CardServiceCompleteGiftCardOrder400 | CardServiceCompleteGiftCardOrder401 | CardServiceCompleteGiftCardOrder403 | CardServiceCompleteGiftCardOrder404 | CardServiceCompleteGiftCardOrder409 | CardServiceCompleteGiftCardOrder422 | CardServiceCompleteGiftCardOrder500 | CardServiceCompleteGiftCardOrder503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCompleteGiftCardOrder>>, TError,CardServiceCompleteGiftCardOrderMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceCompleteGiftCardOrder>>,
+        TError,
+        CardServiceCompleteGiftCardOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceCompleteGiftCardOrderMutationOptions(options), queryClient);
+    }
+
+/**
+ * Refund the full total. ``reject_reason`` is shown to the user.
+ * @summary Reject Gift Card Order
+ */
+export const cardServiceRejectGiftCardOrder = (
+    giftCardOrderUuid: string,
+    rejectGiftCardOrderRestInputDTOV1: RejectGiftCardOrderRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}/reject`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: rejectGiftCardOrderRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceRejectGiftCardOrderMutationKey = () => ['cardServiceRejectGiftCardOrder'] as const;
+
+export const getCardServiceRejectGiftCardOrderMutationOptions = <TError = CardServiceRejectGiftCardOrder400 | CardServiceRejectGiftCardOrder401 | CardServiceRejectGiftCardOrder403 | CardServiceRejectGiftCardOrder404 | CardServiceRejectGiftCardOrder409 | CardServiceRejectGiftCardOrder422 | CardServiceRejectGiftCardOrder500 | CardServiceRejectGiftCardOrder503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceRejectGiftCardOrder>>, TError,CardServiceRejectGiftCardOrderMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceRejectGiftCardOrder>>, TError,CardServiceRejectGiftCardOrderMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceRejectGiftCardOrderMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceRejectGiftCardOrder>>, CardServiceRejectGiftCardOrderMutationVariables> = (props) => {
+          const {giftCardOrderUuid,data} = props ?? {};
+
+          return  cardServiceRejectGiftCardOrder(giftCardOrderUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceRejectGiftCardOrderMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceRejectGiftCardOrder>>>
+    export type CardServiceRejectGiftCardOrderMutationBody = RejectGiftCardOrderRestInputDTOV1
+    export type CardServiceRejectGiftCardOrderMutationError = CardServiceRejectGiftCardOrder400 | CardServiceRejectGiftCardOrder401 | CardServiceRejectGiftCardOrder403 | CardServiceRejectGiftCardOrder404 | CardServiceRejectGiftCardOrder409 | CardServiceRejectGiftCardOrder422 | CardServiceRejectGiftCardOrder500 | CardServiceRejectGiftCardOrder503
+    export type CardServiceRejectGiftCardOrderMutationVariables = {giftCardOrderUuid: string;data: RejectGiftCardOrderRestInputDTOV1}
+
+    /**
+ * @summary Reject Gift Card Order
+ */
+export const useCardServiceRejectGiftCardOrder = <TError = CardServiceRejectGiftCardOrder400 | CardServiceRejectGiftCardOrder401 | CardServiceRejectGiftCardOrder403 | CardServiceRejectGiftCardOrder404 | CardServiceRejectGiftCardOrder409 | CardServiceRejectGiftCardOrder422 | CardServiceRejectGiftCardOrder500 | CardServiceRejectGiftCardOrder503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceRejectGiftCardOrder>>, TError,CardServiceRejectGiftCardOrderMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceRejectGiftCardOrder>>,
+        TError,
+        CardServiceRejectGiftCardOrderMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceRejectGiftCardOrderMutationOptions(options), queryClient);
+    }
+
+/**
+ * Add a replacement for a voided code; never delivers an extra unit or moves money.
+ * @summary Add Gift Card Code
+ */
+export const cardServiceAddGiftCardCode = (
+    giftCardOrderUuid: string,
+    giftCardCodeRestInputDTOV1: GiftCardCodeRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}/codes`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: giftCardCodeRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceAddGiftCardCodeMutationKey = () => ['cardServiceAddGiftCardCode'] as const;
+
+export const getCardServiceAddGiftCardCodeMutationOptions = <TError = CardServiceAddGiftCardCode400 | CardServiceAddGiftCardCode401 | CardServiceAddGiftCardCode404 | CardServiceAddGiftCardCode409 | CardServiceAddGiftCardCode422 | CardServiceAddGiftCardCode500 | CardServiceAddGiftCardCode503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceAddGiftCardCode>>, TError,CardServiceAddGiftCardCodeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceAddGiftCardCode>>, TError,CardServiceAddGiftCardCodeMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceAddGiftCardCodeMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceAddGiftCardCode>>, CardServiceAddGiftCardCodeMutationVariables> = (props) => {
+          const {giftCardOrderUuid,data} = props ?? {};
+
+          return  cardServiceAddGiftCardCode(giftCardOrderUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceAddGiftCardCodeMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceAddGiftCardCode>>>
+    export type CardServiceAddGiftCardCodeMutationBody = GiftCardCodeRestInputDTOV1
+    export type CardServiceAddGiftCardCodeMutationError = CardServiceAddGiftCardCode400 | CardServiceAddGiftCardCode401 | CardServiceAddGiftCardCode404 | CardServiceAddGiftCardCode409 | CardServiceAddGiftCardCode422 | CardServiceAddGiftCardCode500 | CardServiceAddGiftCardCode503
+    export type CardServiceAddGiftCardCodeMutationVariables = {giftCardOrderUuid: string;data: GiftCardCodeRestInputDTOV1}
+
+    /**
+ * @summary Add Gift Card Code
+ */
+export const useCardServiceAddGiftCardCode = <TError = CardServiceAddGiftCardCode400 | CardServiceAddGiftCardCode401 | CardServiceAddGiftCardCode404 | CardServiceAddGiftCardCode409 | CardServiceAddGiftCardCode422 | CardServiceAddGiftCardCode500 | CardServiceAddGiftCardCode503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceAddGiftCardCode>>, TError,CardServiceAddGiftCardCodeMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceAddGiftCardCode>>,
+        TError,
+        CardServiceAddGiftCardCodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceAddGiftCardCodeMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Void Gift Card Code
+ */
+export const cardServiceVoidGiftCardCode = (
+    giftCardCodeUuid: string,
+    voidGiftCardCodeRestInputDTOV1: VoidGiftCardCodeRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-codes/${giftCardCodeUuid}/void`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: voidGiftCardCodeRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceVoidGiftCardCodeMutationKey = () => ['cardServiceVoidGiftCardCode'] as const;
+
+export const getCardServiceVoidGiftCardCodeMutationOptions = <TError = CardServiceVoidGiftCardCode400 | CardServiceVoidGiftCardCode401 | CardServiceVoidGiftCardCode404 | CardServiceVoidGiftCardCode409 | CardServiceVoidGiftCardCode422 | CardServiceVoidGiftCardCode500 | CardServiceVoidGiftCardCode503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceVoidGiftCardCode>>, TError,CardServiceVoidGiftCardCodeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceVoidGiftCardCode>>, TError,CardServiceVoidGiftCardCodeMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceVoidGiftCardCodeMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceVoidGiftCardCode>>, CardServiceVoidGiftCardCodeMutationVariables> = (props) => {
+          const {giftCardCodeUuid,data} = props ?? {};
+
+          return  cardServiceVoidGiftCardCode(giftCardCodeUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceVoidGiftCardCodeMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceVoidGiftCardCode>>>
+    export type CardServiceVoidGiftCardCodeMutationBody = VoidGiftCardCodeRestInputDTOV1
+    export type CardServiceVoidGiftCardCodeMutationError = CardServiceVoidGiftCardCode400 | CardServiceVoidGiftCardCode401 | CardServiceVoidGiftCardCode404 | CardServiceVoidGiftCardCode409 | CardServiceVoidGiftCardCode422 | CardServiceVoidGiftCardCode500 | CardServiceVoidGiftCardCode503
+    export type CardServiceVoidGiftCardCodeMutationVariables = {giftCardCodeUuid: string;data: VoidGiftCardCodeRestInputDTOV1}
+
+    /**
+ * @summary Void Gift Card Code
+ */
+export const useCardServiceVoidGiftCardCode = <TError = CardServiceVoidGiftCardCode400 | CardServiceVoidGiftCardCode401 | CardServiceVoidGiftCardCode404 | CardServiceVoidGiftCardCode409 | CardServiceVoidGiftCardCode422 | CardServiceVoidGiftCardCode500 | CardServiceVoidGiftCardCode503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceVoidGiftCardCode>>, TError,CardServiceVoidGiftCardCodeMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceVoidGiftCardCode>>,
+        TError,
+        CardServiceVoidGiftCardCodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceVoidGiftCardCodeMutationOptions(options), queryClient);
+    }
+
+/**
+ * Audited support reveal; needs card_service:reveal itself. The response is never cached.
+ * @summary Reveal Gift Card Code
+ */
+export const cardServiceRevealGiftCardCode = (
+    giftCardCodeUuid: string,
+    revealGiftCardCodeRestInputDTOV1: RevealGiftCardCodeRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<RevealGiftCardCodeOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-codes/${giftCardCodeUuid}/reveal`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: revealGiftCardCodeRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceRevealGiftCardCodeMutationKey = () => ['cardServiceRevealGiftCardCode'] as const;
+
+export const getCardServiceRevealGiftCardCodeMutationOptions = <TError = CardServiceRevealGiftCardCode400 | CardServiceRevealGiftCardCode401 | CardServiceRevealGiftCardCode403 | CardServiceRevealGiftCardCode404 | CardServiceRevealGiftCardCode409 | CardServiceRevealGiftCardCode422 | CardServiceRevealGiftCardCode429 | CardServiceRevealGiftCardCode500 | CardServiceRevealGiftCardCode503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceRevealGiftCardCode>>, TError,CardServiceRevealGiftCardCodeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceRevealGiftCardCode>>, TError,CardServiceRevealGiftCardCodeMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceRevealGiftCardCodeMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceRevealGiftCardCode>>, CardServiceRevealGiftCardCodeMutationVariables> = (props) => {
+          const {giftCardCodeUuid,data} = props ?? {};
+
+          return  cardServiceRevealGiftCardCode(giftCardCodeUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceRevealGiftCardCodeMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceRevealGiftCardCode>>>
+    export type CardServiceRevealGiftCardCodeMutationBody = RevealGiftCardCodeRestInputDTOV1
+    export type CardServiceRevealGiftCardCodeMutationError = CardServiceRevealGiftCardCode400 | CardServiceRevealGiftCardCode401 | CardServiceRevealGiftCardCode403 | CardServiceRevealGiftCardCode404 | CardServiceRevealGiftCardCode409 | CardServiceRevealGiftCardCode422 | CardServiceRevealGiftCardCode429 | CardServiceRevealGiftCardCode500 | CardServiceRevealGiftCardCode503
+    export type CardServiceRevealGiftCardCodeMutationVariables = {giftCardCodeUuid: string;data: RevealGiftCardCodeRestInputDTOV1}
+
+    /**
+ * @summary Reveal Gift Card Code
+ */
+export const useCardServiceRevealGiftCardCode = <TError = CardServiceRevealGiftCardCode400 | CardServiceRevealGiftCardCode401 | CardServiceRevealGiftCardCode403 | CardServiceRevealGiftCardCode404 | CardServiceRevealGiftCardCode409 | CardServiceRevealGiftCardCode422 | CardServiceRevealGiftCardCode429 | CardServiceRevealGiftCardCode500 | CardServiceRevealGiftCardCode503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceRevealGiftCardCode>>, TError,CardServiceRevealGiftCardCodeMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceRevealGiftCardCode>>,
+        TError,
+        CardServiceRevealGiftCardCodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceRevealGiftCardCodeMutationOptions(options), queryClient);
+    }
+
+/**
+ * Orders per UTC day and status.
+ * @summary Report Gift Card Orders Per Day
+ */
+export const cardServiceReportGiftCardOrdersPerDay = (
+    params?: CardServiceReportGiftCardOrdersPerDayParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardOrdersPerDayOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/reports/gift-card-orders-per-day`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceReportGiftCardOrdersPerDayQueryKey = (params?: CardServiceReportGiftCardOrdersPerDayParams,) => {
+    return [
+    `/api/v1/admin/card-services/reports/gift-card-orders-per-day`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCardServiceReportGiftCardOrdersPerDayQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError = CardServiceReportGiftCardOrdersPerDay400 | CardServiceReportGiftCardOrdersPerDay401 | CardServiceReportGiftCardOrdersPerDay422 | CardServiceReportGiftCardOrdersPerDay500 | CardServiceReportGiftCardOrdersPerDay503>(params?: CardServiceReportGiftCardOrdersPerDayParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCardServiceReportGiftCardOrdersPerDayQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>> = ({ signal }) => cardServiceReportGiftCardOrdersPerDay(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CardServiceReportGiftCardOrdersPerDayQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>>
+export type CardServiceReportGiftCardOrdersPerDayQueryError = CardServiceReportGiftCardOrdersPerDay400 | CardServiceReportGiftCardOrdersPerDay401 | CardServiceReportGiftCardOrdersPerDay422 | CardServiceReportGiftCardOrdersPerDay500 | CardServiceReportGiftCardOrdersPerDay503
+
+
+export function useCardServiceReportGiftCardOrdersPerDay<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError = CardServiceReportGiftCardOrdersPerDay400 | CardServiceReportGiftCardOrdersPerDay401 | CardServiceReportGiftCardOrdersPerDay422 | CardServiceReportGiftCardOrdersPerDay500 | CardServiceReportGiftCardOrdersPerDay503>(
+ params: undefined |  CardServiceReportGiftCardOrdersPerDayParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceReportGiftCardOrdersPerDay<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError = CardServiceReportGiftCardOrdersPerDay400 | CardServiceReportGiftCardOrdersPerDay401 | CardServiceReportGiftCardOrdersPerDay422 | CardServiceReportGiftCardOrdersPerDay500 | CardServiceReportGiftCardOrdersPerDay503>(
+ params?: CardServiceReportGiftCardOrdersPerDayParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceReportGiftCardOrdersPerDay<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError = CardServiceReportGiftCardOrdersPerDay400 | CardServiceReportGiftCardOrdersPerDay401 | CardServiceReportGiftCardOrdersPerDay422 | CardServiceReportGiftCardOrdersPerDay500 | CardServiceReportGiftCardOrdersPerDay503>(
+ params?: CardServiceReportGiftCardOrdersPerDayParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Report Gift Card Orders Per Day
+ */
+
+export function useCardServiceReportGiftCardOrdersPerDay<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError = CardServiceReportGiftCardOrdersPerDay400 | CardServiceReportGiftCardOrdersPerDay401 | CardServiceReportGiftCardOrdersPerDay422 | CardServiceReportGiftCardOrdersPerDay500 | CardServiceReportGiftCardOrdersPerDay503>(
+ params?: CardServiceReportGiftCardOrdersPerDayParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCardServiceReportGiftCardOrdersPerDayQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Revenue (fees), value added tax, cost and margin per brand and country.
+ *
+ * The tax is reported on its own and is part of neither the revenue nor the margin. Margin only counts orders with
+ * a cost entered.
+ * @summary Report Gift Card Margins
+ */
+export const cardServiceReportGiftCardMargins = (
+    params?: CardServiceReportGiftCardMarginsParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardMarginsOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/reports/gift-card-margins`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceReportGiftCardMarginsQueryKey = (params?: CardServiceReportGiftCardMarginsParams,) => {
+    return [
+    `/api/v1/admin/card-services/reports/gift-card-margins`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCardServiceReportGiftCardMarginsQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError = CardServiceReportGiftCardMargins400 | CardServiceReportGiftCardMargins401 | CardServiceReportGiftCardMargins422 | CardServiceReportGiftCardMargins500 | CardServiceReportGiftCardMargins503>(params?: CardServiceReportGiftCardMarginsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCardServiceReportGiftCardMarginsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>> = ({ signal }) => cardServiceReportGiftCardMargins(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CardServiceReportGiftCardMarginsQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>>
+export type CardServiceReportGiftCardMarginsQueryError = CardServiceReportGiftCardMargins400 | CardServiceReportGiftCardMargins401 | CardServiceReportGiftCardMargins422 | CardServiceReportGiftCardMargins500 | CardServiceReportGiftCardMargins503
+
+
+export function useCardServiceReportGiftCardMargins<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError = CardServiceReportGiftCardMargins400 | CardServiceReportGiftCardMargins401 | CardServiceReportGiftCardMargins422 | CardServiceReportGiftCardMargins500 | CardServiceReportGiftCardMargins503>(
+ params: undefined |  CardServiceReportGiftCardMarginsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceReportGiftCardMargins<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError = CardServiceReportGiftCardMargins400 | CardServiceReportGiftCardMargins401 | CardServiceReportGiftCardMargins422 | CardServiceReportGiftCardMargins500 | CardServiceReportGiftCardMargins503>(
+ params?: CardServiceReportGiftCardMarginsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceReportGiftCardMargins<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError = CardServiceReportGiftCardMargins400 | CardServiceReportGiftCardMargins401 | CardServiceReportGiftCardMargins422 | CardServiceReportGiftCardMargins500 | CardServiceReportGiftCardMargins503>(
+ params?: CardServiceReportGiftCardMarginsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Report Gift Card Margins
+ */
+
+export function useCardServiceReportGiftCardMargins<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError = CardServiceReportGiftCardMargins400 | CardServiceReportGiftCardMargins401 | CardServiceReportGiftCardMargins422 | CardServiceReportGiftCardMargins500 | CardServiceReportGiftCardMargins503>(
+ params?: CardServiceReportGiftCardMarginsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCardServiceReportGiftCardMarginsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Open orders per status with their age, and how many are past the SLA.
+ * @summary Report Gift Card Queue Age
+ */
+export const cardServiceReportGiftCardQueueAge = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardQueueAgeOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/reports/gift-card-queue-age`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceReportGiftCardQueueAgeQueryKey = () => {
+    return [
+    `/api/v1/admin/card-services/reports/gift-card-queue-age`
+    ] as const;
+    }
+
+
+export const getCardServiceReportGiftCardQueueAgeQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError = CardServiceReportGiftCardQueueAge400 | CardServiceReportGiftCardQueueAge401 | CardServiceReportGiftCardQueueAge422 | CardServiceReportGiftCardQueueAge500 | CardServiceReportGiftCardQueueAge503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCardServiceReportGiftCardQueueAgeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>> = ({ signal }) => cardServiceReportGiftCardQueueAge(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CardServiceReportGiftCardQueueAgeQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>>
+export type CardServiceReportGiftCardQueueAgeQueryError = CardServiceReportGiftCardQueueAge400 | CardServiceReportGiftCardQueueAge401 | CardServiceReportGiftCardQueueAge422 | CardServiceReportGiftCardQueueAge500 | CardServiceReportGiftCardQueueAge503
+
+
+export function useCardServiceReportGiftCardQueueAge<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError = CardServiceReportGiftCardQueueAge400 | CardServiceReportGiftCardQueueAge401 | CardServiceReportGiftCardQueueAge422 | CardServiceReportGiftCardQueueAge500 | CardServiceReportGiftCardQueueAge503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceReportGiftCardQueueAge<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError = CardServiceReportGiftCardQueueAge400 | CardServiceReportGiftCardQueueAge401 | CardServiceReportGiftCardQueueAge422 | CardServiceReportGiftCardQueueAge500 | CardServiceReportGiftCardQueueAge503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceReportGiftCardQueueAge<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError = CardServiceReportGiftCardQueueAge400 | CardServiceReportGiftCardQueueAge401 | CardServiceReportGiftCardQueueAge422 | CardServiceReportGiftCardQueueAge500 | CardServiceReportGiftCardQueueAge503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Report Gift Card Queue Age
+ */
+
+export function useCardServiceReportGiftCardQueueAge<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError = CardServiceReportGiftCardQueueAge400 | CardServiceReportGiftCardQueueAge401 | CardServiceReportGiftCardQueueAge422 | CardServiceReportGiftCardQueueAge500 | CardServiceReportGiftCardQueueAge503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCardServiceReportGiftCardQueueAgeQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Each item carries its conditions and its usage: orders that are neither canceled nor rejected.
+ * @summary Search Gift Card Discount Codes
+ */
+export const cardServiceSearchGiftCardDiscountCodes = (
+    params?: CardServiceSearchGiftCardDiscountCodesParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchGiftCardDiscountCodesOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-discount-codes`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceSearchGiftCardDiscountCodesQueryKey = (params?: CardServiceSearchGiftCardDiscountCodesParams,) => {
+    return [
+    `/api/v1/admin/card-services/gift-card-discount-codes`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCardServiceSearchGiftCardDiscountCodesQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>, TError = CardServiceSearchGiftCardDiscountCodes400 | CardServiceSearchGiftCardDiscountCodes401 | CardServiceSearchGiftCardDiscountCodes422 | CardServiceSearchGiftCardDiscountCodes500 | CardServiceSearchGiftCardDiscountCodes503>(params?: CardServiceSearchGiftCardDiscountCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCardServiceSearchGiftCardDiscountCodesQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>> = ({ signal }) => cardServiceSearchGiftCardDiscountCodes(params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CardServiceSearchGiftCardDiscountCodesQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>>
+export type CardServiceSearchGiftCardDiscountCodesQueryError = CardServiceSearchGiftCardDiscountCodes400 | CardServiceSearchGiftCardDiscountCodes401 | CardServiceSearchGiftCardDiscountCodes422 | CardServiceSearchGiftCardDiscountCodes500 | CardServiceSearchGiftCardDiscountCodes503
+
+
+export function useCardServiceSearchGiftCardDiscountCodes<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>, TError = CardServiceSearchGiftCardDiscountCodes400 | CardServiceSearchGiftCardDiscountCodes401 | CardServiceSearchGiftCardDiscountCodes422 | CardServiceSearchGiftCardDiscountCodes500 | CardServiceSearchGiftCardDiscountCodes503>(
+ params: undefined |  CardServiceSearchGiftCardDiscountCodesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceSearchGiftCardDiscountCodes<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>, TError = CardServiceSearchGiftCardDiscountCodes400 | CardServiceSearchGiftCardDiscountCodes401 | CardServiceSearchGiftCardDiscountCodes422 | CardServiceSearchGiftCardDiscountCodes500 | CardServiceSearchGiftCardDiscountCodes503>(
+ params?: CardServiceSearchGiftCardDiscountCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceSearchGiftCardDiscountCodes<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>, TError = CardServiceSearchGiftCardDiscountCodes400 | CardServiceSearchGiftCardDiscountCodes401 | CardServiceSearchGiftCardDiscountCodes422 | CardServiceSearchGiftCardDiscountCodes500 | CardServiceSearchGiftCardDiscountCodes503>(
+ params?: CardServiceSearchGiftCardDiscountCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Gift Card Discount Codes
+ */
+
+export function useCardServiceSearchGiftCardDiscountCodes<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>, TError = CardServiceSearchGiftCardDiscountCodes400 | CardServiceSearchGiftCardDiscountCodes401 | CardServiceSearchGiftCardDiscountCodes422 | CardServiceSearchGiftCardDiscountCodes500 | CardServiceSearchGiftCardDiscountCodes503>(
+ params?: CardServiceSearchGiftCardDiscountCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodes>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCardServiceSearchGiftCardDiscountCodesQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * The code text is stored upper-case and can never be edited.
+ * @summary Create Gift Card Discount Code
+ */
+export const cardServiceCreateGiftCardDiscountCode = (
+    createGiftCardDiscountCodeRestInputDTOV1: CreateGiftCardDiscountCodeRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardDiscountCodeOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-discount-codes`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: createGiftCardDiscountCodeRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceCreateGiftCardDiscountCodeMutationKey = () => ['cardServiceCreateGiftCardDiscountCode'] as const;
+
+export const getCardServiceCreateGiftCardDiscountCodeMutationOptions = <TError = CardServiceCreateGiftCardDiscountCode400 | CardServiceCreateGiftCardDiscountCode401 | CardServiceCreateGiftCardDiscountCode409 | CardServiceCreateGiftCardDiscountCode422 | CardServiceCreateGiftCardDiscountCode500 | CardServiceCreateGiftCardDiscountCode503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardDiscountCode>>, TError,CardServiceCreateGiftCardDiscountCodeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardDiscountCode>>, TError,CardServiceCreateGiftCardDiscountCodeMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceCreateGiftCardDiscountCodeMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceCreateGiftCardDiscountCode>>, CardServiceCreateGiftCardDiscountCodeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  cardServiceCreateGiftCardDiscountCode(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceCreateGiftCardDiscountCodeMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceCreateGiftCardDiscountCode>>>
+    export type CardServiceCreateGiftCardDiscountCodeMutationBody = CreateGiftCardDiscountCodeRestInputDTOV1
+    export type CardServiceCreateGiftCardDiscountCodeMutationError = CardServiceCreateGiftCardDiscountCode400 | CardServiceCreateGiftCardDiscountCode401 | CardServiceCreateGiftCardDiscountCode409 | CardServiceCreateGiftCardDiscountCode422 | CardServiceCreateGiftCardDiscountCode500 | CardServiceCreateGiftCardDiscountCode503
+    export type CardServiceCreateGiftCardDiscountCodeMutationVariables = {data: CreateGiftCardDiscountCodeRestInputDTOV1}
+
+    /**
+ * @summary Create Gift Card Discount Code
+ */
+export const useCardServiceCreateGiftCardDiscountCode = <TError = CardServiceCreateGiftCardDiscountCode400 | CardServiceCreateGiftCardDiscountCode401 | CardServiceCreateGiftCardDiscountCode409 | CardServiceCreateGiftCardDiscountCode422 | CardServiceCreateGiftCardDiscountCode500 | CardServiceCreateGiftCardDiscountCode503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardDiscountCode>>, TError,CardServiceCreateGiftCardDiscountCodeMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceCreateGiftCardDiscountCode>>,
+        TError,
+        CardServiceCreateGiftCardDiscountCodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceCreateGiftCardDiscountCodeMutationOptions(options), queryClient);
+    }
+
+/**
+ * @summary Get Gift Card Discount Code
+ */
+export const cardServiceGetGiftCardDiscountCode = (
+    giftCardDiscountCodeUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardDiscountCodeOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-discount-codes/${giftCardDiscountCodeUuid}`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceGetGiftCardDiscountCodeQueryKey = (giftCardDiscountCodeUuid: string,) => {
+    return [
+    `/api/v1/admin/card-services/gift-card-discount-codes/${giftCardDiscountCodeUuid}`
+    ] as const;
+    }
+
+
+export const getCardServiceGetGiftCardDiscountCodeQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>, TError = CardServiceGetGiftCardDiscountCode400 | CardServiceGetGiftCardDiscountCode401 | CardServiceGetGiftCardDiscountCode404 | CardServiceGetGiftCardDiscountCode422 | CardServiceGetGiftCardDiscountCode500 | CardServiceGetGiftCardDiscountCode503>(giftCardDiscountCodeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCardServiceGetGiftCardDiscountCodeQueryKey(giftCardDiscountCodeUuid);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>> = ({ signal }) => cardServiceGetGiftCardDiscountCode(giftCardDiscountCodeUuid, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: giftCardDiscountCodeUuid !== null && giftCardDiscountCodeUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CardServiceGetGiftCardDiscountCodeQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>>
+export type CardServiceGetGiftCardDiscountCodeQueryError = CardServiceGetGiftCardDiscountCode400 | CardServiceGetGiftCardDiscountCode401 | CardServiceGetGiftCardDiscountCode404 | CardServiceGetGiftCardDiscountCode422 | CardServiceGetGiftCardDiscountCode500 | CardServiceGetGiftCardDiscountCode503
+
+
+export function useCardServiceGetGiftCardDiscountCode<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>, TError = CardServiceGetGiftCardDiscountCode400 | CardServiceGetGiftCardDiscountCode401 | CardServiceGetGiftCardDiscountCode404 | CardServiceGetGiftCardDiscountCode422 | CardServiceGetGiftCardDiscountCode500 | CardServiceGetGiftCardDiscountCode503>(
+ giftCardDiscountCodeUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceGetGiftCardDiscountCode<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>, TError = CardServiceGetGiftCardDiscountCode400 | CardServiceGetGiftCardDiscountCode401 | CardServiceGetGiftCardDiscountCode404 | CardServiceGetGiftCardDiscountCode422 | CardServiceGetGiftCardDiscountCode500 | CardServiceGetGiftCardDiscountCode503>(
+ giftCardDiscountCodeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceGetGiftCardDiscountCode<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>, TError = CardServiceGetGiftCardDiscountCode400 | CardServiceGetGiftCardDiscountCode401 | CardServiceGetGiftCardDiscountCode404 | CardServiceGetGiftCardDiscountCode422 | CardServiceGetGiftCardDiscountCode500 | CardServiceGetGiftCardDiscountCode503>(
+ giftCardDiscountCodeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Gift Card Discount Code
+ */
+
+export function useCardServiceGetGiftCardDiscountCode<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>, TError = CardServiceGetGiftCardDiscountCode400 | CardServiceGetGiftCardDiscountCode401 | CardServiceGetGiftCardDiscountCode404 | CardServiceGetGiftCardDiscountCode422 | CardServiceGetGiftCardDiscountCode500 | CardServiceGetGiftCardDiscountCode503>(
+ giftCardDiscountCodeUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDiscountCode>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCardServiceGetGiftCardDiscountCodeQueryOptions(giftCardDiscountCodeUuid,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * Edit in place; the three lists are replaced by the ones sent. Orders already placed keep their discount.
+ * @summary Update Gift Card Discount Code
+ */
+export const cardServiceUpdateGiftCardDiscountCode = (
+    giftCardDiscountCodeUuid: string,
+    updateGiftCardDiscountCodeRestInputDTOV1: UpdateGiftCardDiscountCodeRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardDiscountCodeOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-discount-codes/${giftCardDiscountCodeUuid}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: updateGiftCardDiscountCodeRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceUpdateGiftCardDiscountCodeMutationKey = () => ['cardServiceUpdateGiftCardDiscountCode'] as const;
+
+export const getCardServiceUpdateGiftCardDiscountCodeMutationOptions = <TError = CardServiceUpdateGiftCardDiscountCode400 | CardServiceUpdateGiftCardDiscountCode401 | CardServiceUpdateGiftCardDiscountCode404 | CardServiceUpdateGiftCardDiscountCode409 | CardServiceUpdateGiftCardDiscountCode422 | CardServiceUpdateGiftCardDiscountCode500 | CardServiceUpdateGiftCardDiscountCode503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDiscountCode>>, TError,CardServiceUpdateGiftCardDiscountCodeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDiscountCode>>, TError,CardServiceUpdateGiftCardDiscountCodeMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceUpdateGiftCardDiscountCodeMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDiscountCode>>, CardServiceUpdateGiftCardDiscountCodeMutationVariables> = (props) => {
+          const {giftCardDiscountCodeUuid,data} = props ?? {};
+
+          return  cardServiceUpdateGiftCardDiscountCode(giftCardDiscountCodeUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceUpdateGiftCardDiscountCodeMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDiscountCode>>>
+    export type CardServiceUpdateGiftCardDiscountCodeMutationBody = UpdateGiftCardDiscountCodeRestInputDTOV1
+    export type CardServiceUpdateGiftCardDiscountCodeMutationError = CardServiceUpdateGiftCardDiscountCode400 | CardServiceUpdateGiftCardDiscountCode401 | CardServiceUpdateGiftCardDiscountCode404 | CardServiceUpdateGiftCardDiscountCode409 | CardServiceUpdateGiftCardDiscountCode422 | CardServiceUpdateGiftCardDiscountCode500 | CardServiceUpdateGiftCardDiscountCode503
+    export type CardServiceUpdateGiftCardDiscountCodeMutationVariables = {giftCardDiscountCodeUuid: string;data: UpdateGiftCardDiscountCodeRestInputDTOV1}
+
+    /**
+ * @summary Update Gift Card Discount Code
+ */
+export const useCardServiceUpdateGiftCardDiscountCode = <TError = CardServiceUpdateGiftCardDiscountCode400 | CardServiceUpdateGiftCardDiscountCode401 | CardServiceUpdateGiftCardDiscountCode404 | CardServiceUpdateGiftCardDiscountCode409 | CardServiceUpdateGiftCardDiscountCode422 | CardServiceUpdateGiftCardDiscountCode500 | CardServiceUpdateGiftCardDiscountCode503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDiscountCode>>, TError,CardServiceUpdateGiftCardDiscountCodeMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceUpdateGiftCardDiscountCode>>,
+        TError,
+        CardServiceUpdateGiftCardDiscountCodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceUpdateGiftCardDiscountCodeMutationOptions(options), queryClient);
+    }
+
+/**
+ * Soft delete; orders placed with the code keep their discount and the code text can be used again.
+ * @summary Delete Gift Card Discount Code
+ */
+export const cardServiceDeleteGiftCardDiscountCode = (
+    giftCardDiscountCodeUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/card-services/gift-card-discount-codes/${giftCardDiscountCodeUuid}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceDeleteGiftCardDiscountCodeMutationKey = () => ['cardServiceDeleteGiftCardDiscountCode'] as const;
+
+export const getCardServiceDeleteGiftCardDiscountCodeMutationOptions = <TError = CardServiceDeleteGiftCardDiscountCode400 | CardServiceDeleteGiftCardDiscountCode401 | CardServiceDeleteGiftCardDiscountCode404 | CardServiceDeleteGiftCardDiscountCode409 | CardServiceDeleteGiftCardDiscountCode422 | CardServiceDeleteGiftCardDiscountCode500 | CardServiceDeleteGiftCardDiscountCode503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDiscountCode>>, TError,CardServiceDeleteGiftCardDiscountCodeMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDiscountCode>>, TError,CardServiceDeleteGiftCardDiscountCodeMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceDeleteGiftCardDiscountCodeMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDiscountCode>>, CardServiceDeleteGiftCardDiscountCodeMutationVariables> = (props) => {
+          const {giftCardDiscountCodeUuid} = props ?? {};
+
+          return  cardServiceDeleteGiftCardDiscountCode(giftCardDiscountCodeUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceDeleteGiftCardDiscountCodeMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDiscountCode>>>
+
+    export type CardServiceDeleteGiftCardDiscountCodeMutationError = CardServiceDeleteGiftCardDiscountCode400 | CardServiceDeleteGiftCardDiscountCode401 | CardServiceDeleteGiftCardDiscountCode404 | CardServiceDeleteGiftCardDiscountCode409 | CardServiceDeleteGiftCardDiscountCode422 | CardServiceDeleteGiftCardDiscountCode500 | CardServiceDeleteGiftCardDiscountCode503
+    export type CardServiceDeleteGiftCardDiscountCodeMutationVariables = {giftCardDiscountCodeUuid: string}
+
+    /**
+ * @summary Delete Gift Card Discount Code
+ */
+export const useCardServiceDeleteGiftCardDiscountCode = <TError = CardServiceDeleteGiftCardDiscountCode400 | CardServiceDeleteGiftCardDiscountCode401 | CardServiceDeleteGiftCardDiscountCode404 | CardServiceDeleteGiftCardDiscountCode409 | CardServiceDeleteGiftCardDiscountCode422 | CardServiceDeleteGiftCardDiscountCode500 | CardServiceDeleteGiftCardDiscountCode503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDiscountCode>>, TError,CardServiceDeleteGiftCardDiscountCodeMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceDeleteGiftCardDiscountCode>>,
+        TError,
+        CardServiceDeleteGiftCardDiscountCodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceDeleteGiftCardDiscountCodeMutationOptions(options), queryClient);
+    }
+
+/**
+ * Activate or deactivate; an inactive code is refused for new orders.
+ * @summary Set Gift Card Discount Code Status
+ */
+export const cardServiceSetGiftCardDiscountCodeStatus = (
+    giftCardDiscountCodeUuid: string,
+    setGiftCardDiscountCodeStatusRestInputDTOV1: SetGiftCardDiscountCodeStatusRestInputDTOV1,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GiftCardDiscountCodeOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-discount-codes/${giftCardDiscountCodeUuid}/status`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: setGiftCardDiscountCodeStatusRestInputDTOV1, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceSetGiftCardDiscountCodeStatusMutationKey = () => ['cardServiceSetGiftCardDiscountCodeStatus'] as const;
+
+export const getCardServiceSetGiftCardDiscountCodeStatusMutationOptions = <TError = CardServiceSetGiftCardDiscountCodeStatus400 | CardServiceSetGiftCardDiscountCodeStatus401 | CardServiceSetGiftCardDiscountCodeStatus404 | CardServiceSetGiftCardDiscountCodeStatus409 | CardServiceSetGiftCardDiscountCodeStatus422 | CardServiceSetGiftCardDiscountCodeStatus500 | CardServiceSetGiftCardDiscountCodeStatus503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardDiscountCodeStatus>>, TError,CardServiceSetGiftCardDiscountCodeStatusMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardDiscountCodeStatus>>, TError,CardServiceSetGiftCardDiscountCodeStatusMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceSetGiftCardDiscountCodeStatusMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceSetGiftCardDiscountCodeStatus>>, CardServiceSetGiftCardDiscountCodeStatusMutationVariables> = (props) => {
+          const {giftCardDiscountCodeUuid,data} = props ?? {};
+
+          return  cardServiceSetGiftCardDiscountCodeStatus(giftCardDiscountCodeUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceSetGiftCardDiscountCodeStatusMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceSetGiftCardDiscountCodeStatus>>>
+    export type CardServiceSetGiftCardDiscountCodeStatusMutationBody = SetGiftCardDiscountCodeStatusRestInputDTOV1
+    export type CardServiceSetGiftCardDiscountCodeStatusMutationError = CardServiceSetGiftCardDiscountCodeStatus400 | CardServiceSetGiftCardDiscountCodeStatus401 | CardServiceSetGiftCardDiscountCodeStatus404 | CardServiceSetGiftCardDiscountCodeStatus409 | CardServiceSetGiftCardDiscountCodeStatus422 | CardServiceSetGiftCardDiscountCodeStatus500 | CardServiceSetGiftCardDiscountCodeStatus503
+    export type CardServiceSetGiftCardDiscountCodeStatusMutationVariables = {giftCardDiscountCodeUuid: string;data: SetGiftCardDiscountCodeStatusRestInputDTOV1}
+
+    /**
+ * @summary Set Gift Card Discount Code Status
+ */
+export const useCardServiceSetGiftCardDiscountCodeStatus = <TError = CardServiceSetGiftCardDiscountCodeStatus400 | CardServiceSetGiftCardDiscountCodeStatus401 | CardServiceSetGiftCardDiscountCodeStatus404 | CardServiceSetGiftCardDiscountCodeStatus409 | CardServiceSetGiftCardDiscountCodeStatus422 | CardServiceSetGiftCardDiscountCodeStatus500 | CardServiceSetGiftCardDiscountCodeStatus503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardDiscountCodeStatus>>, TError,CardServiceSetGiftCardDiscountCodeStatusMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceSetGiftCardDiscountCodeStatus>>,
+        TError,
+        CardServiceSetGiftCardDiscountCodeStatusMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceSetGiftCardDiscountCodeStatusMutationOptions(options), queryClient);
+    }
+
+/**
+ * Add users to a SPECIFIC code. Rows that match no user come back in unresolved_rows.
+ * @summary Append Gift Card Discount Code Audience
+ */
+export const cardServiceAppendGiftCardDiscountCodeAudience = (
+    giftCardDiscountCodeUuid: string,
+    bodyCardServiceAppendGiftCardDiscountCodeAudience?: BodyCardServiceAppendGiftCardDiscountCodeAudience,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+if(bodyCardServiceAppendGiftCardDiscountCodeAudience?.audience_file !== undefined && bodyCardServiceAppendGiftCardDiscountCodeAudience.audience_file !== null) {
+ formData.append(`audience_file`, bodyCardServiceAppendGiftCardDiscountCodeAudience.audience_file);
+ }
+
+      return axiosInstance<AppendGiftCardDiscountCodeAudienceOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-discount-codes/${giftCardDiscountCodeUuid}/audience`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceAppendGiftCardDiscountCodeAudienceMutationKey = () => ['cardServiceAppendGiftCardDiscountCodeAudience'] as const;
+
+export const getCardServiceAppendGiftCardDiscountCodeAudienceMutationOptions = <TError = CardServiceAppendGiftCardDiscountCodeAudience400 | CardServiceAppendGiftCardDiscountCodeAudience401 | CardServiceAppendGiftCardDiscountCodeAudience404 | CardServiceAppendGiftCardDiscountCodeAudience409 | CardServiceAppendGiftCardDiscountCodeAudience422 | CardServiceAppendGiftCardDiscountCodeAudience500 | CardServiceAppendGiftCardDiscountCodeAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceAppendGiftCardDiscountCodeAudience>>, TError,CardServiceAppendGiftCardDiscountCodeAudienceMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceAppendGiftCardDiscountCodeAudience>>, TError,CardServiceAppendGiftCardDiscountCodeAudienceMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceAppendGiftCardDiscountCodeAudienceMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceAppendGiftCardDiscountCodeAudience>>, CardServiceAppendGiftCardDiscountCodeAudienceMutationVariables> = (props) => {
+          const {giftCardDiscountCodeUuid,data} = props ?? {};
+
+          return  cardServiceAppendGiftCardDiscountCodeAudience(giftCardDiscountCodeUuid,data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceAppendGiftCardDiscountCodeAudienceMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceAppendGiftCardDiscountCodeAudience>>>
+    export type CardServiceAppendGiftCardDiscountCodeAudienceMutationBody = BodyCardServiceAppendGiftCardDiscountCodeAudience | undefined
+    export type CardServiceAppendGiftCardDiscountCodeAudienceMutationError = CardServiceAppendGiftCardDiscountCodeAudience400 | CardServiceAppendGiftCardDiscountCodeAudience401 | CardServiceAppendGiftCardDiscountCodeAudience404 | CardServiceAppendGiftCardDiscountCodeAudience409 | CardServiceAppendGiftCardDiscountCodeAudience422 | CardServiceAppendGiftCardDiscountCodeAudience500 | CardServiceAppendGiftCardDiscountCodeAudience503
+    export type CardServiceAppendGiftCardDiscountCodeAudienceMutationVariables = {giftCardDiscountCodeUuid: string;data?: BodyCardServiceAppendGiftCardDiscountCodeAudience}
+
+    /**
+ * @summary Append Gift Card Discount Code Audience
+ */
+export const useCardServiceAppendGiftCardDiscountCodeAudience = <TError = CardServiceAppendGiftCardDiscountCodeAudience400 | CardServiceAppendGiftCardDiscountCodeAudience401 | CardServiceAppendGiftCardDiscountCodeAudience404 | CardServiceAppendGiftCardDiscountCodeAudience409 | CardServiceAppendGiftCardDiscountCodeAudience422 | CardServiceAppendGiftCardDiscountCodeAudience500 | CardServiceAppendGiftCardDiscountCodeAudience503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceAppendGiftCardDiscountCodeAudience>>, TError,CardServiceAppendGiftCardDiscountCodeAudienceMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceAppendGiftCardDiscountCodeAudience>>,
+        TError,
+        CardServiceAppendGiftCardDiscountCodeAudienceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceAppendGiftCardDiscountCodeAudienceMutationOptions(options), queryClient);
+    }
+
+/**
+ * Newest members first.
+ * @summary Search Gift Card Discount Code Audience
+ */
+export const cardServiceSearchGiftCardDiscountCodeAudience = (
+    giftCardDiscountCodeUuid: string,
+    params?: CardServiceSearchGiftCardDiscountCodeAudienceParams,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<SearchGiftCardDiscountCodeAudienceOutputDTOV1>(
+      {url: `/api/v1/admin/card-services/gift-card-discount-codes/${giftCardDiscountCodeUuid}/audience`, method: 'GET',
+        params, signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceSearchGiftCardDiscountCodeAudienceQueryKey = (giftCardDiscountCodeUuid: string,
+    params?: CardServiceSearchGiftCardDiscountCodeAudienceParams,) => {
+    return [
+    `/api/v1/admin/card-services/gift-card-discount-codes/${giftCardDiscountCodeUuid}/audience`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCardServiceSearchGiftCardDiscountCodeAudienceQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>, TError = CardServiceSearchGiftCardDiscountCodeAudience400 | CardServiceSearchGiftCardDiscountCodeAudience401 | CardServiceSearchGiftCardDiscountCodeAudience404 | CardServiceSearchGiftCardDiscountCodeAudience422 | CardServiceSearchGiftCardDiscountCodeAudience500 | CardServiceSearchGiftCardDiscountCodeAudience503>(giftCardDiscountCodeUuid: string,
+    params?: CardServiceSearchGiftCardDiscountCodeAudienceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCardServiceSearchGiftCardDiscountCodeAudienceQueryKey(giftCardDiscountCodeUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>> = ({ signal }) => cardServiceSearchGiftCardDiscountCodeAudience(giftCardDiscountCodeUuid,params, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: giftCardDiscountCodeUuid !== null && giftCardDiscountCodeUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type CardServiceSearchGiftCardDiscountCodeAudienceQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>>
+export type CardServiceSearchGiftCardDiscountCodeAudienceQueryError = CardServiceSearchGiftCardDiscountCodeAudience400 | CardServiceSearchGiftCardDiscountCodeAudience401 | CardServiceSearchGiftCardDiscountCodeAudience404 | CardServiceSearchGiftCardDiscountCodeAudience422 | CardServiceSearchGiftCardDiscountCodeAudience500 | CardServiceSearchGiftCardDiscountCodeAudience503
+
+
+export function useCardServiceSearchGiftCardDiscountCodeAudience<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>, TError = CardServiceSearchGiftCardDiscountCodeAudience400 | CardServiceSearchGiftCardDiscountCodeAudience401 | CardServiceSearchGiftCardDiscountCodeAudience404 | CardServiceSearchGiftCardDiscountCodeAudience422 | CardServiceSearchGiftCardDiscountCodeAudience500 | CardServiceSearchGiftCardDiscountCodeAudience503>(
+ giftCardDiscountCodeUuid: string,
+    params: undefined |  CardServiceSearchGiftCardDiscountCodeAudienceParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceSearchGiftCardDiscountCodeAudience<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>, TError = CardServiceSearchGiftCardDiscountCodeAudience400 | CardServiceSearchGiftCardDiscountCodeAudience401 | CardServiceSearchGiftCardDiscountCodeAudience404 | CardServiceSearchGiftCardDiscountCodeAudience422 | CardServiceSearchGiftCardDiscountCodeAudience500 | CardServiceSearchGiftCardDiscountCodeAudience503>(
+ giftCardDiscountCodeUuid: string,
+    params?: CardServiceSearchGiftCardDiscountCodeAudienceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>,
+          TError,
+          Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useCardServiceSearchGiftCardDiscountCodeAudience<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>, TError = CardServiceSearchGiftCardDiscountCodeAudience400 | CardServiceSearchGiftCardDiscountCodeAudience401 | CardServiceSearchGiftCardDiscountCodeAudience404 | CardServiceSearchGiftCardDiscountCodeAudience422 | CardServiceSearchGiftCardDiscountCodeAudience500 | CardServiceSearchGiftCardDiscountCodeAudience503>(
+ giftCardDiscountCodeUuid: string,
+    params?: CardServiceSearchGiftCardDiscountCodeAudienceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Search Gift Card Discount Code Audience
+ */
+
+export function useCardServiceSearchGiftCardDiscountCodeAudience<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>, TError = CardServiceSearchGiftCardDiscountCodeAudience400 | CardServiceSearchGiftCardDiscountCodeAudience401 | CardServiceSearchGiftCardDiscountCodeAudience404 | CardServiceSearchGiftCardDiscountCodeAudience422 | CardServiceSearchGiftCardDiscountCodeAudience500 | CardServiceSearchGiftCardDiscountCodeAudience503>(
+ giftCardDiscountCodeUuid: string,
+    params?: CardServiceSearchGiftCardDiscountCodeAudienceParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDiscountCodeAudience>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getCardServiceSearchGiftCardDiscountCodeAudienceQueryOptions(giftCardDiscountCodeUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Remove Gift Card Discount Code Audience Member
+ */
+export const cardServiceRemoveGiftCardDiscountCodeAudienceMember = (
+    giftCardDiscountCodeUuid: string,
+    userUuid: string,
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<void>(
+      {url: `/api/v1/admin/card-services/gift-card-discount-codes/${giftCardDiscountCodeUuid}/audience/${userUuid}`, method: 'DELETE', signal
+    },
+      );
+    }
+
+
+
+
+export const getCardServiceRemoveGiftCardDiscountCodeAudienceMemberMutationKey = () => ['cardServiceRemoveGiftCardDiscountCodeAudienceMember'] as const;
+
+export const getCardServiceRemoveGiftCardDiscountCodeAudienceMemberMutationOptions = <TError = CardServiceRemoveGiftCardDiscountCodeAudienceMember400 | CardServiceRemoveGiftCardDiscountCodeAudienceMember401 | CardServiceRemoveGiftCardDiscountCodeAudienceMember404 | CardServiceRemoveGiftCardDiscountCodeAudienceMember409 | CardServiceRemoveGiftCardDiscountCodeAudienceMember422 | CardServiceRemoveGiftCardDiscountCodeAudienceMember500 | CardServiceRemoveGiftCardDiscountCodeAudienceMember503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceRemoveGiftCardDiscountCodeAudienceMember>>, TError,CardServiceRemoveGiftCardDiscountCodeAudienceMemberMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof cardServiceRemoveGiftCardDiscountCodeAudienceMember>>, TError,CardServiceRemoveGiftCardDiscountCodeAudienceMemberMutationVariables, TContext> => {
+
+const mutationKey = getCardServiceRemoveGiftCardDiscountCodeAudienceMemberMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceRemoveGiftCardDiscountCodeAudienceMember>>, CardServiceRemoveGiftCardDiscountCodeAudienceMemberMutationVariables> = (props) => {
+          const {giftCardDiscountCodeUuid,userUuid} = props ?? {};
+
+          return  cardServiceRemoveGiftCardDiscountCodeAudienceMember(giftCardDiscountCodeUuid,userUuid,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CardServiceRemoveGiftCardDiscountCodeAudienceMemberMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceRemoveGiftCardDiscountCodeAudienceMember>>>
+
+    export type CardServiceRemoveGiftCardDiscountCodeAudienceMemberMutationError = CardServiceRemoveGiftCardDiscountCodeAudienceMember400 | CardServiceRemoveGiftCardDiscountCodeAudienceMember401 | CardServiceRemoveGiftCardDiscountCodeAudienceMember404 | CardServiceRemoveGiftCardDiscountCodeAudienceMember409 | CardServiceRemoveGiftCardDiscountCodeAudienceMember422 | CardServiceRemoveGiftCardDiscountCodeAudienceMember500 | CardServiceRemoveGiftCardDiscountCodeAudienceMember503
+    export type CardServiceRemoveGiftCardDiscountCodeAudienceMemberMutationVariables = {giftCardDiscountCodeUuid: string;userUuid: string}
+
+    /**
+ * @summary Remove Gift Card Discount Code Audience Member
+ */
+export const useCardServiceRemoveGiftCardDiscountCodeAudienceMember = <TError = CardServiceRemoveGiftCardDiscountCodeAudienceMember400 | CardServiceRemoveGiftCardDiscountCodeAudienceMember401 | CardServiceRemoveGiftCardDiscountCodeAudienceMember404 | CardServiceRemoveGiftCardDiscountCodeAudienceMember409 | CardServiceRemoveGiftCardDiscountCodeAudienceMember422 | CardServiceRemoveGiftCardDiscountCodeAudienceMember500 | CardServiceRemoveGiftCardDiscountCodeAudienceMember503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceRemoveGiftCardDiscountCodeAudienceMember>>, TError,CardServiceRemoveGiftCardDiscountCodeAudienceMemberMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof cardServiceRemoveGiftCardDiscountCodeAudienceMember>>,
+        TError,
+        CardServiceRemoveGiftCardDiscountCodeAudienceMemberMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCardServiceRemoveGiftCardDiscountCodeAudienceMemberMutationOptions(options), queryClient);
+    }
+
+/**
  * Fields, operators, value types and options the admin rule builder may use (AN-13).
  * @summary Get Announcement Rule Catalog
  */
@@ -64081,7 +69582,7 @@ export const getContentGetAnnouncementRuleCatalogQueryKey = () => {
     }
 
 
-export const getContentGetAnnouncementRuleCatalogQueryOptions = <TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>>, }
+export const getContentGetAnnouncementRuleCatalogQueryOptions = <TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog400 | ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -64100,10 +69601,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ContentGetAnnouncementRuleCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>>
-export type ContentGetAnnouncementRuleCatalogQueryError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503
+export type ContentGetAnnouncementRuleCatalogQueryError = ContentGetAnnouncementRuleCatalog400 | ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503
 
 
-export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
+export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog400 | ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>,
@@ -64113,7 +69614,7 @@ export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
+export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog400 | ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>,
@@ -64123,7 +69624,7 @@ export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
+export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog400 | ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -64131,12 +69632,106 @@ export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<
  * @summary Get Announcement Rule Catalog
  */
 
-export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
+export function useContentGetAnnouncementRuleCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError = ContentGetAnnouncementRuleCatalog400 | ContentGetAnnouncementRuleCatalog401 | ContentGetAnnouncementRuleCatalog422 | ContentGetAnnouncementRuleCatalog500 | ContentGetAnnouncementRuleCatalog503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementRuleCatalog>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getContentGetAnnouncementRuleCatalogQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * ACTIVE campaigns running now (started_at <= now < ended_at), for the campaign_membership rule picker.
+ * @summary Get Announcement Campaign Options
+ */
+export const contentGetAnnouncementCampaignOptions = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<AnnouncementCampaignOptionsOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/rule-catalog/campaign-options`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getContentGetAnnouncementCampaignOptionsQueryKey = () => {
+    return [
+    `/api/v1/admin/announcements/rule-catalog/campaign-options`
+    ] as const;
+    }
+
+
+export const getContentGetAnnouncementCampaignOptionsQueryOptions = <TData = Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>, TError = ContentGetAnnouncementCampaignOptions400 | ContentGetAnnouncementCampaignOptions401 | ContentGetAnnouncementCampaignOptions422 | ContentGetAnnouncementCampaignOptions500 | ContentGetAnnouncementCampaignOptions503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getContentGetAnnouncementCampaignOptionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>> = ({ signal }) => contentGetAnnouncementCampaignOptions(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ContentGetAnnouncementCampaignOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>>
+export type ContentGetAnnouncementCampaignOptionsQueryError = ContentGetAnnouncementCampaignOptions400 | ContentGetAnnouncementCampaignOptions401 | ContentGetAnnouncementCampaignOptions422 | ContentGetAnnouncementCampaignOptions500 | ContentGetAnnouncementCampaignOptions503
+
+
+export function useContentGetAnnouncementCampaignOptions<TData = Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>, TError = ContentGetAnnouncementCampaignOptions400 | ContentGetAnnouncementCampaignOptions401 | ContentGetAnnouncementCampaignOptions422 | ContentGetAnnouncementCampaignOptions500 | ContentGetAnnouncementCampaignOptions503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>,
+          TError,
+          Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentGetAnnouncementCampaignOptions<TData = Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>, TError = ContentGetAnnouncementCampaignOptions400 | ContentGetAnnouncementCampaignOptions401 | ContentGetAnnouncementCampaignOptions422 | ContentGetAnnouncementCampaignOptions500 | ContentGetAnnouncementCampaignOptions503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>,
+          TError,
+          Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useContentGetAnnouncementCampaignOptions<TData = Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>, TError = ContentGetAnnouncementCampaignOptions400 | ContentGetAnnouncementCampaignOptions401 | ContentGetAnnouncementCampaignOptions422 | ContentGetAnnouncementCampaignOptions500 | ContentGetAnnouncementCampaignOptions503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Announcement Campaign Options
+ */
+
+export function useContentGetAnnouncementCampaignOptions<TData = Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>, TError = ContentGetAnnouncementCampaignOptions400 | ContentGetAnnouncementCampaignOptions401 | ContentGetAnnouncementCampaignOptions422 | ContentGetAnnouncementCampaignOptions500 | ContentGetAnnouncementCampaignOptions503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCampaignOptions>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getContentGetAnnouncementCampaignOptionsQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
@@ -64175,7 +69770,7 @@ export const getContentGetAnnouncementCatalogQueryKey = () => {
     }
 
 
-export const getContentGetAnnouncementCatalogQueryOptions = <TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>>, }
+export const getContentGetAnnouncementCatalogQueryOptions = <TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog400 | ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -64194,10 +69789,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ContentGetAnnouncementCatalogQueryResult = NonNullable<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>>
-export type ContentGetAnnouncementCatalogQueryError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503
+export type ContentGetAnnouncementCatalogQueryError = ContentGetAnnouncementCatalog400 | ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503
 
 
-export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
+export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog400 | ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>,
@@ -64207,7 +69802,7 @@ export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
+export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog400 | ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>,
@@ -64217,7 +69812,7 @@ export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<type
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
+export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog400 | ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -64225,7 +69820,7 @@ export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<type
  * @summary Get Announcement Catalog
  */
 
-export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
+export function useContentGetAnnouncementCatalog<TData = Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError = ContentGetAnnouncementCatalog400 | ContentGetAnnouncementCatalog401 | ContentGetAnnouncementCatalog422 | ContentGetAnnouncementCatalog500 | ContentGetAnnouncementCatalog503>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncementCatalog>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -64266,7 +69861,7 @@ export const contentPreviewAnnouncementAudienceCount = (
 
 export const getContentPreviewAnnouncementAudienceCountMutationKey = () => ['contentPreviewAnnouncementAudienceCount'] as const;
 
-export const getContentPreviewAnnouncementAudienceCountMutationOptions = <TError = ContentPreviewAnnouncementAudienceCount401 | ContentPreviewAnnouncementAudienceCount422 | ContentPreviewAnnouncementAudienceCount500 | ContentPreviewAnnouncementAudienceCount503 | ContentPreviewAnnouncementAudienceCount504,
+export const getContentPreviewAnnouncementAudienceCountMutationOptions = <TError = ContentPreviewAnnouncementAudienceCount400 | ContentPreviewAnnouncementAudienceCount401 | ContentPreviewAnnouncementAudienceCount422 | ContentPreviewAnnouncementAudienceCount500 | ContentPreviewAnnouncementAudienceCount503 | ContentPreviewAnnouncementAudienceCount504,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>, TError,ContentPreviewAnnouncementAudienceCountMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>, TError,ContentPreviewAnnouncementAudienceCountMutationVariables, TContext> => {
 
@@ -64295,13 +69890,13 @@ const {mutation: mutationOptions} = options ?
 
     export type ContentPreviewAnnouncementAudienceCountMutationResult = NonNullable<Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>>
     export type ContentPreviewAnnouncementAudienceCountMutationBody = PreviewAnnouncementAudienceRestInputDTOV1
-    export type ContentPreviewAnnouncementAudienceCountMutationError = ContentPreviewAnnouncementAudienceCount401 | ContentPreviewAnnouncementAudienceCount422 | ContentPreviewAnnouncementAudienceCount500 | ContentPreviewAnnouncementAudienceCount503 | ContentPreviewAnnouncementAudienceCount504
+    export type ContentPreviewAnnouncementAudienceCountMutationError = ContentPreviewAnnouncementAudienceCount400 | ContentPreviewAnnouncementAudienceCount401 | ContentPreviewAnnouncementAudienceCount422 | ContentPreviewAnnouncementAudienceCount500 | ContentPreviewAnnouncementAudienceCount503 | ContentPreviewAnnouncementAudienceCount504
     export type ContentPreviewAnnouncementAudienceCountMutationVariables = {data: PreviewAnnouncementAudienceRestInputDTOV1}
 
     /**
  * @summary Preview Announcement Audience Count
  */
-export const useContentPreviewAnnouncementAudienceCount = <TError = ContentPreviewAnnouncementAudienceCount401 | ContentPreviewAnnouncementAudienceCount422 | ContentPreviewAnnouncementAudienceCount500 | ContentPreviewAnnouncementAudienceCount503 | ContentPreviewAnnouncementAudienceCount504,
+export const useContentPreviewAnnouncementAudienceCount = <TError = ContentPreviewAnnouncementAudienceCount400 | ContentPreviewAnnouncementAudienceCount401 | ContentPreviewAnnouncementAudienceCount422 | ContentPreviewAnnouncementAudienceCount500 | ContentPreviewAnnouncementAudienceCount503 | ContentPreviewAnnouncementAudienceCount504,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>, TError,ContentPreviewAnnouncementAudienceCountMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentPreviewAnnouncementAudienceCount>>,
@@ -64313,7 +69908,81 @@ export const useContentPreviewAnnouncementAudienceCount = <TError = ContentPrevi
     }
 
 /**
- * List non-deleted announcements (AN-2).
+ * Upload a modal image to object storage; use the returned image_file_uuid in AN-1 / AN-4.
+ * @summary Upload Announcement Image
+ */
+export const contentUploadAnnouncementImage = (
+    bodyContentUploadAnnouncementImage: BodyContentUploadAnnouncementImage,
+ signal?: AbortSignal
+) => {
+
+      const formData = new FormData();
+formData.append(`image`, bodyContentUploadAnnouncementImage.image);
+if(bodyContentUploadAnnouncementImage.alt_text !== undefined && bodyContentUploadAnnouncementImage.alt_text !== null) {
+ formData.append(`alt_text`, bodyContentUploadAnnouncementImage.alt_text);
+ }
+
+      return axiosInstance<AnnouncementImageOutputDTOV1>(
+      {url: `/api/v1/admin/announcements/images`, method: 'POST',
+      headers: {'Content-Type': 'multipart/form-data', },
+       data: formData, signal
+    },
+      );
+    }
+
+
+
+
+export const getContentUploadAnnouncementImageMutationKey = () => ['contentUploadAnnouncementImage'] as const;
+
+export const getContentUploadAnnouncementImageMutationOptions = <TError = ContentUploadAnnouncementImage400 | ContentUploadAnnouncementImage401 | ContentUploadAnnouncementImage422 | ContentUploadAnnouncementImage500 | ContentUploadAnnouncementImage503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadAnnouncementImage>>, TError,ContentUploadAnnouncementImageMutationVariables, TContext>, }
+): UseMutationOptions<Awaited<ReturnType<typeof contentUploadAnnouncementImage>>, TError,ContentUploadAnnouncementImageMutationVariables, TContext> => {
+
+const mutationKey = getContentUploadAnnouncementImageMutationKey();
+const {mutation: mutationOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof contentUploadAnnouncementImage>>, ContentUploadAnnouncementImageMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  contentUploadAnnouncementImage(data,)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ContentUploadAnnouncementImageMutationResult = NonNullable<Awaited<ReturnType<typeof contentUploadAnnouncementImage>>>
+    export type ContentUploadAnnouncementImageMutationBody = BodyContentUploadAnnouncementImage
+    export type ContentUploadAnnouncementImageMutationError = ContentUploadAnnouncementImage400 | ContentUploadAnnouncementImage401 | ContentUploadAnnouncementImage422 | ContentUploadAnnouncementImage500 | ContentUploadAnnouncementImage503
+    export type ContentUploadAnnouncementImageMutationVariables = {data: BodyContentUploadAnnouncementImage}
+
+    /**
+ * @summary Upload Announcement Image
+ */
+export const useContentUploadAnnouncementImage = <TError = ContentUploadAnnouncementImage400 | ContentUploadAnnouncementImage401 | ContentUploadAnnouncementImage422 | ContentUploadAnnouncementImage500 | ContentUploadAnnouncementImage503,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadAnnouncementImage>>, TError,ContentUploadAnnouncementImageMutationVariables, TContext>, }
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof contentUploadAnnouncementImage>>,
+        TError,
+        ContentUploadAnnouncementImageMutationVariables,
+        TContext
+      > => {
+      return useMutation(getContentUploadAnnouncementImageMutationOptions(options), queryClient);
+    }
+
+/**
+ * List announcements with every enum and range filter; soft-deleted rows are included by default (AN-2).
  * @summary Search Announcements
  */
 export const contentSearchAnnouncements = (
@@ -64339,7 +70008,7 @@ export const getContentSearchAnnouncementsQueryKey = (params?: ContentSearchAnno
     }
 
 
-export const getContentSearchAnnouncementsQueryOptions = <TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(params?: ContentSearchAnnouncementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>>, }
+export const getContentSearchAnnouncementsQueryOptions = <TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements400 | ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(params?: ContentSearchAnnouncementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -64358,10 +70027,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ContentSearchAnnouncementsQueryResult = NonNullable<Awaited<ReturnType<typeof contentSearchAnnouncements>>>
-export type ContentSearchAnnouncementsQueryError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503
+export type ContentSearchAnnouncementsQueryError = ContentSearchAnnouncements400 | ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503
 
 
-export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
+export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements400 | ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
  params: undefined |  ContentSearchAnnouncementsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof contentSearchAnnouncements>>,
@@ -64371,7 +70040,7 @@ export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof 
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
+export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements400 | ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
  params?: ContentSearchAnnouncementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof contentSearchAnnouncements>>,
@@ -64381,7 +70050,7 @@ export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof 
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
+export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements400 | ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
  params?: ContentSearchAnnouncementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -64389,7 +70058,7 @@ export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof 
  * @summary Search Announcements
  */
 
-export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
+export function useContentSearchAnnouncements<TData = Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError = ContentSearchAnnouncements400 | ContentSearchAnnouncements401 | ContentSearchAnnouncements422 | ContentSearchAnnouncements500 | ContentSearchAnnouncements503>(
  params?: ContentSearchAnnouncementsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncements>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -64430,7 +70099,7 @@ export const contentCreateAnnouncement = (
 
 export const getContentCreateAnnouncementMutationKey = () => ['contentCreateAnnouncement'] as const;
 
-export const getContentCreateAnnouncementMutationOptions = <TError = ContentCreateAnnouncement401 | ContentCreateAnnouncement422 | ContentCreateAnnouncement500 | ContentCreateAnnouncement503,
+export const getContentCreateAnnouncementMutationOptions = <TError = ContentCreateAnnouncement400 | ContentCreateAnnouncement401 | ContentCreateAnnouncement422 | ContentCreateAnnouncement500 | ContentCreateAnnouncement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateAnnouncement>>, TError,ContentCreateAnnouncementMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof contentCreateAnnouncement>>, TError,ContentCreateAnnouncementMutationVariables, TContext> => {
 
@@ -64459,13 +70128,13 @@ const {mutation: mutationOptions} = options ?
 
     export type ContentCreateAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentCreateAnnouncement>>>
     export type ContentCreateAnnouncementMutationBody = CreateAnnouncementRestInputDTOV1
-    export type ContentCreateAnnouncementMutationError = ContentCreateAnnouncement401 | ContentCreateAnnouncement422 | ContentCreateAnnouncement500 | ContentCreateAnnouncement503
+    export type ContentCreateAnnouncementMutationError = ContentCreateAnnouncement400 | ContentCreateAnnouncement401 | ContentCreateAnnouncement422 | ContentCreateAnnouncement500 | ContentCreateAnnouncement503
     export type ContentCreateAnnouncementMutationVariables = {data: CreateAnnouncementRestInputDTOV1}
 
     /**
  * @summary Create Announcement
  */
-export const useContentCreateAnnouncement = <TError = ContentCreateAnnouncement401 | ContentCreateAnnouncement422 | ContentCreateAnnouncement500 | ContentCreateAnnouncement503,
+export const useContentCreateAnnouncement = <TError = ContentCreateAnnouncement400 | ContentCreateAnnouncement401 | ContentCreateAnnouncement422 | ContentCreateAnnouncement500 | ContentCreateAnnouncement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentCreateAnnouncement>>, TError,ContentCreateAnnouncementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentCreateAnnouncement>>,
@@ -64502,7 +70171,7 @@ export const getContentGetAnnouncementQueryKey = (announcementUuid: string,) => 
     }
 
 
-export const getContentGetAnnouncementQueryOptions = <TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(announcementUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>>, }
+export const getContentGetAnnouncementQueryOptions = <TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement400 | ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(announcementUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
@@ -64521,10 +70190,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ContentGetAnnouncementQueryResult = NonNullable<Awaited<ReturnType<typeof contentGetAnnouncement>>>
-export type ContentGetAnnouncementQueryError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503
+export type ContentGetAnnouncementQueryError = ContentGetAnnouncement400 | ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503
 
 
-export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
+export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement400 | ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
  announcementUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof contentGetAnnouncement>>,
@@ -64534,7 +70203,7 @@ export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof cont
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
+export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement400 | ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
  announcementUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof contentGetAnnouncement>>,
@@ -64544,7 +70213,7 @@ export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof cont
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
+export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement400 | ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
  announcementUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
@@ -64552,7 +70221,7 @@ export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof cont
  * @summary Get Announcement
  */
 
-export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
+export function useContentGetAnnouncement<TData = Awaited<ReturnType<typeof contentGetAnnouncement>>, TError = ContentGetAnnouncement400 | ContentGetAnnouncement401 | ContentGetAnnouncement404 | ContentGetAnnouncement422 | ContentGetAnnouncement500 | ContentGetAnnouncement503>(
  announcementUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentGetAnnouncement>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -64594,7 +70263,7 @@ export const contentUpdateAnnouncement = (
 
 export const getContentUpdateAnnouncementMutationKey = () => ['contentUpdateAnnouncement'] as const;
 
-export const getContentUpdateAnnouncementMutationOptions = <TError = ContentUpdateAnnouncement401 | ContentUpdateAnnouncement404 | ContentUpdateAnnouncement409 | ContentUpdateAnnouncement422 | ContentUpdateAnnouncement500 | ContentUpdateAnnouncement503,
+export const getContentUpdateAnnouncementMutationOptions = <TError = ContentUpdateAnnouncement400 | ContentUpdateAnnouncement401 | ContentUpdateAnnouncement404 | ContentUpdateAnnouncement409 | ContentUpdateAnnouncement422 | ContentUpdateAnnouncement500 | ContentUpdateAnnouncement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateAnnouncement>>, TError,ContentUpdateAnnouncementMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof contentUpdateAnnouncement>>, TError,ContentUpdateAnnouncementMutationVariables, TContext> => {
 
@@ -64623,13 +70292,13 @@ const {mutation: mutationOptions} = options ?
 
     export type ContentUpdateAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentUpdateAnnouncement>>>
     export type ContentUpdateAnnouncementMutationBody = UpdateAnnouncementRestInputDTOV1
-    export type ContentUpdateAnnouncementMutationError = ContentUpdateAnnouncement401 | ContentUpdateAnnouncement404 | ContentUpdateAnnouncement409 | ContentUpdateAnnouncement422 | ContentUpdateAnnouncement500 | ContentUpdateAnnouncement503
+    export type ContentUpdateAnnouncementMutationError = ContentUpdateAnnouncement400 | ContentUpdateAnnouncement401 | ContentUpdateAnnouncement404 | ContentUpdateAnnouncement409 | ContentUpdateAnnouncement422 | ContentUpdateAnnouncement500 | ContentUpdateAnnouncement503
     export type ContentUpdateAnnouncementMutationVariables = {announcementUuid: string;data: UpdateAnnouncementRestInputDTOV1}
 
     /**
  * @summary Update Announcement
  */
-export const useContentUpdateAnnouncement = <TError = ContentUpdateAnnouncement401 | ContentUpdateAnnouncement404 | ContentUpdateAnnouncement409 | ContentUpdateAnnouncement422 | ContentUpdateAnnouncement500 | ContentUpdateAnnouncement503,
+export const useContentUpdateAnnouncement = <TError = ContentUpdateAnnouncement400 | ContentUpdateAnnouncement401 | ContentUpdateAnnouncement404 | ContentUpdateAnnouncement409 | ContentUpdateAnnouncement422 | ContentUpdateAnnouncement500 | ContentUpdateAnnouncement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUpdateAnnouncement>>, TError,ContentUpdateAnnouncementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUpdateAnnouncement>>,
@@ -64661,7 +70330,7 @@ export const contentDeleteAnnouncement = (
 
 export const getContentDeleteAnnouncementMutationKey = () => ['contentDeleteAnnouncement'] as const;
 
-export const getContentDeleteAnnouncementMutationOptions = <TError = ContentDeleteAnnouncement401 | ContentDeleteAnnouncement404 | ContentDeleteAnnouncement422 | ContentDeleteAnnouncement500 | ContentDeleteAnnouncement503,
+export const getContentDeleteAnnouncementMutationOptions = <TError = ContentDeleteAnnouncement400 | ContentDeleteAnnouncement401 | ContentDeleteAnnouncement404 | ContentDeleteAnnouncement422 | ContentDeleteAnnouncement500 | ContentDeleteAnnouncement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentDeleteAnnouncement>>, TError,ContentDeleteAnnouncementMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof contentDeleteAnnouncement>>, TError,ContentDeleteAnnouncementMutationVariables, TContext> => {
 
@@ -64690,13 +70359,13 @@ const {mutation: mutationOptions} = options ?
 
     export type ContentDeleteAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentDeleteAnnouncement>>>
 
-    export type ContentDeleteAnnouncementMutationError = ContentDeleteAnnouncement401 | ContentDeleteAnnouncement404 | ContentDeleteAnnouncement422 | ContentDeleteAnnouncement500 | ContentDeleteAnnouncement503
+    export type ContentDeleteAnnouncementMutationError = ContentDeleteAnnouncement400 | ContentDeleteAnnouncement401 | ContentDeleteAnnouncement404 | ContentDeleteAnnouncement422 | ContentDeleteAnnouncement500 | ContentDeleteAnnouncement503
     export type ContentDeleteAnnouncementMutationVariables = {announcementUuid: string}
 
     /**
  * @summary Delete Announcement
  */
-export const useContentDeleteAnnouncement = <TError = ContentDeleteAnnouncement401 | ContentDeleteAnnouncement404 | ContentDeleteAnnouncement422 | ContentDeleteAnnouncement500 | ContentDeleteAnnouncement503,
+export const useContentDeleteAnnouncement = <TError = ContentDeleteAnnouncement400 | ContentDeleteAnnouncement401 | ContentDeleteAnnouncement404 | ContentDeleteAnnouncement422 | ContentDeleteAnnouncement500 | ContentDeleteAnnouncement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentDeleteAnnouncement>>, TError,ContentDeleteAnnouncementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentDeleteAnnouncement>>,
@@ -64728,7 +70397,7 @@ export const contentPublishAnnouncement = (
 
 export const getContentPublishAnnouncementMutationKey = () => ['contentPublishAnnouncement'] as const;
 
-export const getContentPublishAnnouncementMutationOptions = <TError = ContentPublishAnnouncement401 | ContentPublishAnnouncement404 | ContentPublishAnnouncement422 | ContentPublishAnnouncement500 | ContentPublishAnnouncement503,
+export const getContentPublishAnnouncementMutationOptions = <TError = ContentPublishAnnouncement400 | ContentPublishAnnouncement401 | ContentPublishAnnouncement404 | ContentPublishAnnouncement422 | ContentPublishAnnouncement500 | ContentPublishAnnouncement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentPublishAnnouncement>>, TError,ContentPublishAnnouncementMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof contentPublishAnnouncement>>, TError,ContentPublishAnnouncementMutationVariables, TContext> => {
 
@@ -64757,13 +70426,13 @@ const {mutation: mutationOptions} = options ?
 
     export type ContentPublishAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentPublishAnnouncement>>>
 
-    export type ContentPublishAnnouncementMutationError = ContentPublishAnnouncement401 | ContentPublishAnnouncement404 | ContentPublishAnnouncement422 | ContentPublishAnnouncement500 | ContentPublishAnnouncement503
+    export type ContentPublishAnnouncementMutationError = ContentPublishAnnouncement400 | ContentPublishAnnouncement401 | ContentPublishAnnouncement404 | ContentPublishAnnouncement422 | ContentPublishAnnouncement500 | ContentPublishAnnouncement503
     export type ContentPublishAnnouncementMutationVariables = {announcementUuid: string}
 
     /**
  * @summary Publish Announcement
  */
-export const useContentPublishAnnouncement = <TError = ContentPublishAnnouncement401 | ContentPublishAnnouncement404 | ContentPublishAnnouncement422 | ContentPublishAnnouncement500 | ContentPublishAnnouncement503,
+export const useContentPublishAnnouncement = <TError = ContentPublishAnnouncement400 | ContentPublishAnnouncement401 | ContentPublishAnnouncement404 | ContentPublishAnnouncement422 | ContentPublishAnnouncement500 | ContentPublishAnnouncement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentPublishAnnouncement>>, TError,ContentPublishAnnouncementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentPublishAnnouncement>>,
@@ -64795,7 +70464,7 @@ export const contentDeactivateAnnouncement = (
 
 export const getContentDeactivateAnnouncementMutationKey = () => ['contentDeactivateAnnouncement'] as const;
 
-export const getContentDeactivateAnnouncementMutationOptions = <TError = ContentDeactivateAnnouncement401 | ContentDeactivateAnnouncement404 | ContentDeactivateAnnouncement422 | ContentDeactivateAnnouncement500 | ContentDeactivateAnnouncement503,
+export const getContentDeactivateAnnouncementMutationOptions = <TError = ContentDeactivateAnnouncement400 | ContentDeactivateAnnouncement401 | ContentDeactivateAnnouncement404 | ContentDeactivateAnnouncement422 | ContentDeactivateAnnouncement500 | ContentDeactivateAnnouncement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentDeactivateAnnouncement>>, TError,ContentDeactivateAnnouncementMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof contentDeactivateAnnouncement>>, TError,ContentDeactivateAnnouncementMutationVariables, TContext> => {
 
@@ -64824,13 +70493,13 @@ const {mutation: mutationOptions} = options ?
 
     export type ContentDeactivateAnnouncementMutationResult = NonNullable<Awaited<ReturnType<typeof contentDeactivateAnnouncement>>>
 
-    export type ContentDeactivateAnnouncementMutationError = ContentDeactivateAnnouncement401 | ContentDeactivateAnnouncement404 | ContentDeactivateAnnouncement422 | ContentDeactivateAnnouncement500 | ContentDeactivateAnnouncement503
+    export type ContentDeactivateAnnouncementMutationError = ContentDeactivateAnnouncement400 | ContentDeactivateAnnouncement401 | ContentDeactivateAnnouncement404 | ContentDeactivateAnnouncement422 | ContentDeactivateAnnouncement500 | ContentDeactivateAnnouncement503
     export type ContentDeactivateAnnouncementMutationVariables = {announcementUuid: string}
 
     /**
  * @summary Deactivate Announcement
  */
-export const useContentDeactivateAnnouncement = <TError = ContentDeactivateAnnouncement401 | ContentDeactivateAnnouncement404 | ContentDeactivateAnnouncement422 | ContentDeactivateAnnouncement500 | ContentDeactivateAnnouncement503,
+export const useContentDeactivateAnnouncement = <TError = ContentDeactivateAnnouncement400 | ContentDeactivateAnnouncement401 | ContentDeactivateAnnouncement404 | ContentDeactivateAnnouncement422 | ContentDeactivateAnnouncement500 | ContentDeactivateAnnouncement503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentDeactivateAnnouncement>>, TError,ContentDeactivateAnnouncementMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentDeactivateAnnouncement>>,
@@ -64870,7 +70539,7 @@ if(bodyContentUploadAnnouncementAudienceUsers.mode !== undefined) {
 
 export const getContentUploadAnnouncementAudienceUsersMutationKey = () => ['contentUploadAnnouncementAudienceUsers'] as const;
 
-export const getContentUploadAnnouncementAudienceUsersMutationOptions = <TError = ContentUploadAnnouncementAudienceUsers401 | ContentUploadAnnouncementAudienceUsers404 | ContentUploadAnnouncementAudienceUsers422 | ContentUploadAnnouncementAudienceUsers500 | ContentUploadAnnouncementAudienceUsers503,
+export const getContentUploadAnnouncementAudienceUsersMutationOptions = <TError = ContentUploadAnnouncementAudienceUsers400 | ContentUploadAnnouncementAudienceUsers401 | ContentUploadAnnouncementAudienceUsers404 | ContentUploadAnnouncementAudienceUsers422 | ContentUploadAnnouncementAudienceUsers500 | ContentUploadAnnouncementAudienceUsers503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>, TError,ContentUploadAnnouncementAudienceUsersMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>, TError,ContentUploadAnnouncementAudienceUsersMutationVariables, TContext> => {
 
@@ -64899,13 +70568,13 @@ const {mutation: mutationOptions} = options ?
 
     export type ContentUploadAnnouncementAudienceUsersMutationResult = NonNullable<Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>>
     export type ContentUploadAnnouncementAudienceUsersMutationBody = BodyContentUploadAnnouncementAudienceUsers
-    export type ContentUploadAnnouncementAudienceUsersMutationError = ContentUploadAnnouncementAudienceUsers401 | ContentUploadAnnouncementAudienceUsers404 | ContentUploadAnnouncementAudienceUsers422 | ContentUploadAnnouncementAudienceUsers500 | ContentUploadAnnouncementAudienceUsers503
+    export type ContentUploadAnnouncementAudienceUsersMutationError = ContentUploadAnnouncementAudienceUsers400 | ContentUploadAnnouncementAudienceUsers401 | ContentUploadAnnouncementAudienceUsers404 | ContentUploadAnnouncementAudienceUsers422 | ContentUploadAnnouncementAudienceUsers500 | ContentUploadAnnouncementAudienceUsers503
     export type ContentUploadAnnouncementAudienceUsersMutationVariables = {announcementUuid: string;data: BodyContentUploadAnnouncementAudienceUsers}
 
     /**
  * @summary Upload Announcement Audience Users
  */
-export const useContentUploadAnnouncementAudienceUsers = <TError = ContentUploadAnnouncementAudienceUsers401 | ContentUploadAnnouncementAudienceUsers404 | ContentUploadAnnouncementAudienceUsers422 | ContentUploadAnnouncementAudienceUsers500 | ContentUploadAnnouncementAudienceUsers503,
+export const useContentUploadAnnouncementAudienceUsers = <TError = ContentUploadAnnouncementAudienceUsers400 | ContentUploadAnnouncementAudienceUsers401 | ContentUploadAnnouncementAudienceUsers404 | ContentUploadAnnouncementAudienceUsers422 | ContentUploadAnnouncementAudienceUsers500 | ContentUploadAnnouncementAudienceUsers503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>, TError,ContentUploadAnnouncementAudienceUsersMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentUploadAnnouncementAudienceUsers>>,
@@ -64937,7 +70606,7 @@ export const contentResolveAnnouncementAudience = (
 
 export const getContentResolveAnnouncementAudienceMutationKey = () => ['contentResolveAnnouncementAudience'] as const;
 
-export const getContentResolveAnnouncementAudienceMutationOptions = <TError = ContentResolveAnnouncementAudience401 | ContentResolveAnnouncementAudience404 | ContentResolveAnnouncementAudience409 | ContentResolveAnnouncementAudience422 | ContentResolveAnnouncementAudience500 | ContentResolveAnnouncementAudience503,
+export const getContentResolveAnnouncementAudienceMutationOptions = <TError = ContentResolveAnnouncementAudience400 | ContentResolveAnnouncementAudience401 | ContentResolveAnnouncementAudience404 | ContentResolveAnnouncementAudience409 | ContentResolveAnnouncementAudience422 | ContentResolveAnnouncementAudience500 | ContentResolveAnnouncementAudience503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>, TError,ContentResolveAnnouncementAudienceMutationVariables, TContext>, }
 ): UseMutationOptions<Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>, TError,ContentResolveAnnouncementAudienceMutationVariables, TContext> => {
 
@@ -64966,13 +70635,13 @@ const {mutation: mutationOptions} = options ?
 
     export type ContentResolveAnnouncementAudienceMutationResult = NonNullable<Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>>
 
-    export type ContentResolveAnnouncementAudienceMutationError = ContentResolveAnnouncementAudience401 | ContentResolveAnnouncementAudience404 | ContentResolveAnnouncementAudience409 | ContentResolveAnnouncementAudience422 | ContentResolveAnnouncementAudience500 | ContentResolveAnnouncementAudience503
+    export type ContentResolveAnnouncementAudienceMutationError = ContentResolveAnnouncementAudience400 | ContentResolveAnnouncementAudience401 | ContentResolveAnnouncementAudience404 | ContentResolveAnnouncementAudience409 | ContentResolveAnnouncementAudience422 | ContentResolveAnnouncementAudience500 | ContentResolveAnnouncementAudience503
     export type ContentResolveAnnouncementAudienceMutationVariables = {announcementUuid: string}
 
     /**
  * @summary Resolve Announcement Audience
  */
-export const useContentResolveAnnouncementAudience = <TError = ContentResolveAnnouncementAudience401 | ContentResolveAnnouncementAudience404 | ContentResolveAnnouncementAudience409 | ContentResolveAnnouncementAudience422 | ContentResolveAnnouncementAudience500 | ContentResolveAnnouncementAudience503,
+export const useContentResolveAnnouncementAudience = <TError = ContentResolveAnnouncementAudience400 | ContentResolveAnnouncementAudience401 | ContentResolveAnnouncementAudience404 | ContentResolveAnnouncementAudience409 | ContentResolveAnnouncementAudience422 | ContentResolveAnnouncementAudience500 | ContentResolveAnnouncementAudience503,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>, TError,ContentResolveAnnouncementAudienceMutationVariables, TContext>, }
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof contentResolveAnnouncementAudience>>,
@@ -64984,7 +70653,7 @@ export const useContentResolveAnnouncementAudience = <TError = ContentResolveAnn
     }
 
 /**
- * Audience run history, newest first (AN-10).
+ * Audience run history, newest first, with status / trigger / count / time filters (AN-10).
  * @summary Search Announcement Audience Runs
  */
 export const contentSearchAnnouncementAudienceRuns = (
@@ -65012,7 +70681,7 @@ export const getContentSearchAnnouncementAudienceRunsQueryKey = (announcementUui
     }
 
 
-export const getContentSearchAnnouncementAudienceRunsQueryOptions = <TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(announcementUuid: string,
+export const getContentSearchAnnouncementAudienceRunsQueryOptions = <TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns400 | ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(announcementUuid: string,
     params?: ContentSearchAnnouncementAudienceRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>>, }
 ) => {
 
@@ -65032,10 +70701,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ContentSearchAnnouncementAudienceRunsQueryResult = NonNullable<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>>
-export type ContentSearchAnnouncementAudienceRunsQueryError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503
+export type ContentSearchAnnouncementAudienceRunsQueryError = ContentSearchAnnouncementAudienceRuns400 | ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503
 
 
-export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
+export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns400 | ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
  announcementUuid: string,
     params: undefined |  ContentSearchAnnouncementAudienceRunsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -65046,7 +70715,7 @@ export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnT
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
+export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns400 | ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
  announcementUuid: string,
     params?: ContentSearchAnnouncementAudienceRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -65057,7 +70726,7 @@ export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnT
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
+export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns400 | ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
  announcementUuid: string,
     params?: ContentSearchAnnouncementAudienceRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -65066,7 +70735,7 @@ export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnT
  * @summary Search Announcement Audience Runs
  */
 
-export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
+export function useContentSearchAnnouncementAudienceRuns<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError = ContentSearchAnnouncementAudienceRuns400 | ContentSearchAnnouncementAudienceRuns401 | ContentSearchAnnouncementAudienceRuns404 | ContentSearchAnnouncementAudienceRuns422 | ContentSearchAnnouncementAudienceRuns500 | ContentSearchAnnouncementAudienceRuns503>(
  announcementUuid: string,
     params?: ContentSearchAnnouncementAudienceRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceRuns>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -65114,7 +70783,7 @@ export const getContentSearchAnnouncementAudienceUsersQueryKey = (announcementUu
     }
 
 
-export const getContentSearchAnnouncementAudienceUsersQueryOptions = <TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(announcementUuid: string,
+export const getContentSearchAnnouncementAudienceUsersQueryOptions = <TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers400 | ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(announcementUuid: string,
     params?: ContentSearchAnnouncementAudienceUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>>, }
 ) => {
 
@@ -65134,10 +70803,10 @@ const {query: queryOptions} = options ?? {};
 }
 
 export type ContentSearchAnnouncementAudienceUsersQueryResult = NonNullable<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>>
-export type ContentSearchAnnouncementAudienceUsersQueryError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503
+export type ContentSearchAnnouncementAudienceUsersQueryError = ContentSearchAnnouncementAudienceUsers400 | ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503
 
 
-export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
+export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers400 | ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
  announcementUuid: string,
     params: undefined |  ContentSearchAnnouncementAudienceUsersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
@@ -65148,7 +70817,7 @@ export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<Return
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
+export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers400 | ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
  announcementUuid: string,
     params?: ContentSearchAnnouncementAudienceUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
@@ -65159,7 +70828,7 @@ export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<Return
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
+export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers400 | ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
  announcementUuid: string,
     params?: ContentSearchAnnouncementAudienceUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -65168,7 +70837,7 @@ export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<Return
  * @summary Search Announcement Audience Users
  */
 
-export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
+export function useContentSearchAnnouncementAudienceUsers<TData = Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError = ContentSearchAnnouncementAudienceUsers400 | ContentSearchAnnouncementAudienceUsers401 | ContentSearchAnnouncementAudienceUsers404 | ContentSearchAnnouncementAudienceUsers422 | ContentSearchAnnouncementAudienceUsers500 | ContentSearchAnnouncementAudienceUsers503>(
  announcementUuid: string,
     params?: ContentSearchAnnouncementAudienceUsersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof contentSearchAnnouncementAudienceUsers>>, TError, TData>>, }
  , queryClient?: QueryClient
@@ -73380,2490 +79049,6 @@ export function useTreasuryListTreasuryPositions<TData = Awaited<ReturnType<type
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getTreasuryListTreasuryPositionsQueryOptions(options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * Upload a logo; send the returned logo_file_uuid when creating or editing a brand.
- * @summary Upload Gift Card Brand Logo
- */
-export const cardServiceUploadGiftCardBrandLogo = (
-    bodyCardServiceUploadGiftCardBrandLogo: BodyCardServiceUploadGiftCardBrandLogo,
- signal?: AbortSignal
-) => {
-
-      const formData = new FormData();
-formData.append(`logo`, bodyCardServiceUploadGiftCardBrandLogo.logo);
-if(bodyCardServiceUploadGiftCardBrandLogo.alt_text !== undefined && bodyCardServiceUploadGiftCardBrandLogo.alt_text !== null) {
- formData.append(`alt_text`, bodyCardServiceUploadGiftCardBrandLogo.alt_text);
- }
-
-      return axiosInstance<GiftCardBrandLogoOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-brands/logo`, method: 'POST',
-      headers: {'Content-Type': 'multipart/form-data', },
-       data: formData, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceUploadGiftCardBrandLogoMutationKey = () => ['cardServiceUploadGiftCardBrandLogo'] as const;
-
-export const getCardServiceUploadGiftCardBrandLogoMutationOptions = <TError = CardServiceUploadGiftCardBrandLogo400 | CardServiceUploadGiftCardBrandLogo401 | CardServiceUploadGiftCardBrandLogo422 | CardServiceUploadGiftCardBrandLogo500 | CardServiceUploadGiftCardBrandLogo503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUploadGiftCardBrandLogo>>, TError,CardServiceUploadGiftCardBrandLogoMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceUploadGiftCardBrandLogo>>, TError,CardServiceUploadGiftCardBrandLogoMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceUploadGiftCardBrandLogoMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceUploadGiftCardBrandLogo>>, CardServiceUploadGiftCardBrandLogoMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  cardServiceUploadGiftCardBrandLogo(data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceUploadGiftCardBrandLogoMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceUploadGiftCardBrandLogo>>>
-    export type CardServiceUploadGiftCardBrandLogoMutationBody = BodyCardServiceUploadGiftCardBrandLogo
-    export type CardServiceUploadGiftCardBrandLogoMutationError = CardServiceUploadGiftCardBrandLogo400 | CardServiceUploadGiftCardBrandLogo401 | CardServiceUploadGiftCardBrandLogo422 | CardServiceUploadGiftCardBrandLogo500 | CardServiceUploadGiftCardBrandLogo503
-    export type CardServiceUploadGiftCardBrandLogoMutationVariables = {data: BodyCardServiceUploadGiftCardBrandLogo}
-
-    /**
- * @summary Upload Gift Card Brand Logo
- */
-export const useCardServiceUploadGiftCardBrandLogo = <TError = CardServiceUploadGiftCardBrandLogo400 | CardServiceUploadGiftCardBrandLogo401 | CardServiceUploadGiftCardBrandLogo422 | CardServiceUploadGiftCardBrandLogo500 | CardServiceUploadGiftCardBrandLogo503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUploadGiftCardBrandLogo>>, TError,CardServiceUploadGiftCardBrandLogoMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceUploadGiftCardBrandLogo>>,
-        TError,
-        CardServiceUploadGiftCardBrandLogoMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceUploadGiftCardBrandLogoMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Search Gift Card Brands
- */
-export const cardServiceSearchGiftCardBrands = (
-    params?: CardServiceSearchGiftCardBrandsParams,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<SearchGiftCardBrandsOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-brands`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceSearchGiftCardBrandsQueryKey = (params?: CardServiceSearchGiftCardBrandsParams,) => {
-    return [
-    `/api/v1/admin/card-services/gift-card-brands`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getCardServiceSearchGiftCardBrandsQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError = CardServiceSearchGiftCardBrands400 | CardServiceSearchGiftCardBrands401 | CardServiceSearchGiftCardBrands422 | CardServiceSearchGiftCardBrands500 | CardServiceSearchGiftCardBrands503>(params?: CardServiceSearchGiftCardBrandsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getCardServiceSearchGiftCardBrandsQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>> = ({ signal }) => cardServiceSearchGiftCardBrands(params, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type CardServiceSearchGiftCardBrandsQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>>
-export type CardServiceSearchGiftCardBrandsQueryError = CardServiceSearchGiftCardBrands400 | CardServiceSearchGiftCardBrands401 | CardServiceSearchGiftCardBrands422 | CardServiceSearchGiftCardBrands500 | CardServiceSearchGiftCardBrands503
-
-
-export function useCardServiceSearchGiftCardBrands<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError = CardServiceSearchGiftCardBrands400 | CardServiceSearchGiftCardBrands401 | CardServiceSearchGiftCardBrands422 | CardServiceSearchGiftCardBrands500 | CardServiceSearchGiftCardBrands503>(
- params: undefined |  CardServiceSearchGiftCardBrandsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceSearchGiftCardBrands<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError = CardServiceSearchGiftCardBrands400 | CardServiceSearchGiftCardBrands401 | CardServiceSearchGiftCardBrands422 | CardServiceSearchGiftCardBrands500 | CardServiceSearchGiftCardBrands503>(
- params?: CardServiceSearchGiftCardBrandsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceSearchGiftCardBrands<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError = CardServiceSearchGiftCardBrands400 | CardServiceSearchGiftCardBrands401 | CardServiceSearchGiftCardBrands422 | CardServiceSearchGiftCardBrands500 | CardServiceSearchGiftCardBrands503>(
- params?: CardServiceSearchGiftCardBrandsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Search Gift Card Brands
- */
-
-export function useCardServiceSearchGiftCardBrands<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError = CardServiceSearchGiftCardBrands400 | CardServiceSearchGiftCardBrands401 | CardServiceSearchGiftCardBrands422 | CardServiceSearchGiftCardBrands500 | CardServiceSearchGiftCardBrands503>(
- params?: CardServiceSearchGiftCardBrandsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardBrands>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getCardServiceSearchGiftCardBrandsQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary Create Gift Card Brand
- */
-export const cardServiceCreateGiftCardBrand = (
-    createGiftCardBrandRestInputDTOV1: CreateGiftCardBrandRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardBrandOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-brands`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createGiftCardBrandRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceCreateGiftCardBrandMutationKey = () => ['cardServiceCreateGiftCardBrand'] as const;
-
-export const getCardServiceCreateGiftCardBrandMutationOptions = <TError = CardServiceCreateGiftCardBrand400 | CardServiceCreateGiftCardBrand401 | CardServiceCreateGiftCardBrand422 | CardServiceCreateGiftCardBrand500 | CardServiceCreateGiftCardBrand503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardBrand>>, TError,CardServiceCreateGiftCardBrandMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardBrand>>, TError,CardServiceCreateGiftCardBrandMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceCreateGiftCardBrandMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceCreateGiftCardBrand>>, CardServiceCreateGiftCardBrandMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  cardServiceCreateGiftCardBrand(data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceCreateGiftCardBrandMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceCreateGiftCardBrand>>>
-    export type CardServiceCreateGiftCardBrandMutationBody = CreateGiftCardBrandRestInputDTOV1
-    export type CardServiceCreateGiftCardBrandMutationError = CardServiceCreateGiftCardBrand400 | CardServiceCreateGiftCardBrand401 | CardServiceCreateGiftCardBrand422 | CardServiceCreateGiftCardBrand500 | CardServiceCreateGiftCardBrand503
-    export type CardServiceCreateGiftCardBrandMutationVariables = {data: CreateGiftCardBrandRestInputDTOV1}
-
-    /**
- * @summary Create Gift Card Brand
- */
-export const useCardServiceCreateGiftCardBrand = <TError = CardServiceCreateGiftCardBrand400 | CardServiceCreateGiftCardBrand401 | CardServiceCreateGiftCardBrand422 | CardServiceCreateGiftCardBrand500 | CardServiceCreateGiftCardBrand503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardBrand>>, TError,CardServiceCreateGiftCardBrandMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceCreateGiftCardBrand>>,
-        TError,
-        CardServiceCreateGiftCardBrandMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceCreateGiftCardBrandMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Get Gift Card Brand
- */
-export const cardServiceGetGiftCardBrand = (
-    giftCardBrandUuid: string,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardBrandOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-brands/${giftCardBrandUuid}`, method: 'GET', signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceGetGiftCardBrandQueryKey = (giftCardBrandUuid: string,) => {
-    return [
-    `/api/v1/admin/card-services/gift-card-brands/${giftCardBrandUuid}`
-    ] as const;
-    }
-
-
-export const getCardServiceGetGiftCardBrandQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError = CardServiceGetGiftCardBrand400 | CardServiceGetGiftCardBrand401 | CardServiceGetGiftCardBrand404 | CardServiceGetGiftCardBrand422 | CardServiceGetGiftCardBrand500 | CardServiceGetGiftCardBrand503>(giftCardBrandUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getCardServiceGetGiftCardBrandQueryKey(giftCardBrandUuid);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>> = ({ signal }) => cardServiceGetGiftCardBrand(giftCardBrandUuid, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: giftCardBrandUuid !== null && giftCardBrandUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type CardServiceGetGiftCardBrandQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>>
-export type CardServiceGetGiftCardBrandQueryError = CardServiceGetGiftCardBrand400 | CardServiceGetGiftCardBrand401 | CardServiceGetGiftCardBrand404 | CardServiceGetGiftCardBrand422 | CardServiceGetGiftCardBrand500 | CardServiceGetGiftCardBrand503
-
-
-export function useCardServiceGetGiftCardBrand<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError = CardServiceGetGiftCardBrand400 | CardServiceGetGiftCardBrand401 | CardServiceGetGiftCardBrand404 | CardServiceGetGiftCardBrand422 | CardServiceGetGiftCardBrand500 | CardServiceGetGiftCardBrand503>(
- giftCardBrandUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceGetGiftCardBrand<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError = CardServiceGetGiftCardBrand400 | CardServiceGetGiftCardBrand401 | CardServiceGetGiftCardBrand404 | CardServiceGetGiftCardBrand422 | CardServiceGetGiftCardBrand500 | CardServiceGetGiftCardBrand503>(
- giftCardBrandUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceGetGiftCardBrand<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError = CardServiceGetGiftCardBrand400 | CardServiceGetGiftCardBrand401 | CardServiceGetGiftCardBrand404 | CardServiceGetGiftCardBrand422 | CardServiceGetGiftCardBrand500 | CardServiceGetGiftCardBrand503>(
- giftCardBrandUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Gift Card Brand
- */
-
-export function useCardServiceGetGiftCardBrand<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError = CardServiceGetGiftCardBrand400 | CardServiceGetGiftCardBrand401 | CardServiceGetGiftCardBrand404 | CardServiceGetGiftCardBrand422 | CardServiceGetGiftCardBrand500 | CardServiceGetGiftCardBrand503>(
- giftCardBrandUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardBrand>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getCardServiceGetGiftCardBrandQueryOptions(giftCardBrandUuid,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * Archive the row and insert the edited copy: the response carries a new uuid, old orders keep the old row.
- * @summary Update Gift Card Brand
- */
-export const cardServiceUpdateGiftCardBrand = (
-    giftCardBrandUuid: string,
-    updateGiftCardBrandRestInputDTOV1: UpdateGiftCardBrandRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardBrandOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-brands/${giftCardBrandUuid}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateGiftCardBrandRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceUpdateGiftCardBrandMutationKey = () => ['cardServiceUpdateGiftCardBrand'] as const;
-
-export const getCardServiceUpdateGiftCardBrandMutationOptions = <TError = CardServiceUpdateGiftCardBrand400 | CardServiceUpdateGiftCardBrand401 | CardServiceUpdateGiftCardBrand404 | CardServiceUpdateGiftCardBrand409 | CardServiceUpdateGiftCardBrand422 | CardServiceUpdateGiftCardBrand500 | CardServiceUpdateGiftCardBrand503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardBrand>>, TError,CardServiceUpdateGiftCardBrandMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardBrand>>, TError,CardServiceUpdateGiftCardBrandMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceUpdateGiftCardBrandMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceUpdateGiftCardBrand>>, CardServiceUpdateGiftCardBrandMutationVariables> = (props) => {
-          const {giftCardBrandUuid,data} = props ?? {};
-
-          return  cardServiceUpdateGiftCardBrand(giftCardBrandUuid,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceUpdateGiftCardBrandMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceUpdateGiftCardBrand>>>
-    export type CardServiceUpdateGiftCardBrandMutationBody = UpdateGiftCardBrandRestInputDTOV1
-    export type CardServiceUpdateGiftCardBrandMutationError = CardServiceUpdateGiftCardBrand400 | CardServiceUpdateGiftCardBrand401 | CardServiceUpdateGiftCardBrand404 | CardServiceUpdateGiftCardBrand409 | CardServiceUpdateGiftCardBrand422 | CardServiceUpdateGiftCardBrand500 | CardServiceUpdateGiftCardBrand503
-    export type CardServiceUpdateGiftCardBrandMutationVariables = {giftCardBrandUuid: string;data: UpdateGiftCardBrandRestInputDTOV1}
-
-    /**
- * @summary Update Gift Card Brand
- */
-export const useCardServiceUpdateGiftCardBrand = <TError = CardServiceUpdateGiftCardBrand400 | CardServiceUpdateGiftCardBrand401 | CardServiceUpdateGiftCardBrand404 | CardServiceUpdateGiftCardBrand409 | CardServiceUpdateGiftCardBrand422 | CardServiceUpdateGiftCardBrand500 | CardServiceUpdateGiftCardBrand503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardBrand>>, TError,CardServiceUpdateGiftCardBrandMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceUpdateGiftCardBrand>>,
-        TError,
-        CardServiceUpdateGiftCardBrandMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceUpdateGiftCardBrandMutationOptions(options), queryClient);
-    }
-
-/**
- * Archive the row; it stays for old orders.
- * @summary Delete Gift Card Brand
- */
-export const cardServiceDeleteGiftCardBrand = (
-    giftCardBrandUuid: string,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<void>(
-      {url: `/api/v1/admin/card-services/gift-card-brands/${giftCardBrandUuid}`, method: 'DELETE', signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceDeleteGiftCardBrandMutationKey = () => ['cardServiceDeleteGiftCardBrand'] as const;
-
-export const getCardServiceDeleteGiftCardBrandMutationOptions = <TError = CardServiceDeleteGiftCardBrand400 | CardServiceDeleteGiftCardBrand401 | CardServiceDeleteGiftCardBrand404 | CardServiceDeleteGiftCardBrand409 | CardServiceDeleteGiftCardBrand422 | CardServiceDeleteGiftCardBrand500 | CardServiceDeleteGiftCardBrand503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardBrand>>, TError,CardServiceDeleteGiftCardBrandMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardBrand>>, TError,CardServiceDeleteGiftCardBrandMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceDeleteGiftCardBrandMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceDeleteGiftCardBrand>>, CardServiceDeleteGiftCardBrandMutationVariables> = (props) => {
-          const {giftCardBrandUuid} = props ?? {};
-
-          return  cardServiceDeleteGiftCardBrand(giftCardBrandUuid,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceDeleteGiftCardBrandMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceDeleteGiftCardBrand>>>
-
-    export type CardServiceDeleteGiftCardBrandMutationError = CardServiceDeleteGiftCardBrand400 | CardServiceDeleteGiftCardBrand401 | CardServiceDeleteGiftCardBrand404 | CardServiceDeleteGiftCardBrand409 | CardServiceDeleteGiftCardBrand422 | CardServiceDeleteGiftCardBrand500 | CardServiceDeleteGiftCardBrand503
-    export type CardServiceDeleteGiftCardBrandMutationVariables = {giftCardBrandUuid: string}
-
-    /**
- * @summary Delete Gift Card Brand
- */
-export const useCardServiceDeleteGiftCardBrand = <TError = CardServiceDeleteGiftCardBrand400 | CardServiceDeleteGiftCardBrand401 | CardServiceDeleteGiftCardBrand404 | CardServiceDeleteGiftCardBrand409 | CardServiceDeleteGiftCardBrand422 | CardServiceDeleteGiftCardBrand500 | CardServiceDeleteGiftCardBrand503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardBrand>>, TError,CardServiceDeleteGiftCardBrandMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceDeleteGiftCardBrand>>,
-        TError,
-        CardServiceDeleteGiftCardBrandMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceDeleteGiftCardBrandMutationOptions(options), queryClient);
-    }
-
-/**
- * Disable or enable in place; open orders are not affected.
- * @summary Set Gift Card Brand Status
- */
-export const cardServiceSetGiftCardBrandStatus = (
-    giftCardBrandUuid: string,
-    setGiftCardCatalogueStatusRestInputDTOV1: SetGiftCardCatalogueStatusRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardBrandOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-brands/${giftCardBrandUuid}/status`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: setGiftCardCatalogueStatusRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceSetGiftCardBrandStatusMutationKey = () => ['cardServiceSetGiftCardBrandStatus'] as const;
-
-export const getCardServiceSetGiftCardBrandStatusMutationOptions = <TError = CardServiceSetGiftCardBrandStatus400 | CardServiceSetGiftCardBrandStatus401 | CardServiceSetGiftCardBrandStatus404 | CardServiceSetGiftCardBrandStatus409 | CardServiceSetGiftCardBrandStatus422 | CardServiceSetGiftCardBrandStatus500 | CardServiceSetGiftCardBrandStatus503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardBrandStatus>>, TError,CardServiceSetGiftCardBrandStatusMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardBrandStatus>>, TError,CardServiceSetGiftCardBrandStatusMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceSetGiftCardBrandStatusMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceSetGiftCardBrandStatus>>, CardServiceSetGiftCardBrandStatusMutationVariables> = (props) => {
-          const {giftCardBrandUuid,data} = props ?? {};
-
-          return  cardServiceSetGiftCardBrandStatus(giftCardBrandUuid,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceSetGiftCardBrandStatusMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceSetGiftCardBrandStatus>>>
-    export type CardServiceSetGiftCardBrandStatusMutationBody = SetGiftCardCatalogueStatusRestInputDTOV1
-    export type CardServiceSetGiftCardBrandStatusMutationError = CardServiceSetGiftCardBrandStatus400 | CardServiceSetGiftCardBrandStatus401 | CardServiceSetGiftCardBrandStatus404 | CardServiceSetGiftCardBrandStatus409 | CardServiceSetGiftCardBrandStatus422 | CardServiceSetGiftCardBrandStatus500 | CardServiceSetGiftCardBrandStatus503
-    export type CardServiceSetGiftCardBrandStatusMutationVariables = {giftCardBrandUuid: string;data: SetGiftCardCatalogueStatusRestInputDTOV1}
-
-    /**
- * @summary Set Gift Card Brand Status
- */
-export const useCardServiceSetGiftCardBrandStatus = <TError = CardServiceSetGiftCardBrandStatus400 | CardServiceSetGiftCardBrandStatus401 | CardServiceSetGiftCardBrandStatus404 | CardServiceSetGiftCardBrandStatus409 | CardServiceSetGiftCardBrandStatus422 | CardServiceSetGiftCardBrandStatus500 | CardServiceSetGiftCardBrandStatus503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardBrandStatus>>, TError,CardServiceSetGiftCardBrandStatusMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceSetGiftCardBrandStatus>>,
-        TError,
-        CardServiceSetGiftCardBrandStatusMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceSetGiftCardBrandStatusMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Search Gift Card Products
- */
-export const cardServiceSearchGiftCardProducts = (
-    params?: CardServiceSearchGiftCardProductsParams,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<SearchGiftCardProductsOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-products`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceSearchGiftCardProductsQueryKey = (params?: CardServiceSearchGiftCardProductsParams,) => {
-    return [
-    `/api/v1/admin/card-services/gift-card-products`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getCardServiceSearchGiftCardProductsQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError = CardServiceSearchGiftCardProducts400 | CardServiceSearchGiftCardProducts401 | CardServiceSearchGiftCardProducts422 | CardServiceSearchGiftCardProducts500 | CardServiceSearchGiftCardProducts503>(params?: CardServiceSearchGiftCardProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getCardServiceSearchGiftCardProductsQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>> = ({ signal }) => cardServiceSearchGiftCardProducts(params, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type CardServiceSearchGiftCardProductsQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>>
-export type CardServiceSearchGiftCardProductsQueryError = CardServiceSearchGiftCardProducts400 | CardServiceSearchGiftCardProducts401 | CardServiceSearchGiftCardProducts422 | CardServiceSearchGiftCardProducts500 | CardServiceSearchGiftCardProducts503
-
-
-export function useCardServiceSearchGiftCardProducts<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError = CardServiceSearchGiftCardProducts400 | CardServiceSearchGiftCardProducts401 | CardServiceSearchGiftCardProducts422 | CardServiceSearchGiftCardProducts500 | CardServiceSearchGiftCardProducts503>(
- params: undefined |  CardServiceSearchGiftCardProductsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceSearchGiftCardProducts<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError = CardServiceSearchGiftCardProducts400 | CardServiceSearchGiftCardProducts401 | CardServiceSearchGiftCardProducts422 | CardServiceSearchGiftCardProducts500 | CardServiceSearchGiftCardProducts503>(
- params?: CardServiceSearchGiftCardProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceSearchGiftCardProducts<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError = CardServiceSearchGiftCardProducts400 | CardServiceSearchGiftCardProducts401 | CardServiceSearchGiftCardProducts422 | CardServiceSearchGiftCardProducts500 | CardServiceSearchGiftCardProducts503>(
- params?: CardServiceSearchGiftCardProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Search Gift Card Products
- */
-
-export function useCardServiceSearchGiftCardProducts<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError = CardServiceSearchGiftCardProducts400 | CardServiceSearchGiftCardProducts401 | CardServiceSearchGiftCardProducts422 | CardServiceSearchGiftCardProducts500 | CardServiceSearchGiftCardProducts503>(
- params?: CardServiceSearchGiftCardProductsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardProducts>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getCardServiceSearchGiftCardProductsQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary Create Gift Card Product
- */
-export const cardServiceCreateGiftCardProduct = (
-    createGiftCardProductRestInputDTOV1: CreateGiftCardProductRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardProductOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-products`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createGiftCardProductRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceCreateGiftCardProductMutationKey = () => ['cardServiceCreateGiftCardProduct'] as const;
-
-export const getCardServiceCreateGiftCardProductMutationOptions = <TError = CardServiceCreateGiftCardProduct400 | CardServiceCreateGiftCardProduct401 | CardServiceCreateGiftCardProduct404 | CardServiceCreateGiftCardProduct409 | CardServiceCreateGiftCardProduct422 | CardServiceCreateGiftCardProduct500 | CardServiceCreateGiftCardProduct503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardProduct>>, TError,CardServiceCreateGiftCardProductMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardProduct>>, TError,CardServiceCreateGiftCardProductMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceCreateGiftCardProductMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceCreateGiftCardProduct>>, CardServiceCreateGiftCardProductMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  cardServiceCreateGiftCardProduct(data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceCreateGiftCardProductMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceCreateGiftCardProduct>>>
-    export type CardServiceCreateGiftCardProductMutationBody = CreateGiftCardProductRestInputDTOV1
-    export type CardServiceCreateGiftCardProductMutationError = CardServiceCreateGiftCardProduct400 | CardServiceCreateGiftCardProduct401 | CardServiceCreateGiftCardProduct404 | CardServiceCreateGiftCardProduct409 | CardServiceCreateGiftCardProduct422 | CardServiceCreateGiftCardProduct500 | CardServiceCreateGiftCardProduct503
-    export type CardServiceCreateGiftCardProductMutationVariables = {data: CreateGiftCardProductRestInputDTOV1}
-
-    /**
- * @summary Create Gift Card Product
- */
-export const useCardServiceCreateGiftCardProduct = <TError = CardServiceCreateGiftCardProduct400 | CardServiceCreateGiftCardProduct401 | CardServiceCreateGiftCardProduct404 | CardServiceCreateGiftCardProduct409 | CardServiceCreateGiftCardProduct422 | CardServiceCreateGiftCardProduct500 | CardServiceCreateGiftCardProduct503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardProduct>>, TError,CardServiceCreateGiftCardProductMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceCreateGiftCardProduct>>,
-        TError,
-        CardServiceCreateGiftCardProductMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceCreateGiftCardProductMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Get Gift Card Product
- */
-export const cardServiceGetGiftCardProduct = (
-    giftCardProductUuid: string,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardProductOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-products/${giftCardProductUuid}`, method: 'GET', signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceGetGiftCardProductQueryKey = (giftCardProductUuid: string,) => {
-    return [
-    `/api/v1/admin/card-services/gift-card-products/${giftCardProductUuid}`
-    ] as const;
-    }
-
-
-export const getCardServiceGetGiftCardProductQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError = CardServiceGetGiftCardProduct400 | CardServiceGetGiftCardProduct401 | CardServiceGetGiftCardProduct404 | CardServiceGetGiftCardProduct422 | CardServiceGetGiftCardProduct500 | CardServiceGetGiftCardProduct503>(giftCardProductUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getCardServiceGetGiftCardProductQueryKey(giftCardProductUuid);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>> = ({ signal }) => cardServiceGetGiftCardProduct(giftCardProductUuid, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: giftCardProductUuid !== null && giftCardProductUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type CardServiceGetGiftCardProductQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>>
-export type CardServiceGetGiftCardProductQueryError = CardServiceGetGiftCardProduct400 | CardServiceGetGiftCardProduct401 | CardServiceGetGiftCardProduct404 | CardServiceGetGiftCardProduct422 | CardServiceGetGiftCardProduct500 | CardServiceGetGiftCardProduct503
-
-
-export function useCardServiceGetGiftCardProduct<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError = CardServiceGetGiftCardProduct400 | CardServiceGetGiftCardProduct401 | CardServiceGetGiftCardProduct404 | CardServiceGetGiftCardProduct422 | CardServiceGetGiftCardProduct500 | CardServiceGetGiftCardProduct503>(
- giftCardProductUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceGetGiftCardProduct<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError = CardServiceGetGiftCardProduct400 | CardServiceGetGiftCardProduct401 | CardServiceGetGiftCardProduct404 | CardServiceGetGiftCardProduct422 | CardServiceGetGiftCardProduct500 | CardServiceGetGiftCardProduct503>(
- giftCardProductUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceGetGiftCardProduct<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError = CardServiceGetGiftCardProduct400 | CardServiceGetGiftCardProduct401 | CardServiceGetGiftCardProduct404 | CardServiceGetGiftCardProduct422 | CardServiceGetGiftCardProduct500 | CardServiceGetGiftCardProduct503>(
- giftCardProductUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Gift Card Product
- */
-
-export function useCardServiceGetGiftCardProduct<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError = CardServiceGetGiftCardProduct400 | CardServiceGetGiftCardProduct401 | CardServiceGetGiftCardProduct404 | CardServiceGetGiftCardProduct422 | CardServiceGetGiftCardProduct500 | CardServiceGetGiftCardProduct503>(
- giftCardProductUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardProduct>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getCardServiceGetGiftCardProductQueryOptions(giftCardProductUuid,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * Archive the row and insert the edited copy: the response carries a new uuid, old orders keep the old row.
- * @summary Update Gift Card Product
- */
-export const cardServiceUpdateGiftCardProduct = (
-    giftCardProductUuid: string,
-    updateGiftCardProductRestInputDTOV1: UpdateGiftCardProductRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardProductOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-products/${giftCardProductUuid}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateGiftCardProductRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceUpdateGiftCardProductMutationKey = () => ['cardServiceUpdateGiftCardProduct'] as const;
-
-export const getCardServiceUpdateGiftCardProductMutationOptions = <TError = CardServiceUpdateGiftCardProduct400 | CardServiceUpdateGiftCardProduct401 | CardServiceUpdateGiftCardProduct404 | CardServiceUpdateGiftCardProduct409 | CardServiceUpdateGiftCardProduct422 | CardServiceUpdateGiftCardProduct500 | CardServiceUpdateGiftCardProduct503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardProduct>>, TError,CardServiceUpdateGiftCardProductMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardProduct>>, TError,CardServiceUpdateGiftCardProductMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceUpdateGiftCardProductMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceUpdateGiftCardProduct>>, CardServiceUpdateGiftCardProductMutationVariables> = (props) => {
-          const {giftCardProductUuid,data} = props ?? {};
-
-          return  cardServiceUpdateGiftCardProduct(giftCardProductUuid,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceUpdateGiftCardProductMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceUpdateGiftCardProduct>>>
-    export type CardServiceUpdateGiftCardProductMutationBody = UpdateGiftCardProductRestInputDTOV1
-    export type CardServiceUpdateGiftCardProductMutationError = CardServiceUpdateGiftCardProduct400 | CardServiceUpdateGiftCardProduct401 | CardServiceUpdateGiftCardProduct404 | CardServiceUpdateGiftCardProduct409 | CardServiceUpdateGiftCardProduct422 | CardServiceUpdateGiftCardProduct500 | CardServiceUpdateGiftCardProduct503
-    export type CardServiceUpdateGiftCardProductMutationVariables = {giftCardProductUuid: string;data: UpdateGiftCardProductRestInputDTOV1}
-
-    /**
- * @summary Update Gift Card Product
- */
-export const useCardServiceUpdateGiftCardProduct = <TError = CardServiceUpdateGiftCardProduct400 | CardServiceUpdateGiftCardProduct401 | CardServiceUpdateGiftCardProduct404 | CardServiceUpdateGiftCardProduct409 | CardServiceUpdateGiftCardProduct422 | CardServiceUpdateGiftCardProduct500 | CardServiceUpdateGiftCardProduct503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardProduct>>, TError,CardServiceUpdateGiftCardProductMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceUpdateGiftCardProduct>>,
-        TError,
-        CardServiceUpdateGiftCardProductMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceUpdateGiftCardProductMutationOptions(options), queryClient);
-    }
-
-/**
- * Archive the row; it stays for old orders.
- * @summary Delete Gift Card Product
- */
-export const cardServiceDeleteGiftCardProduct = (
-    giftCardProductUuid: string,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<void>(
-      {url: `/api/v1/admin/card-services/gift-card-products/${giftCardProductUuid}`, method: 'DELETE', signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceDeleteGiftCardProductMutationKey = () => ['cardServiceDeleteGiftCardProduct'] as const;
-
-export const getCardServiceDeleteGiftCardProductMutationOptions = <TError = CardServiceDeleteGiftCardProduct400 | CardServiceDeleteGiftCardProduct401 | CardServiceDeleteGiftCardProduct404 | CardServiceDeleteGiftCardProduct409 | CardServiceDeleteGiftCardProduct422 | CardServiceDeleteGiftCardProduct500 | CardServiceDeleteGiftCardProduct503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardProduct>>, TError,CardServiceDeleteGiftCardProductMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardProduct>>, TError,CardServiceDeleteGiftCardProductMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceDeleteGiftCardProductMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceDeleteGiftCardProduct>>, CardServiceDeleteGiftCardProductMutationVariables> = (props) => {
-          const {giftCardProductUuid} = props ?? {};
-
-          return  cardServiceDeleteGiftCardProduct(giftCardProductUuid,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceDeleteGiftCardProductMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceDeleteGiftCardProduct>>>
-
-    export type CardServiceDeleteGiftCardProductMutationError = CardServiceDeleteGiftCardProduct400 | CardServiceDeleteGiftCardProduct401 | CardServiceDeleteGiftCardProduct404 | CardServiceDeleteGiftCardProduct409 | CardServiceDeleteGiftCardProduct422 | CardServiceDeleteGiftCardProduct500 | CardServiceDeleteGiftCardProduct503
-    export type CardServiceDeleteGiftCardProductMutationVariables = {giftCardProductUuid: string}
-
-    /**
- * @summary Delete Gift Card Product
- */
-export const useCardServiceDeleteGiftCardProduct = <TError = CardServiceDeleteGiftCardProduct400 | CardServiceDeleteGiftCardProduct401 | CardServiceDeleteGiftCardProduct404 | CardServiceDeleteGiftCardProduct409 | CardServiceDeleteGiftCardProduct422 | CardServiceDeleteGiftCardProduct500 | CardServiceDeleteGiftCardProduct503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardProduct>>, TError,CardServiceDeleteGiftCardProductMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceDeleteGiftCardProduct>>,
-        TError,
-        CardServiceDeleteGiftCardProductMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceDeleteGiftCardProductMutationOptions(options), queryClient);
-    }
-
-/**
- * Disable or enable in place; open orders are not affected.
- * @summary Set Gift Card Product Status
- */
-export const cardServiceSetGiftCardProductStatus = (
-    giftCardProductUuid: string,
-    setGiftCardCatalogueStatusRestInputDTOV1: SetGiftCardCatalogueStatusRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardProductOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-products/${giftCardProductUuid}/status`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: setGiftCardCatalogueStatusRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceSetGiftCardProductStatusMutationKey = () => ['cardServiceSetGiftCardProductStatus'] as const;
-
-export const getCardServiceSetGiftCardProductStatusMutationOptions = <TError = CardServiceSetGiftCardProductStatus400 | CardServiceSetGiftCardProductStatus401 | CardServiceSetGiftCardProductStatus404 | CardServiceSetGiftCardProductStatus409 | CardServiceSetGiftCardProductStatus422 | CardServiceSetGiftCardProductStatus500 | CardServiceSetGiftCardProductStatus503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardProductStatus>>, TError,CardServiceSetGiftCardProductStatusMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardProductStatus>>, TError,CardServiceSetGiftCardProductStatusMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceSetGiftCardProductStatusMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceSetGiftCardProductStatus>>, CardServiceSetGiftCardProductStatusMutationVariables> = (props) => {
-          const {giftCardProductUuid,data} = props ?? {};
-
-          return  cardServiceSetGiftCardProductStatus(giftCardProductUuid,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceSetGiftCardProductStatusMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceSetGiftCardProductStatus>>>
-    export type CardServiceSetGiftCardProductStatusMutationBody = SetGiftCardCatalogueStatusRestInputDTOV1
-    export type CardServiceSetGiftCardProductStatusMutationError = CardServiceSetGiftCardProductStatus400 | CardServiceSetGiftCardProductStatus401 | CardServiceSetGiftCardProductStatus404 | CardServiceSetGiftCardProductStatus409 | CardServiceSetGiftCardProductStatus422 | CardServiceSetGiftCardProductStatus500 | CardServiceSetGiftCardProductStatus503
-    export type CardServiceSetGiftCardProductStatusMutationVariables = {giftCardProductUuid: string;data: SetGiftCardCatalogueStatusRestInputDTOV1}
-
-    /**
- * @summary Set Gift Card Product Status
- */
-export const useCardServiceSetGiftCardProductStatus = <TError = CardServiceSetGiftCardProductStatus400 | CardServiceSetGiftCardProductStatus401 | CardServiceSetGiftCardProductStatus404 | CardServiceSetGiftCardProductStatus409 | CardServiceSetGiftCardProductStatus422 | CardServiceSetGiftCardProductStatus500 | CardServiceSetGiftCardProductStatus503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardProductStatus>>, TError,CardServiceSetGiftCardProductStatusMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceSetGiftCardProductStatus>>,
-        TError,
-        CardServiceSetGiftCardProductStatusMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceSetGiftCardProductStatusMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Search Gift Card Denominations
- */
-export const cardServiceSearchGiftCardDenominations = (
-    params?: CardServiceSearchGiftCardDenominationsParams,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<SearchGiftCardDenominationsOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-denominations`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceSearchGiftCardDenominationsQueryKey = (params?: CardServiceSearchGiftCardDenominationsParams,) => {
-    return [
-    `/api/v1/admin/card-services/gift-card-denominations`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getCardServiceSearchGiftCardDenominationsQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError = CardServiceSearchGiftCardDenominations400 | CardServiceSearchGiftCardDenominations401 | CardServiceSearchGiftCardDenominations422 | CardServiceSearchGiftCardDenominations500 | CardServiceSearchGiftCardDenominations503>(params?: CardServiceSearchGiftCardDenominationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getCardServiceSearchGiftCardDenominationsQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>> = ({ signal }) => cardServiceSearchGiftCardDenominations(params, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type CardServiceSearchGiftCardDenominationsQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>>
-export type CardServiceSearchGiftCardDenominationsQueryError = CardServiceSearchGiftCardDenominations400 | CardServiceSearchGiftCardDenominations401 | CardServiceSearchGiftCardDenominations422 | CardServiceSearchGiftCardDenominations500 | CardServiceSearchGiftCardDenominations503
-
-
-export function useCardServiceSearchGiftCardDenominations<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError = CardServiceSearchGiftCardDenominations400 | CardServiceSearchGiftCardDenominations401 | CardServiceSearchGiftCardDenominations422 | CardServiceSearchGiftCardDenominations500 | CardServiceSearchGiftCardDenominations503>(
- params: undefined |  CardServiceSearchGiftCardDenominationsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceSearchGiftCardDenominations<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError = CardServiceSearchGiftCardDenominations400 | CardServiceSearchGiftCardDenominations401 | CardServiceSearchGiftCardDenominations422 | CardServiceSearchGiftCardDenominations500 | CardServiceSearchGiftCardDenominations503>(
- params?: CardServiceSearchGiftCardDenominationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceSearchGiftCardDenominations<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError = CardServiceSearchGiftCardDenominations400 | CardServiceSearchGiftCardDenominations401 | CardServiceSearchGiftCardDenominations422 | CardServiceSearchGiftCardDenominations500 | CardServiceSearchGiftCardDenominations503>(
- params?: CardServiceSearchGiftCardDenominationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Search Gift Card Denominations
- */
-
-export function useCardServiceSearchGiftCardDenominations<TData = Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError = CardServiceSearchGiftCardDenominations400 | CardServiceSearchGiftCardDenominations401 | CardServiceSearchGiftCardDenominations422 | CardServiceSearchGiftCardDenominations500 | CardServiceSearchGiftCardDenominations503>(
- params?: CardServiceSearchGiftCardDenominationsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchGiftCardDenominations>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getCardServiceSearchGiftCardDenominationsQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary Create Gift Card Denomination
- */
-export const cardServiceCreateGiftCardDenomination = (
-    createGiftCardDenominationRestInputDTOV1: CreateGiftCardDenominationRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardDenominationOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-denominations`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: createGiftCardDenominationRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceCreateGiftCardDenominationMutationKey = () => ['cardServiceCreateGiftCardDenomination'] as const;
-
-export const getCardServiceCreateGiftCardDenominationMutationOptions = <TError = CardServiceCreateGiftCardDenomination400 | CardServiceCreateGiftCardDenomination401 | CardServiceCreateGiftCardDenomination404 | CardServiceCreateGiftCardDenomination409 | CardServiceCreateGiftCardDenomination422 | CardServiceCreateGiftCardDenomination500 | CardServiceCreateGiftCardDenomination503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardDenomination>>, TError,CardServiceCreateGiftCardDenominationMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardDenomination>>, TError,CardServiceCreateGiftCardDenominationMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceCreateGiftCardDenominationMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceCreateGiftCardDenomination>>, CardServiceCreateGiftCardDenominationMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  cardServiceCreateGiftCardDenomination(data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceCreateGiftCardDenominationMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceCreateGiftCardDenomination>>>
-    export type CardServiceCreateGiftCardDenominationMutationBody = CreateGiftCardDenominationRestInputDTOV1
-    export type CardServiceCreateGiftCardDenominationMutationError = CardServiceCreateGiftCardDenomination400 | CardServiceCreateGiftCardDenomination401 | CardServiceCreateGiftCardDenomination404 | CardServiceCreateGiftCardDenomination409 | CardServiceCreateGiftCardDenomination422 | CardServiceCreateGiftCardDenomination500 | CardServiceCreateGiftCardDenomination503
-    export type CardServiceCreateGiftCardDenominationMutationVariables = {data: CreateGiftCardDenominationRestInputDTOV1}
-
-    /**
- * @summary Create Gift Card Denomination
- */
-export const useCardServiceCreateGiftCardDenomination = <TError = CardServiceCreateGiftCardDenomination400 | CardServiceCreateGiftCardDenomination401 | CardServiceCreateGiftCardDenomination404 | CardServiceCreateGiftCardDenomination409 | CardServiceCreateGiftCardDenomination422 | CardServiceCreateGiftCardDenomination500 | CardServiceCreateGiftCardDenomination503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCreateGiftCardDenomination>>, TError,CardServiceCreateGiftCardDenominationMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceCreateGiftCardDenomination>>,
-        TError,
-        CardServiceCreateGiftCardDenominationMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceCreateGiftCardDenominationMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Get Gift Card Denomination
- */
-export const cardServiceGetGiftCardDenomination = (
-    giftCardDenominationUuid: string,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardDenominationOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-denominations/${giftCardDenominationUuid}`, method: 'GET', signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceGetGiftCardDenominationQueryKey = (giftCardDenominationUuid: string,) => {
-    return [
-    `/api/v1/admin/card-services/gift-card-denominations/${giftCardDenominationUuid}`
-    ] as const;
-    }
-
-
-export const getCardServiceGetGiftCardDenominationQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError = CardServiceGetGiftCardDenomination400 | CardServiceGetGiftCardDenomination401 | CardServiceGetGiftCardDenomination404 | CardServiceGetGiftCardDenomination422 | CardServiceGetGiftCardDenomination500 | CardServiceGetGiftCardDenomination503>(giftCardDenominationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getCardServiceGetGiftCardDenominationQueryKey(giftCardDenominationUuid);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>> = ({ signal }) => cardServiceGetGiftCardDenomination(giftCardDenominationUuid, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: giftCardDenominationUuid !== null && giftCardDenominationUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type CardServiceGetGiftCardDenominationQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>>
-export type CardServiceGetGiftCardDenominationQueryError = CardServiceGetGiftCardDenomination400 | CardServiceGetGiftCardDenomination401 | CardServiceGetGiftCardDenomination404 | CardServiceGetGiftCardDenomination422 | CardServiceGetGiftCardDenomination500 | CardServiceGetGiftCardDenomination503
-
-
-export function useCardServiceGetGiftCardDenomination<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError = CardServiceGetGiftCardDenomination400 | CardServiceGetGiftCardDenomination401 | CardServiceGetGiftCardDenomination404 | CardServiceGetGiftCardDenomination422 | CardServiceGetGiftCardDenomination500 | CardServiceGetGiftCardDenomination503>(
- giftCardDenominationUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceGetGiftCardDenomination<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError = CardServiceGetGiftCardDenomination400 | CardServiceGetGiftCardDenomination401 | CardServiceGetGiftCardDenomination404 | CardServiceGetGiftCardDenomination422 | CardServiceGetGiftCardDenomination500 | CardServiceGetGiftCardDenomination503>(
- giftCardDenominationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceGetGiftCardDenomination<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError = CardServiceGetGiftCardDenomination400 | CardServiceGetGiftCardDenomination401 | CardServiceGetGiftCardDenomination404 | CardServiceGetGiftCardDenomination422 | CardServiceGetGiftCardDenomination500 | CardServiceGetGiftCardDenomination503>(
- giftCardDenominationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Gift Card Denomination
- */
-
-export function useCardServiceGetGiftCardDenomination<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError = CardServiceGetGiftCardDenomination400 | CardServiceGetGiftCardDenomination401 | CardServiceGetGiftCardDenomination404 | CardServiceGetGiftCardDenomination422 | CardServiceGetGiftCardDenomination500 | CardServiceGetGiftCardDenomination503>(
- giftCardDenominationUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardDenomination>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getCardServiceGetGiftCardDenominationQueryOptions(giftCardDenominationUuid,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * Archive the row and insert the edited copy: the response carries a new uuid, old orders keep the old row.
- * @summary Update Gift Card Denomination
- */
-export const cardServiceUpdateGiftCardDenomination = (
-    giftCardDenominationUuid: string,
-    updateGiftCardDenominationRestInputDTOV1: UpdateGiftCardDenominationRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardDenominationOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-denominations/${giftCardDenominationUuid}`, method: 'PUT',
-      headers: {'Content-Type': 'application/json', },
-      data: updateGiftCardDenominationRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceUpdateGiftCardDenominationMutationKey = () => ['cardServiceUpdateGiftCardDenomination'] as const;
-
-export const getCardServiceUpdateGiftCardDenominationMutationOptions = <TError = CardServiceUpdateGiftCardDenomination400 | CardServiceUpdateGiftCardDenomination401 | CardServiceUpdateGiftCardDenomination404 | CardServiceUpdateGiftCardDenomination409 | CardServiceUpdateGiftCardDenomination422 | CardServiceUpdateGiftCardDenomination500 | CardServiceUpdateGiftCardDenomination503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDenomination>>, TError,CardServiceUpdateGiftCardDenominationMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDenomination>>, TError,CardServiceUpdateGiftCardDenominationMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceUpdateGiftCardDenominationMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDenomination>>, CardServiceUpdateGiftCardDenominationMutationVariables> = (props) => {
-          const {giftCardDenominationUuid,data} = props ?? {};
-
-          return  cardServiceUpdateGiftCardDenomination(giftCardDenominationUuid,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceUpdateGiftCardDenominationMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDenomination>>>
-    export type CardServiceUpdateGiftCardDenominationMutationBody = UpdateGiftCardDenominationRestInputDTOV1
-    export type CardServiceUpdateGiftCardDenominationMutationError = CardServiceUpdateGiftCardDenomination400 | CardServiceUpdateGiftCardDenomination401 | CardServiceUpdateGiftCardDenomination404 | CardServiceUpdateGiftCardDenomination409 | CardServiceUpdateGiftCardDenomination422 | CardServiceUpdateGiftCardDenomination500 | CardServiceUpdateGiftCardDenomination503
-    export type CardServiceUpdateGiftCardDenominationMutationVariables = {giftCardDenominationUuid: string;data: UpdateGiftCardDenominationRestInputDTOV1}
-
-    /**
- * @summary Update Gift Card Denomination
- */
-export const useCardServiceUpdateGiftCardDenomination = <TError = CardServiceUpdateGiftCardDenomination400 | CardServiceUpdateGiftCardDenomination401 | CardServiceUpdateGiftCardDenomination404 | CardServiceUpdateGiftCardDenomination409 | CardServiceUpdateGiftCardDenomination422 | CardServiceUpdateGiftCardDenomination500 | CardServiceUpdateGiftCardDenomination503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceUpdateGiftCardDenomination>>, TError,CardServiceUpdateGiftCardDenominationMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceUpdateGiftCardDenomination>>,
-        TError,
-        CardServiceUpdateGiftCardDenominationMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceUpdateGiftCardDenominationMutationOptions(options), queryClient);
-    }
-
-/**
- * Archive the row; it stays for old orders.
- * @summary Delete Gift Card Denomination
- */
-export const cardServiceDeleteGiftCardDenomination = (
-    giftCardDenominationUuid: string,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<void>(
-      {url: `/api/v1/admin/card-services/gift-card-denominations/${giftCardDenominationUuid}`, method: 'DELETE', signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceDeleteGiftCardDenominationMutationKey = () => ['cardServiceDeleteGiftCardDenomination'] as const;
-
-export const getCardServiceDeleteGiftCardDenominationMutationOptions = <TError = CardServiceDeleteGiftCardDenomination400 | CardServiceDeleteGiftCardDenomination401 | CardServiceDeleteGiftCardDenomination404 | CardServiceDeleteGiftCardDenomination409 | CardServiceDeleteGiftCardDenomination422 | CardServiceDeleteGiftCardDenomination500 | CardServiceDeleteGiftCardDenomination503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDenomination>>, TError,CardServiceDeleteGiftCardDenominationMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDenomination>>, TError,CardServiceDeleteGiftCardDenominationMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceDeleteGiftCardDenominationMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDenomination>>, CardServiceDeleteGiftCardDenominationMutationVariables> = (props) => {
-          const {giftCardDenominationUuid} = props ?? {};
-
-          return  cardServiceDeleteGiftCardDenomination(giftCardDenominationUuid,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceDeleteGiftCardDenominationMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDenomination>>>
-
-    export type CardServiceDeleteGiftCardDenominationMutationError = CardServiceDeleteGiftCardDenomination400 | CardServiceDeleteGiftCardDenomination401 | CardServiceDeleteGiftCardDenomination404 | CardServiceDeleteGiftCardDenomination409 | CardServiceDeleteGiftCardDenomination422 | CardServiceDeleteGiftCardDenomination500 | CardServiceDeleteGiftCardDenomination503
-    export type CardServiceDeleteGiftCardDenominationMutationVariables = {giftCardDenominationUuid: string}
-
-    /**
- * @summary Delete Gift Card Denomination
- */
-export const useCardServiceDeleteGiftCardDenomination = <TError = CardServiceDeleteGiftCardDenomination400 | CardServiceDeleteGiftCardDenomination401 | CardServiceDeleteGiftCardDenomination404 | CardServiceDeleteGiftCardDenomination409 | CardServiceDeleteGiftCardDenomination422 | CardServiceDeleteGiftCardDenomination500 | CardServiceDeleteGiftCardDenomination503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceDeleteGiftCardDenomination>>, TError,CardServiceDeleteGiftCardDenominationMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceDeleteGiftCardDenomination>>,
-        TError,
-        CardServiceDeleteGiftCardDenominationMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceDeleteGiftCardDenominationMutationOptions(options), queryClient);
-    }
-
-/**
- * Disable or enable in place; open orders are not affected.
- * @summary Set Gift Card Denomination Status
- */
-export const cardServiceSetGiftCardDenominationStatus = (
-    giftCardDenominationUuid: string,
-    setGiftCardCatalogueStatusRestInputDTOV1: SetGiftCardCatalogueStatusRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardDenominationOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-denominations/${giftCardDenominationUuid}/status`, method: 'PATCH',
-      headers: {'Content-Type': 'application/json', },
-      data: setGiftCardCatalogueStatusRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceSetGiftCardDenominationStatusMutationKey = () => ['cardServiceSetGiftCardDenominationStatus'] as const;
-
-export const getCardServiceSetGiftCardDenominationStatusMutationOptions = <TError = CardServiceSetGiftCardDenominationStatus400 | CardServiceSetGiftCardDenominationStatus401 | CardServiceSetGiftCardDenominationStatus404 | CardServiceSetGiftCardDenominationStatus409 | CardServiceSetGiftCardDenominationStatus422 | CardServiceSetGiftCardDenominationStatus500 | CardServiceSetGiftCardDenominationStatus503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardDenominationStatus>>, TError,CardServiceSetGiftCardDenominationStatusMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardDenominationStatus>>, TError,CardServiceSetGiftCardDenominationStatusMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceSetGiftCardDenominationStatusMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceSetGiftCardDenominationStatus>>, CardServiceSetGiftCardDenominationStatusMutationVariables> = (props) => {
-          const {giftCardDenominationUuid,data} = props ?? {};
-
-          return  cardServiceSetGiftCardDenominationStatus(giftCardDenominationUuid,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceSetGiftCardDenominationStatusMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceSetGiftCardDenominationStatus>>>
-    export type CardServiceSetGiftCardDenominationStatusMutationBody = SetGiftCardCatalogueStatusRestInputDTOV1
-    export type CardServiceSetGiftCardDenominationStatusMutationError = CardServiceSetGiftCardDenominationStatus400 | CardServiceSetGiftCardDenominationStatus401 | CardServiceSetGiftCardDenominationStatus404 | CardServiceSetGiftCardDenominationStatus409 | CardServiceSetGiftCardDenominationStatus422 | CardServiceSetGiftCardDenominationStatus500 | CardServiceSetGiftCardDenominationStatus503
-    export type CardServiceSetGiftCardDenominationStatusMutationVariables = {giftCardDenominationUuid: string;data: SetGiftCardCatalogueStatusRestInputDTOV1}
-
-    /**
- * @summary Set Gift Card Denomination Status
- */
-export const useCardServiceSetGiftCardDenominationStatus = <TError = CardServiceSetGiftCardDenominationStatus400 | CardServiceSetGiftCardDenominationStatus401 | CardServiceSetGiftCardDenominationStatus404 | CardServiceSetGiftCardDenominationStatus409 | CardServiceSetGiftCardDenominationStatus422 | CardServiceSetGiftCardDenominationStatus500 | CardServiceSetGiftCardDenominationStatus503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceSetGiftCardDenominationStatus>>, TError,CardServiceSetGiftCardDenominationStatusMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceSetGiftCardDenominationStatus>>,
-        TError,
-        CardServiceSetGiftCardDenominationStatusMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceSetGiftCardDenominationStatusMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Search Card Service Queue
- */
-export const cardServiceSearchCardServiceQueue = (
-    params?: CardServiceSearchCardServiceQueueParams,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<SearchCardServiceQueueOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/queue`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceSearchCardServiceQueueQueryKey = (params?: CardServiceSearchCardServiceQueueParams,) => {
-    return [
-    `/api/v1/admin/card-services/queue`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getCardServiceSearchCardServiceQueueQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError = CardServiceSearchCardServiceQueue400 | CardServiceSearchCardServiceQueue401 | CardServiceSearchCardServiceQueue422 | CardServiceSearchCardServiceQueue500 | CardServiceSearchCardServiceQueue503>(params?: CardServiceSearchCardServiceQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getCardServiceSearchCardServiceQueueQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>> = ({ signal }) => cardServiceSearchCardServiceQueue(params, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type CardServiceSearchCardServiceQueueQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>>
-export type CardServiceSearchCardServiceQueueQueryError = CardServiceSearchCardServiceQueue400 | CardServiceSearchCardServiceQueue401 | CardServiceSearchCardServiceQueue422 | CardServiceSearchCardServiceQueue500 | CardServiceSearchCardServiceQueue503
-
-
-export function useCardServiceSearchCardServiceQueue<TData = Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError = CardServiceSearchCardServiceQueue400 | CardServiceSearchCardServiceQueue401 | CardServiceSearchCardServiceQueue422 | CardServiceSearchCardServiceQueue500 | CardServiceSearchCardServiceQueue503>(
- params: undefined |  CardServiceSearchCardServiceQueueParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceSearchCardServiceQueue<TData = Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError = CardServiceSearchCardServiceQueue400 | CardServiceSearchCardServiceQueue401 | CardServiceSearchCardServiceQueue422 | CardServiceSearchCardServiceQueue500 | CardServiceSearchCardServiceQueue503>(
- params?: CardServiceSearchCardServiceQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceSearchCardServiceQueue<TData = Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError = CardServiceSearchCardServiceQueue400 | CardServiceSearchCardServiceQueue401 | CardServiceSearchCardServiceQueue422 | CardServiceSearchCardServiceQueue500 | CardServiceSearchCardServiceQueue503>(
- params?: CardServiceSearchCardServiceQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Search Card Service Queue
- */
-
-export function useCardServiceSearchCardServiceQueue<TData = Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError = CardServiceSearchCardServiceQueue400 | CardServiceSearchCardServiceQueue401 | CardServiceSearchCardServiceQueue422 | CardServiceSearchCardServiceQueue500 | CardServiceSearchCardServiceQueue503>(
- params?: CardServiceSearchCardServiceQueueParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceSearchCardServiceQueue>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getCardServiceSearchCardServiceQueueQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary Get Gift Card Order
- */
-export const cardServiceGetGiftCardOrder = (
-    giftCardOrderUuid: string,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}`, method: 'GET', signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceGetGiftCardOrderQueryKey = (giftCardOrderUuid: string,) => {
-    return [
-    `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}`
-    ] as const;
-    }
-
-
-export const getCardServiceGetGiftCardOrderQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError = CardServiceGetGiftCardOrder400 | CardServiceGetGiftCardOrder401 | CardServiceGetGiftCardOrder404 | CardServiceGetGiftCardOrder422 | CardServiceGetGiftCardOrder500 | CardServiceGetGiftCardOrder503>(giftCardOrderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getCardServiceGetGiftCardOrderQueryKey(giftCardOrderUuid);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>> = ({ signal }) => cardServiceGetGiftCardOrder(giftCardOrderUuid, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: giftCardOrderUuid !== null && giftCardOrderUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type CardServiceGetGiftCardOrderQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>>
-export type CardServiceGetGiftCardOrderQueryError = CardServiceGetGiftCardOrder400 | CardServiceGetGiftCardOrder401 | CardServiceGetGiftCardOrder404 | CardServiceGetGiftCardOrder422 | CardServiceGetGiftCardOrder500 | CardServiceGetGiftCardOrder503
-
-
-export function useCardServiceGetGiftCardOrder<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError = CardServiceGetGiftCardOrder400 | CardServiceGetGiftCardOrder401 | CardServiceGetGiftCardOrder404 | CardServiceGetGiftCardOrder422 | CardServiceGetGiftCardOrder500 | CardServiceGetGiftCardOrder503>(
- giftCardOrderUuid: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceGetGiftCardOrder<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError = CardServiceGetGiftCardOrder400 | CardServiceGetGiftCardOrder401 | CardServiceGetGiftCardOrder404 | CardServiceGetGiftCardOrder422 | CardServiceGetGiftCardOrder500 | CardServiceGetGiftCardOrder503>(
- giftCardOrderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceGetGiftCardOrder<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError = CardServiceGetGiftCardOrder400 | CardServiceGetGiftCardOrder401 | CardServiceGetGiftCardOrder404 | CardServiceGetGiftCardOrder422 | CardServiceGetGiftCardOrder500 | CardServiceGetGiftCardOrder503>(
- giftCardOrderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Get Gift Card Order
- */
-
-export function useCardServiceGetGiftCardOrder<TData = Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError = CardServiceGetGiftCardOrder400 | CardServiceGetGiftCardOrder401 | CardServiceGetGiftCardOrder404 | CardServiceGetGiftCardOrder422 | CardServiceGetGiftCardOrder500 | CardServiceGetGiftCardOrder503>(
- giftCardOrderUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceGetGiftCardOrder>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getCardServiceGetGiftCardOrderQueryOptions(giftCardOrderUuid,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * @summary Claim Gift Card Order
- */
-export const cardServiceClaimGiftCardOrder = (
-    giftCardOrderUuid: string,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}/claim`, method: 'POST', signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceClaimGiftCardOrderMutationKey = () => ['cardServiceClaimGiftCardOrder'] as const;
-
-export const getCardServiceClaimGiftCardOrderMutationOptions = <TError = CardServiceClaimGiftCardOrder400 | CardServiceClaimGiftCardOrder401 | CardServiceClaimGiftCardOrder404 | CardServiceClaimGiftCardOrder409 | CardServiceClaimGiftCardOrder422 | CardServiceClaimGiftCardOrder500 | CardServiceClaimGiftCardOrder503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceClaimGiftCardOrder>>, TError,CardServiceClaimGiftCardOrderMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceClaimGiftCardOrder>>, TError,CardServiceClaimGiftCardOrderMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceClaimGiftCardOrderMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceClaimGiftCardOrder>>, CardServiceClaimGiftCardOrderMutationVariables> = (props) => {
-          const {giftCardOrderUuid} = props ?? {};
-
-          return  cardServiceClaimGiftCardOrder(giftCardOrderUuid,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceClaimGiftCardOrderMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceClaimGiftCardOrder>>>
-
-    export type CardServiceClaimGiftCardOrderMutationError = CardServiceClaimGiftCardOrder400 | CardServiceClaimGiftCardOrder401 | CardServiceClaimGiftCardOrder404 | CardServiceClaimGiftCardOrder409 | CardServiceClaimGiftCardOrder422 | CardServiceClaimGiftCardOrder500 | CardServiceClaimGiftCardOrder503
-    export type CardServiceClaimGiftCardOrderMutationVariables = {giftCardOrderUuid: string}
-
-    /**
- * @summary Claim Gift Card Order
- */
-export const useCardServiceClaimGiftCardOrder = <TError = CardServiceClaimGiftCardOrder400 | CardServiceClaimGiftCardOrder401 | CardServiceClaimGiftCardOrder404 | CardServiceClaimGiftCardOrder409 | CardServiceClaimGiftCardOrder422 | CardServiceClaimGiftCardOrder500 | CardServiceClaimGiftCardOrder503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceClaimGiftCardOrder>>, TError,CardServiceClaimGiftCardOrderMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceClaimGiftCardOrder>>,
-        TError,
-        CardServiceClaimGiftCardOrderMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceClaimGiftCardOrderMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Release Gift Card Order
- */
-export const cardServiceReleaseGiftCardOrder = (
-    giftCardOrderUuid: string,
-    releaseGiftCardOrderRestInputDTOV1Null?: ReleaseGiftCardOrderRestInputDTOV1 | null,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}/release`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: releaseGiftCardOrderRestInputDTOV1Null, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceReleaseGiftCardOrderMutationKey = () => ['cardServiceReleaseGiftCardOrder'] as const;
-
-export const getCardServiceReleaseGiftCardOrderMutationOptions = <TError = CardServiceReleaseGiftCardOrder400 | CardServiceReleaseGiftCardOrder401 | CardServiceReleaseGiftCardOrder403 | CardServiceReleaseGiftCardOrder404 | CardServiceReleaseGiftCardOrder409 | CardServiceReleaseGiftCardOrder422 | CardServiceReleaseGiftCardOrder500 | CardServiceReleaseGiftCardOrder503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceReleaseGiftCardOrder>>, TError,CardServiceReleaseGiftCardOrderMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceReleaseGiftCardOrder>>, TError,CardServiceReleaseGiftCardOrderMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceReleaseGiftCardOrderMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceReleaseGiftCardOrder>>, CardServiceReleaseGiftCardOrderMutationVariables> = (props) => {
-          const {giftCardOrderUuid,data} = props ?? {};
-
-          return  cardServiceReleaseGiftCardOrder(giftCardOrderUuid,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceReleaseGiftCardOrderMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceReleaseGiftCardOrder>>>
-    export type CardServiceReleaseGiftCardOrderMutationBody = ReleaseGiftCardOrderRestInputDTOV1 | null | undefined
-    export type CardServiceReleaseGiftCardOrderMutationError = CardServiceReleaseGiftCardOrder400 | CardServiceReleaseGiftCardOrder401 | CardServiceReleaseGiftCardOrder403 | CardServiceReleaseGiftCardOrder404 | CardServiceReleaseGiftCardOrder409 | CardServiceReleaseGiftCardOrder422 | CardServiceReleaseGiftCardOrder500 | CardServiceReleaseGiftCardOrder503
-    export type CardServiceReleaseGiftCardOrderMutationVariables = {giftCardOrderUuid: string;data?: ReleaseGiftCardOrderRestInputDTOV1 | null}
-
-    /**
- * @summary Release Gift Card Order
- */
-export const useCardServiceReleaseGiftCardOrder = <TError = CardServiceReleaseGiftCardOrder400 | CardServiceReleaseGiftCardOrder401 | CardServiceReleaseGiftCardOrder403 | CardServiceReleaseGiftCardOrder404 | CardServiceReleaseGiftCardOrder409 | CardServiceReleaseGiftCardOrder422 | CardServiceReleaseGiftCardOrder500 | CardServiceReleaseGiftCardOrder503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceReleaseGiftCardOrder>>, TError,CardServiceReleaseGiftCardOrderMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceReleaseGiftCardOrder>>,
-        TError,
-        CardServiceReleaseGiftCardOrderMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceReleaseGiftCardOrderMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Force Release Gift Card Order
- */
-export const cardServiceForceReleaseGiftCardOrder = (
-    giftCardOrderUuid: string,
-    forceReleaseGiftCardOrderRestInputDTOV1: ForceReleaseGiftCardOrderRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}/force-release`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: forceReleaseGiftCardOrderRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceForceReleaseGiftCardOrderMutationKey = () => ['cardServiceForceReleaseGiftCardOrder'] as const;
-
-export const getCardServiceForceReleaseGiftCardOrderMutationOptions = <TError = CardServiceForceReleaseGiftCardOrder400 | CardServiceForceReleaseGiftCardOrder401 | CardServiceForceReleaseGiftCardOrder403 | CardServiceForceReleaseGiftCardOrder404 | CardServiceForceReleaseGiftCardOrder409 | CardServiceForceReleaseGiftCardOrder422 | CardServiceForceReleaseGiftCardOrder500 | CardServiceForceReleaseGiftCardOrder503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>, TError,CardServiceForceReleaseGiftCardOrderMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>, TError,CardServiceForceReleaseGiftCardOrderMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceForceReleaseGiftCardOrderMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>, CardServiceForceReleaseGiftCardOrderMutationVariables> = (props) => {
-          const {giftCardOrderUuid,data} = props ?? {};
-
-          return  cardServiceForceReleaseGiftCardOrder(giftCardOrderUuid,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceForceReleaseGiftCardOrderMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>>
-    export type CardServiceForceReleaseGiftCardOrderMutationBody = ForceReleaseGiftCardOrderRestInputDTOV1
-    export type CardServiceForceReleaseGiftCardOrderMutationError = CardServiceForceReleaseGiftCardOrder400 | CardServiceForceReleaseGiftCardOrder401 | CardServiceForceReleaseGiftCardOrder403 | CardServiceForceReleaseGiftCardOrder404 | CardServiceForceReleaseGiftCardOrder409 | CardServiceForceReleaseGiftCardOrder422 | CardServiceForceReleaseGiftCardOrder500 | CardServiceForceReleaseGiftCardOrder503
-    export type CardServiceForceReleaseGiftCardOrderMutationVariables = {giftCardOrderUuid: string;data: ForceReleaseGiftCardOrderRestInputDTOV1}
-
-    /**
- * @summary Force Release Gift Card Order
- */
-export const useCardServiceForceReleaseGiftCardOrder = <TError = CardServiceForceReleaseGiftCardOrder400 | CardServiceForceReleaseGiftCardOrder401 | CardServiceForceReleaseGiftCardOrder403 | CardServiceForceReleaseGiftCardOrder404 | CardServiceForceReleaseGiftCardOrder409 | CardServiceForceReleaseGiftCardOrder422 | CardServiceForceReleaseGiftCardOrder500 | CardServiceForceReleaseGiftCardOrder503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>, TError,CardServiceForceReleaseGiftCardOrderMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceForceReleaseGiftCardOrder>>,
-        TError,
-        CardServiceForceReleaseGiftCardOrderMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceForceReleaseGiftCardOrderMutationOptions(options), queryClient);
-    }
-
-/**
- * Enter the codes and settle; fewer codes than the quantity is a partial delivery with a refund.
- * @summary Complete Gift Card Order
- */
-export const cardServiceCompleteGiftCardOrder = (
-    giftCardOrderUuid: string,
-    completeGiftCardOrderRestInputDTOV1: CompleteGiftCardOrderRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}/complete`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: completeGiftCardOrderRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceCompleteGiftCardOrderMutationKey = () => ['cardServiceCompleteGiftCardOrder'] as const;
-
-export const getCardServiceCompleteGiftCardOrderMutationOptions = <TError = CardServiceCompleteGiftCardOrder400 | CardServiceCompleteGiftCardOrder401 | CardServiceCompleteGiftCardOrder403 | CardServiceCompleteGiftCardOrder404 | CardServiceCompleteGiftCardOrder409 | CardServiceCompleteGiftCardOrder422 | CardServiceCompleteGiftCardOrder500 | CardServiceCompleteGiftCardOrder503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCompleteGiftCardOrder>>, TError,CardServiceCompleteGiftCardOrderMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceCompleteGiftCardOrder>>, TError,CardServiceCompleteGiftCardOrderMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceCompleteGiftCardOrderMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceCompleteGiftCardOrder>>, CardServiceCompleteGiftCardOrderMutationVariables> = (props) => {
-          const {giftCardOrderUuid,data} = props ?? {};
-
-          return  cardServiceCompleteGiftCardOrder(giftCardOrderUuid,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceCompleteGiftCardOrderMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceCompleteGiftCardOrder>>>
-    export type CardServiceCompleteGiftCardOrderMutationBody = CompleteGiftCardOrderRestInputDTOV1
-    export type CardServiceCompleteGiftCardOrderMutationError = CardServiceCompleteGiftCardOrder400 | CardServiceCompleteGiftCardOrder401 | CardServiceCompleteGiftCardOrder403 | CardServiceCompleteGiftCardOrder404 | CardServiceCompleteGiftCardOrder409 | CardServiceCompleteGiftCardOrder422 | CardServiceCompleteGiftCardOrder500 | CardServiceCompleteGiftCardOrder503
-    export type CardServiceCompleteGiftCardOrderMutationVariables = {giftCardOrderUuid: string;data: CompleteGiftCardOrderRestInputDTOV1}
-
-    /**
- * @summary Complete Gift Card Order
- */
-export const useCardServiceCompleteGiftCardOrder = <TError = CardServiceCompleteGiftCardOrder400 | CardServiceCompleteGiftCardOrder401 | CardServiceCompleteGiftCardOrder403 | CardServiceCompleteGiftCardOrder404 | CardServiceCompleteGiftCardOrder409 | CardServiceCompleteGiftCardOrder422 | CardServiceCompleteGiftCardOrder500 | CardServiceCompleteGiftCardOrder503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceCompleteGiftCardOrder>>, TError,CardServiceCompleteGiftCardOrderMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceCompleteGiftCardOrder>>,
-        TError,
-        CardServiceCompleteGiftCardOrderMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceCompleteGiftCardOrderMutationOptions(options), queryClient);
-    }
-
-/**
- * Refund the full total. ``reject_reason`` is shown to the user.
- * @summary Reject Gift Card Order
- */
-export const cardServiceRejectGiftCardOrder = (
-    giftCardOrderUuid: string,
-    rejectGiftCardOrderRestInputDTOV1: RejectGiftCardOrderRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}/reject`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: rejectGiftCardOrderRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceRejectGiftCardOrderMutationKey = () => ['cardServiceRejectGiftCardOrder'] as const;
-
-export const getCardServiceRejectGiftCardOrderMutationOptions = <TError = CardServiceRejectGiftCardOrder400 | CardServiceRejectGiftCardOrder401 | CardServiceRejectGiftCardOrder403 | CardServiceRejectGiftCardOrder404 | CardServiceRejectGiftCardOrder409 | CardServiceRejectGiftCardOrder422 | CardServiceRejectGiftCardOrder500 | CardServiceRejectGiftCardOrder503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceRejectGiftCardOrder>>, TError,CardServiceRejectGiftCardOrderMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceRejectGiftCardOrder>>, TError,CardServiceRejectGiftCardOrderMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceRejectGiftCardOrderMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceRejectGiftCardOrder>>, CardServiceRejectGiftCardOrderMutationVariables> = (props) => {
-          const {giftCardOrderUuid,data} = props ?? {};
-
-          return  cardServiceRejectGiftCardOrder(giftCardOrderUuid,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceRejectGiftCardOrderMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceRejectGiftCardOrder>>>
-    export type CardServiceRejectGiftCardOrderMutationBody = RejectGiftCardOrderRestInputDTOV1
-    export type CardServiceRejectGiftCardOrderMutationError = CardServiceRejectGiftCardOrder400 | CardServiceRejectGiftCardOrder401 | CardServiceRejectGiftCardOrder403 | CardServiceRejectGiftCardOrder404 | CardServiceRejectGiftCardOrder409 | CardServiceRejectGiftCardOrder422 | CardServiceRejectGiftCardOrder500 | CardServiceRejectGiftCardOrder503
-    export type CardServiceRejectGiftCardOrderMutationVariables = {giftCardOrderUuid: string;data: RejectGiftCardOrderRestInputDTOV1}
-
-    /**
- * @summary Reject Gift Card Order
- */
-export const useCardServiceRejectGiftCardOrder = <TError = CardServiceRejectGiftCardOrder400 | CardServiceRejectGiftCardOrder401 | CardServiceRejectGiftCardOrder403 | CardServiceRejectGiftCardOrder404 | CardServiceRejectGiftCardOrder409 | CardServiceRejectGiftCardOrder422 | CardServiceRejectGiftCardOrder500 | CardServiceRejectGiftCardOrder503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceRejectGiftCardOrder>>, TError,CardServiceRejectGiftCardOrderMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceRejectGiftCardOrder>>,
-        TError,
-        CardServiceRejectGiftCardOrderMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceRejectGiftCardOrderMutationOptions(options), queryClient);
-    }
-
-/**
- * Add a replacement for a voided code; never delivers an extra unit or moves money.
- * @summary Add Gift Card Code
- */
-export const cardServiceAddGiftCardCode = (
-    giftCardOrderUuid: string,
-    giftCardCodeRestInputDTOV1: GiftCardCodeRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-orders/${giftCardOrderUuid}/codes`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: giftCardCodeRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceAddGiftCardCodeMutationKey = () => ['cardServiceAddGiftCardCode'] as const;
-
-export const getCardServiceAddGiftCardCodeMutationOptions = <TError = CardServiceAddGiftCardCode400 | CardServiceAddGiftCardCode401 | CardServiceAddGiftCardCode404 | CardServiceAddGiftCardCode409 | CardServiceAddGiftCardCode422 | CardServiceAddGiftCardCode500 | CardServiceAddGiftCardCode503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceAddGiftCardCode>>, TError,CardServiceAddGiftCardCodeMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceAddGiftCardCode>>, TError,CardServiceAddGiftCardCodeMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceAddGiftCardCodeMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceAddGiftCardCode>>, CardServiceAddGiftCardCodeMutationVariables> = (props) => {
-          const {giftCardOrderUuid,data} = props ?? {};
-
-          return  cardServiceAddGiftCardCode(giftCardOrderUuid,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceAddGiftCardCodeMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceAddGiftCardCode>>>
-    export type CardServiceAddGiftCardCodeMutationBody = GiftCardCodeRestInputDTOV1
-    export type CardServiceAddGiftCardCodeMutationError = CardServiceAddGiftCardCode400 | CardServiceAddGiftCardCode401 | CardServiceAddGiftCardCode404 | CardServiceAddGiftCardCode409 | CardServiceAddGiftCardCode422 | CardServiceAddGiftCardCode500 | CardServiceAddGiftCardCode503
-    export type CardServiceAddGiftCardCodeMutationVariables = {giftCardOrderUuid: string;data: GiftCardCodeRestInputDTOV1}
-
-    /**
- * @summary Add Gift Card Code
- */
-export const useCardServiceAddGiftCardCode = <TError = CardServiceAddGiftCardCode400 | CardServiceAddGiftCardCode401 | CardServiceAddGiftCardCode404 | CardServiceAddGiftCardCode409 | CardServiceAddGiftCardCode422 | CardServiceAddGiftCardCode500 | CardServiceAddGiftCardCode503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceAddGiftCardCode>>, TError,CardServiceAddGiftCardCodeMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceAddGiftCardCode>>,
-        TError,
-        CardServiceAddGiftCardCodeMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceAddGiftCardCodeMutationOptions(options), queryClient);
-    }
-
-/**
- * @summary Void Gift Card Code
- */
-export const cardServiceVoidGiftCardCode = (
-    giftCardCodeUuid: string,
-    voidGiftCardCodeRestInputDTOV1: VoidGiftCardCodeRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardOrderDetailOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-codes/${giftCardCodeUuid}/void`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: voidGiftCardCodeRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceVoidGiftCardCodeMutationKey = () => ['cardServiceVoidGiftCardCode'] as const;
-
-export const getCardServiceVoidGiftCardCodeMutationOptions = <TError = CardServiceVoidGiftCardCode400 | CardServiceVoidGiftCardCode401 | CardServiceVoidGiftCardCode404 | CardServiceVoidGiftCardCode409 | CardServiceVoidGiftCardCode422 | CardServiceVoidGiftCardCode500 | CardServiceVoidGiftCardCode503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceVoidGiftCardCode>>, TError,CardServiceVoidGiftCardCodeMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceVoidGiftCardCode>>, TError,CardServiceVoidGiftCardCodeMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceVoidGiftCardCodeMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceVoidGiftCardCode>>, CardServiceVoidGiftCardCodeMutationVariables> = (props) => {
-          const {giftCardCodeUuid,data} = props ?? {};
-
-          return  cardServiceVoidGiftCardCode(giftCardCodeUuid,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceVoidGiftCardCodeMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceVoidGiftCardCode>>>
-    export type CardServiceVoidGiftCardCodeMutationBody = VoidGiftCardCodeRestInputDTOV1
-    export type CardServiceVoidGiftCardCodeMutationError = CardServiceVoidGiftCardCode400 | CardServiceVoidGiftCardCode401 | CardServiceVoidGiftCardCode404 | CardServiceVoidGiftCardCode409 | CardServiceVoidGiftCardCode422 | CardServiceVoidGiftCardCode500 | CardServiceVoidGiftCardCode503
-    export type CardServiceVoidGiftCardCodeMutationVariables = {giftCardCodeUuid: string;data: VoidGiftCardCodeRestInputDTOV1}
-
-    /**
- * @summary Void Gift Card Code
- */
-export const useCardServiceVoidGiftCardCode = <TError = CardServiceVoidGiftCardCode400 | CardServiceVoidGiftCardCode401 | CardServiceVoidGiftCardCode404 | CardServiceVoidGiftCardCode409 | CardServiceVoidGiftCardCode422 | CardServiceVoidGiftCardCode500 | CardServiceVoidGiftCardCode503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceVoidGiftCardCode>>, TError,CardServiceVoidGiftCardCodeMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceVoidGiftCardCode>>,
-        TError,
-        CardServiceVoidGiftCardCodeMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceVoidGiftCardCodeMutationOptions(options), queryClient);
-    }
-
-/**
- * Audited support reveal; needs card_service:reveal itself. The response is never cached.
- * @summary Reveal Gift Card Code
- */
-export const cardServiceRevealGiftCardCode = (
-    giftCardCodeUuid: string,
-    revealGiftCardCodeRestInputDTOV1: RevealGiftCardCodeRestInputDTOV1,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<RevealGiftCardCodeOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/gift-card-codes/${giftCardCodeUuid}/reveal`, method: 'POST',
-      headers: {'Content-Type': 'application/json', },
-      data: revealGiftCardCodeRestInputDTOV1, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceRevealGiftCardCodeMutationKey = () => ['cardServiceRevealGiftCardCode'] as const;
-
-export const getCardServiceRevealGiftCardCodeMutationOptions = <TError = CardServiceRevealGiftCardCode400 | CardServiceRevealGiftCardCode401 | CardServiceRevealGiftCardCode403 | CardServiceRevealGiftCardCode404 | CardServiceRevealGiftCardCode409 | CardServiceRevealGiftCardCode422 | CardServiceRevealGiftCardCode500 | CardServiceRevealGiftCardCode503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceRevealGiftCardCode>>, TError,CardServiceRevealGiftCardCodeMutationVariables, TContext>, }
-): UseMutationOptions<Awaited<ReturnType<typeof cardServiceRevealGiftCardCode>>, TError,CardServiceRevealGiftCardCodeMutationVariables, TContext> => {
-
-const mutationKey = getCardServiceRevealGiftCardCodeMutationKey();
-const {mutation: mutationOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof cardServiceRevealGiftCardCode>>, CardServiceRevealGiftCardCodeMutationVariables> = (props) => {
-          const {giftCardCodeUuid,data} = props ?? {};
-
-          return  cardServiceRevealGiftCardCode(giftCardCodeUuid,data,)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CardServiceRevealGiftCardCodeMutationResult = NonNullable<Awaited<ReturnType<typeof cardServiceRevealGiftCardCode>>>
-    export type CardServiceRevealGiftCardCodeMutationBody = RevealGiftCardCodeRestInputDTOV1
-    export type CardServiceRevealGiftCardCodeMutationError = CardServiceRevealGiftCardCode400 | CardServiceRevealGiftCardCode401 | CardServiceRevealGiftCardCode403 | CardServiceRevealGiftCardCode404 | CardServiceRevealGiftCardCode409 | CardServiceRevealGiftCardCode422 | CardServiceRevealGiftCardCode500 | CardServiceRevealGiftCardCode503
-    export type CardServiceRevealGiftCardCodeMutationVariables = {giftCardCodeUuid: string;data: RevealGiftCardCodeRestInputDTOV1}
-
-    /**
- * @summary Reveal Gift Card Code
- */
-export const useCardServiceRevealGiftCardCode = <TError = CardServiceRevealGiftCardCode400 | CardServiceRevealGiftCardCode401 | CardServiceRevealGiftCardCode403 | CardServiceRevealGiftCardCode404 | CardServiceRevealGiftCardCode409 | CardServiceRevealGiftCardCode422 | CardServiceRevealGiftCardCode500 | CardServiceRevealGiftCardCode503,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof cardServiceRevealGiftCardCode>>, TError,CardServiceRevealGiftCardCodeMutationVariables, TContext>, }
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof cardServiceRevealGiftCardCode>>,
-        TError,
-        CardServiceRevealGiftCardCodeMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCardServiceRevealGiftCardCodeMutationOptions(options), queryClient);
-    }
-
-/**
- * Orders per UTC day and status.
- * @summary Report Gift Card Orders Per Day
- */
-export const cardServiceReportGiftCardOrdersPerDay = (
-    params?: CardServiceReportGiftCardOrdersPerDayParams,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardOrdersPerDayOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/reports/gift-card-orders-per-day`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceReportGiftCardOrdersPerDayQueryKey = (params?: CardServiceReportGiftCardOrdersPerDayParams,) => {
-    return [
-    `/api/v1/admin/card-services/reports/gift-card-orders-per-day`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getCardServiceReportGiftCardOrdersPerDayQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError = CardServiceReportGiftCardOrdersPerDay400 | CardServiceReportGiftCardOrdersPerDay401 | CardServiceReportGiftCardOrdersPerDay422 | CardServiceReportGiftCardOrdersPerDay500 | CardServiceReportGiftCardOrdersPerDay503>(params?: CardServiceReportGiftCardOrdersPerDayParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getCardServiceReportGiftCardOrdersPerDayQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>> = ({ signal }) => cardServiceReportGiftCardOrdersPerDay(params, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type CardServiceReportGiftCardOrdersPerDayQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>>
-export type CardServiceReportGiftCardOrdersPerDayQueryError = CardServiceReportGiftCardOrdersPerDay400 | CardServiceReportGiftCardOrdersPerDay401 | CardServiceReportGiftCardOrdersPerDay422 | CardServiceReportGiftCardOrdersPerDay500 | CardServiceReportGiftCardOrdersPerDay503
-
-
-export function useCardServiceReportGiftCardOrdersPerDay<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError = CardServiceReportGiftCardOrdersPerDay400 | CardServiceReportGiftCardOrdersPerDay401 | CardServiceReportGiftCardOrdersPerDay422 | CardServiceReportGiftCardOrdersPerDay500 | CardServiceReportGiftCardOrdersPerDay503>(
- params: undefined |  CardServiceReportGiftCardOrdersPerDayParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceReportGiftCardOrdersPerDay<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError = CardServiceReportGiftCardOrdersPerDay400 | CardServiceReportGiftCardOrdersPerDay401 | CardServiceReportGiftCardOrdersPerDay422 | CardServiceReportGiftCardOrdersPerDay500 | CardServiceReportGiftCardOrdersPerDay503>(
- params?: CardServiceReportGiftCardOrdersPerDayParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceReportGiftCardOrdersPerDay<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError = CardServiceReportGiftCardOrdersPerDay400 | CardServiceReportGiftCardOrdersPerDay401 | CardServiceReportGiftCardOrdersPerDay422 | CardServiceReportGiftCardOrdersPerDay500 | CardServiceReportGiftCardOrdersPerDay503>(
- params?: CardServiceReportGiftCardOrdersPerDayParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Report Gift Card Orders Per Day
- */
-
-export function useCardServiceReportGiftCardOrdersPerDay<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError = CardServiceReportGiftCardOrdersPerDay400 | CardServiceReportGiftCardOrdersPerDay401 | CardServiceReportGiftCardOrdersPerDay422 | CardServiceReportGiftCardOrdersPerDay500 | CardServiceReportGiftCardOrdersPerDay503>(
- params?: CardServiceReportGiftCardOrdersPerDayParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardOrdersPerDay>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getCardServiceReportGiftCardOrdersPerDayQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * Revenue (fees), cost and margin per brand and country. Margin only counts orders with a cost entered.
- * @summary Report Gift Card Margins
- */
-export const cardServiceReportGiftCardMargins = (
-    params?: CardServiceReportGiftCardMarginsParams,
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardMarginsOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/reports/gift-card-margins`, method: 'GET',
-        params, signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceReportGiftCardMarginsQueryKey = (params?: CardServiceReportGiftCardMarginsParams,) => {
-    return [
-    `/api/v1/admin/card-services/reports/gift-card-margins`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getCardServiceReportGiftCardMarginsQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError = CardServiceReportGiftCardMargins400 | CardServiceReportGiftCardMargins401 | CardServiceReportGiftCardMargins422 | CardServiceReportGiftCardMargins500 | CardServiceReportGiftCardMargins503>(params?: CardServiceReportGiftCardMarginsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getCardServiceReportGiftCardMarginsQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>> = ({ signal }) => cardServiceReportGiftCardMargins(params, signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type CardServiceReportGiftCardMarginsQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>>
-export type CardServiceReportGiftCardMarginsQueryError = CardServiceReportGiftCardMargins400 | CardServiceReportGiftCardMargins401 | CardServiceReportGiftCardMargins422 | CardServiceReportGiftCardMargins500 | CardServiceReportGiftCardMargins503
-
-
-export function useCardServiceReportGiftCardMargins<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError = CardServiceReportGiftCardMargins400 | CardServiceReportGiftCardMargins401 | CardServiceReportGiftCardMargins422 | CardServiceReportGiftCardMargins500 | CardServiceReportGiftCardMargins503>(
- params: undefined |  CardServiceReportGiftCardMarginsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceReportGiftCardMargins<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError = CardServiceReportGiftCardMargins400 | CardServiceReportGiftCardMargins401 | CardServiceReportGiftCardMargins422 | CardServiceReportGiftCardMargins500 | CardServiceReportGiftCardMargins503>(
- params?: CardServiceReportGiftCardMarginsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceReportGiftCardMargins<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError = CardServiceReportGiftCardMargins400 | CardServiceReportGiftCardMargins401 | CardServiceReportGiftCardMargins422 | CardServiceReportGiftCardMargins500 | CardServiceReportGiftCardMargins503>(
- params?: CardServiceReportGiftCardMarginsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Report Gift Card Margins
- */
-
-export function useCardServiceReportGiftCardMargins<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError = CardServiceReportGiftCardMargins400 | CardServiceReportGiftCardMargins401 | CardServiceReportGiftCardMargins422 | CardServiceReportGiftCardMargins500 | CardServiceReportGiftCardMargins503>(
- params?: CardServiceReportGiftCardMarginsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardMargins>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getCardServiceReportGiftCardMarginsQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
-}
-
-
-
-
-
-
-
-/**
- * Open orders per status with their age, and how many are past the SLA.
- * @summary Report Gift Card Queue Age
- */
-export const cardServiceReportGiftCardQueueAge = (
-
- signal?: AbortSignal
-) => {
-
-
-      return axiosInstance<GiftCardQueueAgeOutputDTOV1>(
-      {url: `/api/v1/admin/card-services/reports/gift-card-queue-age`, method: 'GET', signal
-    },
-      );
-    }
-
-
-
-
-export const getCardServiceReportGiftCardQueueAgeQueryKey = () => {
-    return [
-    `/api/v1/admin/card-services/reports/gift-card-queue-age`
-    ] as const;
-    }
-
-
-export const getCardServiceReportGiftCardQueueAgeQueryOptions = <TData = Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError = CardServiceReportGiftCardQueueAge400 | CardServiceReportGiftCardQueueAge401 | CardServiceReportGiftCardQueueAge422 | CardServiceReportGiftCardQueueAge500 | CardServiceReportGiftCardQueueAge503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError, TData>>, }
-) => {
-
-const {query: queryOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getCardServiceReportGiftCardQueueAgeQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>> = ({ signal }) => cardServiceReportGiftCardQueueAge(signal);
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type CardServiceReportGiftCardQueueAgeQueryResult = NonNullable<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>>
-export type CardServiceReportGiftCardQueueAgeQueryError = CardServiceReportGiftCardQueueAge400 | CardServiceReportGiftCardQueueAge401 | CardServiceReportGiftCardQueueAge422 | CardServiceReportGiftCardQueueAge500 | CardServiceReportGiftCardQueueAge503
-
-
-export function useCardServiceReportGiftCardQueueAge<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError = CardServiceReportGiftCardQueueAge400 | CardServiceReportGiftCardQueueAge401 | CardServiceReportGiftCardQueueAge422 | CardServiceReportGiftCardQueueAge500 | CardServiceReportGiftCardQueueAge503>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError, TData>> & Pick<
-        DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceReportGiftCardQueueAge<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError = CardServiceReportGiftCardQueueAge400 | CardServiceReportGiftCardQueueAge401 | CardServiceReportGiftCardQueueAge422 | CardServiceReportGiftCardQueueAge500 | CardServiceReportGiftCardQueueAge503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError, TData>> & Pick<
-        UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>,
-          TError,
-          Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>
-        > , 'initialData'
-      >, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useCardServiceReportGiftCardQueueAge<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError = CardServiceReportGiftCardQueueAge400 | CardServiceReportGiftCardQueueAge401 | CardServiceReportGiftCardQueueAge422 | CardServiceReportGiftCardQueueAge500 | CardServiceReportGiftCardQueueAge503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError, TData>>, }
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * @summary Report Gift Card Queue Age
- */
-
-export function useCardServiceReportGiftCardQueueAge<TData = Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError = CardServiceReportGiftCardQueueAge400 | CardServiceReportGiftCardQueueAge401 | CardServiceReportGiftCardQueueAge422 | CardServiceReportGiftCardQueueAge500 | CardServiceReportGiftCardQueueAge503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof cardServiceReportGiftCardQueueAge>>, TError, TData>>, }
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getCardServiceReportGiftCardQueueAgeQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

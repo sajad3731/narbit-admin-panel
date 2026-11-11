@@ -1,5 +1,6 @@
 import type {
   CardServiceSearchGiftCardBrandsParams,
+  CreateGiftCardBrandRestInputDTOV1,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType as CatalogueStatus,
   UpdateGiftCardBrandRestInputDTOV1,
   UpdateGiftCardDenominationRestInputDTOV1,
@@ -116,8 +117,15 @@ export const useUploadBrandLogo = () =>
   useMutation({ mutationFn: (logo: File) => cardServiceUploadGiftCardBrandLogo({ logo }) });
 
 export const useSaveBrand = () =>
-  useCatalogueMutation(({ id, data }: { id?: string; data: UpdateGiftCardBrandRestInputDTOV1 }) =>
-    id ? cardServiceUpdateGiftCardBrand(id, data) : cardServiceCreateGiftCardBrand(data)
+  useCatalogueMutation(
+    ({
+      id,
+      data,
+    }: {
+      id?: string;
+      /** `slug` is only read on create. */
+      data: UpdateGiftCardBrandRestInputDTOV1 & Pick<CreateGiftCardBrandRestInputDTOV1, 'slug'>;
+    }) => (id ? cardServiceUpdateGiftCardBrand(id, data) : cardServiceCreateGiftCardBrand(data))
   );
 
 export const useSetBrandStatus = () =>

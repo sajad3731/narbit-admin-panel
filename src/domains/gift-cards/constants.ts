@@ -4,6 +4,9 @@ import type { ChipProps } from '@mui/material/Chip';
 // Imported as values: each is a const object listing the enum's members.
 import {
   GiftCardCategoryType,
+  GiftCardDiscountAudienceType,
+  GiftCardDiscountTargetType,
+  GiftCardDiscountUserActionType,
   NarbitDomainLibModelsTypesAuthTypesActivationStatusType as CatalogueStatusType,
   ServiceRequestStatusType as ServiceRequestStatus,
 } from '@/api/generated/api';
@@ -30,6 +33,12 @@ export const OPEN_STATUSES: ServiceRequestStatusType[] = [
 export const SERVICE_REQUEST_STATUSES = Object.values(ServiceRequestStatus);
 export const CATEGORIES = Object.values(GiftCardCategoryType);
 export const CATALOGUE_STATUSES = Object.values(CatalogueStatusType);
+
+export const DISCOUNT_TARGETS = Object.values(GiftCardDiscountTargetType);
+export const DISCOUNT_AUDIENCES = Object.values(GiftCardDiscountAudienceType);
+/** Also the cap on condition rows: the API takes each action at most once. */
+export const DISCOUNT_USER_ACTIONS = Object.values(GiftCardDiscountUserActionType);
+export const DISCOUNT_CODE_LENGTH = 8;
 
 export const STATUS_CHIP: Record<ServiceRequestStatusType, ChipProps['color']> = {
   PENDING: 'warning',

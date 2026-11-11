@@ -45,6 +45,8 @@ export const PERM = {
   apiRouterTypeUSERGetKycRejectionTypes: 'user:get:api-v1-admin-configs-kyc-rejection-types',
   /** POST /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid}/codes */
   cardServiceAddGiftCardCode: 'card_service:post:api-v1-admin-card-services-gift-card-orders-gift_card_order_uuid-codes',
+  /** POST /api/v1/admin/card-services/gift-card-discount-codes/{gift_card_discount_code_uuid}/audience */
+  cardServiceAppendGiftCardDiscountCodeAudience: 'card_service:post:api-v1-admin-card-services-gift-card-discount-codes-gift_card_discount_code_uuid-audience',
   /** POST /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid}/claim */
   cardServiceClaimGiftCardOrder: 'card_service:post:api-v1-admin-card-services-gift-card-orders-gift_card_order_uuid-claim',
   /** POST /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid}/complete */
@@ -53,12 +55,16 @@ export const PERM = {
   cardServiceCreateGiftCardBrand: 'card_service:post:api-v1-admin-card-services-gift-card-brands',
   /** POST /api/v1/admin/card-services/gift-card-denominations */
   cardServiceCreateGiftCardDenomination: 'card_service:post:api-v1-admin-card-services-gift-card-denominations',
+  /** POST /api/v1/admin/card-services/gift-card-discount-codes */
+  cardServiceCreateGiftCardDiscountCode: 'card_service:post:api-v1-admin-card-services-gift-card-discount-codes',
   /** POST /api/v1/admin/card-services/gift-card-products */
   cardServiceCreateGiftCardProduct: 'card_service:post:api-v1-admin-card-services-gift-card-products',
   /** DELETE /api/v1/admin/card-services/gift-card-brands/{gift_card_brand_uuid} */
   cardServiceDeleteGiftCardBrand: 'card_service:delete:api-v1-admin-card-services-gift-card-brands-gift_card_brand_uuid',
   /** DELETE /api/v1/admin/card-services/gift-card-denominations/{gift_card_denomination_uuid} */
   cardServiceDeleteGiftCardDenomination: 'card_service:delete:api-v1-admin-card-services-gift-card-denominations-gift_card_denomination_uuid',
+  /** DELETE /api/v1/admin/card-services/gift-card-discount-codes/{gift_card_discount_code_uuid} */
+  cardServiceDeleteGiftCardDiscountCode: 'card_service:delete:api-v1-admin-card-services-gift-card-discount-codes-gift_card_discount_code_uuid',
   /** DELETE /api/v1/admin/card-services/gift-card-products/{gift_card_product_uuid} */
   cardServiceDeleteGiftCardProduct: 'card_service:delete:api-v1-admin-card-services-gift-card-products-gift_card_product_uuid',
   /** POST /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid}/force-release */
@@ -67,6 +73,8 @@ export const PERM = {
   cardServiceGetGiftCardBrand: 'card_service:get:api-v1-admin-card-services-gift-card-brands-gift_card_brand_uuid',
   /** GET /api/v1/admin/card-services/gift-card-denominations/{gift_card_denomination_uuid} */
   cardServiceGetGiftCardDenomination: 'card_service:get:api-v1-admin-card-services-gift-card-denominations-gift_card_denomination_uuid',
+  /** GET /api/v1/admin/card-services/gift-card-discount-codes/{gift_card_discount_code_uuid} */
+  cardServiceGetGiftCardDiscountCode: 'card_service:get:api-v1-admin-card-services-gift-card-discount-codes-gift_card_discount_code_uuid',
   /** GET /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid} */
   cardServiceGetGiftCardOrder: 'card_service:get:api-v1-admin-card-services-gift-card-orders-gift_card_order_uuid',
   /** GET /api/v1/admin/card-services/gift-card-products/{gift_card_product_uuid} */
@@ -75,6 +83,8 @@ export const PERM = {
   cardServiceRejectGiftCardOrder: 'card_service:post:api-v1-admin-card-services-gift-card-orders-gift_card_order_uuid-reject',
   /** POST /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid}/release */
   cardServiceReleaseGiftCardOrder: 'card_service:post:api-v1-admin-card-services-gift-card-orders-gift_card_order_uuid-release',
+  /** DELETE /api/v1/admin/card-services/gift-card-discount-codes/{gift_card_discount_code_uuid}/audience/{user_uuid} */
+  cardServiceRemoveGiftCardDiscountCodeAudienceMember: 'card_service:delete:api-v1-admin-card-services-gift-card-discount-codes-gift_card_discount_code_uuid-audience-user_uuid',
   /** GET /api/v1/admin/card-services/reports/gift-card-margins */
   cardServiceReportGiftCardMargins: 'card_service:get:api-v1-admin-card-services-reports-gift-card-margins',
   /** GET /api/v1/admin/card-services/reports/gift-card-orders-per-day */
@@ -89,18 +99,26 @@ export const PERM = {
   cardServiceSearchGiftCardBrands: 'card_service:get:api-v1-admin-card-services-gift-card-brands',
   /** GET /api/v1/admin/card-services/gift-card-denominations */
   cardServiceSearchGiftCardDenominations: 'card_service:get:api-v1-admin-card-services-gift-card-denominations',
+  /** GET /api/v1/admin/card-services/gift-card-discount-codes/{gift_card_discount_code_uuid}/audience */
+  cardServiceSearchGiftCardDiscountCodeAudience: 'card_service:get:api-v1-admin-card-services-gift-card-discount-codes-gift_card_discount_code_uuid-audience',
+  /** GET /api/v1/admin/card-services/gift-card-discount-codes */
+  cardServiceSearchGiftCardDiscountCodes: 'card_service:get:api-v1-admin-card-services-gift-card-discount-codes',
   /** GET /api/v1/admin/card-services/gift-card-products */
   cardServiceSearchGiftCardProducts: 'card_service:get:api-v1-admin-card-services-gift-card-products',
   /** PATCH /api/v1/admin/card-services/gift-card-brands/{gift_card_brand_uuid}/status */
   cardServiceSetGiftCardBrandStatus: 'card_service:patch:api-v1-admin-card-services-gift-card-brands-gift_card_brand_uuid-status',
   /** PATCH /api/v1/admin/card-services/gift-card-denominations/{gift_card_denomination_uuid}/status */
   cardServiceSetGiftCardDenominationStatus: 'card_service:patch:api-v1-admin-card-services-gift-card-denominations-gift_card_denomination_uuid-status',
+  /** PATCH /api/v1/admin/card-services/gift-card-discount-codes/{gift_card_discount_code_uuid}/status */
+  cardServiceSetGiftCardDiscountCodeStatus: 'card_service:patch:api-v1-admin-card-services-gift-card-discount-codes-gift_card_discount_code_uuid-status',
   /** PATCH /api/v1/admin/card-services/gift-card-products/{gift_card_product_uuid}/status */
   cardServiceSetGiftCardProductStatus: 'card_service:patch:api-v1-admin-card-services-gift-card-products-gift_card_product_uuid-status',
   /** PUT /api/v1/admin/card-services/gift-card-brands/{gift_card_brand_uuid} */
   cardServiceUpdateGiftCardBrand: 'card_service:put:api-v1-admin-card-services-gift-card-brands-gift_card_brand_uuid',
   /** PUT /api/v1/admin/card-services/gift-card-denominations/{gift_card_denomination_uuid} */
   cardServiceUpdateGiftCardDenomination: 'card_service:put:api-v1-admin-card-services-gift-card-denominations-gift_card_denomination_uuid',
+  /** PUT /api/v1/admin/card-services/gift-card-discount-codes/{gift_card_discount_code_uuid} */
+  cardServiceUpdateGiftCardDiscountCode: 'card_service:put:api-v1-admin-card-services-gift-card-discount-codes-gift_card_discount_code_uuid',
   /** PUT /api/v1/admin/card-services/gift-card-products/{gift_card_product_uuid} */
   cardServiceUpdateGiftCardProduct: 'card_service:put:api-v1-admin-card-services-gift-card-products-gift_card_product_uuid',
   /** POST /api/v1/admin/card-services/gift-card-brands/logo */
@@ -137,6 +155,8 @@ export const PERM = {
   contentGetActiveCoinDescriptionByCurrency: 'content:get:api-v1-admin-content-descriptions-by-currency-currency_type',
   /** GET /api/v1/admin/announcements/{announcement_uuid} */
   contentGetAnnouncement: 'content:get:api-v1-admin-announcements-announcement_uuid',
+  /** GET /api/v1/admin/announcements/rule-catalog/campaign-options */
+  contentGetAnnouncementCampaignOptions: 'content:get:api-v1-admin-announcements-rule-catalog-campaign-options',
   /** GET /api/v1/admin/announcements/catalog */
   contentGetAnnouncementCatalog: 'content:get:api-v1-admin-announcements-catalog',
   /** GET /api/v1/admin/announcements/rule-catalog */
@@ -233,6 +253,8 @@ export const PERM = {
   contentUpdateSiteContent: 'content:patch:api-v1-admin-content-site-site_content_uuid',
   /** POST /api/v1/admin/announcements/{announcement_uuid}/audience/users */
   contentUploadAnnouncementAudienceUsers: 'content:post:api-v1-admin-announcements-announcement_uuid-audience-users',
+  /** POST /api/v1/admin/announcements/images */
+  contentUploadAnnouncementImage: 'content:post:api-v1-admin-announcements-images',
   /** POST /api/v1/admin/content/files */
   contentUploadContentFile: 'content:post:api-v1-admin-content-files',
   /** PATCH /api/v1/admin/crypto/deposits/{crypto_deposit_uuid}/approve */

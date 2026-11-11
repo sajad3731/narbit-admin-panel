@@ -30,8 +30,10 @@ export const useUserGiftCardOrders = (
   userId: string | undefined,
   params: CardServiceSearchCardServiceQueueParams
 ) => {
-  // The generated params predate `user_uuids`, hence the cast.
-  const userParams = { ...params, user_uuids: [userId] } as CardServiceSearchCardServiceQueueParams;
+  const userParams: CardServiceSearchCardServiceQueueParams = {
+    ...params,
+    user_uuids: userId ? [userId] : undefined,
+  };
 
   return useQuery({
     queryKey: giftCardKeys.queue(userParams),

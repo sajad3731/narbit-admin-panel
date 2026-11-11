@@ -11,4 +11,15 @@ export const giftCardKeys = {
   queue: (params?: unknown) => ['gift-cards', 'queue', params] as const,
   order: (id?: string) => ['gift-cards', 'order', id] as const,
   reports: (name: string, params?: unknown) => ['gift-cards', 'reports', name, params] as const,
+  /** Under `catalogue` on purpose: a product write can add or drop a country. */
+  countries: ['gift-cards', 'catalogue', 'countries'] as const,
+  brandOptions: ['gift-cards', 'catalogue', 'brand-options'] as const,
+  discounts: ['gift-cards', 'discounts'] as const,
+  discountCodes: (params?: unknown) => ['gift-cards', 'discounts', 'list', params] as const,
+  discountCode: (id?: string) => ['gift-cards', 'discounts', 'code', id] as const,
+  discountAudience: (id?: string, params?: unknown) =>
+    ['gift-cards', 'discounts', 'audience', id, params] as const,
+  /** Under `queue`, so an order command refreshes a code's orders tab as well. */
+  discountOrders: (id?: string, params?: unknown) =>
+    ['gift-cards', 'queue', 'discount', id, params] as const,
 };

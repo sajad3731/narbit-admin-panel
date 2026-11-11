@@ -53,6 +53,8 @@ export const BrandFormDialog: FC<BrandFormDialogProps> = ({ open, brand, onClose
         ? {
             name: brand.name,
             name_fa: brand.name_fa,
+            slug: brand.slug,
+            description_fa: brand.description_fa ?? '',
             category_type: brand.category_type,
             logo: brand.logo_url,
             redemption_instructions_fa: brand.redemption_instructions_fa,
@@ -67,7 +69,7 @@ export const BrandFormDialog: FC<BrandFormDialogProps> = ({ open, brand, onClose
   const save = useSaveBrand();
   const upload = useUploadBrandLogo();
 
-  const onSubmit = methods.handleSubmit(async ({ logo, ...values }) => {
+  const onSubmit = methods.handleSubmit(async ({ logo, slug, ...values }) => {
     try {
       const logoFileUuid =
         logo instanceof File
@@ -84,6 +86,9 @@ export const BrandFormDialog: FC<BrandFormDialogProps> = ({ open, brand, onClose
         id: brand?.gift_card_brand_uuid,
         data: {
           ...values,
+          description_fa: values.description_fa || null,
+          // Only a create takes a slug; empty lets the API derive it from the name.
+          ...(!brand && slug ? { slug } : {}),
           category_type: values.category_type as GiftCardCategoryType,
           display_position: Number(values.display_position),
           logo_file_uuid: logoFileUuid,
@@ -97,7 +102,7 @@ export const BrandFormDialog: FC<BrandFormDialogProps> = ({ open, brand, onClose
   });
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
       <DialogTitle>
         {t(brand ? 'gift-card.platforms.edit' : 'gift-card.platforms.create')}
       </DialogTitle>
@@ -121,6 +126,27 @@ export const BrandFormDialog: FC<BrandFormDialogProps> = ({ open, brand, onClose
             <Grid size={{ xs: 12, sm: 6 }}>
               <Field.Text name="name_fa" label={t('gift-card.fields.name-fa')} />
             </Grid>
+            <Grid size={12}>
+              <Field.Text
+                name="slug"
+                label={t('gift-card.fields.slug')}
+                // Only the value is LTR: `dir` on the field would also flip the Persian help text.
+                slotProps={{ htmlInput: { dir: 'ltr' } }}
+                disabled={!!brand}
+                helperText={t(
+                  brand ? 'gift-card.fields.slug-locked' : 'gift-card.fields.slug-help'
+                )}
+              />
+            </Grid>
+            <Grid size={12}>
+              <Field.Text
+                name="description_fa"
+                label={t('gift-card.fields.description-fa')}
+                helperText={t('gift-card.fields.description-fa-help')}
+                multiline
+                minRows={2}
+              />
+            </Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <Field.Select name="category_type" label={t('gift-card.fields.category')}>
                 {CATEGORIES.map((category) => (
@@ -138,11 +164,23 @@ export const BrandFormDialog: FC<BrandFormDialogProps> = ({ open, brand, onClose
               />
             </Grid>
             <Grid size={12}>
-              <Field.Text
+              {/* Stored as markdown: the user panel renders it, so bold, lists and links survive. */}
+              <Typography
+                id="brand-instructions-label"
+                variant="subtitle2"
+                component="label"
+                sx={{ display: 'block', mb: 1 }}
+              >
+                {t('gift-card.fields.instructions')}
+              </Typography>
+              <Field.Editor
                 name="redemption_instructions_fa"
-                label={t('gift-card.fields.instructions')}
-                multiline
-                minRows={3}
+                placeholder={t('gift-card.fields.instructions-placeholder')}
+                helperText={t('gift-card.fields.instructions-help')}
+                editorProps={{
+                  attributes: { 'aria-labelledby': 'brand-instructions-label', dir: 'auto' },
+                }}
+                sx={{ maxHeight: 360 }}
               />
             </Grid>
             <Grid size={12}>

@@ -52,8 +52,9 @@ import { useRouter } from '@/routes/hooks';
 import { toApiDateTime, toJalali } from '@/utils/date';
 import { fNumber } from '@/utils/number';
 
+import { PriceBreakdown } from '../components/price-breakdown';
 import { StatusChip } from '../components/status-chip';
-import { displayPhone, fUsdt, orderPath, toSearchParams } from '../utils';
+import { displayPhone, orderPath, toSearchParams } from '../utils';
 import { AgeCell } from './components/age-cell';
 import { QueueFilters } from './components/queue-filters';
 import { queueFiltersDefaults } from './schema';
@@ -261,8 +262,8 @@ const QueuePage: FC = () => {
                       <TableCell align="center" className="ss02">
                         {row.quantity}
                       </TableCell>
-                      <TableCell className="ss02" sx={{ whiteSpace: 'nowrap' }}>
-                        {fUsdt(row.total_usdt)}
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}>
+                        <PriceBreakdown row={row} />
                       </TableCell>
                       <TableCell>
                         <StatusChip status={row.status_type} />

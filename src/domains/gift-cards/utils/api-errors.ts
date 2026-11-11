@@ -24,6 +24,11 @@ const ORDER_CONFLICT_CODES = new Set([
 export const getStatus = (error: unknown) =>
   (error as AxiosError | undefined)?.response?.status ?? null;
 
+export const getErrorCode = (error: unknown): string | null => {
+  const code = detailOf(error)?.code;
+  return typeof code === 'string' && code ? code : null;
+};
+
 export const isOrderConflict = (error: unknown) =>
   ORDER_CONFLICT_CODES.has(String(detailOf(error)?.code));
 

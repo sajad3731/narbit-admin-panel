@@ -146,7 +146,13 @@ const ReportsPage: FC = () => {
                   loading={marginLoad.showSkeleton}
                   label={t('gift-card.reports.period-settled')}
                   value={fUsdt(totals.settled_usdt)}
-                  caption={`${t('gift-card.fields.refunded')}: ${fUsdt(totals.refunded_usdt)}`}
+                  caption={[
+                    `${t('gift-card.fields.refunded')}: ${fUsdt(totals.refunded_usdt)}`,
+                    // Settled is everything charged to users, the collected tax included.
+                    ...(Number(totals.tax_usdt) > 0
+                      ? [`${t('gift-card.reports.tax-short')}: ${fUsdt(totals.tax_usdt)}`]
+                      : []),
+                  ].join(' · ')}
                 />
               </Grid>
               <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
@@ -167,7 +173,7 @@ const ReportsPage: FC = () => {
                       ? t('gift-card.reports.margin-missing-cost', {
                           count: fNumber(totals.orders_without_cost),
                         })
-                      : `${t('gift-card.fields.cost')}: ${fUsdt(totals.cost_usdt)}`
+                      : `${t('gift-card.fields.cost')}: ${fUsdt(totals.cost_usdt)} · ${t('gift-card.reports.tax-excluded')}`
                   }
                 />
               </Grid>

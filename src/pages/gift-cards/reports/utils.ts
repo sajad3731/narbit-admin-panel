@@ -84,7 +84,13 @@ export const sumSeries = (rows: DayRow[]) =>
 // ----------------------------------------------------------------------
 
 type MoneyKey =
-  'settled_usdt' | 'refunded_usdt' | 'revenue_fees_usdt' | 'cost_usdt' | 'margin_usdt';
+  | 'settled_usdt'
+  | 'refunded_usdt'
+  | 'revenue_fees_usdt'
+  | 'tax_usdt'
+  | 'discount_usdt'
+  | 'cost_usdt'
+  | 'margin_usdt';
 
 /** Summed in Decimal: money columns arrive as strings. */
 export const sumMargins = (rows: GiftCardMarginItemOutputDTOV1[]) => {
@@ -97,6 +103,9 @@ export const sumMargins = (rows: GiftCardMarginItemOutputDTOV1[]) => {
     settled_usdt: sum('settled_usdt'),
     refunded_usdt: sum('refunded_usdt'),
     revenue_fees_usdt: sum('revenue_fees_usdt'),
+    // Collected for the state: reported on its own, part of neither revenue nor margin.
+    tax_usdt: sum('tax_usdt'),
+    discount_usdt: sum('discount_usdt'),
     cost_usdt: sum('cost_usdt'),
     margin_usdt: sum('margin_usdt'),
   };

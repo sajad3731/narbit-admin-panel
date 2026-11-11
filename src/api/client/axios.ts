@@ -176,9 +176,11 @@ _axios.interceptors.response.use(
     const getBackendMessage = (): string | null => {
       const detail = errorData?.detail;
       if (!detail) return null;
+      // Most services send both languages; the card service sends one `message`,
+      // already in the language of the request.
       return isEnglish()
-        ? detail.message_en || detail.message_fa || null
-        : detail.message_fa || detail.message_en || null;
+        ? detail.message_en || detail.message || detail.message_fa || null
+        : detail.message_fa || detail.message || detail.message_en || null;
     };
 
     // Status codes where a backend-provided message takes priority.
