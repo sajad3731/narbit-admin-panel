@@ -43,6 +43,7 @@ import { RowActions } from '../../components/row-actions';
 import { StatusSwitch } from '../../components/status-switch';
 import { feeRateToPercent } from '../schema';
 import { RegionFormDialog } from './components/region-form-dialog';
+import { GuideButton } from '../../components/guide/guide-button';
 
 // ----------------------------------------------------------------------
 
@@ -93,15 +94,18 @@ const RegionsPage: FC = () => {
           { name: brand?.name_fa ?? '' },
         ]}
         action={
-          <Can perm={PERM.cardServiceCreateGiftCardProduct}>
-            <Button
-              variant="contained"
-              startIcon={<CirclePlus size={18} />}
-              onClick={() => setForm({ product: null })}
-            >
-              {t('gift-card.regions.create')}
-            </Button>
-          </Can>
+          <Stack direction="row" spacing={1}>
+            <GuideButton guide="catalogue" initialStep="region" />
+            <Can perm={PERM.cardServiceCreateGiftCardProduct}>
+              <Button
+                variant="contained"
+                startIcon={<CirclePlus size={18} />}
+                onClick={() => setForm({ product: null })}
+              >
+                {t('gift-card.regions.create')}
+              </Button>
+            </Can>
+          </Stack>
         }
       />
 

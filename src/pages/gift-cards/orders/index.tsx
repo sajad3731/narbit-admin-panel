@@ -34,6 +34,7 @@ import { CompleteForm } from './components/complete-form';
 import { OrderSummary } from './components/order-summary';
 import { OrderTimeline } from './components/order-timeline';
 import { ReasonDialog } from './components/reason-dialog';
+import { GuideButton } from '../components/guide/guide-button';
 
 // ----------------------------------------------------------------------
 
@@ -145,6 +146,7 @@ const OrderPage: FC = () => {
                 {t('gift-card.actions.force-release')}
               </Button>
             )}
+            <GuideButton guide="order" compact />
           </Stack>
         }
       />

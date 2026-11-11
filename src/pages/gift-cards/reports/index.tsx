@@ -24,6 +24,7 @@ import { MarginByRegion } from './components/margin-by-region';
 import { OrdersPerDay } from './components/orders-per-day';
 import { StatTile } from './components/stat-tile';
 import { fillDays, isNegative, pivotByDay, sumMargins, sumSeries } from './utils';
+import { GuideButton } from '../components/guide/guide-button';
 
 // ----------------------------------------------------------------------
 
@@ -80,9 +81,15 @@ const ReportsPage: FC = () => {
 
   return (
     <Stack spacing={5} sx={{ my: 3 }}>
-      <Typography variant="h4" component="h1">
-        {t('gift-card.reports.title')}
-      </Typography>
+      <Stack
+        direction="row"
+        sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}
+      >
+        <Typography variant="h4" component="h1">
+          {t('gift-card.reports.title')}
+        </Typography>
+        <GuideButton guide="reports" />
+      </Stack>
 
       {canQueueAge && (
         <>

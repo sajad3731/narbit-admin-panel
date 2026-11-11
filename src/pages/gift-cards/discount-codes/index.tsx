@@ -61,6 +61,7 @@ import { DiscountFilters } from './components/discount-filters';
 import { toDiscountListParams } from './form-mapper';
 import { DISCOUNT_RANGE_FIELDS, DISCOUNT_SELECT_FIELDS, discountFiltersDefaults } from './schema';
 import { discountEditPath, discountPath } from './utils';
+import { GuideButton } from '../components/guide/guide-button';
 
 // ----------------------------------------------------------------------
 
@@ -152,16 +153,19 @@ const DiscountCodesPage: FC = () => {
         sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}
       >
         <Typography variant="h4">{t('gift-card.discount.title')}</Typography>
-        <Can perm={PERM.cardServiceCreateGiftCardDiscountCode}>
-          <Button
-            component={RouterLink}
-            href={paths.giftCards.discountCodeNew}
-            variant="contained"
-            startIcon={<CirclePlus size={18} />}
-          >
-            {t('gift-card.discount.create')}
-          </Button>
-        </Can>
+        <Stack direction="row" spacing={1}>
+          <GuideButton guide="discount" />
+          <Can perm={PERM.cardServiceCreateGiftCardDiscountCode}>
+            <Button
+              component={RouterLink}
+              href={paths.giftCards.discountCodeNew}
+              variant="contained"
+              startIcon={<CirclePlus size={18} />}
+            >
+              {t('gift-card.discount.create')}
+            </Button>
+          </Can>
+        </Stack>
       </Stack>
 
       <Paper>

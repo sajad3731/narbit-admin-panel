@@ -32,6 +32,7 @@ import { RowActions } from '../../components/row-actions';
 import { StatusSwitch } from '../../components/status-switch';
 import { fUsdt } from '../../utils';
 import { AmountFormDialog } from './components/amount-form-dialog';
+import { GuideButton } from '../../components/guide/guide-button';
 
 // ----------------------------------------------------------------------
 
@@ -93,15 +94,18 @@ const AmountsPage: FC = () => {
           { name: product?.country_code ?? '' },
         ]}
         action={
-          <Can perm={PERM.cardServiceCreateGiftCardDenomination}>
-            <Button
-              variant="contained"
-              startIcon={<CirclePlus size={18} />}
-              onClick={() => setForm({ denomination: null })}
-            >
-              {t('gift-card.amounts.create')}
-            </Button>
-          </Can>
+          <Stack direction="row" spacing={1}>
+            <GuideButton guide="catalogue" initialStep="amount" />
+            <Can perm={PERM.cardServiceCreateGiftCardDenomination}>
+              <Button
+                variant="contained"
+                startIcon={<CirclePlus size={18} />}
+                onClick={() => setForm({ denomination: null })}
+              >
+                {t('gift-card.amounts.create')}
+              </Button>
+            </Can>
+          </Stack>
         }
       />
 

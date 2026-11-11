@@ -8,6 +8,7 @@ import { useTranslate } from '@/locales';
 import { paths } from '@/routes/paths';
 
 import { DiscountForm } from '../components/discount-form';
+import { GuideButton } from '../../components/guide/guide-button';
 
 // ----------------------------------------------------------------------
 
@@ -22,6 +23,7 @@ const DiscountCodeCreatePage: FC = () => {
           { name: t('gift-card.discount.title'), href: paths.giftCards.discountCodes },
           { name: t('gift-card.discount.create') },
         ]}
+        action={<GuideButton guide="discount-form" />}
       />
       <DiscountForm />
     </Stack>
