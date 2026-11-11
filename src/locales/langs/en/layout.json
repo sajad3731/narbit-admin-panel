@@ -18,6 +18,13 @@
       "content-descriptions": "Coin descriptions",
       "content-site": "Site content",
       "content-files": "Media files",
+      "gift-cards": {
+        "root": "Gift cards",
+        "queue": "Order queue",
+        "platforms": "Platforms",
+        "discount-codes": "Discount codes",
+        "reports": "Reports"
+      },
       "announcements": "Announcements"
     },
     "logout": "Logout"

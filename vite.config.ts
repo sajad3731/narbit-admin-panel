@@ -37,6 +37,12 @@ export default defineConfig({
       },
     ],
   },
+  optimizeDeps: {
+    // Only the lazy reports route imports the charts. Discovered on first visit, they
+    // made Vite re-bundle mid-session, and the page then mixed MUI X chunks from two
+    // runs: the date pickers lost their LocalizationProvider context and crashed.
+    include: ['@mui/x-charts/BarChart'],
+  },
   build: {
     // Gzip-sizing every chunk costs memory we don't have on the CI runner.
     reportCompressedSize: false,

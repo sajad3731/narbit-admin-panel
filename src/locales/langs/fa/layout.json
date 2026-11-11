@@ -46,6 +46,13 @@
         "site": "محتوای سایت",
         "files": "فایل‌های رسانه"
       },
+      "gift-cards": {
+        "root": "گیفت کارت",
+        "queue": "صف سفارش‌ها",
+        "platforms": "پلتفرم‌ها",
+        "discount-codes": "کدهای تخفیف",
+        "reports": "گزارش‌ها"
+      },
       "announcements": "اعلان‌ها"
     },
     "logout": "خروج"

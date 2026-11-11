@@ -34,6 +34,21 @@ const MuiDialog: Components<Theme>['MuiDialog'] = {
             borderRadius: Number(theme.shape.borderRadius) * 2,
           }),
         },
+        {
+          // A dialog that asks for room (`fullWidth` with `maxWidth` of `md` or wider) gets
+          // it: the paper fills the viewport up to that `maxWidth`. Without this the default
+          // 480px above wins, because `sx` outranks MUI's own `fullWidth` rule, and wide
+          // content (tables, editors, two-column forms) is squeezed. `&&` is what lets this
+          // outrank the default `sx` in turn. `xs` and `sm` dialogs keep the 480px they were
+          // laid out for; one that needs more says `maxWidth="md"`.
+          props: (props) =>
+            !!props.fullWidth &&
+            !props.fullScreen &&
+            (props.maxWidth === 'md' || props.maxWidth === 'lg' || props.maxWidth === 'xl'),
+          style: ({ theme }) => ({
+            '&&': { width: `calc(100% - ${theme.spacing(4)})` },
+          }),
+        },
       ],
     },
   },

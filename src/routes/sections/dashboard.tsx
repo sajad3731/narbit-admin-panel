@@ -66,6 +66,24 @@ const GiftCodesPage = lazyWithRetry(() => import('@/pages/marketing/gift-codes')
 const ManualTransfersPage = lazyWithRetry(() => import('@/pages/marketing/manual-transfers'));
 const CampaignsPage = lazyWithRetry(() => import('@/pages/marketing/campaigns'));
 
+// Gift cards
+const GiftCardPlatformsPage = lazyWithRetry(() => import('@/pages/gift-cards/platforms'));
+const GiftCardRegionsPage = lazyWithRetry(() => import('@/pages/gift-cards/platforms/regions'));
+const GiftCardAmountsPage = lazyWithRetry(() => import('@/pages/gift-cards/platforms/amounts'));
+const GiftCardQueuePage = lazyWithRetry(() => import('@/pages/gift-cards/queue'));
+const GiftCardOrderPage = lazyWithRetry(() => import('@/pages/gift-cards/orders'));
+const GiftCardReportsPage = lazyWithRetry(() => import('@/pages/gift-cards/reports'));
+const GiftCardDiscountCodesPage = lazyWithRetry(() => import('@/pages/gift-cards/discount-codes'));
+const GiftCardDiscountCodeCreatePage = lazyWithRetry(
+  () => import('@/pages/gift-cards/discount-codes/create')
+);
+const GiftCardDiscountCodeEditPage = lazyWithRetry(
+  () => import('@/pages/gift-cards/discount-codes/edit')
+);
+const GiftCardDiscountCodeDetailPage = lazyWithRetry(
+  () => import('@/pages/gift-cards/discount-codes/detail')
+);
+
 // ----------------------------------------------------------------------
 
 const DashboardOutlet = () => {
@@ -269,6 +287,54 @@ export const dashboardRoutes: RouteObject[] = [
       {
         path: paths.marketing.manualTransfers,
         element: guard(PERM.marketingSearchManualTransfers, <ManualTransfersPage />),
+      },
+
+      // CARD SERVICES domain — gift cards
+      {
+        path: paths.giftCards.platforms,
+        element: guard(PERM.cardServiceSearchGiftCardBrands, <GiftCardPlatformsPage />),
+      },
+      {
+        path: paths.giftCards.regions,
+        element: guard(PERM.cardServiceSearchGiftCardProducts, <GiftCardRegionsPage />),
+      },
+      {
+        path: paths.giftCards.amounts,
+        element: guard(PERM.cardServiceSearchGiftCardDenominations, <GiftCardAmountsPage />),
+      },
+      {
+        path: paths.giftCards.queue,
+        element: guard(PERM.cardServiceSearchCardServiceQueue, <GiftCardQueuePage />),
+      },
+      {
+        path: paths.giftCards.order,
+        element: guard(PERM.cardServiceGetGiftCardOrder, <GiftCardOrderPage />),
+      },
+      {
+        path: paths.giftCards.reports,
+        element: guard(PERM.cardServiceReportGiftCardOrdersPerDay, <GiftCardReportsPage />),
+      },
+      {
+        path: paths.giftCards.discountCodes,
+        element: guard(PERM.cardServiceSearchGiftCardDiscountCodes, <GiftCardDiscountCodesPage />),
+      },
+      {
+        path: paths.giftCards.discountCodeNew,
+        element: guard(
+          PERM.cardServiceCreateGiftCardDiscountCode,
+          <GiftCardDiscountCodeCreatePage />
+        ),
+      },
+      {
+        path: paths.giftCards.discountCodeEdit,
+        element: guard(
+          PERM.cardServiceUpdateGiftCardDiscountCode,
+          <GiftCardDiscountCodeEditPage />
+        ),
+      },
+      {
+        path: paths.giftCards.discountCode,
+        element: guard(PERM.cardServiceGetGiftCardDiscountCode, <GiftCardDiscountCodeDetailPage />),
       },
 
       // CONTENT domain

@@ -1,4 +1,11 @@
 {
+  "common": {
+    "copy-success": "Copied",
+    "copy-failed": "Could not copy"
+  },
+  "errors": {
+    "default": "Something went wrong"
+  },
   "language-switch": {
     "success": "Language has been changed!",
     "error": "Error changing language!",
@@ -66,8 +73,8 @@
     "save-success": "Notification settings saved",
     "partial-save-warning": "{{count}} channel(s) failed, but save continued",
     "mattermost-test-success": "Test message sent to Mattermost",
-    "telegram-test-success": "Test message sent to Telegram",
-    "form-invalid": "Some fields are invalid. Fix the highlighted fields and try again."
+    "form-invalid": "Some fields are invalid. Fix the highlighted fields and try again.",
+    "telegram-test-success": "Test message sent to Telegram"
   },
   "manual-transfer": {
     "executed": "Transfer completed for {{count}} recipients.",
@@ -96,6 +103,20 @@
       "too-many-files": "You can select at most {{max}} files",
       "too-many-files-generic": "Too many files selected"
     }
+  },
+  "gift-card": {
+    "saved": "Saved.",
+    "conflict": "Someone else changed this order. Its latest state has been loaded.",
+    "claim-lost": "Another operator took this order or the user canceled it. Pick the next one.",
+    "completed": "Order completed.",
+    "released": "Order released to the queue.",
+    "force-released": "Order force-released to the queue.",
+    "rejected": "Order rejected and refunded.",
+    "duplicate-code": "This code is already on another order.",
+    "code-added": "Replacement code added.",
+    "code-voided": "Code voided.",
+    "duplicate-code-unknown-row": "One of these codes is already on another order. The server does not say which row, so check them with the provider.",
+    "claimed": "Order claimed. It is yours now."
   },
   "announcement": {
     "created": "Announcement created as a draft",

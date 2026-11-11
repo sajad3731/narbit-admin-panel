@@ -192,6 +192,36 @@ export const UseNavData = () => {
       ],
     },
     {
+      title: t('header.items.gift-cards.root'),
+      path: paths.giftCards.root,
+      children: [
+        {
+          items: [
+            {
+              title: t('header.items.gift-cards.queue'),
+              path: paths.giftCards.queue,
+              perm: PERM.cardServiceSearchCardServiceQueue,
+            },
+            {
+              title: t('header.items.gift-cards.platforms'),
+              path: paths.giftCards.platforms,
+              perm: PERM.cardServiceSearchGiftCardBrands,
+            },
+            {
+              title: t('header.items.gift-cards.discount-codes'),
+              path: paths.giftCards.discountCodes,
+              perm: PERM.cardServiceSearchGiftCardDiscountCodes,
+            },
+            {
+              title: t('header.items.gift-cards.reports'),
+              path: paths.giftCards.reports,
+              perm: PERM.cardServiceReportGiftCardOrdersPerDay,
+            },
+          ],
+        },
+      ],
+    },
+    {
       title: t('header.items.content.root'),
       path: paths.content.root,
       deepMatch: true,
