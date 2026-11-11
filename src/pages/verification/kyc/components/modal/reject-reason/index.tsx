@@ -1,4 +1,5 @@
 import type { DialogProps } from '@/components/dialog';
+import type { KycAssessTarget } from '@/domains/verification/kyc/mappers/search-kyc.mapper';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useMemo, type FC } from 'react';
@@ -18,6 +19,8 @@ import { defaultValues, getFormSchema, type FormValues } from './schema';
 
 interface KycRejectModalProps extends Omit<DialogProps, 'onClose' | 'title' | 'onSubmit'> {
   title?: string | null;
+  /** The document being rejected; picks which predefined reasons are offered. */
+  target: KycAssessTarget | null;
   loading?: boolean;
   onClose: () => void;
   onBack: () => void;
@@ -26,6 +29,7 @@ interface KycRejectModalProps extends Omit<DialogProps, 'onClose' | 'title' | 'o
 
 export const KycRejectModal: FC<KycRejectModalProps> = ({
   title,
+  target,
   loading,
   onClose,
   onBack,
@@ -34,7 +38,7 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
 }) => {
   const { t } = useTranslate('common');
 
-  const formSchema = useMemo(() => getFormSchema(t), [t]);
+  const formSchema = useMemo(() => getFormSchema(t, target), [t, target]);
 
   const methods = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -43,15 +47,37 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
 
   const reasonValue = useWatch({ control: methods.control, name: 'reason' });
 
-  const { data: rejectionReasons = [], isPending: rejectionReasonsLoading } = useRejectionReasons();
+  const { data: rejectionReasons = [], isPending: rejectionReasonsLoading } =
+    useRejectionReasons(target);
 
   // A reason picked for one request must not leak into the next one; the dialog
   // is reused across rows, so the form resets every time it opens.
   const { open } = props;
-  const { reset } = methods;
+  const { reset, setValue, watch } = methods;
   useEffect(() => {
     if (open) reset(defaultValues);
   }, [open, reset]);
+
+  // Picking a reason prefills the description with its predefined text, which
+  // the admin can then edit freely. Only user changes count (`type === 'change'`),
+  // so resets and refetches never overwrite what was typed. `OTHER` carries only
+  // an instruction as its description, so it clears the field for a custom note.
+  useEffect(() => {
+    const subscription = watch((values, { name, type }) => {
+      if (name !== 'reason' || type !== 'change') return;
+
+      if (values.reason === 'OTHER') {
+        setValue('description', '', { shouldDirty: true });
+        return;
+      }
+
+      const reason = rejectionReasons.find(({ code }) => code === values.reason);
+      if (reason?.persian_description) {
+        setValue('description', reason.persian_description, { shouldDirty: true });
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, setValue, rejectionReasons]);
 
   return (
     <Dialog {...props} onClose={onClose}>
@@ -73,7 +99,7 @@ export const KycRejectModal: FC<KycRejectModalProps> = ({
                 key={`kyc_rejection_reason_${code}`}
                 value={code}
               >
-                {t(persian_label)}
+                {persian_label}
               </MenuItem>
             ))}
           </Field.Select>

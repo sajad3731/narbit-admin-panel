@@ -1,4 +1,8 @@
-import type { KYCAssessRejectionReasonType, KYCAssessStatusType } from '@/api/generated/api';
+import type {
+  KYCAssessStatusType,
+  KYCConsentDocumentRejectionReasonType,
+  KYCNationalCardRejectionReasonType,
+} from '@/api/generated/api';
 import { ImageViewer } from '@/components/image-viewer';
 import { TChip } from '@/components/translated-chip';
 import { KycAccessStatusChipMapper } from '@/constants/chips';
@@ -11,7 +15,7 @@ interface ImageBoxProps {
   title: string;
   src?: string;
   verificationState?: KYCAssessStatusType | null;
-  rejectReason?: KYCAssessRejectionReasonType | null;
+  rejectReason?: KYCNationalCardRejectionReasonType | KYCConsentDocumentRejectionReasonType | null;
 }
 
 export const ImageBox: FC<ImageBoxProps> = ({ title, src, verificationState, rejectReason }) => {

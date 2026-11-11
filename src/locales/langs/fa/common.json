@@ -1033,7 +1033,19 @@
     "INFORMATION_MISMATCH": "عدم تطابق اطلاعات",
     "DOCUMENT_EXPIRED_OR_DAMAGED": "تاریخ انقضای سند یا آسیب‌دیدگی آن",
     "FACE_OR_HOLDER_NOT_VISIBLE": "چهره یا دارنده سند قابل مشاهده نیست",
-    "NATIONAL_CARD_REJECTED": "کارت ملی رد شد"
+    "NATIONAL_CARD_REJECTED": "کارت ملی رد شد",
+    "INFORMATION_UNREADABLE": "اطلاعات خوانا نیست",
+    "WRONG_DOCUMENT_TYPE": "نوع مدرک اشتباه است",
+    "IMAGE_NOT_ORIGINAL": "تصویر اصلی نیست",
+    "INFORMATION_COVERED": "بخشی از اطلاعات پوشانده شده است",
+    "TAMPERED_OR_SUSPICIOUS": "دست‌کاری‌شده یا مشکوک",
+    "CONSENT_NOT_LEGIBLE": "متن تعهدنامه خوانا نیست",
+    "CONSENT_NOT_HANDWRITTEN": "تعهدنامه دست‌نویس نیست",
+    "CONSENT_TEXT_INCOMPLETE": "متن تعهدنامه ناقص است",
+    "CARD_OR_CONSENT_NOT_IN_FRAME": "کارت ملی یا تعهدنامه در کادر نیست",
+    "FACE_CARD_MISMATCH": "عدم تطابق چهره با کارت ملی",
+    "NOT_A_SELFIE": "تصویر سلفی نیست",
+    "OTHER": "سایر"
   },
   "inventory": {
     "dashboard-title": "مدیریت دارایی",

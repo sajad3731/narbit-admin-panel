@@ -1,4 +1,7 @@
-import type { KYCAssessRejectionReasonType } from '@/api/generated/api';
+import type {
+  KYCConsentDocumentRejectionReasonType,
+  KYCNationalCardRejectionReasonType,
+} from '@/api/generated/api';
 import type { KycAssessTarget, MappedSearchKyc } from '../mappers/search-kyc.mapper';
 
 import { useCallback } from 'react';
@@ -13,8 +16,12 @@ import { useAssessNationalCard } from './useAssessNationalCard';
 
 // ----------------------------------------------------------------------
 
+/** A rejection reason of either document; the reject form only offers the target's own set. */
+export type KycRejectionReason =
+  KYCNationalCardRejectionReasonType | KYCConsentDocumentRejectionReasonType;
+
 export interface KycRejectionValues {
-  reason?: KYCAssessRejectionReasonType | null;
+  reason?: KycRejectionReason | null;
   description?: string | null;
 }
 
@@ -59,10 +66,24 @@ export const useKycAssessment = (target: KycAssessTarget) => {
         return false;
       }
 
-      const mutate = target === 'nationalCard' ? assessNationalCard : assessCommitment;
-
       try {
-        await mutate({ id: row.id, assessType, ...values });
+        // The reject form validates the reason against the target's own enum,
+        // so narrowing it to that document's type here is safe.
+        if (target === 'nationalCard') {
+          await assessNationalCard({
+            id: row.id,
+            assessType,
+            description: values?.description,
+            reason: values?.reason as KYCNationalCardRejectionReasonType | null | undefined,
+          });
+        } else {
+          await assessCommitment({
+            id: row.id,
+            assessType,
+            description: values?.description,
+            reason: values?.reason as KYCConsentDocumentRejectionReasonType | null | undefined,
+          });
+        }
         toast.success(
           m(assessType === 'APPROVED' ? MESSAGE_KEY[target].approved : MESSAGE_KEY[target].rejected)
         );

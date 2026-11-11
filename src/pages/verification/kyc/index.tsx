@@ -156,6 +156,7 @@ const KYC: FC = () => {
       />
       <KycRejectModal
         open={modal.isOpen('reject')}
+        target={modal.target}
         title={modalContent.title}
         loading={isAssessing}
         onClose={modal.close}

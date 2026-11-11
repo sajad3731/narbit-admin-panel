@@ -1,10 +1,13 @@
-import type { KYCAssessStatusType, KYCAssessRejectionReasonType } from '@/api/generated/api';
+import type {
+  KYCAssessStatusType,
+  KYCConsentDocumentRejectionReasonType,
+} from '@/api/generated/api';
 
 export interface MappedAssessCommitmentInput {
   id: string;
   assessType: KYCAssessStatusType;
   description?: string | null;
-  reason?: KYCAssessRejectionReasonType | null;
+  reason?: KYCConsentDocumentRejectionReasonType | null;
 }
 
 export const mapAssessCommitmentInput = (input: MappedAssessCommitmentInput) => ({
