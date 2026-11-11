@@ -50,5 +50,8 @@ export const mapCreateMarketConfigsInput = (
   is_limit_order_enabled: input.is_limit_order_enabled,
   limit_order_max_lifetime_days: toOptionalNumber(input.limit_order_max_lifetime_days),
   limit_trigger_confirm_ticks: toOptionalNumber(input.limit_trigger_confirm_ticks),
-  limit_price_max_distance_pct: input.limit_price_max_distance_pct,
+  // Form holds a percent, the API a rate; an empty cap stays unsent.
+  limit_price_max_distance_pct: input.limit_price_max_distance_pct
+    ? percent(input.limit_price_max_distance_pct)
+    : undefined,
 });

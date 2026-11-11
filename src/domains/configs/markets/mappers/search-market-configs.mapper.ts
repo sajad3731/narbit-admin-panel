@@ -78,7 +78,9 @@ export const mapSearchMarketConfigs = (config: OTCMarketConfigOutputDTOV1) => {
     limit_order_max_lifetime_days: config.limit_order_max_lifetime_days?.toString() ?? '',
     limit_trigger_confirm_ticks: config.limit_trigger_confirm_ticks?.toString() ?? '',
     limit_price_max_distance_pct:
-      normalizeAndTrimDecimal(config.limit_price_max_distance_pct) ?? '',
+    config.limit_price_max_distance_pct == null
+      ? ''
+      : percent(config.limit_price_max_distance_pct, undefined, true),
     isArchived: config.is_archived,
     originId: config.origin_uuid,
     createdAt: config.created_at,

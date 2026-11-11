@@ -68,4 +68,6 @@ export const mapSearchFiatConfigs = ({
   // Backend stores percents as a fraction (e.g. 0.01); show as 1 (with a % adornment).
   deposit_fee_percent: percent(deposit_fee_percent, undefined, true),
   withdraw_fee_percent: percent(withdraw_fee_percent, undefined, true),
+  // The untouched rate, for fee math; the percent above is display/form only.
+  raw_withdraw_fee_percent: withdraw_fee_percent,
 });
