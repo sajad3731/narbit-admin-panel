@@ -975,29 +975,55 @@ export const KYCAssessStatusType = {
 } as const;
 
 /**
- * Reason a KYC document image is rejected during admin assessment.
+ * Reason a consent document selfie (consent letter + national card + face) is rejected (KYC step 2).
  */
-export type KYCAssessRejectionReasonType = typeof KYCAssessRejectionReasonType[keyof typeof KYCAssessRejectionReasonType];
+export type KYCConsentDocumentRejectionReasonType = typeof KYCConsentDocumentRejectionReasonType[keyof typeof KYCConsentDocumentRejectionReasonType];
 
 
-export const KYCAssessRejectionReasonType = {
+export const KYCConsentDocumentRejectionReasonType = {
   IMAGE_QUALITY_LOW: 'IMAGE_QUALITY_LOW',
-  BORDERS_OR_CORNERS_CROPPED: 'BORDERS_OR_CORNERS_CROPPED',
-  INFORMATION_MISMATCH: 'INFORMATION_MISMATCH',
-  DOCUMENT_EXPIRED_OR_DAMAGED: 'DOCUMENT_EXPIRED_OR_DAMAGED',
   FACE_OR_HOLDER_NOT_VISIBLE: 'FACE_OR_HOLDER_NOT_VISIBLE',
+  CONSENT_NOT_LEGIBLE: 'CONSENT_NOT_LEGIBLE',
+  CONSENT_NOT_HANDWRITTEN: 'CONSENT_NOT_HANDWRITTEN',
+  CONSENT_TEXT_INCOMPLETE: 'CONSENT_TEXT_INCOMPLETE',
+  CARD_OR_CONSENT_NOT_IN_FRAME: 'CARD_OR_CONSENT_NOT_IN_FRAME',
+  INFORMATION_MISMATCH: 'INFORMATION_MISMATCH',
+  FACE_CARD_MISMATCH: 'FACE_CARD_MISMATCH',
+  NOT_A_SELFIE: 'NOT_A_SELFIE',
+  TAMPERED_OR_SUSPICIOUS: 'TAMPERED_OR_SUSPICIOUS',
   NATIONAL_CARD_REJECTED: 'NATIONAL_CARD_REJECTED',
+  OTHER: 'OTHER',
 } as const;
 
 export interface AssessConsentDocumentRestInputDTOV1 {
   assess_type: KYCAssessStatusType;
-  rejection_reason_type?: KYCAssessRejectionReasonType | null;
+  rejection_reason_type?: KYCConsentDocumentRejectionReasonType | null;
   description?: string | null;
 }
 
+/**
+ * Reason a national card image is rejected during admin assessment (KYC step 1).
+ */
+export type KYCNationalCardRejectionReasonType = typeof KYCNationalCardRejectionReasonType[keyof typeof KYCNationalCardRejectionReasonType];
+
+
+export const KYCNationalCardRejectionReasonType = {
+  IMAGE_QUALITY_LOW: 'IMAGE_QUALITY_LOW',
+  INFORMATION_UNREADABLE: 'INFORMATION_UNREADABLE',
+  BORDERS_OR_CORNERS_CROPPED: 'BORDERS_OR_CORNERS_CROPPED',
+  WRONG_DOCUMENT_TYPE: 'WRONG_DOCUMENT_TYPE',
+  IMAGE_NOT_ORIGINAL: 'IMAGE_NOT_ORIGINAL',
+  INFORMATION_MISMATCH: 'INFORMATION_MISMATCH',
+  INFORMATION_COVERED: 'INFORMATION_COVERED',
+  TAMPERED_OR_SUSPICIOUS: 'TAMPERED_OR_SUSPICIOUS',
+  DOCUMENT_EXPIRED_OR_DAMAGED: 'DOCUMENT_EXPIRED_OR_DAMAGED',
+  NATIONAL_CARD_REJECTED: 'NATIONAL_CARD_REJECTED',
+  OTHER: 'OTHER',
+} as const;
+
 export interface AssessNationalCardRestInputDTOV1 {
   assess_type: KYCAssessStatusType;
-  rejection_reason_type?: KYCAssessRejectionReasonType | null;
+  rejection_reason_type?: KYCNationalCardRejectionReasonType | null;
   description?: string | null;
 }
 
@@ -3122,10 +3148,13 @@ export interface KYCAssessRejectionReasonMeta {
   code: string;
   english_label: string;
   persian_label: string;
-  description: string;
+  english_description: string;
+  persian_description: string;
 }
 
-export interface GetKycRejectionTypesConfigOutputDTOV1 {[key: string]: KYCAssessRejectionReasonMeta}
+export interface GetKycConsentDocumentRejectionTypesConfigOutputDTOV1 {[key: string]: KYCAssessRejectionReasonMeta}
+
+export interface GetKycNationalCardRejectionTypesConfigOutputDTOV1 {[key: string]: KYCAssessRejectionReasonMeta}
 
 /**
  * Legal document types for KYB verification.
@@ -3298,9 +3327,9 @@ export interface GetUserKYCOutputDTOV1 {
   landline_number: string | null;
   phone_ownership_verified: boolean;
   national_card_assess_type: KYCAssessStatusType | null;
-  national_card_rejection_reason_type?: KYCAssessRejectionReasonType | null;
+  national_card_rejection_reason_type?: KYCNationalCardRejectionReasonType | null;
   consent_document_assess_type: KYCAssessStatusType | null;
-  consent_document_rejection_reason_type?: KYCAssessRejectionReasonType | null;
+  consent_document_rejection_reason_type?: KYCConsentDocumentRejectionReasonType | null;
   national_card_file?: AdminFileReferenceOutputDTOV1 | null;
   consent_document_file?: AdminFileReferenceOutputDTOV1 | null;
   kyc_flow_type?: KYCFlowType | null;
@@ -4221,9 +4250,9 @@ export interface KYCRequestOutputDTOV1 {
   national_card_serial_number?: string | null;
   kyc_flow_type?: KYCFlowType | null;
   national_card_assess_type: KYCAssessStatusType | null;
-  national_card_rejection_reason_type?: KYCAssessRejectionReasonType | null;
+  national_card_rejection_reason_type?: KYCNationalCardRejectionReasonType | null;
   consent_document_assess_type: KYCAssessStatusType | null;
-  consent_document_rejection_reason_type?: KYCAssessRejectionReasonType | null;
+  consent_document_rejection_reason_type?: KYCConsentDocumentRejectionReasonType | null;
   request_status_type: KYCRequestStatusType | null;
   kyc_video_status_type?: KYCVideoStatusType | null;
   kyc_video_rejection_reason_type?: KYCVideoRejectionReasonType | null;
@@ -6736,7 +6765,7 @@ export type ApiRouterTypeFIATGetBankAccounts503 = {
 /**
  * Detailed error information
  */
-export type ApiRouterTypeUSERGetKycRejectionTypes400Detail = {
+export type ApiRouterTypeUSERGetNationalCardKycRejectionTypes400Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -6749,30 +6778,30 @@ export type ApiRouterTypeUSERGetKycRejectionTypes400Detail = {
   argument?: string;
 };
 
-export type ApiRouterTypeUSERGetKycRejectionTypes400 = {
+export type ApiRouterTypeUSERGetNationalCardKycRejectionTypes400 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ApiRouterTypeUSERGetKycRejectionTypes400Detail;
+  detail?: ApiRouterTypeUSERGetNationalCardKycRejectionTypes400Detail;
 };
 
-export type ApiRouterTypeUSERGetKycRejectionTypes422DetailItem = {
+export type ApiRouterTypeUSERGetNationalCardKycRejectionTypes422DetailItem = {
   /** Field name that failed validation */
   field?: string;
   /** Validation error message */
   message?: string;
 };
 
-export type ApiRouterTypeUSERGetKycRejectionTypes422 = {
+export type ApiRouterTypeUSERGetNationalCardKycRejectionTypes422 = {
   /** Error code identifier */
   error?: string;
-  detail?: ApiRouterTypeUSERGetKycRejectionTypes422DetailItem[];
+  detail?: ApiRouterTypeUSERGetNationalCardKycRejectionTypes422DetailItem[];
 };
 
 /**
  * Detailed error information
  */
-export type ApiRouterTypeUSERGetKycRejectionTypes500Detail = {
+export type ApiRouterTypeUSERGetNationalCardKycRejectionTypes500Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -6783,17 +6812,17 @@ export type ApiRouterTypeUSERGetKycRejectionTypes500Detail = {
   http_status: number;
 };
 
-export type ApiRouterTypeUSERGetKycRejectionTypes500 = {
+export type ApiRouterTypeUSERGetNationalCardKycRejectionTypes500 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ApiRouterTypeUSERGetKycRejectionTypes500Detail;
+  detail?: ApiRouterTypeUSERGetNationalCardKycRejectionTypes500Detail;
 };
 
 /**
  * Detailed error information
  */
-export type ApiRouterTypeUSERGetKycRejectionTypes503Detail = {
+export type ApiRouterTypeUSERGetNationalCardKycRejectionTypes503Detail = {
   /** Error code identifier */
   code: string;
   /** Error message in English */
@@ -6804,11 +6833,89 @@ export type ApiRouterTypeUSERGetKycRejectionTypes503Detail = {
   http_status: number;
 };
 
-export type ApiRouterTypeUSERGetKycRejectionTypes503 = {
+export type ApiRouterTypeUSERGetNationalCardKycRejectionTypes503 = {
   /** Error code identifier */
   error?: string;
   /** Detailed error information */
-  detail?: ApiRouterTypeUSERGetKycRejectionTypes503Detail;
+  detail?: ApiRouterTypeUSERGetNationalCardKycRejectionTypes503Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes400Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+  /** Argument that was invalid */
+  argument?: string;
+};
+
+export type ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes400 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes400Detail;
+};
+
+export type ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes422DetailItem = {
+  /** Field name that failed validation */
+  field?: string;
+  /** Validation error message */
+  message?: string;
+};
+
+export type ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes422 = {
+  /** Error code identifier */
+  error?: string;
+  detail?: ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes422DetailItem[];
+};
+
+/**
+ * Detailed error information
+ */
+export type ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes500Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes500 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes500Detail;
+};
+
+/**
+ * Detailed error information
+ */
+export type ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes503Detail = {
+  /** Error code identifier */
+  code: string;
+  /** Error message in English */
+  message_en: string;
+  /** Error message in Persian */
+  message_fa: string;
+  /** HTTP status code */
+  http_status: number;
+};
+
+export type ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes503 = {
+  /** Error code identifier */
+  error?: string;
+  /** Detailed error information */
+  detail?: ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes503Detail;
 };
 
 /**
@@ -51598,16 +51705,16 @@ export function useApiRouterTypeFIATGetBankAccounts<TData = Awaited<ReturnType<t
 
 
 /**
- * @summary Get Kyc Rejection Types
+ * @summary Get National Card Kyc Rejection Types
  */
-export const apiRouterTypeUSERGetKycRejectionTypes = (
+export const apiRouterTypeUSERGetNationalCardKycRejectionTypes = (
 
  signal?: AbortSignal
 ) => {
 
 
-      return axiosInstance<GetKycRejectionTypesConfigOutputDTOV1>(
-      {url: `/api/v1/admin/configs/kyc-rejection-types`, method: 'GET', signal
+      return axiosInstance<GetKycNationalCardRejectionTypesConfigOutputDTOV1>(
+      {url: `/api/v1/admin/configs/kyc-rejection-national-card-types`, method: 'GET', signal
     },
       );
     }
@@ -51615,69 +51722,162 @@ export const apiRouterTypeUSERGetKycRejectionTypes = (
 
 
 
-export const getApiRouterTypeUSERGetKycRejectionTypesQueryKey = () => {
+export const getApiRouterTypeUSERGetNationalCardKycRejectionTypesQueryKey = () => {
     return [
-    `/api/v1/admin/configs/kyc-rejection-types`
+    `/api/v1/admin/configs/kyc-rejection-national-card-types`
     ] as const;
     }
 
 
-export const getApiRouterTypeUSERGetKycRejectionTypesQueryOptions = <TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = ApiRouterTypeUSERGetKycRejectionTypes400 | ApiRouterTypeUSERGetKycRejectionTypes422 | ApiRouterTypeUSERGetKycRejectionTypes500 | ApiRouterTypeUSERGetKycRejectionTypes503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError, TData>>, }
+export const getApiRouterTypeUSERGetNationalCardKycRejectionTypesQueryOptions = <TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>, TError = ApiRouterTypeUSERGetNationalCardKycRejectionTypes400 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes422 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes500 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>, TError, TData>>, }
 ) => {
 
 const {query: queryOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getApiRouterTypeUSERGetKycRejectionTypesQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getApiRouterTypeUSERGetNationalCardKycRejectionTypesQueryKey();
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>> = ({ signal }) => apiRouterTypeUSERGetKycRejectionTypes(signal);
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>> = ({ signal }) => apiRouterTypeUSERGetNationalCardKycRejectionTypes(signal);
 
 
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ApiRouterTypeUSERGetKycRejectionTypesQueryResult = NonNullable<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>>
-export type ApiRouterTypeUSERGetKycRejectionTypesQueryError = ApiRouterTypeUSERGetKycRejectionTypes400 | ApiRouterTypeUSERGetKycRejectionTypes422 | ApiRouterTypeUSERGetKycRejectionTypes500 | ApiRouterTypeUSERGetKycRejectionTypes503
+export type ApiRouterTypeUSERGetNationalCardKycRejectionTypesQueryResult = NonNullable<Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>>
+export type ApiRouterTypeUSERGetNationalCardKycRejectionTypesQueryError = ApiRouterTypeUSERGetNationalCardKycRejectionTypes400 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes422 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes500 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes503
 
 
-export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = ApiRouterTypeUSERGetKycRejectionTypes400 | ApiRouterTypeUSERGetKycRejectionTypes422 | ApiRouterTypeUSERGetKycRejectionTypes500 | ApiRouterTypeUSERGetKycRejectionTypes503>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError, TData>> & Pick<
+export function useApiRouterTypeUSERGetNationalCardKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>, TError = ApiRouterTypeUSERGetNationalCardKycRejectionTypes400 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes422 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes500 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>,
+          Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>,
           TError,
-          Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>
+          Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = ApiRouterTypeUSERGetKycRejectionTypes400 | ApiRouterTypeUSERGetKycRejectionTypes422 | ApiRouterTypeUSERGetKycRejectionTypes500 | ApiRouterTypeUSERGetKycRejectionTypes503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError, TData>> & Pick<
+export function useApiRouterTypeUSERGetNationalCardKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>, TError = ApiRouterTypeUSERGetNationalCardKycRejectionTypes400 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes422 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes500 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>,
+          Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>,
           TError,
-          Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>
+          Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>
         > , 'initialData'
       >, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = ApiRouterTypeUSERGetKycRejectionTypes400 | ApiRouterTypeUSERGetKycRejectionTypes422 | ApiRouterTypeUSERGetKycRejectionTypes500 | ApiRouterTypeUSERGetKycRejectionTypes503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError, TData>>, }
+export function useApiRouterTypeUSERGetNationalCardKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>, TError = ApiRouterTypeUSERGetNationalCardKycRejectionTypes400 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes422 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes500 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>, TError, TData>>, }
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Get Kyc Rejection Types
+ * @summary Get National Card Kyc Rejection Types
  */
 
-export function useApiRouterTypeUSERGetKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError = ApiRouterTypeUSERGetKycRejectionTypes400 | ApiRouterTypeUSERGetKycRejectionTypes422 | ApiRouterTypeUSERGetKycRejectionTypes500 | ApiRouterTypeUSERGetKycRejectionTypes503>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetKycRejectionTypes>>, TError, TData>>, }
+export function useApiRouterTypeUSERGetNationalCardKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>, TError = ApiRouterTypeUSERGetNationalCardKycRejectionTypes400 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes422 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes500 | ApiRouterTypeUSERGetNationalCardKycRejectionTypes503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetNationalCardKycRejectionTypes>>, TError, TData>>, }
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const queryOptions = getApiRouterTypeUSERGetKycRejectionTypesQueryOptions(options)
+  const queryOptions = getApiRouterTypeUSERGetNationalCardKycRejectionTypesQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+/**
+ * @summary Get Consent Document Kyc Rejection Types
+ */
+export const apiRouterTypeUSERGetConsentDocumentKycRejectionTypes = (
+
+ signal?: AbortSignal
+) => {
+
+
+      return axiosInstance<GetKycConsentDocumentRejectionTypesConfigOutputDTOV1>(
+      {url: `/api/v1/admin/configs/kyc-rejection-consent-document-types`, method: 'GET', signal
+    },
+      );
+    }
+
+
+
+
+export const getApiRouterTypeUSERGetConsentDocumentKycRejectionTypesQueryKey = () => {
+    return [
+    `/api/v1/admin/configs/kyc-rejection-consent-document-types`
+    ] as const;
+    }
+
+
+export const getApiRouterTypeUSERGetConsentDocumentKycRejectionTypesQueryOptions = <TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>, TError = ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes400 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes422 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes500 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes503>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>, TError, TData>>, }
+) => {
+
+const {query: queryOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getApiRouterTypeUSERGetConsentDocumentKycRejectionTypesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>> = ({ signal }) => apiRouterTypeUSERGetConsentDocumentKycRejectionTypes(signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ApiRouterTypeUSERGetConsentDocumentKycRejectionTypesQueryResult = NonNullable<Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>>
+export type ApiRouterTypeUSERGetConsentDocumentKycRejectionTypesQueryError = ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes400 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes422 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes500 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes503
+
+
+export function useApiRouterTypeUSERGetConsentDocumentKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>, TError = ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes400 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes422 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes500 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes503>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>,
+          TError,
+          Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useApiRouterTypeUSERGetConsentDocumentKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>, TError = ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes400 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes422 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes500 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>,
+          TError,
+          Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>
+        > , 'initialData'
+      >, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useApiRouterTypeUSERGetConsentDocumentKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>, TError = ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes400 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes422 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes500 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>, TError, TData>>, }
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get Consent Document Kyc Rejection Types
+ */
+
+export function useApiRouterTypeUSERGetConsentDocumentKycRejectionTypes<TData = Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>, TError = ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes400 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes422 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes500 | ApiRouterTypeUSERGetConsentDocumentKycRejectionTypes503>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof apiRouterTypeUSERGetConsentDocumentKycRejectionTypes>>, TError, TData>>, }
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getApiRouterTypeUSERGetConsentDocumentKycRejectionTypesQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

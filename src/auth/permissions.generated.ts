@@ -41,8 +41,10 @@ export const PERM = {
   apiRouterTypeFIATGetBankAccounts: 'fiat:get:api-v1-admin-configs-bank-accounts',
   /** GET /api/v1/admin/configs/currencies */
   apiRouterTypeOTCGetCurrencies: 'otc:get:api-v1-admin-configs-currencies',
-  /** GET /api/v1/admin/configs/kyc-rejection-types */
-  apiRouterTypeUSERGetKycRejectionTypes: 'user:get:api-v1-admin-configs-kyc-rejection-types',
+  /** GET /api/v1/admin/configs/kyc-rejection-consent-document-types */
+  apiRouterTypeUSERGetConsentDocumentKycRejectionTypes: 'user:get:api-v1-admin-configs-kyc-rejection-consent-document-types',
+  /** GET /api/v1/admin/configs/kyc-rejection-national-card-types */
+  apiRouterTypeUSERGetNationalCardKycRejectionTypes: 'user:get:api-v1-admin-configs-kyc-rejection-national-card-types',
   /** POST /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid}/codes */
   cardServiceAddGiftCardCode: 'card_service:post:api-v1-admin-card-services-gift-card-orders-gift_card_order_uuid-codes',
   /** POST /api/v1/admin/card-services/gift-card-discount-codes/{gift_card_discount_code_uuid}/audience */
