@@ -58,6 +58,7 @@ import { StatusSwitch } from '../components/status-switch';
 import { nameSearch, toSearchParams } from '../utils';
 import { BrandFormDialog } from './components/brand-form-dialog';
 import { brandFiltersDefaults } from './schema';
+import { GuideButton } from '../components/guide/guide-button';
 
 // ----------------------------------------------------------------------
 
@@ -174,15 +175,18 @@ const PlatformsPage: FC = () => {
         sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}
       >
         <Typography variant="h4">{t('gift-card.platforms.title')}</Typography>
-        <Can perm={PERM.cardServiceCreateGiftCardBrand}>
-          <Button
-            variant="contained"
-            startIcon={<CirclePlus size={18} />}
-            onClick={() => setForm({ brand: null })}
-          >
-            {t('gift-card.platforms.create')}
-          </Button>
-        </Can>
+        <Stack direction="row" spacing={1}>
+          <GuideButton guide="catalogue" />
+          <Can perm={PERM.cardServiceCreateGiftCardBrand}>
+            <Button
+              variant="contained"
+              startIcon={<CirclePlus size={18} />}
+              onClick={() => setForm({ brand: null })}
+            >
+              {t('gift-card.platforms.create')}
+            </Button>
+          </Can>
+        </Stack>
       </Stack>
 
       <Paper>

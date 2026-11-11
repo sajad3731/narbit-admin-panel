@@ -14,6 +14,7 @@ import { paths } from '@/routes/paths';
 
 import { DiscountForm } from '../components/discount-form';
 import { discountPath } from '../utils';
+import { GuideButton } from '../../components/guide/guide-button';
 
 // ----------------------------------------------------------------------
 
@@ -34,6 +35,7 @@ const DiscountCodeEditPage: FC = () => {
           { name: code.code, href: discountPath(id) },
           { name: t('gift-card.actions.edit') },
         ]}
+        action={<GuideButton guide="discount-form" />}
       />
       {code.is_deleted ? (
         // A deleted code only reads: the API answers any write with a 409.

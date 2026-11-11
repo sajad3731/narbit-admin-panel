@@ -46,6 +46,7 @@ import { DISCOUNT_TAB, discountEditPath } from '../utils';
 import { AudienceTab } from './components/audience-tab';
 import { OrdersTab } from './components/orders-tab';
 import { OverviewTab } from './components/overview-tab';
+import { GuideButton } from '../../components/guide/guide-button';
 
 // ----------------------------------------------------------------------
 
@@ -151,6 +152,7 @@ const DiscountCodeDetailPage: FC = () => {
           { name: t('gift-card.discount.title'), href: paths.giftCards.discountCodes },
           { name: code.code },
         ]}
+        action={<GuideButton guide="discount" initialStep="detail" />}
       />
 
       <Paper sx={{ p: 3 }}>

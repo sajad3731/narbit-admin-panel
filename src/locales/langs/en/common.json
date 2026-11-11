@@ -1465,6 +1465,268 @@
       "slug": "Use lowercase letters, digits and hyphens (e.g. google-play)",
       "url": "Invalid link"
     },
+    "guide": {
+      "open": "How this page works",
+      "label": "Guide",
+      "steps": "Guide steps",
+      "step-of": "Step {{n}} of {{total}}",
+      "skip": "Close guide",
+      "back": "Back",
+      "next": "Next",
+      "done": "Got it",
+      "pause": "Pause picture",
+      "play": "Play picture",
+      "sample": {
+        "reject-reason": "This card is out of stock.",
+        "platform-fa": "Persian name",
+        "days": "days",
+        "discount-title": "Yalda night campaign"
+      },
+      "queue": {
+        "heading": "The order queue in four steps",
+        "overview": {
+          "nav": "What the queue is",
+          "title": "Every gift card order in one list",
+          "intro": "Each gift card order a user places lands in this queue and stays open until an operator completes or rejects it.",
+          "p1": "The newest order is on top. Each row shows the order number, waiting time, user, card, quantity, total, status and operator.",
+          "p2": "The queue refreshes by itself every 30 seconds; the time of the last refresh is at the top of the page.",
+          "p3": "Click the \"Age\" or \"Total\" column heading to sort the list."
+        },
+        "sla": {
+          "nav": "Deadline",
+          "title": "Age and the deadline",
+          "intro": "Every open order should be handled before its deadline. The \"Age\" column shows how many minutes the order has been waiting.",
+          "p1": "The deadline is stated in the line under the page title.",
+          "p2": "The age turns amber as the deadline gets close, then red with an alarm icon once it has passed.",
+          "p3": "With access to the queue report you also see the number of \"Open orders\" and orders \"Past SLA\" at the top. Pick up the ones past SLA first."
+        },
+        "filters": {
+          "nav": "Filters",
+          "title": "Find the order you need",
+          "intro": "Use the filters above the table to narrow the queue.",
+          "p1": "Status: choose one or more, for example only \"Pending\".",
+          "p2": "Date: set the range in which the order was placed.",
+          "p3": "\"Assigned to me\" shows only the orders you have claimed."
+        },
+        "open": {
+          "nav": "Opening an order",
+          "title": "Go into the order",
+          "intro": "Click any row to open the order page. Everything about an order is done there.",
+          "p1": "A \"Pending\" order has no operator yet; claim it with the \"Claim\" button in its row.",
+          "p2": "An order you claimed is marked \"You\"; \"Continue\" takes you back to it.",
+          "p3": "An order held by another operator can only be viewed."
+        }
+      },
+      "order": {
+        "heading": "Handling an order in six steps",
+        "claim": {
+          "nav": "Claim the order",
+          "title": "Put the order in your name",
+          "intro": "A \"Pending\" order has no operator yet. The completion form stays closed until you claim it.",
+          "p1": "Press \"Claim\". The order becomes \"In progress\" and is recorded in your name.",
+          "p2": "If another operator claimed it at the same moment, or the user cancelled it, you are told so and move on to the next order.",
+          "p3": "While the order is in your name, no other operator can work on it."
+        },
+        "complete": {
+          "nav": "Enter the codes",
+          "title": "Enter the card codes",
+          "intro": "The form has one row for each card in the order. Enter the code you bought from the provider.",
+          "p1": "Each row takes a code, a PIN, a redemption link and an expiry date.",
+          "p2": "\"Paste many\" fills them all at once, one code per line.",
+          "p3": "Purchase details (cost, provider, provider reference) are optional, but without a cost the reports show a higher margin than the real one.",
+          "p4": "Only the operations team sees the internal note. Do not write a code, PIN or link in it."
+        },
+        "partial": {
+          "nav": "Partial delivery",
+          "title": "When some cards are not available",
+          "intro": "You can deliver part of an order. The price of the cards you did not deliver goes back to the user.",
+          "p1": "Remove the rows that have no code.",
+          "p2": "The form shows how many cards are delivered, how many are refunded and the refund amount.",
+          "p3": "The button changes to \"Complete partially\" and asks you to confirm before it is saved."
+        },
+        "exit": {
+          "nav": "Release or reject",
+          "title": "When you cannot fulfil the order",
+          "intro": "An order you claimed can go back to the queue or be rejected.",
+          "p1": "\"Release\": the order is \"Pending\" again so another operator can claim it.",
+          "p2": "\"Reject\": write the reason. The user sees this text and gets the full amount back. Keep it short and polite, with no code, name or provider details.",
+          "p3": "\"Force release\": with the right permission, you return an order stuck with another operator to the queue, giving a reason."
+        },
+        "codes": {
+          "nav": "Delivered codes",
+          "title": "Codes after delivery",
+          "intro": "Delivered codes stay masked on the order page, and anything done to them is recorded in your name.",
+          "p1": "\"Reveal\": write the reason. The code shows for 60 seconds, then hides again.",
+          "p2": "\"Void\": void a faulty or wrong code, with a reason. It stays on record but the user no longer sees it.",
+          "p3": "\"Add replacement code\": record a new code in place of a voided one."
+        },
+        "record": {
+          "nav": "Timeline and money",
+          "title": "Everything is on record",
+          "intro": "Each order page shows its full history and how its amount is made up.",
+          "p1": "Timeline: every event from placement to delivery, with the time and who did it (user, admin or system).",
+          "p2": "Money: card prices, fee, VAT, applied discount, and what was settled or refunded.",
+          "p3": "If the order was rejected, the reason the user saw is shown at the top of the page."
+        }
+      },
+      "catalogue": {
+        "heading": "Platform, region and amount",
+        "platform": {
+          "nav": "Platform",
+          "title": "Create a platform",
+          "intro": "A platform is the brand whose gift card the user buys, such as Steam or Netflix. The catalogue has three levels: platform, region and amount.",
+          "p1": "Enter the Persian and English names, the category and the logo.",
+          "p2": "The \"Short description\" and \"Redemption instructions\" are shown to the user.",
+          "p3": "Set \"Bestseller\" and \"Position\" to arrange the list of platforms.",
+          "p4": "The slug is set when the platform is created and cannot change later. Left empty, it is made from the name."
+        },
+        "region": {
+          "nav": "Region",
+          "title": "Define regions for each platform",
+          "intro": "A platform's card is a different product in each country. Open a platform from the list to see its regions.",
+          "p1": "Each region has a country (two-letter code, like US) and a currency (three-letter code, like USD).",
+          "p2": "The fee is set per region, as a percent.",
+          "p3": "The \"Region warning\" is shown to the user, for example \"Works only with a Saudi Netflix account.\""
+        },
+        "amount": {
+          "nav": "Amount",
+          "title": "Amounts on sale",
+          "intro": "In each region, define the amounts a user can buy.",
+          "p1": "Each amount has a \"Face value\", a \"Price\" and a \"Max quantity per order\".",
+          "p2": "Changing the price creates a new version of that amount.",
+          "p3": "Orders already placed keep the price they were placed at."
+        },
+        "status": {
+          "nav": "Active and inactive",
+          "title": "Active, inactive or deleted",
+          "intro": "Every platform, region and amount has its own status.",
+          "p1": "Use the status switch to turn an item on or off. To pause sales for a while, turning it off is enough.",
+          "p2": "\"Edit\" and \"Delete\" are at the end of each row.",
+          "p3": "Deleting keeps the orders already placed."
+        }
+      },
+      "reports": {
+        "heading": "Reports in four steps",
+        "live": {
+          "nav": "The queue right now",
+          "title": "The live queue",
+          "intro": "The top of the page shows the queue as it is now. It refreshes every 30 seconds.",
+          "p1": "\"Open orders\": pending and in-progress orders together.",
+          "p2": "\"Oldest open order\": the longest wait in the queue, next to the deadline.",
+          "p3": "This section is live; the report range does not affect it."
+        },
+        "range": {
+          "nav": "Report range",
+          "title": "Choose the date range",
+          "intro": "The range you choose applies to the figures and to both tables below. The default is the last 30 days.",
+          "p1": "\"Orders in period\": all orders in the range.",
+          "p2": "\"Delivered in full\": the share of closed orders that were delivered in full.",
+          "p3": "\"Settled\" and \"Margin\": totals for the same range.",
+          "p4": "If the range has no orders, make it wider."
+        },
+        "per-day": {
+          "nav": "Orders per day",
+          "title": "Each day by status",
+          "intro": "This section shows how each day's orders ended up.",
+          "p1": "Each column is a day and each colour a status.",
+          "p2": "\"Open\" means pending and in-progress orders together.",
+          "p3": "Switch between \"Chart\" and \"Table\". The table gives the exact figures."
+        },
+        "margin": {
+          "nav": "Margin",
+          "title": "Revenue, cost and margin",
+          "intro": "This section is broken down by platform and region, by the time each order finished.",
+          "p1": "Fee revenue is counted after code discounts.",
+          "p2": "VAT is shown separately and is not part of fee revenue or margin.",
+          "p3": "An order with no purchase cost makes the margin look higher than it is. The number of such orders is shown under the margin figure.",
+          "p4": "Hover a bar to see its figures."
+        }
+      },
+      "discount": {
+        "heading": "Discount codes in four steps",
+        "overview": {
+          "nav": "Discount code",
+          "title": "A discount code and its states",
+          "intro": "A discount code takes a percent off a gift card order's total, or off its fee. A code is always in one of these states:",
+          "p1": "\"Active\": users can use it.",
+          "p2": "\"Not started\": its start date has not come yet. \"Expired\": its expiry date has passed.",
+          "p3": "\"Inactive\": an admin switched it off and no user can use it.",
+          "p4": "\"Deleted\": kept on record only and no longer editable. Turn on \"Show deleted\" to see it."
+        },
+        "find": {
+          "nav": "Search and filter",
+          "title": "Find a code",
+          "intro": "Search and filter the list of codes.",
+          "p1": "Type the code in \"Search code\".",
+          "p2": "\"More filters\" narrows by percent, max discount, minimum order, uses per user, number of users and dates.",
+          "p3": "The copy button next to a code copies it exactly as a user would type it."
+        },
+        "detail": {
+          "nav": "The code's page",
+          "title": "The code's detail page",
+          "intro": "Click a code to open its page.",
+          "p1": "The status switch turns the code on or off. \"Edit\" and \"Delete\" are here too.",
+          "p2": "Three figures at the top: orders that used it (cancelled and rejected ones excluded), users who used it, and allowed users.",
+          "p3": "\"Details\" tab: all of the code's settings.",
+          "p4": "\"Orders\" tab: the orders this code was used on."
+        },
+        "audience": {
+          "nav": "Allowed users",
+          "title": "The list of allowed users",
+          "intro": "When a code's audience is \"Specific users\", only users on this list can use it.",
+          "p1": "In the \"Allowed users\" tab, press \"Add users\" and upload a CSV file.",
+          "p2": "The file needs a header row and a user_uuid or phone_number column. A sample file is available to download.",
+          "p3": "After the upload you see how many users were added, how many rows were duplicates and how many failed. Download the failed rows, fix them and upload again.",
+          "p4": "To remove a user, press \"Remove from list\". Their existing orders do not change."
+        }
+      },
+      "discount-form": {
+        "heading": "Creating a discount code in five steps",
+        "basics": {
+          "nav": "Basics",
+          "title": "Code and title",
+          "intro": "Start with the code itself and its internal details.",
+          "p1": "The code is 3 to 32 characters: Latin letters, digits, hyphen and underscore. \"Generate a random code\" can make one for you.",
+          "p2": "The code cannot be changed after it is created.",
+          "p3": "Only admins see the title and description.",
+          "p4": "No user can use an inactive code. You can create a code inactive and turn it on later."
+        },
+        "value": {
+          "nav": "Discount value",
+          "title": "How much, and off what",
+          "intro": "Enter the percent and choose what it is taken from.",
+          "p1": "\"Whole order\": the discount comes off the card prices plus the fee. The percent must be below 100.",
+          "p2": "\"Fee only\": the discount comes off the order's fee alone. The percent can be up to 100.",
+          "p3": "\"Max discount\" is the largest discount in rials. Empty means no cap.",
+          "p4": "\"Minimum order\" is measured on the card prices, without the fee. Empty means no minimum."
+        },
+        "window": {
+          "nav": "Time and limits",
+          "title": "Time window and limits",
+          "intro": "Set when the code works and how many times it can be used. Dates and times are in Tehran time.",
+          "p1": "An empty start means from now; an empty expiry means it never expires.",
+          "p2": "Until its start date the code is \"Not started\"; after its expiry it is \"Expired\".",
+          "p3": "Limit \"Uses per user\" and \"Number of users\". Empty means unlimited.",
+          "p4": "\"First order only\": the code works only on a user's first gift card order."
+        },
+        "conditions": {
+          "nav": "Conditions and scope",
+          "title": "User conditions, region and platform",
+          "intro": "You can limit a code to eligible users and to specific cards.",
+          "p1": "User conditions: the user must have done every chosen action (registered, KYC level two approved, deposited or traded) within the set window. No dates means at any time.",
+          "p2": "Region and platform: an empty list means no restriction.",
+          "p3": "When both lists are filled, an order must match both: a card from one of the platforms and in one of the regions."
+        },
+        "audience": {
+          "nav": "Audience and saving",
+          "title": "Choose the audience and save",
+          "intro": "Last, choose who can use the code.",
+          "p1": "\"All users\" or \"Specific users\". The list of specific users is uploaded after saving, on the code's detail page, as a CSV file.",
+          "p2": "The \"Summary\" beside the form updates as you fill it in. Read it through before saving.",
+          "p3": "If one of the code's platforms has been archived, you cannot save until it is removed from the list."
+        }
+      }
+    },
     "loading": "Loading…",
     "user-orders": {
       "tab": "Gift cards"

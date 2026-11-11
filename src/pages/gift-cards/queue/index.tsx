@@ -58,6 +58,7 @@ import { displayPhone, orderPath, toSearchParams } from '../utils';
 import { AgeCell } from './components/age-cell';
 import { QueueFilters } from './components/queue-filters';
 import { queueFiltersDefaults } from './schema';
+import { GuideButton } from '../components/guide/guide-button';
 
 // ----------------------------------------------------------------------
 
@@ -181,6 +182,7 @@ const QueuePage: FC = () => {
               </Typography>
             </Stack>
           )}
+          <GuideButton guide="queue" />
         </Stack>
       </Stack>
 
