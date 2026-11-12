@@ -36,7 +36,7 @@ const CreateMarket: FC = () => {
   // ===================== HOOKs ===================== //
   const { t } = useTranslate();
   const { t: m_t } = useTranslate('messages');
-  const { push } = useRouter();
+  const { push, replace } = useRouter();
   const { baseCurrency, quoteCurrency, strategy } = useMarketsQuery();
   const goMarketsPage = () => push(paths.configs.markets.root);
   const queryClient = useQueryClient();
@@ -94,7 +94,8 @@ const CreateMarket: FC = () => {
   // ===================== CHECK QUERY PARAMS ===================== //
   useEffect(() => {
     if (!baseCurrency || !quoteCurrency || !strategy) {
-      goMarketsPage();
+      // Replace, not push: Back must not return to a URL that bounces again.
+      replace(paths.configs.markets.root);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseCurrency, quoteCurrency, strategy]);

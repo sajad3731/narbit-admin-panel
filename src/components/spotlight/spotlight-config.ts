@@ -16,6 +16,10 @@ import { paths } from '@/routes/paths';
 // Routes that take a path param (`/users/:id`, `/configs/markets/:id`, …) are
 // left out on purpose: there is nothing to navigate to without an id.
 //
+// Same for routes that need state from a prior step: `configs/markets/create`
+// reads the pair and strategy picked in the markets-page modal, so the
+// "Markets" entry is the search result for starting that flow.
+//
 // `path` may carry a query string for pages whose internal tabs live in the
 // URL, e.g. `path: `${paths.marketing.giftCodes}?tab=unique``. The whole string
 // (pathname + search) is handed to the router untouched.
@@ -197,13 +201,6 @@ export const SPOTLIGHT_ITEMS: SpotlightItem[] = [
     titleKey: 'layout:header.items.configs.markets',
     path: paths.configs.markets.root,
     permission: PERM.otcSearchOtcMarketConfigs,
-    group: 'configs',
-  },
-  {
-    title: 'New market',
-    titleKey: 'common:create-new-market',
-    path: paths.configs.markets.create,
-    permission: PERM.otcCreateOtcMarketConfig,
     group: 'configs',
   },
 
