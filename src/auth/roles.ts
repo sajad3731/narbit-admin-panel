@@ -1,7 +1,8 @@
 // Domain composite roles created by the backend's scripts/sync-roles.py: `admin:{tag}`.
 // A user holding a composite also receives every granular `{tag}:{method}:{slug}`
-// role in their token (Keycloak expands composites), so domain checks below accept
-// either the composite or any matching granular role.
+// role in their effective role set (Keycloak expands composites), loaded from
+// `GET /api/v1/admin/me/permissions` (not the token, which would be ~40 KB), so
+// domain checks below accept either the composite or any matching granular role.
 //
 // NOTE: there is no super-admin role in this scheme. `admin:admin` is the composite
 // for the *admin* domain (ui-component-configs, app-configs, files), not god-mode.

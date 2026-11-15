@@ -1,11 +1,11 @@
 import type { KeycloakUserType } from '@/types/keycloak.types';
 
 import { useSetState } from 'minimal-shared/hooks';
-import { useMemo, useEffect, useCallback } from 'react';
+import { useRef, useMemo, useEffect, useCallback } from 'react';
 
 import keycloak from '@/lib/keycloak';
 
-import { jwtDecode } from '@/auth/utils/utils';
+import { fetchMyRoles } from '@/auth/utils/me-permissions';
 import { expireSession, loginAndReturn, signOut } from '@/auth/utils/keycloak-redirect';
 
 import { AuthContext } from '../context/auth-context';
@@ -16,20 +16,6 @@ import { AuthContext } from '../context/auth-context';
 let keycloakInitialized = false;
 
 // ------------------------------------------------------------------------
-
-// *Extract user roles from the received data
-const extractRoles = (token: string | undefined): string[] => {
-  if (!token) return [];
-  try {
-    const decoded = jwtDecode(token) as {
-      realm_access?: { roles: string[] };
-      resource_access?: Record<string, { roles: string[] }>;
-    };
-    return decoded?.realm_access?.roles ?? [];
-  } catch {
-    return [];
-  }
-};
 
 interface AuthProviderState {
   user: KeycloakUserType | null;
@@ -51,6 +37,31 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     loading: true,
     accessToken: null,
   });
+
+  // *One roles request at a time; a refresh that lands meanwhile shares it
+  const rolesRequest = useRef<Promise<string[] | null> | null>(null);
+
+  // *Roles come from `/me/permissions`, not the token. Resolves to null on failure.
+  const loadRoles = useCallback((): Promise<string[] | null> => {
+    if (!rolesRequest.current) {
+      rolesRequest.current = fetchMyRoles()
+        .catch((error) => {
+          console.error('Loading admin roles failed:', error);
+          return null;
+        })
+        .finally(() => {
+          rolesRequest.current = null;
+        });
+    }
+    return rolesRequest.current;
+  }, []);
+
+  // *After a token refresh: pick up role changes made in Keycloak. A failed
+  // refetch keeps the roles already loaded instead of locking the admin out.
+  const refreshRoles = useCallback(async () => {
+    const roles = await loadRoles();
+    if (roles) setState({ roles });
+  }, [loadRoles, setState]);
 
   const checkUserSession = useCallback(async () => {
     if (keycloakInitialized) return;
@@ -79,9 +90,12 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             keycloak.tokenParsed) as unknown as KeycloakUserType;
         }
 
+        // *`loading` stays true until the roles arrive; none on failure
+        const roles = (await loadRoles()) ?? [];
+
         setState({
           user: userInfo,
-          roles: extractRoles(keycloak.token),
+          roles,
           accessToken: keycloak.token ?? null,
           loading: false,
         });
@@ -92,7 +106,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       console.error('Keycloak init failed:', error);
       setState({ user: null, accessToken: null, loading: false });
     }
-  }, [setState]);
+  }, [setState, loadRoles]);
 
   // *First time user session check
   useEffect(() => {
@@ -106,8 +120,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
     const interval = setInterval(async () => {
       try {
-        await keycloak.updateToken(60);
+        const refreshed = await keycloak.updateToken(60);
         setState({ accessToken: keycloak.token ?? null });
+        if (refreshed) refreshRoles();
       } catch {
         expireSession();
       }
@@ -133,23 +148,22 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const updateToken = useCallback(async () => {
     try {
-      await keycloak.updateToken(30);
+      const refreshed = await keycloak.updateToken(30);
       // *Set new data after the token has been refreshed
-      setState({
-        accessToken: keycloak.token ?? null,
-        roles: extractRoles(keycloak.token),
-      });
+      setState({ accessToken: keycloak.token ?? null });
+      if (refreshed) refreshRoles();
     } catch {
       expireSession();
     }
-  }, [setState]);
+  }, [setState, refreshRoles]);
 
   // *Handle token expiration event
   useEffect(() => {
     keycloak.onTokenExpired = async () => {
       try {
-        await keycloak.updateToken(30);
+        const refreshed = await keycloak.updateToken(30);
         setState({ accessToken: keycloak.token ?? null });
+        if (refreshed) refreshRoles();
       } catch {
         expireSession();
       }
