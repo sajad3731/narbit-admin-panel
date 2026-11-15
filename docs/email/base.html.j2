@@ -18,15 +18,17 @@
  RENDER CONTEXT
  --------------
  subject           str    email subject, also the <title>
- preheader         str    optional inbox preview line; falls back to `subject`
+ preheader         str    optional inbox preview line; falls back to
+                          "<title>: <code>" for an OTP, else `subject`
 
  title             str    hero headline, e.g. "واریز موفق"
  subtitle          str    optional hero sub-line
  code              str    optional — OTP only. Renders as a tinted pill INSIDE
                           the hero, under the title. Not part of the body.
+                          Persian/Arabic digits are shown as 0-9 (see OTP).
  variant           str    SUCCESS | ERROR | INFO (any case) — authoring
                           metadata; changes nothing in the output (spec §5.4.1)
- hero_url          str    this template's illustration — `hero/hero-otp.jpg`,
+ hero_url          str    this template's illustration — `hero/hero-otp.png`,
                           relative to `assets_base_url` (see ASSET URLS below)
  body              str    finished HTML from the PM's markdown — the rows.
                           May be empty (OTP); the row is then skipped entirely
@@ -98,8 +100,8 @@
  in `docs/email/cdn/` — publish the folder as-is and set the one base URL.
 
    assets_base_url = https://example.com/emails
-   hero_url        = hero/hero-deposit-success.jpg
-   → https://example.com/emails/hero/hero-deposit-success.jpg
+   hero_url        = hero/hero-deposit-success.png
+   → https://example.com/emails/hero/hero-deposit-success.png
 
  A field containing `//` is treated as a full URL and passed through, so any
  single asset can be pointed elsewhere without touching the base.
@@ -158,7 +160,11 @@
     Figma frame, uniform across the whole right side. The gradient and glow
     live entirely inside the illustration PNG. That means no real CSS
     gradient and no VML fallback anywhere in this template, and Outlook
-    renders the hero correctly with no special handling. -#}
+    renders the hero correctly with no special handling.
+
+    The illustrations are TRANSPARENT PNGs: the glow and the glass shapes are
+    drawn over nothing, and HERO_BG shows through. So the hero is one colour
+    end to end, whatever that colour becomes in dark mode. -#}
 {%- set HERO_BG     = '#FFCFB3' -%}
 {#- The OTP code pill: black at 5% over HERO_BG, pre-composited to a flat
     value. Outlook has no alpha support, and a flat colour needs no fallback. -#}
@@ -169,8 +175,10 @@
     `[data-ogsc]` / `[data-ogsb]` hooks. Every other client keeps the light
     values that are inlined into the tags.
 
-    The hero is NOT re-themed: its gradient lives inside the illustration, so
-    HERO_BG, CODE_BG and the hero's dark text stay as they are in both modes.
+    The hero goes dark brown with light text: D_HERO_BG and D_CODE_BG are the
+    exact colours Gmail for Android turns HERO_BG and CODE_BG into, so every
+    dark-mode client shows the same hero. The transparent illustration needs
+    no swap; its glow and glass sit on the brown as they sit on the peach.
 
     Every icon PNG, light and dark, has a TRANSPARENT background — only the
     glyph is drawn. The colours here are free to change; no image depends on
@@ -189,12 +197,14 @@
       * social circles in CSS, so they darken with the page;
       * the header lockup split into mark image + live text, so the name
         follows the dark mode like any text;
-      * the hero held peach: images are never darkened, so HERO_BG and
-        CODE_BG are also painted as flat 8×8 images (hero/hero-bg.jpg,
-        hero/code-bg.jpg) over the colour. A gradient does not work — it is
-        darkened like a colour;
-      * the hero text held dark with a blend-mode trick, Gmail-only — see
-        `.gm-on-hero` at the end of the stylesheet.
+      * the hero left to the engine: a background is darkened when its
+        perceived brightness, (299R + 587G + 114B) / 1000, is above 205.
+        HERO_BG (218) and CODE_BG (208) both are, so the hero goes dark
+        brown and its dark text goes light, with no CSS of ours involved.
+        The illustration is a large, photo-like image, so it is never
+        inverted, and being transparent it shows the brown through.
+        Keep HERO_BG and CODE_BG above 205, or Gmail leaves them light
+        while the text still turns light on top of them.
     Measured, not guessed: headless Chrome with WebContentsForceDark renders
     the served template exactly as a Galaxy S24 Ultra's Gmail does.
     Gmail iOS works differently (it inverts instead) and is untested.
@@ -206,6 +216,9 @@
 {%- set D_CARD_BG   = '#18181B' -%}
 {%- set D_CIRCLE_BG = '#18181B' -%}
 {%- set D_BORDER    = '#27272A' -%}
+{#- Hero: measured off Gmail for Android's dark rendering of HERO_BG / CODE_BG. -#}
+{%- set D_HERO_BG   = '#512E19' -%}
+{%- set D_CODE_BG   = '#5A3723' -%}
 {#- The dashboard pill flips: light pill, dark label. -#}
 {%- set D_DARK      = '#FAFAFA' -%}
 {%- set D_DARK_FG   = '#18181B' -%}
@@ -213,7 +226,7 @@
     Asset URL resolution.
 
     Every image field may hold EITHER a full URL or a path relative to the
-    published `cdn/` folder — `hero/hero-otp.jpg`, `contact/phone.png`,
+    published `cdn/` folder — `hero/hero-otp.png`, `contact/phone.png`,
     `logo.png`. Relative paths are resolved against `assets_base_url`.
 
     That means the backend configures ONE value. Every image field (hero,
@@ -264,12 +277,19 @@
 {%- set FOOTER_MARK_PATH = settings.logo_mark_url or 'logo-mark.png' -%}
 {%- set FOOTER_MARK_SRC = asset(FOOTER_MARK_PATH) | trim -%}
 {%- set HERO_SRC = asset(hero_url) | trim -%}
-{#- Gmail dark mode: HERO_BG and CODE_BG again, as flat 8×8 images painted
-    over the background-color. See GMAIL in the dark palette notes. -#}
-{%- set HERO_BG_SRC = asset('hero/hero-bg.jpg') | trim -%}
-{%- set CODE_BG_SRC = asset('hero/code-bg.jpg') | trim -%}
-{%- set HERO_BG_IMG = "background-image:url('" ~ HERO_BG_SRC ~ "');" if HERO_BG_SRC else '' -%}
-{%- set CODE_BG_IMG = "background-image:url('" ~ CODE_BG_SRC ~ "');" if CODE_BG_SRC else '' -%}
+{#- OTP code, made recognisable as one. Gmail (Android/iOS) and Apple Mail
+    put a "Copy code" chip on a message they read as a verification code;
+    their detectors look for ASCII digits, so Persian (۰-۹) and Arabic-Indic
+    (٠-٩) digits are folded to 0-9 here, whatever the backend sends. The same
+    value leads the inbox preview line ("<title>: 547533") and stands alone in
+    its own element in the hero. Nothing can force the chip — it is the
+    client's call — but these are the signals it reads. -#}
+{%- set otp = namespace(v=(code or '') | string | trim) -%}
+{%- for i in range(10) -%}
+  {%- set otp.v = otp.v | replace('۰۱۲۳۴۵۶۷۸۹'[i], i | string) | replace('٠١٢٣٤٥٦٧٨٩'[i], i | string) -%}
+{%- endfor -%}
+{%- set OTP = otp.v -%}
+
 {%- set FONT_SRC = asset(font_url) | trim -%}
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml"
@@ -447,15 +467,17 @@
       .sm-nav      { display:none !important; }
 
       /* footer app cards stay four across once the type shrinks */
-      .app-card    { padding:10px 2px !important; }
+      .app-link    { padding:10px 2px !important; }
       .app-label   { font-size:10px !important; line-height:14px !important; }
       .app-icon    { margin-bottom:5px !important; }
 
       {% if HERO_SRC %}
-      /* Fluid illustration on mobile — Gmail mobile strips CSS background-image
-         in media queries, so the <img> tag must remain visible and scale fluidly. */
-      .hero-img { width:42% !important; padding:0 !important; vertical-align:middle !important; }
-      .hero-img img { display:block !important; width:100% !important; max-width:200px !important; height:auto !important; }
+      /* Fluid illustration on mobile: fills the whole cell width and sits on
+         the cell's bottom edge. A narrower image would leave a peach band
+         beside its orange left edge; see the note on the hero-img cell for
+         why it is bottom-aligned. */
+      .hero-img { width:42% !important; padding:0 !important; vertical-align:bottom !important; }
+      .hero-img img { display:block !important; width:100% !important; max-width:100% !important; height:auto !important; }
       {% endif %}
 
       /* OTP pill — at full size it forces the hero ~58px taller than the
@@ -492,6 +514,9 @@
       .dm-divider { background-color:{{ D_BORDER }} !important; }
       .dm-pill    { background-color:{{ D_DARK }} !important; }
       .dm-pill-fg { color:{{ D_DARK_FG }} !important; }
+      .dm-hero    { background-color:{{ D_HERO_BG }} !important; }
+      .dm-code    { background-color:{{ D_CODE_BG }} !important; }
+      .hero-fg    { color:{{ D_FG }} !important; }
 
       .dm-light-img { display:none !important; }
       .dm-dark-img  { display:block !important; max-height:none !important; overflow:visible !important; }
@@ -511,31 +536,19 @@
 
     /* Outlook.com dark mode — it rewrites colours itself and tags the
        document with data-ogsc (text) / data-ogsb (backgrounds). It does not
-       read the media query above, and it cannot swap images. The hero text
-       is pinned dark, or Outlook.com lightens it onto the peach. */
+       read the media query above, and it cannot swap images. The hero is
+       pinned to the same brown and light text as everywhere else. */
     [data-ogsb] .dm-bg      { background-color:{{ D_BG }} !important; }
     [data-ogsb] .dm-card    { background-color:{{ D_CARD_BG }} !important; }
     [data-ogsb] .dm-circle  { background-color:{{ D_CIRCLE_BG }} !important; }
     [data-ogsb] .dm-divider { background-color:{{ D_BORDER }} !important; }
     [data-ogsb] .dm-pill    { background-color:{{ D_DARK }} !important; }
+    [data-ogsb] .dm-hero    { background-color:{{ D_HERO_BG }} !important; }
+    [data-ogsb] .dm-code    { background-color:{{ D_CODE_BG }} !important; }
     [data-ogsc] .dm-fg      { color:{{ D_FG }} !important; }
     [data-ogsc] .dm-muted   { color:{{ D_MUTED_FG }} !important; }
     [data-ogsc] .dm-pill-fg { color:{{ D_DARK_FG }} !important; }
-    [data-ogsc] .hero-fg    { color:{{ FG }} !important; }
-
-    /* Gmail only (`u + .body`, see <body>) — the hero text, held dark in
-       Gmail's dark mode. The engine lightens every dark text colour, so FG
-       cannot survive as a colour. Instead the text is painted in a LIGHT
-       colour, which the engine leaves alone, and `difference` against the
-       peach behind it gives back FG: |HERO_BG − #F6C6A8| = #09090B, and
-       |CODE_BG − #E9BC9F| = #09090B. Same pixels in light and dark mode.
-       Requires the backdrop to stay peach — the hero-bg / code-bg images. */
-    {% if HERO_BG_SRC %}
-    u + .body .gm-on-hero { color:#F6C6A8 !important; mix-blend-mode:difference !important; }
-    {% endif %}
-    {% if CODE_BG_SRC %}
-    u + .body .gm-on-code { color:#E9BC9F !important; mix-blend-mode:difference !important; }
-    {% endif %}
+    [data-ogsc] .hero-fg    { color:{{ D_FG }} !important; }
   </style>
 </head>
 
@@ -545,7 +558,7 @@
 
   {# Inbox preview line — hidden in the email, shown next to the subject. #}
   <div style="display:none; font-size:1px; color:#FFFFFF; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden;">
-    {{ preheader | default(subject, true) }}
+    {{ preheader | default((title ~ ': ' ~ OTP) if OTP else subject, true) }}
     &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
   </div>
 
@@ -625,21 +638,21 @@
           <tr>
             <td class="sm-px" style="padding:0 40px;">
               <table role="presentation" width="520" cellpadding="0" cellspacing="0" border="0"
-                     class="sm-full hero-box" bgcolor="{{ HERO_BG }}"
-                     style="width:520px; max-width:520px; background-color:{{ HERO_BG }}; {{ HERO_BG_IMG }} border-radius:16px;">
+                     class="sm-full hero-box dm-hero" bgcolor="{{ HERO_BG }}"
+                     style="width:520px; max-width:520px; background-color:{{ HERO_BG }}; border-radius:16px;">
                 <tr>
                   {# Text half — FIRST, so RTL puts it on the right, as designed.
                      Flat background; the 16px radius applies to its two right
                      corners only. Outlook squares them; accepted. #}
-                  <td class="hero-text" width="56%" align="right"
+                  <td class="hero-text dm-hero" width="56%" align="right"
                       bgcolor="{{ HERO_BG }}"
-                      style="width:56%; background-color:{{ HERO_BG }}; {{ HERO_BG_IMG }} border-radius:0 16px 16px 0;
+                      style="width:56%; background-color:{{ HERO_BG }}; border-radius:0 16px 16px 0;
                              padding:20px 24px 20px 0; vertical-align:middle; text-align:right;">
-                    <div class="sm-title hero-fg gm-on-hero"
+                    <div class="sm-title hero-fg"
                          style="font-family:{{ FONT }}; font-size:22px; line-height:28px;
                                 font-weight:bold; color:{{ FG }}; letter-spacing:-0.5px; margin:0;">{{ title }}</div>
                     {% if subtitle %}
-                      <div class="sm-subtitle hero-fg gm-on-hero" style="font-family:{{ FONT }}; font-size:13px; line-height:20px;
+                      <div class="sm-subtitle hero-fg" style="font-family:{{ FONT }}; font-size:13px; line-height:20px;
                                   font-weight:500; color:{{ FG }}; margin:10px 0 0 0;">{{ subtitle }}</div>
                     {% endif %}
 
@@ -655,16 +668,16 @@
                        padding instead of spanning the text column, and
                        `align="right"` pins it to the reading start (RTL) in
                        clients that drop the document's `dir`. #}
-                    {% if code %}
+                    {% if OTP %}
                       <table role="presentation" class="code-pill" align="right" cellpadding="0" cellspacing="0" border="0"
                              style="margin:16px 0 0 0;">
                         <tr>
-                          <td class="sm-code" align="center" height="28" bgcolor="{{ CODE_BG }}"
-                              style="height:28px; background-color:{{ CODE_BG }}; {{ CODE_BG_IMG }} border-radius:12px;
+                          <td class="sm-code dm-code" align="center" height="28" bgcolor="{{ CODE_BG }}"
+                              style="height:28px; background-color:{{ CODE_BG }}; border-radius:12px;
                                      padding:8px 24px; text-align:center; vertical-align:middle; white-space:nowrap;">
-                            <span dir="ltr" class="hero-fg gm-on-code"
+                            <span dir="ltr" class="hero-fg"
                                   style="font-family:{{ FONT }}; font-size:20px; line-height:28px;
-                                         font-weight:bold; color:{{ FG }}; letter-spacing:-0.6px;">{{ code }}</span>
+                                         font-weight:bold; color:{{ FG }}; letter-spacing:-0.6px;">{{ OTP }}</span>
                           </td>
                         </tr>
                       </table>
@@ -672,14 +685,26 @@
                   </td>
 
                   {# Illustration half — SECOND, so RTL puts it on the left.
-                     The PNG carries the gradient, the glow, the glass shapes and
-                     the status badge, with its own two left corners already
-                     rounded against white. Nothing else needs to know about it. #}
-                  <td class="hero-img" width="44%" align="center"
+                     A transparent PNG rendered from the Figma vectors: glass
+                     shapes, badge and their soft shadows over nothing, so the
+                     cell's HERO_BG (or its dark-mode brown) shows through.
+                     The glass is flattened to the opaque tint it has on peach,
+                     so it reads the same on the dark brown; Figma's large
+                     background glow is left out — cut at the image edge it
+                     showed as an orange block in dark mode. #}
+                  {# Bottom-aligned on purpose. When the text column is taller
+                     than the illustration (OTP pill, long subtitle, narrow
+                     screens) the cell shows HERO_BG around the image. The
+                     illustration's top row is peach, matching HERO_BG; its
+                     bottom row is deep orange, which does not. Middle-aligned,
+                     the gap below the image read as a mismatched strip along
+                     the hero's bottom edge. Anchored to the bottom, the gap is
+                     only ever above it, where the colours meet seamlessly. #}
+                  <td class="hero-img dm-hero" width="44%" align="center" valign="bottom"
                       bgcolor="{{ HERO_BG }}"
-                      style="width:44%; background-color:{{ HERO_BG }}; {{ HERO_BG_IMG }} padding:0; vertical-align:middle; font-size:0; line-height:0; border-radius:16px 0 0 16px;">
+                      style="width:44%; background-color:{{ HERO_BG }}; padding:0; vertical-align:bottom; font-size:0; line-height:0; border-radius:16px 0 0 16px;">
                     {% if HERO_SRC %}
-                      {# TODO(assets): shown at 228×152 (source 600×400, ~2.6x).
+                      {# TODO(assets): shown at 228×152 (source 912×608, 4x — sharp on 3x+ phones).
                          Must be an absolute https:// URL — relative paths do not
                          resolve in mail clients and data: URIs are blocked by
                          Gmail and stripped by Outlook.
@@ -819,9 +844,14 @@
                           style="width:25%; padding:0 4px;">
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                           <tr>
+                            {# The whole card is the link: the padding lives on the
+                               block-level <a>, not the cell, so a tap anywhere on
+                               the card follows it. Outlook ignores padding on <a>;
+                               it reads `mso-padding-alt` on the cell instead. #}
                             <td class="app-card dm-card" align="center" bgcolor="{{ APP_CARD_BG }}"
-                                style="background-color:{{ APP_CARD_BG }}; border-radius:8px; padding:16px 6px;">
-                              <a href="{{ link.url }}" style="text-decoration:none;">
+                                style="background-color:{{ APP_CARD_BG }}; border-radius:8px; padding:0; mso-padding-alt:16px 6px;">
+                              <a class="app-link" href="{{ link.url }}"
+                                 style="display:block; padding:16px 6px; border-radius:8px; text-decoration:none;">
                                 {% if asset(link.icon_url) | trim %}
                                   {{ themed_img(link.icon_url, 20, 20, cls='app-icon',
                                                 style='display:block; width:20px; height:20px; margin:0 auto 8px auto;') }}
