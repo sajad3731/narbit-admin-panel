@@ -472,11 +472,9 @@
       .app-icon    { margin-bottom:5px !important; }
 
       {% if HERO_SRC %}
-      /* Fluid illustration on mobile: fills the whole cell width and sits on
-         the cell's bottom edge. A narrower image would leave a peach band
-         beside its orange left edge; see the note on the hero-img cell for
-         why it is bottom-aligned. */
-      .hero-img { width:42% !important; padding:0 !important; vertical-align:bottom !important; }
+      /* Fluid illustration on mobile: fills the whole cell width, centred
+         vertically against the text column. */
+      .hero-img { width:42% !important; padding:0 !important; vertical-align:middle !important; }
       .hero-img img { display:block !important; width:100% !important; max-width:100% !important; height:auto !important; }
       {% endif %}
 
@@ -692,17 +690,14 @@
                      so it reads the same on the dark brown; Figma's large
                      background glow is left out — cut at the image edge it
                      showed as an orange block in dark mode. #}
-                  {# Bottom-aligned on purpose. When the text column is taller
-                     than the illustration (OTP pill, long subtitle, narrow
-                     screens) the cell shows HERO_BG around the image. The
-                     illustration's top row is peach, matching HERO_BG; its
-                     bottom row is deep orange, which does not. Middle-aligned,
-                     the gap below the image read as a mismatched strip along
-                     the hero's bottom edge. Anchored to the bottom, the gap is
-                     only ever above it, where the colours meet seamlessly. #}
-                  <td class="hero-img dm-hero" width="44%" align="center" valign="bottom"
+                  {# Middle-aligned. When the text column is taller than the
+                     illustration (OTP pill, long subtitle, narrow screens)
+                     the cell shows HERO_BG above and below the image. The
+                     PNG is fully transparent at its edges, so the gap blends
+                     in and the illustration stays centred on the text. #}
+                  <td class="hero-img dm-hero" width="44%" align="center" valign="middle"
                       bgcolor="{{ HERO_BG }}"
-                      style="width:44%; background-color:{{ HERO_BG }}; padding:0; vertical-align:bottom; font-size:0; line-height:0; border-radius:16px 0 0 16px;">
+                      style="width:44%; background-color:{{ HERO_BG }}; padding:0; vertical-align:middle; font-size:0; line-height:0; border-radius:16px 0 0 16px;">
                     {% if HERO_SRC %}
                       {# TODO(assets): shown at 228×152 (source 912×608, 4x — sharp on 3x+ phones).
                          Must be an absolute https:// URL — relative paths do not
