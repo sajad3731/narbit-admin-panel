@@ -27,7 +27,7 @@ export const EmailConfigForm: FC<EmailConfigFormProps> = ({ variables = [] }) =>
   const isHtml = watch('isHtml');
   const heroUrl = watch('hero_url');
   // A stored hero outside the fixed fifteen — a versioned re-export
-  // (`hero-otp.v2.jpg`, cdn/README.md §4) or a full-URL override — would leave
+  // (`hero-otp.v2.png`, cdn/README.md §4) or a full-URL override — would leave
   // the select blank and unchangeable back to itself, so it gets its own option.
   const isCustomHero = !!heroUrl && !EMAIL_HERO.some(({ value }) => value === heroUrl);
 

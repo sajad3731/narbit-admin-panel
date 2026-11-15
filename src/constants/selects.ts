@@ -264,21 +264,21 @@ export const MANUAL_TRANSFER_NOTIFICATION_TYPE: { value: NotificationType; label
  * set (a versioned re-export) is offered as an extra option by the form.
  */
 export const EMAIL_HERO: { value: string; label: string }[] = [
-  { value: 'hero/hero-deposit-success.jpg', label: 'email-hero.deposit-success' },
-  { value: 'hero/hero-deposit-failed.jpg', label: 'email-hero.deposit-failed' },
-  { value: 'hero/hero-withdraw-success.jpg', label: 'email-hero.withdraw-success' },
-  { value: 'hero/hero-withdraw-failed.jpg', label: 'email-hero.withdraw-failed' },
-  { value: 'hero/hero-login-success.jpg', label: 'email-hero.login-success' },
-  { value: 'hero/hero-login-failed.jpg', label: 'email-hero.login-failed' },
-  { value: 'hero/hero-kyc-approved.jpg', label: 'email-hero.kyc-approved' },
-  { value: 'hero/hero-kyc-rejected.jpg', label: 'email-hero.kyc-rejected' },
-  { value: 'hero/hero-2fa-enabled.jpg', label: 'email-hero.2fa-enabled' },
-  { value: 'hero/hero-password-changed.jpg', label: 'email-hero.password-changed' },
-  { value: 'hero/hero-trade-success.jpg', label: 'email-hero.trade-success' },
-  { value: 'hero/hero-email-verified.jpg', label: 'email-hero.email-verified' },
-  { value: 'hero/hero-bank-added.jpg', label: 'email-hero.bank-added' },
-  { value: 'hero/hero-bank-removed.jpg', label: 'email-hero.bank-removed' },
-  { value: 'hero/hero-otp.jpg', label: 'email-hero.otp' },
+  { value: 'hero/hero-deposit-success.png', label: 'email-hero.deposit-success' },
+  { value: 'hero/hero-deposit-failed.png', label: 'email-hero.deposit-failed' },
+  { value: 'hero/hero-withdraw-success.png', label: 'email-hero.withdraw-success' },
+  { value: 'hero/hero-withdraw-failed.png', label: 'email-hero.withdraw-failed' },
+  { value: 'hero/hero-login-success.png', label: 'email-hero.login-success' },
+  { value: 'hero/hero-login-failed.png', label: 'email-hero.login-failed' },
+  { value: 'hero/hero-kyc-approved.png', label: 'email-hero.kyc-approved' },
+  { value: 'hero/hero-kyc-rejected.png', label: 'email-hero.kyc-rejected' },
+  { value: 'hero/hero-2fa-enabled.png', label: 'email-hero.2fa-enabled' },
+  { value: 'hero/hero-password-changed.png', label: 'email-hero.password-changed' },
+  { value: 'hero/hero-trade-success.png', label: 'email-hero.trade-success' },
+  { value: 'hero/hero-email-verified.png', label: 'email-hero.email-verified' },
+  { value: 'hero/hero-bank-added.png', label: 'email-hero.bank-added' },
+  { value: 'hero/hero-bank-removed.png', label: 'email-hero.bank-removed' },
+  { value: 'hero/hero-otp.png', label: 'email-hero.otp' },
 ];
 
 /**
