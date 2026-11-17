@@ -148,8 +148,10 @@
 {%- set APP_CARD_BG = '#F5F5F5' -%}
 {#- Footer social circles. Drawn in CSS, not baked into the icon PNGs, so that
     Gmail's dark mode — which recolours CSS but never images — darkens them
-    with the rest of the page. -#}
-{%- set CIRCLE_BG   = '#FAFAFA' -%}
+    with the rest of the page. Same tone as the app cards: #FAFAFA was all but
+    invisible on white, and Outlook.com's dark remap put it 2 levels off the
+    page background. -#}
+{%- set CIRCLE_BG   = APP_CARD_BG -%}
 {%- set DARK        = '#18181B' -%}
 {%- set DARK_FG     = '#FAFAFA' -%}
 {%- set BADGE = {'success': '#16A34A', 'error': '#DC2626', 'info': BRAND} -%}
@@ -613,9 +615,12 @@
                             {# Dark pill. Outlook squares the corners; accepted. #}
                             <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                               <tr>
-                                <td class="dm-pill" bgcolor="{{ DARK }}" style="background-color:{{ DARK }}; border-radius:8px; padding:8px 14px;">
+                                {# Font size and line height on the cell too: left to inherit, the cell's
+                               line box is built from the client's own 15px font and the
+                               12px label sits low in it. #}
+                                <td class="dm-pill" bgcolor="{{ DARK }}" style="background-color:{{ DARK }}; border-radius:8px; padding:8px 14px; font-family:{{ FONT }}; font-size:12px; line-height:16px; mso-line-height-rule:exactly;">
                                   <a href="{{ settings.dashboard_cta.url }}" class="dm-pill-fg"
-                                     style="font-family:{{ FONT }}; font-size:12px; font-weight:500; color:{{ DARK_FG }}; text-decoration:none; white-space:nowrap;">{{ settings.dashboard_cta.label }}</a>
+                                     style="font-family:{{ FONT }}; font-size:12px; line-height:16px; font-weight:500; color:{{ DARK_FG }}; text-decoration:none; white-space:nowrap;">{{ settings.dashboard_cta.label }}</a>
                                 </td>
                               </tr>
                             </table>
@@ -842,14 +847,20 @@
                             {# The whole card is the link: the padding lives on the
                                block-level <a>, not the cell, so a tap anywhere on
                                the card follows it. Outlook ignores padding on <a>;
-                               it reads `mso-padding-alt` on the cell instead. #}
+                               it reads `mso-padding-alt` on the cell instead.
+                               The link carries its own font size and line height so
+                               the label's line box is 16px, not the client's 15px
+                               default — that is what kept the label off centre.
+                               The icon is painted the card colour: Outlook.com gives
+                               linked images a hover background, which otherwise shows
+                               as a grey square behind the glyph. #}
                             <td class="app-card dm-card" align="center" bgcolor="{{ APP_CARD_BG }}"
-                                style="background-color:{{ APP_CARD_BG }}; border-radius:8px; padding:0; mso-padding-alt:16px 6px;">
+                                style="background-color:{{ APP_CARD_BG }}; border-radius:8px; padding:0; mso-padding-alt:16px 6px; text-align:center;">
                               <a class="app-link" href="{{ link.url }}"
-                                 style="display:block; padding:16px 6px; border-radius:8px; text-decoration:none;">
+                                 style="display:block; padding:16px 6px; border-radius:8px; text-decoration:none; text-align:center; font-family:{{ FONT }}; font-size:12px; line-height:16px;">
                                 {% if asset(link.icon_url) | trim %}
-                                  {{ themed_img(link.icon_url, 20, 20, cls='app-icon',
-                                                style='display:block; width:20px; height:20px; margin:0 auto 8px auto;') }}
+                                  {{ themed_img(link.icon_url, 20, 20, cls='app-icon dm-card',
+                                                style='display:block; width:20px; height:20px; margin:0 auto 8px auto; background-color:' ~ APP_CARD_BG ~ ';') }}
                                 {% endif %}
                                 <span class="app-label dm-muted" style="font-family:{{ FONT }}; font-size:12px; line-height:16px; font-weight:500; color:{{ MUTED_FG }}; white-space:nowrap;">{{ link.label }}</span>
                               </a>
@@ -874,14 +885,17 @@
                       <td align="center" style="padding:0 21px;">
                         {% if asset(link.icon_url) | trim %}
                           {# The circle is this cell, the PNG is only the glyph.
-                             Outlook squares it; on white that is barely seen. #}
+                             The image and its link are rounded and painted too:
+                             Outlook.com gives linked images a hover background,
+                             which on a bare <img> is a sharp square over the
+                             circle. Desktop Outlook squares all of it; accepted. #}
                           <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
                             <tr>
                               <td class="dm-circle" width="36" height="36" align="center" bgcolor="{{ CIRCLE_BG }}"
                                   style="width:36px; height:36px; background-color:{{ CIRCLE_BG }}; border-radius:18px; padding:0; font-size:0; line-height:0;">
-                                <a href="{{ link.url }}" style="text-decoration:none;">
-                                  {{ themed_img(link.icon_url, 36, 36, alt=link.label,
-                                                style='display:block; width:36px; height:36px;') }}
+                                <a href="{{ link.url }}" style="display:block; width:36px; height:36px; border-radius:18px; text-decoration:none;">
+                                  {{ themed_img(link.icon_url, 36, 36, alt=link.label, cls='dm-circle',
+                                                style='display:block; width:36px; height:36px; border-radius:18px; background-color:' ~ CIRCLE_BG ~ ';') }}
                                 </a>
                               </td>
                             </tr>
