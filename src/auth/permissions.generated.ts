@@ -37,6 +37,8 @@ export const PERM = {
   adminUpdateUiComponentConfig: 'admin:put:api-v1-admin-ui-component-configs-ui_component_config_uuid',
   /** PUT /api/v1/admin/ui-elements/{ui_element_uuid} */
   adminUpdateUiElement: 'admin:put:api-v1-admin-ui-elements-ui_element_uuid',
+  /** GET /api/v1/admin/me/permissions */
+  apiRouterTypeAUTHENTICATIONGetMyPermissions: 'authentication:get:api-v1-admin-me-permissions',
   /** GET /api/v1/admin/configs/bank-accounts */
   apiRouterTypeFIATGetBankAccounts: 'fiat:get:api-v1-admin-configs-bank-accounts',
   /** GET /api/v1/admin/configs/currencies */
@@ -45,6 +47,38 @@ export const PERM = {
   apiRouterTypeUSERGetConsentDocumentKycRejectionTypes: 'user:get:api-v1-admin-configs-kyc-rejection-consent-document-types',
   /** GET /api/v1/admin/configs/kyc-rejection-national-card-types */
   apiRouterTypeUSERGetNationalCardKycRejectionTypes: 'user:get:api-v1-admin-configs-kyc-rejection-national-card-types',
+  /** GET /api/v1/admin/audience-rules/catalog */
+  audienceGetAudienceRuleCatalog: 'audience:get:api-v1-admin-audience-rules-catalog',
+  /** POST /api/v1/admin/audience-rules/preview-count */
+  audiencePreviewAudienceRuleCount: 'audience:post:api-v1-admin-audience-rules-preview-count',
+  /** POST /api/v1/admin/broadcasts/{broadcast_uuid}/cancel */
+  broadcastCancelBroadcast: 'broadcast:post:api-v1-admin-broadcasts-broadcast_uuid-cancel',
+  /** POST /api/v1/admin/broadcasts */
+  broadcastCreateBroadcast: 'broadcast:post:api-v1-admin-broadcasts',
+  /** DELETE /api/v1/admin/broadcasts/{broadcast_uuid} */
+  broadcastDeleteBroadcast: 'broadcast:delete:api-v1-admin-broadcasts-broadcast_uuid',
+  /** GET /api/v1/admin/broadcasts/{broadcast_uuid} */
+  broadcastGetBroadcast: 'broadcast:get:api-v1-admin-broadcasts-broadcast_uuid',
+  /** GET /api/v1/admin/broadcasts/audience-rule-catalog */
+  broadcastGetBroadcastAudienceRuleCatalog: 'broadcast:get:api-v1-admin-broadcasts-audience-rule-catalog',
+  /** POST /api/v1/admin/broadcasts/{broadcast_uuid}/launch */
+  broadcastLaunchBroadcast: 'broadcast:post:api-v1-admin-broadcasts-broadcast_uuid-launch',
+  /** POST /api/v1/admin/broadcasts/pause-all */
+  broadcastPauseAllBroadcasts: 'broadcast:post:api-v1-admin-broadcasts-pause-all',
+  /** POST /api/v1/admin/broadcasts/{broadcast_uuid}/pause */
+  broadcastPauseBroadcast: 'broadcast:post:api-v1-admin-broadcasts-broadcast_uuid-pause',
+  /** POST /api/v1/admin/broadcasts/audience-preview */
+  broadcastPreviewBroadcastAudience: 'broadcast:post:api-v1-admin-broadcasts-audience-preview',
+  /** POST /api/v1/admin/broadcasts/{broadcast_uuid}/resume */
+  broadcastResumeBroadcast: 'broadcast:post:api-v1-admin-broadcasts-broadcast_uuid-resume',
+  /** GET /api/v1/admin/broadcasts/{broadcast_uuid}/deliveries */
+  broadcastSearchBroadcastDeliveries: 'broadcast:get:api-v1-admin-broadcasts-broadcast_uuid-deliveries',
+  /** GET /api/v1/admin/broadcasts */
+  broadcastSearchBroadcasts: 'broadcast:get:api-v1-admin-broadcasts',
+  /** POST /api/v1/admin/broadcasts/{broadcast_uuid}/test-send */
+  broadcastSendTestBroadcast: 'broadcast:post:api-v1-admin-broadcasts-broadcast_uuid-test-send',
+  /** PUT /api/v1/admin/broadcasts/{broadcast_uuid} */
+  broadcastUpdateBroadcast: 'broadcast:put:api-v1-admin-broadcasts-broadcast_uuid',
   /** POST /api/v1/admin/card-services/gift-card-orders/{gift_card_order_uuid}/codes */
   cardServiceAddGiftCardCode: 'card_service:post:api-v1-admin-card-services-gift-card-orders-gift_card_order_uuid-codes',
   /** POST /api/v1/admin/card-services/gift-card-discount-codes/{gift_card_discount_code_uuid}/audience */
@@ -279,8 +313,12 @@ export const PERM = {
   cryptoGetWithdraw: 'crypto:get:api-v1-admin-crypto-withdrawals-crypto_withdraw_uuid',
   /** PATCH /api/v1/admin/crypto/deposits/{crypto_deposit_uuid}/reject */
   cryptoRejectDeposit: 'crypto:patch:api-v1-admin-crypto-deposits-crypto_deposit_uuid-reject',
+  /** PATCH /api/v1/admin/crypto/unmatched-deposits/{blockchain_event_uuid}/reject */
+  cryptoRejectUnmatchedDeposit: 'crypto:patch:api-v1-admin-crypto-unmatched-deposits-blockchain_event_uuid-reject',
   /** PATCH /api/v1/admin/crypto/withdrawals/{crypto_withdraw_uuid}/reject */
   cryptoRejectWithdraw: 'crypto:patch:api-v1-admin-crypto-withdrawals-crypto_withdraw_uuid-reject',
+  /** PATCH /api/v1/admin/crypto/unmatched-deposits/{blockchain_event_uuid}/resolve */
+  cryptoResolveUnmatchedDeposit: 'crypto:patch:api-v1-admin-crypto-unmatched-deposits-blockchain_event_uuid-resolve',
   /** POST /api/v1/admin/crypto/aggregations/{crypto_aggregation_uuid}/retry */
   cryptoRetryAggregation: 'crypto:post:api-v1-admin-crypto-aggregations-crypto_aggregation_uuid-retry',
   /** PATCH /api/v1/admin/crypto/withdrawals/{crypto_withdraw_uuid}/revert-to-pending */
@@ -291,6 +329,8 @@ export const PERM = {
   cryptoSearchDeposits: 'crypto:get:api-v1-admin-crypto-deposits',
   /** GET /api/v1/admin/crypto/configs */
   cryptoSearchNetworkCurrencyConfigs: 'crypto:get:api-v1-admin-crypto-configs',
+  /** GET /api/v1/admin/crypto/unmatched-deposits */
+  cryptoSearchUnmatchedDeposits: 'crypto:get:api-v1-admin-crypto-unmatched-deposits',
   /** GET /api/v1/admin/crypto/withdrawals */
   cryptoSearchWithdraws: 'crypto:get:api-v1-admin-crypto-withdrawals',
   /** PUT /api/v1/admin/crypto/configs/{network_currency_config_uuid} */
@@ -655,6 +695,8 @@ export const PERM = {
   userRemoveAllFeatureFlagsForFeature: 'user:delete:api-v1-admin-features-feature_uuid-flags',
   /** DELETE /api/v1/admin/feature-flags/{user_feature_flag_uuid} */
   userRemoveFeatureFlag: 'user:delete:api-v1-admin-feature-flags-user_feature_flag_uuid',
+  /** POST /api/v1/admin/users/{user_uuid}/api-keys/{api_key_uuid}/revoke */
+  userRevokeUserApiKey: 'user:post:api-v1-admin-users-user_uuid-api-keys-api_key_uuid-revoke',
   /** GET /api/v1/admin/bank-accounts */
   userSearchBankAccounts: 'user:get:api-v1-admin-bank-accounts',
   /** GET /api/v1/admin/features */
@@ -663,6 +705,8 @@ export const PERM = {
   userSearchKycRequests: 'user:get:api-v1-admin-kyc-requests',
   /** GET /api/v1/admin/kyb/requests */
   userSearchLegalIdentityRequests: 'user:get:api-v1-admin-kyb-requests',
+  /** GET /api/v1/admin/users/{user_uuid}/api-keys */
+  userSearchUserApiKeys: 'user:get:api-v1-admin-users-user_uuid-api-keys',
   /** GET /api/v1/admin/users/{user_uuid}/events */
   userSearchUserEvents: 'user:get:api-v1-admin-users-user_uuid-events',
   /** GET /api/v1/admin/users/{user_uuid}/referral-configs */
