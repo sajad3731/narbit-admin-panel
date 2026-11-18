@@ -1,6 +1,6 @@
 import type {
   CategoryType,
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  ActivationStatusType,
   NotificationConfigOutputDTOV1,
   NotificationType,
   SeverityType,
@@ -13,7 +13,7 @@ import { convertStatusToBoolean } from '@/utils/table';
 export interface Config {
   id: string;
   message: string;
-  status: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+  status: ActivationStatusType;
   createdAt: string;
   updatedAt: string;
   createdByAdmin: string | null;
@@ -38,7 +38,7 @@ export interface MappedNotificationConfigs {
   smsConfig?: {
     id: string;
     type: SMSType;
-    status: NarbitDomainLibModelsTypesAuthTypesActivationStatusType;
+    status: ActivationStatusType;
     templateName: string | null;
     message: string | null;
     createdAt: string;

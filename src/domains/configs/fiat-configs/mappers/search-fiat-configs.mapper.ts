@@ -2,7 +2,7 @@ import type { SortDirection } from '@mui/material/TableCell';
 import type {
   CurrencyType,
   FiatConfigOutputDTOV1,
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  ActivationStatusType,
   FiatSearchFiatConfigsParams,
   SearchFiatConfigsSortColumnsType,
   TransferMethodType,
@@ -19,8 +19,8 @@ export interface MappedSearchFiatConfigsInput {
   order?: SortDirection;
   currencyType?: CurrencyType | null;
   transferMethodType?: TransferMethodType | null;
-  depositStatusType?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
-  withdrawStatusType?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
+  depositStatusType?: ActivationStatusType | null;
+  withdrawStatusType?: ActivationStatusType | null;
   includeArchived?: boolean;
 }
 

@@ -2,7 +2,7 @@ import type {
   GiftCardDiscountAudienceType,
   GiftCardDiscountTargetType,
   GiftCardDiscountUserActionType,
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType as CatalogueStatusType,
+  ActivationStatusType as CatalogueStatusType,
 } from '@/api/generated/api';
 import type { TranslateFn } from '@/types/schema.types';
 

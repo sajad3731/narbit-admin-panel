@@ -651,7 +651,10 @@
     "INQUIRY_BANK_INFO": "استعلام اطلاعات بانکی",
     "INQUIRY_IDENTITY_INFO": "استعلام اطلاعات هویتی",
     "INQUIRY_POSTAL_CODE_INFO": "استعلام اطلاعات کد پستی",
-    "AUTH_CREDENTIAL_CLONE_DETECTED": "استفاده از اطلاعات ورود کپی‌شده شناسایی شد"
+    "AUTH_CREDENTIAL_CLONE_DETECTED": "استفاده از اطلاعات ورود کپی‌شده شناسایی شد",
+    "API_KEY_CREATED": "ایجاد کلید API",
+    "API_KEY_UPDATED": "ویرایش کلید API",
+    "API_KEY_REVOKED": "ابطال کلید API"
   },
   "notification-types": {
     "REGISTER": "ثبت‌نام",
@@ -782,7 +785,21 @@
     "MANUAL_TRANSFER": "انتقال دستی",
     "OTC_HEDGE_RETRY_EXCEEDED": "تلاش‌های مجدد هج OTC از حد مجاز فراتر رفت",
     "OTC_HEDGE_PERMANENT_FAILURE": "هج OTC به‌طور دائمی ناموفق بود",
-    "OTC_HEDGE_EXPOSURE_CAP_REACHED": "اکسپوژر هج OTC به سقف مجاز رسید"
+    "OTC_HEDGE_EXPOSURE_CAP_REACHED": "اکسپوژر هج OTC به سقف مجاز رسید",
+    "API_KEY_CREATED": "کلید API ایجاد شد",
+    "API_KEY_UPDATED": "کلید API ویرایش شد",
+    "API_KEY_REVOKED": "کلید API باطل شد",
+    "CRYPTO_API_WITHDRAW_CREATED": "برداشت رمزارز از طریق API ثبت شد",
+    "CARD_SERVICE_REQUEST_CREATED": "درخواست سرویس کارت ثبت شد",
+    "CARD_SERVICE_REQUEST_SLA_BREACHED": "زمان پاسخ درخواست سرویس کارت از حد مجاز گذشت",
+    "GIFT_CARD_ORDER_CREATED": "سفارش گیفت‌کارت ثبت شد",
+    "GIFT_CARD_ORDER_DELIVERED": "سفارش گیفت‌کارت تحویل شد",
+    "GIFT_CARD_ORDER_PARTIALLY_DELIVERED": "سفارش گیفت‌کارت به‌صورت جزئی تحویل شد",
+    "GIFT_CARD_ORDER_REJECTED": "سفارش گیفت‌کارت رد شد",
+    "GIFT_CARD_ORDER_CANCELED": "سفارش گیفت‌کارت لغو شد",
+    "GIFT_CARD_VERIFY_REQUEST": "درخواست تأیید گیفت‌کارت",
+    "BROADCAST_NEWS": "اطلاع‌رسانی همگانی (اخبار)",
+    "BROADCAST_MARKETING": "اطلاع‌رسانی همگانی (بازاریابی)"
   },
   "severity-types": {
     "CRITICAL": "بحرانی",
@@ -1329,7 +1346,9 @@
       "ETHEREUM": "اتریوم",
       "BITCOIN": "بیت‌کوین",
       "BSC": "بایننس اسمارت چین",
-      "TRON": "ترون"
+      "TRON": "ترون",
+      "TON": "تون",
+      "SUI": "سویی"
     },
     "network-types": {
       "MAINNET": "شبکه اصلی",
@@ -1339,7 +1358,9 @@
       "NATIVE": "نیتیو",
       "ERC20": "ERC20",
       "BEP20": "BEP20 (BSC)",
-      "TRC20": "TRC20"
+      "TRC20": "TRC20",
+      "JETTON": "Jetton (TON)",
+      "SUI_COIN": "Sui Coin"
     }
   },
   "destination-wallet-types": {

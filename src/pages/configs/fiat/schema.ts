@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { NarbitDomainLibModelsTypesAuthTypesActivationStatusType } from '@/api/generated/api';
+import { ActivationStatusType } from '@/api/generated/api';
 
 import { getSchemaUtils } from '@/components/hook-form';
 
@@ -24,12 +24,8 @@ export const getFormSchema = (t: TranslateFn, arrayLength: number) => {
     // Optional on the API; kept in the form so an edit sends it back unchanged.
     paya_transfer_limit: z.string().nullish(),
 
-    deposit_status_type: schemaUtils
-      .enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)
-      .default('ACTIVE'),
-    withdraw_status_type: schemaUtils
-      .enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)
-      .default('ACTIVE'),
+    deposit_status_type: schemaUtils.enum(ActivationStatusType).default('ACTIVE'),
+    withdraw_status_type: schemaUtils.enum(ActivationStatusType).default('ACTIVE'),
   });
 
   return z.object({

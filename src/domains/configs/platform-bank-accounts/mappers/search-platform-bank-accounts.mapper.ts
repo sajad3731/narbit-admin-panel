@@ -1,7 +1,7 @@
 import type {
   BankType,
   FiatTransferType,
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  ActivationStatusType,
   PlatformBankAccountConfigOutputDTOV1,
   PlatformBankAccountConfigOutputItemDTOV1,
   FiatSearchPlatformBankAccountConfigsParams,
@@ -15,7 +15,7 @@ export interface MappedSearchPlatformBankAccountsInput {
   page?: number;
   rowsPerPage?: number;
   bankType?: BankType | null;
-  statusType?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
+  statusType?: ActivationStatusType | null;
   fiatTransferType?: FiatTransferType | null;
   transferMethodType?: TransferMethodType | null;
   includeArchived?: boolean;

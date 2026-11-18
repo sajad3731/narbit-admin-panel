@@ -4,7 +4,7 @@ import type { CurrencyType } from '@/api/generated/api';
 import { z } from 'zod';
 
 import {
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  ActivationStatusType,
   NetworkCurrencyType,
   NetworkType,
   VirtualMachineType,
@@ -94,20 +94,14 @@ const getEditableFields = (t: TranslateFn) => {
     admin_approval_threshold_amount: decimalString(t, { required: false }),
     explorer_transaction_url_template: urlTemplate(t),
     explorer_address_url_template: urlTemplate(t),
-    status_type: schemaUtils
-      .enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)
-      .default('ACTIVE'),
+    status_type: schemaUtils.enum(ActivationStatusType).default('ACTIVE'),
     /**
      * A network can be closed for one direction while the config itself stays
      * active — withdrawing is halted without hiding the deposit address, and the
      * other way around.
      */
-    withdraw_status_type: schemaUtils
-      .enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)
-      .default('ACTIVE'),
-    deposit_status_type: schemaUtils
-      .enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)
-      .default('ACTIVE'),
+    withdraw_status_type: schemaUtils.enum(ActivationStatusType).default('ACTIVE'),
+    deposit_status_type: schemaUtils.enum(ActivationStatusType).default('ACTIVE'),
   };
 };
 
@@ -129,9 +123,9 @@ const editableDefaultValues = {
   admin_approval_threshold_amount: '',
   explorer_transaction_url_template: '',
   explorer_address_url_template: '',
-  status_type: 'ACTIVE' as NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
-  withdraw_status_type: 'ACTIVE' as NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
-  deposit_status_type: 'ACTIVE' as NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  status_type: 'ACTIVE' as ActivationStatusType,
+  withdraw_status_type: 'ACTIVE' as ActivationStatusType,
+  deposit_status_type: 'ACTIVE' as ActivationStatusType,
 };
 
 // ============================= CREATE ============================= //

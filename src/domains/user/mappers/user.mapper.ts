@@ -4,7 +4,7 @@ import type {
   GetUserOutputDTOV1,
   KYCFlowType,
   KYCLevelType,
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  ActivationStatusType,
   UserActivationStatusType,
   UserType,
   VerificationStatusType,
@@ -34,7 +34,7 @@ export interface MappedUser {
   updatedAt: string;
   created_by_admin: string | null;
   updated_by_admin: string | null;
-  twoFactor?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType | null;
+  twoFactor?: ActivationStatusType | null;
   national_card_file?: AdminFileReferenceOutputDTOV1 | null;
   consent_document_file?: AdminFileReferenceOutputDTOV1 | null;
   legal_identity_uuid: string | null;

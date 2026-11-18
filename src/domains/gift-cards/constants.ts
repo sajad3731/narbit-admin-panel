@@ -7,7 +7,7 @@ import {
   GiftCardDiscountAudienceType,
   GiftCardDiscountTargetType,
   GiftCardDiscountUserActionType,
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType as CatalogueStatusType,
+  ActivationStatusType as CatalogueStatusType,
   ServiceRequestStatusType as ServiceRequestStatus,
 } from '@/api/generated/api';
 

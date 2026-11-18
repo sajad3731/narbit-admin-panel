@@ -1,7 +1,7 @@
 import type {
   GiftCardCategoryType,
   GiftCardProductOutputDTOV1,
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType as CatalogueStatusType,
+  ActivationStatusType as CatalogueStatusType,
 } from '@/api/generated/api';
 import type { TranslateFn } from '@/types/schema.types';
 

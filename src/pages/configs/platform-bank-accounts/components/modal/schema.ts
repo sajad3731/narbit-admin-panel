@@ -4,7 +4,7 @@ import {
   BankType,
   FiatProviderType,
   FiatTransferType,
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  ActivationStatusType,
   TransferMethodType,
 } from '@/api/generated/api';
 import { getSchemaUtils, optionalField } from '@/components/hook-form';
@@ -33,9 +33,7 @@ export const getFormSchema = (t: TranslateFn) => {
     bank_type: schemaUtils.enum(BankType),
     provider_type: optionalField(schemaUtils.enum(FiatProviderType)).optional(),
     account_name: schemaUtils.string(),
-    status_type: optionalField(
-      schemaUtils.enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)
-    ).default('ACTIVE'),
+    status_type: optionalField(schemaUtils.enum(ActivationStatusType)).default('ACTIVE'),
   });
 };
 

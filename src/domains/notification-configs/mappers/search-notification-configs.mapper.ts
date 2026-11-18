@@ -1,7 +1,7 @@
 import type {
   CategoryType,
   CommonSortColumnsType,
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  ActivationStatusType,
   NotificationConfigOutputDTOV1,
   NotificationType,
   NotificationSearchNotificationConfigsParams,
@@ -21,7 +21,7 @@ export interface MappedSearchNotificationConfigsInput {
   page?: number;
   rowsPerPage?: number;
   type?: NotificationType[] | null;
-  status?: NarbitDomainLibModelsTypesAuthTypesActivationStatusType[] | null;
+  status?: ActivationStatusType[] | null;
   orderBy?: 'createdAt' | 'updatedAt';
   order?: SortOrderType;
 }

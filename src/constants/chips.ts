@@ -14,7 +14,7 @@ import type {
   KYCVideoStatusType,
   ManualTradeStatusType,
   LegalIdentityStatusType,
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+  ActivationStatusType,
   OTCMarketStatusType,
   OTCOrderAttemptStatusType,
   OTCProviderInventoryMovementFlowType,
@@ -44,10 +44,7 @@ export const TradeStatusChipMapper: Record<OTCTradeStatusType, TChipType> = {
   CANCELED: { label: 'trade-status.CANCELED', color: 'default' },
 };
 
-export const NotificationStatusChipMapper: Record<
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
-  TChipType
-> = {
+export const NotificationStatusChipMapper: Record<ActivationStatusType, TChipType> = {
   ACTIVE: { label: 'active', color: 'success' },
   INACTIVE: { label: 'not-active', color: 'error' },
 };

@@ -19,10 +19,7 @@ import {
 
 import { Dialog, type DialogProps } from '@/components/dialog';
 
-import type {
-  FiatProviderType,
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
-} from '@/api/generated/api';
+import type { FiatProviderType, ActivationStatusType } from '@/api/generated/api';
 import { useCreatePlatformBankAccounts } from '@/domains/configs/platform-bank-accounts/hooks/useCreatePlatformBankAccounts';
 import { useTranslate } from '@/locales';
 import { normalizeShebaNumber, toApiShebaNumber } from '@/utils/bank';
@@ -201,8 +198,7 @@ export const CreatePlatformBankAccountModal: FC<CreatePlatformBankAccountModalPr
                     updateAccountStatus(
                       {
                         id,
-                        status_type:
-                          nextValue as NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
+                        status_type: nextValue as ActivationStatusType,
                       },
                       {
                         // The switch flips optimistically; put it back if the

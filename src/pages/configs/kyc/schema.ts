@@ -1,9 +1,6 @@
 import { z } from 'zod';
 
-import {
-  KYCLevelType,
-  NarbitDomainLibModelsTypesUserTypesActivationStatusType,
-} from '@/api/generated/api';
+import { KYCLevelType, ActivationStatusType } from '@/api/generated/api';
 
 import { getSchemaUtils } from '@/components/hook-form';
 
@@ -23,18 +20,10 @@ export const getFormSchema = (t: TranslateFn, arrayLength: number) => {
     crypto_maximum_withdraw_amount_24h_irr: z.string().min(1, t('field-required')),
     crypto_maximum_automatic_withdraw_amount_24h_irr: z.string().min(1, t('field-required')),
 
-    fiat_deposit_status_type: schemaUtils
-      .enum(NarbitDomainLibModelsTypesUserTypesActivationStatusType)
-      .default('ACTIVE'),
-    fiat_withdraw_status_type: schemaUtils
-      .enum(NarbitDomainLibModelsTypesUserTypesActivationStatusType)
-      .default('ACTIVE'),
-    crypto_deposit_status_type: schemaUtils
-      .enum(NarbitDomainLibModelsTypesUserTypesActivationStatusType)
-      .default('ACTIVE'),
-    crypto_withdraw_status_type: schemaUtils
-      .enum(NarbitDomainLibModelsTypesUserTypesActivationStatusType)
-      .default('ACTIVE'),
+    fiat_deposit_status_type: schemaUtils.enum(ActivationStatusType).default('ACTIVE'),
+    fiat_withdraw_status_type: schemaUtils.enum(ActivationStatusType).default('ACTIVE'),
+    crypto_deposit_status_type: schemaUtils.enum(ActivationStatusType).default('ACTIVE'),
+    crypto_withdraw_status_type: schemaUtils.enum(ActivationStatusType).default('ACTIVE'),
   });
 
   return z.object({

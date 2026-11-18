@@ -2,10 +2,7 @@ import type { TranslateFn } from '@/types/schema.types';
 
 import { z } from 'zod';
 
-import {
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType,
-  NotificationType,
-} from '@/api/generated/api';
+import { ActivationStatusType, NotificationType } from '@/api/generated/api';
 
 import { getSchemaUtils, optionalField } from '@/components/hook-form';
 
@@ -14,9 +11,7 @@ export const getFormSchema = (t: TranslateFn) => {
 
   return z.object({
     type: optionalField(schemaUtils.enum(NotificationType)).optional(),
-    status: optionalField(
-      schemaUtils.enum(NarbitDomainLibModelsTypesAuthTypesActivationStatusType)
-    ).optional(),
+    status: optionalField(schemaUtils.enum(ActivationStatusType)).optional(),
   });
 };
 

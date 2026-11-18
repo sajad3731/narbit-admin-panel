@@ -1,7 +1,7 @@
 import type {
   CardServiceSearchGiftCardBrandsParams,
   CreateGiftCardBrandRestInputDTOV1,
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType as CatalogueStatus,
+  ActivationStatusType as CatalogueStatus,
   UpdateGiftCardBrandRestInputDTOV1,
   UpdateGiftCardDenominationRestInputDTOV1,
   UpdateGiftCardProductRestInputDTOV1,

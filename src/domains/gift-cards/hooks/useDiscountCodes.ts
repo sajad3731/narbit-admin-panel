@@ -3,7 +3,7 @@ import type {
   CardServiceSearchGiftCardDiscountCodeAudienceParams,
   CardServiceSearchGiftCardDiscountCodesParams,
   CreateGiftCardDiscountCodeRestInputDTOV1,
-  NarbitDomainLibModelsTypesAuthTypesActivationStatusType as CatalogueStatus,
+  ActivationStatusType as CatalogueStatus,
   UpdateGiftCardDiscountCodeRestInputDTOV1,
 } from '@/api/generated/api';
 

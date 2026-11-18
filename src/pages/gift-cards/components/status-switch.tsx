@@ -1,5 +1,5 @@
 import type { Permission } from '@/auth/permissions.generated';
-import type { NarbitDomainLibModelsTypesAuthTypesActivationStatusType as CatalogueStatusType } from '@/api/generated/api';
+import type { ActivationStatusType as CatalogueStatusType } from '@/api/generated/api';
 import type { FC } from 'react';
 
 import { Switch, Tooltip } from '@mui/material';
