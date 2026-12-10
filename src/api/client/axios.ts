@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import keycloak from '@/lib/keycloak';
 import { expireSession } from '@/auth/utils/keycloak-redirect';
 import { CONFIG } from '@/global-config';
+import { IS_DEMO } from '@/demo/config';
 import { toEnglishDigits, deepToEnglishDigits } from '@/utils/number/digits';
 
 declare module 'axios' {
@@ -28,6 +29,13 @@ const _axios = axios.create({
     indexes: null,
   },
 });
+
+// Demo build: no backend, requests are answered in the browser. Loaded lazily so
+// the mock server stays out of the real bundle.
+if (IS_DEMO) {
+  _axios.defaults.adapter = async (config) =>
+    (await import('@/demo/server')).demoAdapter(config);
+}
 
 // ----------------------------------------------------------------------
 
@@ -99,7 +107,7 @@ const normalizeRequestDigits = (config: InternalAxiosRequestConfig) => {
 // ----------------------------------------------------------------------
 // Request interceptor: read the token from keycloak (not localStorage)
 _axios.interceptors.request.use(async (config) => {
-  if (keycloak.isTokenExpired(30)) {
+  if (!IS_DEMO && keycloak.isTokenExpired(30)) {
     try {
       await keycloak.updateToken(30);
     } catch {

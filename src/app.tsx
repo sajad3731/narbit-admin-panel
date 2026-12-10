@@ -13,9 +13,14 @@ import { ProgressBar } from '@/components/progress-bar';
 import { MotionLazy } from '@/components/animate/motion-lazy';
 import { defaultSettings, SettingsProvider } from '@/components/settings';
 
-import { AuthProvider } from '@/auth/provider/auth-provider';
+import { AuthProvider as KeycloakAuthProvider } from '@/auth/provider/auth-provider';
+
+import { IS_DEMO } from '@/demo/config';
+import { DemoAuthProvider } from '@/demo/auth-provider';
 
 // ----------------------------------------------------------------------
+
+const AuthProvider = IS_DEMO ? DemoAuthProvider : KeycloakAuthProvider;
 
 type AppProps = {
   children: React.ReactNode;
