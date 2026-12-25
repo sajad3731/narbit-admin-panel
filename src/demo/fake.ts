@@ -44,6 +44,9 @@ const recentDate = (key: string) => {
   return new Date(Date.now() + (future ? offset : -offset)).toISOString();
 };
 
+// True while filling an object that names a currency or market somewhere.
+let currencyHint = false;
+
 const amount = (currency?: string) => {
   if (currency === 'IRR') return String(int(1, 900) * 1_000_000);
   if (currency === 'BTC' || currency === 'ETH') return (random() * 3).toFixed(6);
@@ -89,7 +92,10 @@ const text = (key: string, row: Row, currency?: string): string => {
       key
     )
   )
-    return amount(currency);
+    // No currency on the row means rial, the platform default.
+    return amount(
+      currency ?? row.currency?.code ?? row.currency_meta?.code ?? (currencyHint ? undefined : 'IRR')
+    );
   if (/address/.test(key))
     return key === 'address' && !row.network_type
       ? 'تهران، خیابان ولیعصر'
@@ -143,6 +149,11 @@ export function fake(node: Node, key = '', row: Row = {}, depth = 0): any {
   const shape = resolve(node);
   if (!shape?.o) return shape?.e || typeof shape === 'string' ? fake(shape, key, row, depth) : {};
 
+  // A bank's metadata: the real config entry, so the name and logo agree.
+  if (/bank/.test(key) && shape.o.persian_name && shape.o.logo_url) {
+    const own = row[key.replace(/_meta$/, '')] ?? row.bank_type ?? row.bank;
+    return banks[own] ?? banks[pick(Object.keys(banks))];
+  }
   if (/currency_meta$|^meta$/.test(key) && shape.o.precision) {
     const code = key.startsWith('irr') ? 'IRR' : key.startsWith('quote') ? 'IRR' : null;
     const own = row[key.replace('_meta', '_type')] ?? row.currency_type ?? row.base_currency_type;
@@ -152,10 +163,14 @@ export function fake(node: Node, key = '', row: Row = {}, depth = 0): any {
   const out: Row = {};
   const entries = Object.entries(shape.o);
   // Currencies first: amounts and currency metas are generated to match them.
+  const first = (k: string) =>
+    Number(k.endsWith('currency_type') || k === 'currency' || k.endsWith('currency_meta'));
   entries.sort(
-    ([a], [b]) => Number(b.endsWith('currency_type')) - Number(a.endsWith('currency_type'))
+    ([a], [b]) => first(b) - first(a)
   );
+  const hinted = entries.some(([k]) => /currency|coin|symbol|market|network|asset/.test(k));
   entries.forEach(([name, child]) => {
+    currencyHint = hinted;
     // Optional "why it failed" and soft-delete fields stay empty.
     out[name] = /reject|void_|deleted_at|error|fail|archived_at/.test(name)
       ? null
