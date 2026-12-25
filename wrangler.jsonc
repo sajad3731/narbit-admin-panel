@@ -1,0 +1,11 @@
+// Demo deploy: static assets only. Build first with `yarn build:demo`.
+// Having this file stops Wrangler from auto-configuring the project, which
+// rewrites vite.config.ts and rebuilds without `--mode demo`.
+{
+  "name": "narbit-admin-demo",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

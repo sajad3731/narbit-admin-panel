@@ -14,6 +14,7 @@
     "dev:demo": "vite --mode demo",
     "build:demo": "vite build --mode demo",
     "gen:demo": "node scripts/gen-demo-schema.mjs",
+    "deploy:demo": "yarn build:demo && npx wrangler@latest deploy",
     "typecheck": "tsc",
     "test": "vitest run",
     "test:watch": "vitest",

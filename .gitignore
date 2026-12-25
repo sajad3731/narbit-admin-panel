@@ -61,3 +61,6 @@ package-lock.json
 
 # claude code
 .claude/
+
+# wrangler
+.wrangler
